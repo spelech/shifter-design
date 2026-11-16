@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""
+Export individual OpenSCAD printed & OTS part STLs and pack them into
+color-coded multi-part .3mf and .glb assemblies so printed parts and
+off-the-shelf (OTS) metal/hardware components are visually distinct.
+"""
+from __future__ import annotations
+
+import json
+import os
+import struct
+import subprocess
+from pathlib import Path
+import numpy as np
+
+CAD_DIR = Path(__file__).resolve().parent
+SCAD_FILE = CAD_DIR / "sequential_shifter.scad"
+STL_DIR = CAD_DIR / "stl"
+OTS_DIR = CAD_DIR / "ots_stl"
+
+# (part_select, node_name, hex_rgba, metallic, roughness, explode_xyz, is_printed)
+PARTS = [
+    # --- 3D-Printed Parts (Vibrant Distinct Colors) ---
+    ("housing", "Printed_Housing",        "#2563EBFF", 0.05, 0.45, (0.0,  0.0,  0.0),  True),   # Cobalt Blue
+    ("lever",   "Printed_Lever_Yoke",     "#06B6D4FF", 0.05, 0.45, (0.0,  0.0, 35.0),  True),   # Cyan
+    ("gate",    "Printed_Lockout_Gate",   "#10B981FF", 0.05, 0.45, (0.0,  0.0, 70.0),  True),   # Emerald Green
+    ("collar",  "Printed_Reverse_Collar", "#F59E0BFF", 0.05, 0.45, (0.0,  0.0, 98.0),  True),   # Amber Orange
+    ("knob",    "Printed_Shift_Knob",     "#EF4444FF", 0.05, 0.40, (0.0,  0.0, 126.0), True),   # Crimson Red
+    ("lid",     "Printed_Pico_Lid",       "#8B5CF6FF", 0.05, 0.45, (0.0, 28.0, 49.0),  True),   # Violet
+
+    # --- Off-The-Shelf (OTS) Hardware (Metallic / Neutral / Transparent Rig) ---
+    ("ots_simlab",   "OTS_SimLab_40x80_Arm",    "#33415566", 0.60, 0.40, (0.0, 0.0, -25.0), False), # Translucent Dark Slate
+    ("ots_4305",     "OTS_40-4305_Alum_Spine",  "#CBD5E1FF", 0.85, 0.25, (0.0, 0.0, -10.0), False), # Brushed Aluminum
+    ("ots_4306",     "OTS_40-4306_Alum_Sides",  "#E2E8F0FF", 0.85, 0.25, (0.0, 0.0,   0.0), False), # Brushed Aluminum
+    ("ots_bearings", "OTS_608-2RS_Bearings",    "#64748BFF", 0.90, 0.20, (0.0, 0.0,   0.0), False), # Chrome Steel
+    ("ots_bolts",    "OTS_Bolts_and_Plunger",   "#475569FF", 0.85, 0.30, (0.0, 0.0,   0.0), False), # Stainless/Black Oxide
+    ("ots_springs",  "OTS_ISO_Die_Springs",     "#15803DFF", 0.45, 0.35, (0.0, 0.0,   0.0), False), # ISO Green Die Spring
+    ("ots_switches", "OTS_V156_Microswitches",  "#18181BFF", 0.10, 0.65, (0.0, 0.0,   0.0), False), # Switch Phenolic Black
+    ("ots_pico",     "OTS_Raspberry_Pi_Pico",   "#166534FF", 0.15, 0.50, (0.0, 0.0,   0.0), False), # Pico PCB Green
+    ("ots_shaft",    "OTS_M10_Threaded_Shaft",  "#94A3B8FF", 0.90, 0.20, (0.0, 0.0,  35.0), False), # Steel Rod
+]
+
+
+def hex_to_rgba(h: str) -> tuple[float, float, float, float]:
+    h = h.lstrip("#")
+    r = int(h[0:2], 16) / 255.0
+    g = int(h[2:4], 16) / 255.0
+    b = int(h[4:6], 16) / 255.0
+    a = int(h[6:8], 16) / 255.0 if len(h) == 8 else 1.0
+    return (r, g, b, a)
+
+
+def export_stl(part_select: str, out_path: Path) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        "openscad",
+        "-o", str(out_path),
+        "-D", f'part_select="{part_select}"',
+        str(SCAD_FILE),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0 or not out_path.exists():
+        raise RuntimeError(f"OpenSCAD failed for {part_select}:\n{res.stderr}\n{res.stdout}")
+
+
+def load_binary_stl(path: Path) -> tuple[np.ndarray, np.ndarray]:
+    """Return (positions Nx3 float32, normals Nx3 float32) for triangle soup."""
+    data = path.read_bytes()
+    if len(data) < 84 or data[:5].lower() == b"solid":
+        # Check if actually ASCII STL
+        try:
+            text = data.decode("ascii")
+            if "facet normal" in text:
+                verts = []
+                norms = []
+                cur_n = [0.0, 0.0, 1.0]
+                for line in text.splitlines():
+                    s = line.strip().split()
+                    if len(s) >= 5 and s[0] == "facet" and s[1] == "normal":
+                        cur_n = [float(s[2]), float(s[3]), float(s[4])]
+                    elif len(s) >= 4 and s[0] == "vertex":
+                        verts.append([float(s[1]), float(s[2]), float(s[3])])
+                        norms.append(cur_n)
+                return np.array(verts, dtype=np.float32), np.array(norms, dtype=np.float32)
+        except UnicodeDecodeError:
+            pass
+
+    tri_count = struct.unpack("<I", data[80:84])[0]
+    dt = np.dtype([
+        ("normal", "<f4", 3),
+        ("v0", "<f4", 3),
+        ("v1", "<f4", 3),
+        ("v2", "<f4", 3),
+        ("attr", "<u2"),
+    ])
+    arr = np.frombuffer(data, dtype=dt, count=tri_count, offset=84)
+    pos = np.stack([arr["v0"], arr["v1"], arr["v2"]], axis=1).reshape(-1, 3).astype(np.float32)
+    nrm = np.repeat(arr["normal"], 3, axis=0).astype(np.float32)
+    # Recompute valid unit normals from cross product in case STL normals are zero
+    v0 = arr["v0"]
+    cross = np.cross(arr["v1"] - v0, arr["v2"] - v0)
+    lens = np.linalg.norm(cross, axis=1, keepdims=True)
+    lens[lens == 0] = 1.0
+    unit_n = (cross / lens).astype(np.float32)
+    nrm = np.repeat(unit_n, 3, axis=0)
+    return pos, nrm
+
+
+def build_glb(meshes_info: list[tuple[str, Path, str, float, float, tuple[float, float, float]]],
+              out_glb: Path, exploded: bool = False) -> None:
+    bin_chunks = bytearray()
+    buffer_views = []
+    accessors = []
+    materials = []
+    meshes = []
+    nodes = []
+
+    for idx, (name, stl_path, hex_col, metallic, roughness, exp_vec) in enumerate(meshes_info):
+        pos_zup, nrm_zup = load_binary_stl(stl_path)
+        if exploded:
+            pos_zup = pos_zup + np.array(exp_vec, dtype=np.float32)
+
+        # Convert OpenSCAD Z-up -> glTF Y-up: (x, y, z) -> (x, z, -y)
+        pos = np.column_stack([pos_zup[:, 0], pos_zup[:, 2], -pos_zup[:, 1]]).astype(np.float32)
+        nrm = np.column_stack([nrm_zup[:, 0], nrm_zup[:, 2], -nrm_zup[:, 1]]).astype(np.float32)
+
+        r, g, b, a = hex_to_rgba(hex_col)
+        # Convert sRGB hex to linear color for glTF PBR baseColorFactor
+        def srgb_to_lin(c: float) -> float:
+            return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+        mat = {
+            "name": f"mat_{name}",
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [srgb_to_lin(r), srgb_to_lin(g), srgb_to_lin(b), a],
+                "metallicFactor": metallic,
+                "roughnessFactor": roughness,
+            },
+            "doubleSided": True,
+        }
+        if a < 0.99:
+            mat["alphaMode"] = "BLEND"
+        materials.append(mat)
+
+        # Positions bufferView + accessor
+        pos_bytes = pos.tobytes()
+        while len(bin_chunks) % 4 != 0:
+            bin_chunks.append(0)
+        pos_off = len(bin_chunks)
+        bin_chunks.extend(pos_bytes)
+        bv_pos = len(buffer_views)
+        buffer_views.append({"buffer": 0, "byteOffset": pos_off, "byteLength": len(pos_bytes), "target": 34962})
+        acc_pos = len(accessors)
+        accessors.append({
+            "bufferView": bv_pos,
+            "componentType": 5126,
+            "count": len(pos),
+            "type": "VEC3",
+            "min": pos.min(axis=0).tolist(),
+            "max": pos.max(axis=0).tolist(),
+        })
+
+        # Normals bufferView + accessor
+        nrm_bytes = nrm.tobytes()
+        while len(bin_chunks) % 4 != 0:
+            bin_chunks.append(0)
+        nrm_off = len(bin_chunks)
+        bin_chunks.extend(nrm_bytes)
+        bv_nrm = len(buffer_views)
+        buffer_views.append({"buffer": 0, "byteOffset": nrm_off, "byteLength": len(nrm_bytes), "target": 34962})
+        acc_nrm = len(accessors)
+        accessors.append({
+            "bufferView": bv_nrm,
+            "componentType": 5126,
+            "count": len(nrm),
+            "type": "VEC3",
+        })
+
+        mesh_idx = len(meshes)
+        meshes.append({
+            "name": name,
+            "primitives": [{
+                "attributes": {"POSITION": acc_pos, "NORMAL": acc_nrm},
+                "material": idx,
+                "mode": 4,
+            }],
+        })
+        nodes.append({"name": name, "mesh": mesh_idx})
+
+    while len(bin_chunks) % 4 != 0:
+        bin_chunks.append(0)
+
+    gltf = {
+        "asset": {"version": "2.0", "generator": "shifter-design build_colored_assembly.py"},
+        "scene": 0,
+        "scenes": [{"name": "Sequential_Shifter", "nodes": list(range(len(nodes)))}],
+        "nodes": nodes,
+        "meshes": meshes,
+        "materials": materials,
+        "accessors": accessors,
+        "bufferViews": buffer_views,
+        "buffers": [{"byteLength": len(bin_chunks)}],
+    }
+
+    json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
+    while len(json_bytes) % 4 != 0:
+        json_bytes += b" "
+
+    total_len = 12 + 8 + len(json_bytes) + 8 + len(bin_chunks)
+    header = struct.pack("<III", 0x46546C67, 2, total_len)
+    json_hdr = struct.pack("<II", len(json_bytes), 0x4E4F534A)
+    bin_hdr = struct.pack("<II", len(bin_chunks), 0x004E4942)
+
+    out_glb.write_bytes(header + json_hdr + json_bytes + bin_hdr + bytes(bin_chunks))
+
+
+def main() -> None:
+    meshes_info = []
+    for part_sel, node_name, hex_col, met, rgh, exp_vec, is_printed in PARTS:
+        stl_path = (STL_DIR / f"{part_sel}.stl") if is_printed else (OTS_DIR / f"{part_sel}.stl")
+        if not stl_path.exists() or not is_printed:
+            # Always re-export OTS STLs (fast!) and any missing printed STL
+            print(f"Exporting {part_sel} -> {stl_path.name}")
+            export_stl(part_sel, stl_path)
+        meshes_info.append((node_name, stl_path, hex_col, met, rgh, exp_vec))
+
+    glb_asm = CAD_DIR / "sequential_shifter_colored.glb"
+    glb_exp = CAD_DIR / "sequential_shifter_colored_exploded.glb"
+    build_glb(meshes_info, glb_asm, exploded=False)
+    build_glb(meshes_info, glb_exp, exploded=True)
+    print(f"Wrote {glb_asm} ({glb_asm.stat().st_size // 1024} KB)")
+    print(f"Wrote {glb_exp} ({glb_exp.stat().st_size // 1024} KB)")
+
+
+if __name__ == "__main__":
+    main()
