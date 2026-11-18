@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>v3 "Kthunk" Cam Options — Mechanical & Feel Comparison</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #0f172a;
+    --card2: #162033;
+    --border: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --blue: #3b82f6;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    padding: 18px;
+    line-height: 1.4;
+  }
+  .wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+  .title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn {
+    appearance: none;
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn:hover { border-color: var(--cyan); }
+  .btn.active {
+    background: rgba(34, 211, 238, 0.14);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+  }
+  .slider-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  input[type="range"] {
+    width: 190px;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+  .mono {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 1020px) {
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card.opt1 { border-top: 3px solid var(--amber); }
+  .card.opt2 { border-top: 3px solid var(--emerald); }
+  .card.base { border-top: 3px solid var(--blue); }
+  .card-head {
+    padding: 12px 14px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge.blue { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
+  .badge.amber { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .badge.emerald { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+  .card-sub {
+    padding: 0 14px 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .canvas-box {
+    position: relative;
+    background: #080d1a;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    height: 315px;
+  }
+  canvas.cutaway {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .card-specs {
+    padding: 10px 14px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .spec-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+  }
+  .spec-k { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .spec-v { font-family: var(--mono); font-weight: 700; margin-top: 2px; font-size: 11.5px; }
+  .pros-cons {
+    padding: 0 14px 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pros-cons strong { color: var(--text); }
+  .chart-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 3px; border-radius: 2px; }
+  #chartCanvas {
+    display: block;
+    width: 100%;
+    height: 215px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="title">Sequential Shifter v3 — Adding the "Kthunk" Detent Cam Back In</div>
+      <div class="subtitle">Accurate <code>X=0</code> side-cutaway inside the existing <code>42 mm</code> 25-Series envelope (<code>pivot @ Z=76.5</code>, <code>bay Z=11..49</code> below rear switches)</div>
+    </div>
+    <div class="controls">
+      <button class="btn active" id="btnAuto">Auto Shift</button>
+      <button class="btn" data-ang="-10">Upshift -10°</button>
+      <button class="btn" data-ang="0">Neutral 0°</button>
+      <button class="btn" data-ang="4">Peak +4°</button>
+      <button class="btn" data-ang="10">Downshift +10°</button>
+      <button class="btn" data-ang="17">Reverse +17°</button>
+      <div class="slider-group">
+        <label for="angSlider">Lever</label>
+        <input id="angSlider" type="range" min="-10" max="17" step="0.2" value="0">
+        <span class="mono" id="angReadout" style="color:var(--cyan); min-width:54px; text-align:right;">0.0°</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <!-- BASELINE -->
+    <div class="card base">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Current v3 (Baseline)</div>
+        </div>
+        <span class="badge blue">Linear Springs Only</span>
+      </div>
+      <div class="card-sub">Dual coaxial <code>1804N119</code> green die springs + microswitch snap. Rear-lower bay (<code>Z=15..48</code>) is empty.</div>
+      <div class="canvas-box"><canvas class="cutaway" id="cvBase"></canvas></div>
+      <div class="card-specs">
+        <div class="spec-item"><div class="spec-k">Knob Force Now</div><div class="spec-v" id="spBaseF" style="color:#60a5fa">0.0 lbf</div></div>
+        <div class="spec-item"><div class="spec-k">Break-Over Drop</div><div class="spec-v">None (monotonic)</div></div>
+        <div class="spec-item"><div class="spec-k">Added Parts</div><div class="spec-v">0 parts ($0)</div></div>
+        <div class="spec-item"><div class="spec-k">Feel Profile</div><div class="spec-v">Progressive spring</div></div>
+      </div>
+      <div class="pros-cons">
+        <div><strong>+</strong> Simplest, zero sliding wear, zero extra hardware.</div>
+        <div><strong>−</strong> No "over-center" resistance wall or sudden snap drop before the switch clicks.</div>
+      </div>
+    </div>
+
+    <!-- OPTION 1 -->
+    <div class="card opt1">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Option 1: Ball-Nose Plunger + V-Cam</div>
+        </div>
+        <span class="badge amber">Compact Single-Part</span>
+      </div>
+      <div class="card-sub"><code>M10</code> spring plunger threaded in <code>base_spacer</code> lower-rear bay, riding radially on a <code>lever_core</code> V-cam lobe.</div>
+      <div class="canvas-box"><canvas class="cutaway" id="cvOpt1"></canvas></div>
+      <div class="card-specs">
+        <div class="spec-item"><div class="spec-k">Knob Force Now</div><div class="spec-v" id="spOpt1F" style="color:#fbbf24">0.0 lbf</div></div>
+        <div class="spec-item"><div class="spec-k">Cam Peak / Stroke</div><div class="spec-v">±3.8° · 2.0 mm</div></div>
+        <div class="spec-item"><div class="spec-k">Added OTS Part</div><div class="spec-v">1x M10 Plunger (~$10)</div></div>
+        <div class="spec-item"><div class="spec-k">Clearance @ +17°</div><div class="spec-v" style="color:#34d399">7.9 mm below sw block</div></div>
+      </div>
+      <div class="pros-cons">
+        <div><strong>+</strong> Drop-in fit inside existing <code>base_spacer</code> + <code>lever_core</code>; crisp neutral centering detent.</div>
+        <div><strong>−</strong> Modest snap bump (~2.8 lbf); ball slides on printed cam (needs grease or heat-set wear strip).</div>
+      </div>
+    </div>
+
+    <!-- OPTION 2 -->
+    <div class="card opt2">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Option 2: Pivoted Roller Arm + V-Cam</div>
+        </div>
+        <span class="badge emerald">True Motorsport Kthunk</span>
+      </div>
+      <div class="card-sub">Printed rocker arm on an <code>M5</code> pin carrying a ball bearing roller, backed by a short compression spring against a deep V-cam.</div>
+      <div class="canvas-box"><canvas class="cutaway" id="cvOpt2"></canvas></div>
+      <div class="card-specs">
+        <div class="spec-item"><div class="spec-k">Knob Force Now</div><div class="spec-v" id="spOpt2F" style="color:#34d399">0.0 lbf</div></div>
+        <div class="spec-item"><div class="spec-k">Cam Peak / Stroke</div><div class="spec-v">±4.0° · 3.2 mm</div></div>
+        <div class="spec-item"><div class="spec-k">Added Hardware</div><div class="spec-v">MR105/625 + M5 + spring</div></div>
+        <div class="spec-item"><div class="spec-k">Clearance @ +17°</div><div class="spec-v" style="color:#34d399">7.5 mm below sw block</div></div>
+      </div>
+      <div class="pros-cons">
+        <div><strong>+</strong> Big physical force wall then sharp break-over drop ("KTHUNK!"); rolling bearing = ultra-low wear.</div>
+        <div><strong>−</strong> 1 extra printed rocker arm + small bearing/spring (still fits inside the <code>42 mm</code> width).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-panel">
+    <div class="chart-head">
+      <div style="font-size:13.5px; font-weight:700;">Shift Knob Force Profile vs. Angle (What Your Hand Actually Feels)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="swatch" style="background:#3b82f6"></span>Current v3 (Smooth Spring)</span>
+        <span class="leg-item"><span class="swatch" style="background:#f59e0b"></span>Option 1 (M10 Plunger Tactile Bump)</span>
+        <span class="leg-item"><span class="swatch" style="background:#10b981"></span>Option 2 (Roller Arm Heavy "Kthunk" Break)</span>
+      </div>
+    </div>
+    <canvas id="chartCanvas"></canvas>
+  </div>
+</div>
+
+<script>
+const PIVOT_Z = 76.5;
+const SPRING_Z = 26.5;
+const ARM_LEN = 50.0;
+const ANCHOR_Y = 97.0;
+const KNOB_ARM = 128.5;
+const FREE_LEN = 51.0;
+const SPRING_K = 28.4;
+
+const state = {
+  angle: 0,
+  auto: true,
+  t: 0
+};
+
+// Physics: smooth baseline spring torque -> hand force (lbf)
+function getBaseForceLbf(angDeg) {
+  const rad = angDeg * Math.PI / 180;
+  const ry = -ARM_LEN * Math.sin(rad);
+  const lRear = Math.max(33.1, Math.min(51.0, (92.5 - ry) - 44.5));
+  const lFront = Math.max(33.1, Math.min(51.0, 150.0 - (101.5 - ry)));
+  const fRear = SPRING_K * Math.max(0, FREE_LEN - lRear);
+  const fFront = SPRING_K * Math.max(0, FREE_LEN - lFront);
+  const netN = fFront - fRear;
+  const knobN = (netN * ARM_LEN * Math.cos(rad)) / KNOB_ARM;
+  return knobN / 4.44822;
+}
+
+// Smooth symmetric V-cam profile: 0 at 0°, peak at peakDeg, valley at valleyDeg..outer
+function camLift(absDeg, peakDeg, valleyDeg, heightMm) {
+  if (absDeg <= peakDeg) {
+    const u = absDeg / peakDeg;
+    // rounded bottom + steep ramp
+    return heightMm * (0.5 - 0.5 * Math.cos(Math.PI * u));
+  } else if (absDeg <= valleyDeg) {
+    const u = (absDeg - peakDeg) / (valleyDeg - peakDeg);
+    return heightMm * (0.5 + 0.5 * Math.cos(Math.PI * u));
+  }
+  return 0;
+}
+
+function camSlopeDeg(angDeg, peakDeg, valleyDeg, heightMm) {
+  const eps = 0.05;
+  const l1 = camLift(Math.abs(angDeg - eps), peakDeg, valleyDeg, heightMm);
+  const l2 = camLift(Math.abs(angDeg + eps), peakDeg, valleyDeg, heightMm);
+  return (l2 - l1) / (2 * eps); // mm per deg (sign accounts for abs)
+}
+
+function getCamForceLbf(angDeg, opt) {
+  const base = getBaseForceLbf(angDeg);
+  const s = angDeg === 0 ? 0 : Math.sign(angDeg);
+  const a = Math.abs(angDeg);
+  const peakDeg = opt === 1 ? 3.8 : 4.0;
+  const valleyDeg = opt === 1 ? 7.4 : 7.6;
+  const heightMm = opt === 1 ? 2.0 : 3.2;
+  const rCam = opt === 1 ? 43.0 : 41.0;
+  const preloadN = opt === 1 ? 30.0 : 72.0; // M10 plunger ~30N vs roller spring ~72N
+  const kCam = opt === 1 ? 10.0 : 28.0;     // N/mm
+
+  const lift = camLift(a, peakDeg, valleyDeg, heightMm);
+  const normalN = preloadN + kCam * lift;
+
+  // Derivative d(lift)/d(rad)
+  const eps = 0.05;
+  const dl = (camLift(a + eps, peakDeg, valleyDeg, heightMm) - camLift(Math.max(0, a - eps), peakDeg, valleyDeg, heightMm)) / ((a < eps ? eps : 2*eps) * Math.PI / 180);
+  // Torque resisting motion = normalN * dl (when rising, dl > 0 resists deflection; when dropping over peak, dl < 0 assists snap!)
+  // Wait: at rCam, tangential angle tangent = dl / rCam; torque = normalN * dl
+  const camTorqueNmm = s * normalN * dl;
+  const camHandN = camTorqueNmm / KNOB_ARM;
+  return {
+    totalLbf: base + camHandN / 4.44822,
+    liftMm: lift,
+    normalN
+  };
+}
+
+// World-to-canvas transform for 2D X=0 side cutaway
+// World Y: -55 .. +110, Z: -10 .. +155
+function makeView(w, h) {
+  const scale = Math.min(w / 172, h / 145);
+  const cx = w * 0.45;
+  const cy = h * 0.78;
+  return {
+    scale,
+    pt(y, z) {
+      return [cx + y * scale, cy - z * scale];
+    },
+    rotPt(y, z, angDeg) {
+      const r = -angDeg * Math.PI / 180;
+      const dz = z - PIVOT_Z;
+      const yr = y * Math.cos(r) - dz * Math.sin(r);
+      const zr = PIVOT_Z + y * Math.sin(r) + dz * Math.cos(r);
+      return [yr, zr];
+    }
+  };
+}
+
+function drawPoly(ctx, V, pts, fill, stroke, lw = 1) {
+  ctx.beginPath();
+  pts.forEach(([y, z], i) => {
+    const [px, py] = V.pt(y, z);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  });
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+function drawCircleWorld(ctx, V, y, z, rMm, fill, stroke, lw = 1.2) {
+  const [px, py] = V.pt(y, z);
+  ctx.beginPath();
+  ctx.arc(px, py, rMm * V.scale, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+function drawCoil(ctx, V, y0, z0, y1, z1, widthMm, turns, color) {
+  const [x0, py0] = V.pt(y0, z0);
+  const [x1, py1] = V.pt(y1, z1);
+  const dx = x1 - x0, dy = py1 - py0;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  const nx = -uy, ny = ux;
+  const amp = (widthMm * 0.5) * V.scale;
+
+  ctx.beginPath();
+  const steps = turns * 2;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const off = (i === 0 || i === steps) ? 0 : (i % 2 === 1 ? amp : -amp);
+    const px = x0 + dx * t + nx * off;
+    const py = py0 + dy * t + ny * off;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.0;
+  ctx.stroke();
+}
+
+function drawCutaway(canvasId, mode) {
+  const cv = document.getElementById(canvasId);
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const V = makeView(w, h);
+  const ang = state.angle;
+
+  // 1. Base spine (5537T951) + SimLab top line
+  drawPoly(ctx, V, [[-58, 0], [98, 0], [98, 6], [-58, 6]], "#334155", "#64748b", 1);
+  // 4844N125 outer plate ghost outline
+  ctx.save();
+  ctx.setLineDash([4, 3]);
+  drawPoly(ctx, V, [[-37.5, 14], [37.5, 14], [37.5, 39], [12.5, 39], [12.5, 89], [-12.5, 89], [-12.5, 39], [-37.5, 39]], null, "rgba(148,163,184,0.35)", 1.1);
+  ctx.restore();
+
+  // 2. Fixed Rear Switch Tower (Z=49..79) & Front Anchor (5537T937)
+  drawPoly(ctx, V, [[-40, 49], [-22.5, 49], [-22.5, 79], [-40, 79]], "rgba(37,99,235,0.28)", "#3b82f6", 1);
+  // Downshift switch ghost
+  drawPoly(ctx, V, [[-39.5, 50], [-23.6, 50], [-23.6, 77.8], [-39.5, 77.8]], "#1e293b", "#475569", 1);
+  // Front Upshift switch tray
+  drawPoly(ctx, V, [[30.6, 33.7], [42, 33.7], [42, 49.4], [30.6, 49.4]], "rgba(37,99,235,0.28)", "#3b82f6", 1);
+  // 5537T937 spring anchor bracket
+  drawPoly(ctx, V, [[60, 6], [100, 6], [100, 46], [94, 46], [94, 12], [60, 12]], "#475569", "#94a3b8", 1);
+
+  // Top Gate Bridge (Z=100..108)
+  drawPoly(ctx, V, [[-14, 100], [41, 100], [41, 108], [-14, 108]], "rgba(16,185,129,0.25)", "#10b981", 1);
+
+  // 3. Forward Die Springs + M6 rod
+  const [ry, rz] = V.rotPt(0, SPRING_Z, ang);
+  const tilt = Math.atan2(SPRING_Z - rz, ANCHOR_Y - ry);
+  const dirY = Math.cos(tilt), dirZ = Math.sin(tilt);
+  const rodEndY = ry + 145 * dirY, rodEndZ = rz + 145 * dirZ;
+  const [pA0x, pA0y] = V.pt(ry, rz);
+  const [pA1x, pA1y] = V.pt(rodEndY, rodEndZ);
+  ctx.beginPath();
+  ctx.moveTo(pA0x, pA0y);
+  ctx.lineTo(pA1x, pA1y);
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+
+  const rearEnd = 92.5 - ry;
+  const l1 = Math.max(33.1, Math.min(51.0, rearEnd - 44.5));
+  drawCoil(ctx, V, ry + (rearEnd - l1) * dirY, rz + (rearEnd - l1) * dirZ, ry + rearEnd * dirY, rz + rearEnd * dirZ, 11.5, 6, "#10b981");
+
+  // 4. Moving Lever (4844N132 + lever_core + stick)
+  const leverPts = [[-12.5, 14], [12.5, 14], [12.5, 64], [48, 64], [48, 89], [-12.5, 89]].map(([y, z]) => V.rotPt(y, z, ang));
+  drawPoly(ctx, V, leverPts, "rgba(100,116,139,0.32)", "#94a3b8", 1.2);
+
+  // M10 stick
+  const stickPts = [[8.5, 34], [16.5, 34], [16.5, 145], [8.5, 145]].map(([y, z]) => V.rotPt(y, z, ang));
+  drawPoly(ctx, V, stickPts, "#cbd5e1", "#f8fafc", 1);
+
+  // Collar
+  const cLift = ang > 10.5 ? 13 : 0;
+  const collarPts = [[2.5, 100.5 + cLift], [22.5, 100.5 + cLift], [22.5, 132 + cLift], [2.5, 132 + cLift]].map(([y, z]) => V.rotPt(y, z, ang));
+  drawPoly(ctx, V, collarPts, "rgba(245,158,11,0.5)", "#f59e0b", 1);
+
+  // 5. Mode-specific detent mechanism in lower-rear bay (Z=14..48, Y=-40..-12)
+  if (mode === 0) {
+    // Highlight empty space
+    const [ex, ey] = V.pt(-26, 31);
+    ctx.fillStyle = "rgba(59,130,246,0.14)";
+    const [bx0, by0] = V.pt(-38, 46);
+    const [bx1, by1] = V.pt(-14, 16);
+    ctx.strokeStyle = "rgba(96,165,250,0.45)";
+    ctx.setLineDash([3, 3]);
+    ctx.strokeRect(bx0, by0, bx1 - bx0, by1 - by0);
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#60a5fa";
+    ctx.font = "600 10px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText("Empty bay", ex, ey - 2);
+    ctx.fillText("(no detent)", ex, ey + 10);
+  } else {
+    // Build V-cam arc on rear-lower face of lever_core centered along radial angle 18° behind -Z
+    const rBase = mode === 1 ? 43.0 : 41.0;
+    const peakDeg = mode === 1 ? 3.8 : 4.0;
+    const valDeg = mode === 1 ? 7.4 : 7.6;
+    const hMm = mode === 1 ? 2.0 : 3.2;
+    const camCenterAlpha = -108 * Math.PI / 180; // -108° from +Y -> (-0.309, -0.951) -> (Y=-13.3, Z=35.6)
+
+    // Draw cam block attached to lever_core
+    const camWorld = [];
+    // inner anchor pts on lever_core
+    camWorld.push(V.rotPt(-4, 48, ang));
+    camWorld.push(V.rotPt(-12.5, 48, ang));
+    for (let d = -20; d <= 20; d += 1) {
+      const lift = camLift(Math.abs(d), peakDeg, valDeg, hMm);
+      const r = rBase + lift;
+      const th = camCenterAlpha - (d * Math.PI / 180);
+      const ly = r * Math.cos(th);
+      const lz = PIVOT_Z + r * Math.sin(th);
+      camWorld.push(V.rotPt(ly, lz, ang));
+    }
+    camWorld.push(V.rotPt(-2, 34, ang));
+    const camCol = mode === 1 ? "rgba(245,158,11,0.38)" : "rgba(16,185,129,0.38)";
+    const camStroke = mode === 1 ? "#fbbf24" : "#34d399";
+    drawPoly(ctx, V, camWorld, camCol, camStroke, 1.6);
+
+    // Current contact point on cam at radial angle camCenterAlpha
+    const curLift = camLift(Math.abs(ang), peakDeg, valDeg, hMm);
+    const rContact = rBase + curLift;
+    const cyContact = rContact * Math.cos(camCenterAlpha);
+    const czContact = PIVOT_Z + rContact * Math.sin(camCenterAlpha);
+    const uY = Math.cos(camCenterAlpha), uZ = Math.sin(camCenterAlpha);
+
+    if (mode === 1) {
+      // M10 Ball-Nose Spring Plunger housing in base_spacer (fixed along camCenterAlpha!)
+      const pStart = rContact + 3.2;
+      const pEnd = pStart + 20;
+      const perpY = -uZ, perpZ = uY;
+      const bodyPts = [
+        [pStart*uY - 5*perpY, PIVOT_Z + pStart*uZ - 5*perpZ],
+        [pEnd*uY   - 5*perpY, PIVOT_Z + pEnd*uZ   - 5*perpZ],
+        [pEnd*uY   + 5*perpY, PIVOT_Z + pEnd*uZ   + 5*perpZ],
+        [pStart*uY + 5*perpY, PIVOT_Z + pStart*uZ + 5*perpZ],
+      ];
+      // Base spacer pocket holding the plunger
+      drawPoly(ctx, V, [[-39, 11], [-17, 11], [-17, 36], [-39, 36]], "rgba(37,99,235,0.28)", "#3b82f6", 1);
+      // Plunger threaded steel barrel
+      drawPoly(ctx, V, bodyPts, "#94a3b8", "#f8fafc", 1.2);
+      // Steel ball nose riding on cam
+      const ballCy = (rContact + 3.0) * uY;
+      const ballCz = PIVOT_Z + (rContact + 3.0) * uZ;
+      drawCircleWorld(ctx, V, ballCy, ballCz, 3.0, "#f8fafc", "#fbbf24", 1.5);
+
+      const [lx, ly] = V.pt(-34, 15);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "700 10px system-ui";
+      ctx.textAlign = "left";
+      ctx.fillText("M10 Ball Plunger", lx, ly);
+    } else {
+      // Option 2: Pivoted Roller Arm + Bearing Roller + Coil Spring
+      const armPivotY = -36, armPivotZ = 18;
+      // Roller center sits ~5 mm outside cam surface along camCenterAlpha
+      const rollR = 5.0; // MR105 10mm OD bearing
+      const rcY = (rContact + rollR) * uY;
+      const rcZ = PIVOT_Z + (rContact + rollR) * uZ;
+
+      // Base spacer anchor block at rear
+      drawPoly(ctx, V, [[-40, 11], [-30, 11], [-30, 44], [-40, 44]], "rgba(37,99,235,0.28)", "#3b82f6", 1);
+      // Compression coil spring pushing roller arm from Y=-34, Z=39 toward arm midpoint
+      const midY = (armPivotY + rcY) * 0.55 - 1.5;
+      const midZ = (armPivotZ + rcZ) * 0.55 + 1.5;
+      drawCoil(ctx, V, -33, 41, midY, midZ, 6.5, 5, "#34d399");
+
+      // Rocker arm link
+      const dx = rcY - armPivotY, dz = rcZ - armPivotZ;
+      const L = Math.hypot(dx, dz) || 1;
+      const py = -dz / L * 3.5, pz = dx / L * 3.5;
+      drawPoly(ctx, V, [
+        [armPivotY - py, armPivotZ - pz],
+        [rcY - py, rcZ - pz],
+        [rcY + py, rcZ + pz],
+        [armPivotY + py, armPivotZ + pz]
+      ], "#475569", "#34d399", 1.4);
+      // Arm pivot pin
+      drawCircleWorld(ctx, V, armPivotY, armPivotZ, 2.5, "#e2e8f0", "#0f172a", 1);
+      // Bearing roller
+      drawCircleWorld(ctx, V, rcY, rcZ, rollR, "#cbd5e1", "#34d399", 1.6);
+      drawCircleWorld(ctx, V, rcY, rcZ, 2.4, "#334155", "#94a3b8", 1);
+
+      const [lx, ly] = V.pt(-38, 13.5);
+      ctx.fillStyle = "#34d399";
+      ctx.font = "700 10px system-ui";
+      ctx.textAlign = "left";
+      ctx.fillText("Roller Arm + Bearing", lx, ly);
+    }
+  }
+
+  // Main Pivot bearing
+  drawCircleWorld(ctx, V, 0, PIVOT_Z, 11, "rgba(148,163,184,0.28)", "#cbd5e1", 1.2);
+  drawCircleWorld(ctx, V, 0, PIVOT_Z, 3.2, "#f8fafc", "#0f172a", 1);
+  // Rod end pivot at bottom of yoke
+  drawCircleWorld(ctx, V, ry, rz, 6.2, "#cbd5e1", "#64748b", 1.2);
+  drawCircleWorld(ctx, V, ry, rz, 3.0, "#334155", "#f8fafc", 1);
+
+  // Zone callout top-right
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 10.5px ui-monospace, monospace";
+  ctx.textAlign = "right";
+  const zone = ang <= -8.5 ? "UPSHIFT ACTIVE" : ang >= 14.5 ? "REVERSE ACTIVE" : ang >= 8.5 ? "DOWNSHIFT ACTIVE" : Math.abs(ang) < 1.2 ? "NEUTRAL" : "IN TRANSIT";
+  ctx.fillText(zone, w - 10, 18);
+}
+
+function drawChart() {
+  const cv = document.getElementById("chartCanvas");
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 52, padR = 18, padT = 16, padB = 30;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const minA = -10, maxA = 17, maxF = 22;
+  const sx = a => padL + ((a - minA) / (maxA - minA)) * pw;
+  const sy = f => padT + (1 - (f + maxF) / (2 * maxF)) * ph;
+
+  // Grid & axes
+  ctx.strokeStyle = "rgba(148,163,184,0.14)";
+  ctx.lineWidth = 1;
+  for (let f = -20; f <= 20; f += 5) {
+    const y = sy(f);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10.5px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(f + " lbf", padL - 6, y + 3.5);
+  }
+  for (const a of [-10, -4, 0, 4, 10, 17]) {
+    const x = sx(a);
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10.5px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText((a > 0 ? "+" : "") + a + "°", x, h - 10);
+  }
+
+  // Zero force axis
+  ctx.strokeStyle = "rgba(148,163,184,0.4)";
+  ctx.beginPath(); ctx.moveTo(padL, sy(0)); ctx.lineTo(w - padR, sy(0)); ctx.stroke();
+
+  // Plot curves
+  function plotCurve(fn, color, lw) {
+    ctx.beginPath();
+    for (let a = minA; a <= maxA + 0.01; a += 0.2) {
+      const x = sx(a), y = sy(fn(a));
+      if (a === minA) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  }
+  plotCurve(a => getBaseForceLbf(a), "#3b82f6", 2.2);
+  plotCurve(a => getCamForceLbf(a, 1).totalLbf, "#f59e0b", 2.4);
+  plotCurve(a => getCamForceLbf(a, 2).totalLbf, "#10b981", 2.8);
+
+  // Annotate "KTHUNK!" break-over drop on Option 2
+  const pxPeak = sx(2.5), pyPeak = sy(getCamForceLbf(2.5, 2).totalLbf);
+  ctx.fillStyle = "#34d399";
+  ctx.font = "700 11px system-ui";
+  ctx.textAlign = "left";
+  ctx.fillText('← Steep "Kthunk" Peak & Break-Over Drop', pxPeak + 8, pyPeak + 4);
+
+  // Current cursor
+  const cx = sx(state.angle);
+  ctx.strokeStyle = "rgba(34,211,238,0.85)";
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, h - padB); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const f0 = getBaseForceLbf(state.angle);
+  const f1 = getCamForceLbf(state.angle, 1).totalLbf;
+  const f2 = getCamForceLbf(state.angle, 2).totalLbf;
+  for (const [val, col] of [[f0, "#3b82f6"], [f1, "#f59e0b"], [f2, "#10b981"]]) {
+    ctx.beginPath();
+    ctx.arc(cx, sy(val), 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.strokeStyle = "#0b1120";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+}
+
+function updateReadouts() {
+  const f0 = getBaseForceLbf(state.angle);
+  const f1 = getCamForceLbf(state.angle, 1).totalLbf;
+  const f2 = getCamForceLbf(state.angle, 2).totalLbf;
+  document.getElementById("angReadout").textContent = (state.angle > 0 ? "+" : "") + state.angle.toFixed(1) + "°";
+  document.getElementById("angSlider").value = state.angle;
+  document.getElementById("spBaseF").textContent = Math.abs(f0).toFixed(1) + " lbf";
+  document.getElementById("spOpt1F").textContent = Math.abs(f1).toFixed(1) + " lbf";
+  document.getElementById("spOpt2F").textContent = Math.abs(f2).toFixed(1) + " lbf";
+}
+
+function renderAll() {
+  drawCutaway("cvBase", 0);
+  drawCutaway("cvOpt1", 1);
+  drawCutaway("cvOpt2", 2);
+  drawChart();
+  updateReadouts();
+}
+
+document.getElementById("btnAuto").addEventListener("click", (e) => {
+  state.auto = !state.auto;
+  e.target.classList.toggle("active", state.auto);
+});
+
+document.getElementById("angSlider").addEventListener("input", (e) => {
+  state.auto = false;
+  document.getElementById("btnAuto").classList.remove("active");
+  state.angle = parseFloat(e.target.value);
+  renderAll();
+});
+
+document.querySelectorAll("[data-ang]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.auto = false;
+    document.getElementById("btnAuto").classList.remove("active");
+    state.angle = parseFloat(btn.dataset.ang);
+    renderAll();
+  });
+});
+
+let lastTs = performance.now();
+function tick(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (state.auto) {
+    state.t += dt * 0.9;
+    // Smooth cycle: 0 -> -10 (Upshift) -> 0 -> +10 (Downshift) -> 0 -> +17 (Reverse) -> 0
+    const cyc = state.t % 6.0;
+    const smooth = (a, b, u) => a + (b - a) * (0.5 - 0.5 * Math.cos(Math.PI * u));
+    if (cyc < 1) state.angle = smooth(0, -10, cyc);
+    else if (cyc < 2) state.angle = smooth(-10, 0, cyc - 1);
+    else if (cyc < 3) state.angle = smooth(0, 10, cyc - 2);
+    else if (cyc < 4) state.angle = smooth(10, 0, cyc - 3);
+    else if (cyc < 5) state.angle = smooth(0, 17, cyc - 4);
+    else state.angle = smooth(17, 0, cyc - 5);
+    renderAll();
+  }
+  requestAnimationFrame(tick);
+}
+
+window.addEventListener("resize", renderAll);
+renderAll();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

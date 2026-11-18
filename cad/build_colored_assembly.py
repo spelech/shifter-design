@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """
 Export individual OpenSCAD printed & OTS part STLs and pack them into
-color-coded multi-part .3mf and .glb assemblies so printed parts and
-off-the-shelf (OTS) metal/hardware components are visually distinct.
+color-coded multi-part .glb assemblies so printed parts and off-the-shelf (OTS)
+metal/hardware components are visually distinct.
 """
 from __future__ import annotations
 
 import json
-import os
 import struct
 import subprocess
 from pathlib import Path
@@ -20,24 +19,34 @@ OTS_DIR = CAD_DIR / "ots_stl"
 
 # (part_select, node_name, hex_rgba, metallic, roughness, explode_xyz, is_printed)
 PARTS = [
-    # --- 3D-Printed Parts (Vibrant Distinct Colors) ---
-    ("housing", "Printed_Housing",        "#2563EBFF", 0.05, 0.45, (0.0,  0.0,  0.0),  True),   # Cobalt Blue
-    ("lever",   "Printed_Lever_Yoke",     "#06B6D4FF", 0.05, 0.45, (0.0,  0.0, 35.0),  True),   # Cyan
-    ("gate",    "Printed_Lockout_Gate",   "#10B981FF", 0.05, 0.45, (0.0,  0.0, 70.0),  True),   # Emerald Green
-    ("collar",  "Printed_Reverse_Collar", "#F59E0BFF", 0.05, 0.45, (0.0,  0.0, 98.0),  True),   # Amber Orange
-    ("knob",    "Printed_Shift_Knob",     "#EF4444FF", 0.05, 0.40, (0.0,  0.0, 126.0), True),   # Crimson Red
-    ("lid",     "Printed_Pico_Lid",       "#8B5CF6FF", 0.05, 0.45, (0.0, 28.0, 49.0),  True),   # Violet
+    # --- 3D-Printed Parts (Vibrant Distinct Matte Plastic Colors) ---
+    ("base_spacer", "Printed_Base_Spacer_Carrier", "#2563EBFF", 0.05, 0.50, (0.0,   0.0,  0.0), True),  # Cobalt Blue
+    ("lever_core",  "Printed_Lever_Core_Cams",     "#06B6D4FF", 0.05, 0.45, (0.0,   0.0, 24.0), True),  # Cyan
+    ("gate",        "Printed_Lockout_Gate_Bridge", "#10B981FF", 0.05, 0.45, (0.0,   0.0, 62.0), True),  # Emerald Green
+    ("collar",      "Printed_Reverse_Collar",      "#F59E0BFF", 0.05, 0.45, (0.0,   0.0, 92.0), True),  # Amber Orange
+    ("knob",           "Printed_Shift_Knob",             "#EF4444FF", 0.05, 0.40, (0.0,   0.0,126.0), True),  # Crimson Red
+    ("pico_mount",     "Printed_Rear_Pico_Cradle",       "#8B5CF6FF", 0.05, 0.45, (0.0, -34.0,  0.0), True),  # Violet
+    ("spring_bushing", "Printed_Spring_M8_Bushing",      "#EC4899FF", 0.05, 0.45, (0.0,  18.0,  0.0), True),  # Magenta Pink
+    ("bearing_sleeve", "Printed_608_Bearing_Sleeves_2x", "#14B8A6FF", 0.05, 0.45, (0.0,   0.0,  0.0), True),  # Teal
+    ("rod_spacer",     "Printed_Rod_And_Cam_Spacers_4x", "#F97316FF", 0.05, 0.45, (0.0,   0.0, 24.0), True),  # Burnt Orange
+    ("cam_cradle",     "Printed_Front_VCam_Cradle",      "#0EA5E9FF", 0.05, 0.45, (0.0,  34.0,  0.0), True),  # Sky Blue
+    ("cam_rocker",     "Printed_VCam_Roller_Rocker",     "#84CC16FF", 0.05, 0.45, (0.0,  18.0, 24.0), True),  # Lime Green
 
     # --- Off-The-Shelf (OTS) Hardware (Metallic / Neutral / Transparent Rig) ---
-    ("ots_simlab",   "OTS_SimLab_40x80_Arm",    "#33415566", 0.60, 0.40, (0.0, 0.0, -25.0), False), # Translucent Dark Slate
-    ("ots_4305",     "OTS_40-4305_Alum_Spine",  "#CBD5E1FF", 0.85, 0.25, (0.0, 0.0, -10.0), False), # Brushed Aluminum
-    ("ots_4306",     "OTS_40-4306_Alum_Sides",  "#E2E8F0FF", 0.85, 0.25, (0.0, 0.0,   0.0), False), # Brushed Aluminum
-    ("ots_bearings", "OTS_608-2RS_Bearings",    "#64748BFF", 0.90, 0.20, (0.0, 0.0,   0.0), False), # Chrome Steel
-    ("ots_bolts",    "OTS_Bolts_and_Plunger",   "#475569FF", 0.85, 0.30, (0.0, 0.0,   0.0), False), # Stainless/Black Oxide
-    ("ots_springs",  "OTS_ISO_Die_Springs",     "#15803DFF", 0.45, 0.35, (0.0, 0.0,   0.0), False), # ISO Green Die Spring
-    ("ots_switches", "OTS_V156_Microswitches",  "#18181BFF", 0.10, 0.65, (0.0, 0.0,   0.0), False), # Switch Phenolic Black
-    ("ots_pico",     "OTS_Raspberry_Pi_Pico",   "#166534FF", 0.15, 0.50, (0.0, 0.0,   0.0), False), # Pico PCB Green
-    ("ots_shaft",    "OTS_M10_Threaded_Shaft",  "#94A3B8FF", 0.90, 0.20, (0.0, 0.0,  35.0), False), # Steel Rod
+    ("ots_simlab",   "OTS_SimLab_40x80_Arm",             "#33415566", 0.60, 0.40, ( 0.0,   0.0, -28.0), False), # Translucent Slate
+    ("ots_4305",     "OTS_McMaster_5537T951_Spine",      "#CBD5E1FF", 0.85, 0.25, ( 0.0,   0.0, -10.0), False), # Brushed Aluminum
+    ("ots_25_4140",  "OTS_McMaster_4844N125_Towers",     "#E2E8F0AA", 0.85, 0.25, ( 0.0,   0.0,   0.0), False), # Translucent Silver Al (so internals show!)
+    ("ots_25_4150",  "OTS_McMaster_4844N132_Yoke",       "#94A3B8FF", 0.90, 0.20, ( 0.0,   0.0,  24.0), False), # Steel-Tint Al (Lever Cheeks)
+    ("ots_25_4132",  "OTS_McMaster_5537T937_Anchor",     "#CBD5E1FF", 0.85, 0.25, ( 0.0,  18.0,   0.0), False), # Brushed Aluminum
+    ("ots_stick",    "OTS_McMaster_99055A322_M10x200",   "#F1F5F9FF", 0.90, 0.18, ( 0.0,   0.0,  24.0), False), # Polished Steel Shaft
+    ("ots_rod_end",  "OTS_SI6TK_RodEnd_M6x150",          "#64748BFF", 0.92, 0.18, ( 0.0,  12.0,  12.0), False), # Machined Steel
+    ("ots_bearings", "OTS_User_608-2RS_Pivot_2x",        "#475569FF", 0.90, 0.20, ( 0.0,   0.0,   0.0), False), # Chrome Steel
+    ("ots_cam_roller", "OTS_McMaster_7804K113_CamRoller_2x", "#475569FF", 0.90, 0.20, (0.0, 18.0, 24.0), False), # Chrome Steel
+    ("ots_cam_spring", "OTS_McMaster_1804N19_Red_Spring",  "#DC2626FF", 0.50, 0.35, (0.0, 28.0, 12.0), False), # Heavy-Duty Red Die Spring
+    ("ots_bolts",    "OTS_User_M8_M3_and_M6_Bolts",      "#334155FF", 0.85, 0.30, ( 0.0,   0.0,   0.0), False), # Black Oxide / Stainless
+    ("ots_springs",  "OTS_McMaster_1804N119_Green_Springs", "#16A34AFF", 0.50, 0.35, ( 0.0, 18.0,  0.0), False), # Heavy-Duty Green Die Springs
+    ("ots_switches", "OTS_McMaster_7779K62_Switches",    "#18181BFF", 0.10, 0.65, ( 0.0,   0.0,   0.0), False), # Phenolic Black
+    ("ots_pico",     "OTS_Raspberry_Pi_Pico",            "#15803DFF", 0.15, 0.50, ( 0.0, -34.0,   0.0), False), # Pico PCB Green
 ]
 
 
@@ -67,7 +76,6 @@ def load_binary_stl(path: Path) -> tuple[np.ndarray, np.ndarray]:
     """Return (positions Nx3 float32, normals Nx3 float32) for triangle soup."""
     data = path.read_bytes()
     if len(data) < 84 or data[:5].lower() == b"solid":
-        # Check if actually ASCII STL
         try:
             text = data.decode("ascii")
             if "facet normal" in text:
@@ -95,8 +103,6 @@ def load_binary_stl(path: Path) -> tuple[np.ndarray, np.ndarray]:
     ])
     arr = np.frombuffer(data, dtype=dt, count=tri_count, offset=84)
     pos = np.stack([arr["v0"], arr["v1"], arr["v2"]], axis=1).reshape(-1, 3).astype(np.float32)
-    nrm = np.repeat(arr["normal"], 3, axis=0).astype(np.float32)
-    # Recompute valid unit normals from cross product in case STL normals are zero
     v0 = arr["v0"]
     cross = np.cross(arr["v1"] - v0, arr["v2"] - v0)
     lens = np.linalg.norm(cross, axis=1, keepdims=True)
@@ -125,7 +131,7 @@ def build_glb(meshes_info: list[tuple[str, Path, str, float, float, tuple[float,
         nrm = np.column_stack([nrm_zup[:, 0], nrm_zup[:, 2], -nrm_zup[:, 1]]).astype(np.float32)
 
         r, g, b, a = hex_to_rgba(hex_col)
-        # Convert sRGB hex to linear color for glTF PBR baseColorFactor
+
         def srgb_to_lin(c: float) -> float:
             return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
@@ -142,7 +148,6 @@ def build_glb(meshes_info: list[tuple[str, Path, str, float, float, tuple[float,
             mat["alphaMode"] = "BLEND"
         materials.append(mat)
 
-        # Positions bufferView + accessor
         pos_bytes = pos.tobytes()
         while len(bin_chunks) % 4 != 0:
             bin_chunks.append(0)
@@ -160,7 +165,6 @@ def build_glb(meshes_info: list[tuple[str, Path, str, float, float, tuple[float,
             "max": pos.max(axis=0).tolist(),
         })
 
-        # Normals bufferView + accessor
         nrm_bytes = nrm.tobytes()
         while len(bin_chunks) % 4 != 0:
             bin_chunks.append(0)
@@ -193,7 +197,7 @@ def build_glb(meshes_info: list[tuple[str, Path, str, float, float, tuple[float,
     gltf = {
         "asset": {"version": "2.0", "generator": "shifter-design build_colored_assembly.py"},
         "scene": 0,
-        "scenes": [{"name": "Sequential_Shifter", "nodes": list(range(len(nodes)))}],
+        "scenes": [{"name": "Sequential_Shifter_v3", "nodes": list(range(len(nodes)))}],
         "nodes": nodes,
         "meshes": meshes,
         "materials": materials,
@@ -215,13 +219,16 @@ def build_glb(meshes_info: list[tuple[str, Path, str, float, float, tuple[float,
 
 
 def main() -> None:
+    for d in (STL_DIR, OTS_DIR):
+        if d.exists():
+            for f in d.glob("*.stl"):
+                f.unlink()
+
     meshes_info = []
     for part_sel, node_name, hex_col, met, rgh, exp_vec, is_printed in PARTS:
         stl_path = (STL_DIR / f"{part_sel}.stl") if is_printed else (OTS_DIR / f"{part_sel}.stl")
-        if not stl_path.exists() or not is_printed:
-            # Always re-export OTS STLs (fast!) and any missing printed STL
-            print(f"Exporting {part_sel} -> {stl_path.name}")
-            export_stl(part_sel, stl_path)
+        print(f"Exporting {part_sel} -> {stl_path.name}")
+        export_stl(part_sel, stl_path)
         meshes_info.append((node_name, stl_path, hex_col, met, rgh, exp_vec))
 
     glb_asm = CAD_DIR / "sequential_shifter_colored.glb"
