@@ -1,100 +1,89 @@
-# Zero-Machining Bill of Materials — Sequential Sim Shifter v3 (Sleek Open-Frame 25-Series)
+# Zero-Machining Bill of Materials — Sequential Sim Shifter v3 (Architecture A: Opposed Dual Roller-Cam, 10-Series Standard Hardware)
 
-Designed to bolt **directly on top of a 40 mm wide, 1-slot Sim-Lab GT1 `40×80` shifter arm** with **zero metal machining** and **zero structural plastic in the lever yoke**. All pivot, bending, and die-spring loads stay in stock **McMaster-Carr 25-Series (`25 mm` grid, `4 mm` thick, `M6`)** aluminum plates and a **40-Series `M8`** base/spring bracket — keeping the body **42.0 mm wide** (`1.0 mm`/side over the `40 mm` arm) and **89 mm tall**.
+Designed from the ground up around **Architecture A (Symmetric Opposed Front `+Y` & Rear `-Y` Roller-Cam Die-Spring Units)** to bolt **directly onto the top `40 mm` Slot-8 face of a Sim-Lab GT1 `40×80` shifter arm** with **zero metal machining**, **Standard (SAE / Imperial) hardware everywhere outside the Sim-Lab `M8` frame mount**, and **only ONE pair of opposed springs** providing **both** self-centering and a crisp mechanical `"Kthunk"` break-over/drop-off feel.
 
-This BOM has been streamlined to **eliminate McMaster 25–100-piece fastener bloat**, keep **user-owned `608-2RS` bearings (`2×` on the main pivot)** while using **`2× McMaster 7804K113` (`6×13×5 mm`) bearings** for a compact `M6`-direct Option 2 V-Cam roller, check **spare springs on hand**, and replace non-load shims with **printed spacers/sleeves**.
-
----
-
-## 1. Streamlined McMaster-Carr Cart (12 Essential Lines — `$166.15` List / `~$83.08` @ 50% Corporate)
-
-*(Core 10 lines excluding optional `59935K52` & `91290A206` = `$142.86` list / `~$71.43` @ 50% off. All prices verified live on McMaster-Carr.)*
-
-### Metal Structural Core (Zero Machining)
-
-| Qty | McMaster SKU | Component | Verified Spec | List Subtotal | Role in Assembly |
-| :---: | :---: | :--- | :--- | :---: | :--- |
-| 1 | `5537T951` | **Base Spine** | `156 × 36 × 6.0 mm` Al joining plate (`4× Ø8.4 mm` @ `40 mm` pitch) | `$11.40` | Bolts directly onto Sim-Lab top slot at `Y = -40, 0, +40, +80` using user `M8` hardware. |
-| 2 | `4844N125` | **Outer Side Towers** | `75 × 75 × 4.0 mm` 5-hole Flush Tee Plate (`Ø6.3 mm` @ `25 mm` pitch) | `$36.70` (`$18.35 ea`) | Outer fixed towers (`X = ±17..±21`, `34 mm` inner bay, `Z = 14..89`). |
-| 2 | `4844N132` | **Moving Lever Yoke** | `75 × 75 × 4.0 mm` 5-hole 90° Angle Plate (`Ø6.3 mm` @ `25 mm` pitch) | `$34.00` (`$17.00 ea`) | Moving lever cheeks (`X = ±5..±9`, `10.0 mm` gap). `(0,76.5)` Pivot, `(+25,76.5)` & `(+50,76.5)` Ties, `(0,26.5)` Rod End. |
-| 1 | `5537T937` | **Forward Spring Anchor** | `40 × 40 × 36.0 mm` 40-Series Corner Bracket (`Ø9.0 mm` `M8` holes, `18.82 mm` gusset gap) | `$7.06` | Sits directly on `5537T951` (`Y = +60..+100`, `Z = 6..46`). Uses printed `spring_bushing` to align `M6` rod @ `Z = 26.5` and saddles `cam_cradle`. |
-
-### Rods, Bearings, Springs, Switches & Optional Single-Source Pivot Parts
-
-| Qty | McMaster SKU | Component | Verified Spec | List Subtotal | Notes |
-| :---: | :---: | :--- | :--- | :---: | :--- |
-| 1 | `99055A322` | **Shift Stick Shaft** | `M10 × 200 mm` Class 8.8 steel threaded rod | `$10.73` | HD & Lowe's do not stock metric continuous rod in-store. Fits uncut inside `knob` (`Z = 146..235`). |
-| 1 | `93675A520` | **Centering Stud** | `M6 × 150 mm` 18-8 stainless threaded rod | `$7.23` | HD & Lowe's do not stock `M6` continuous rod in-store. Passes through `5537T937` & `1804N119` springs. |
-| 2 | `7804K113` | **V-Cam Roller Bearings** | `6 mm ID × 13 mm OD × 5 mm W` 440C SS shielded ABEC 5 (`240 lbs` dyn) | `$13.78` (`$6.89 ea`) | Straddles `9.8 mm` V-cam nose side-by-side (`10.0 mm` stack) directly on an `M6` axle bolt — eliminates `8→6 mm` cam sleeve & gives `+5.71 mm` yoke clearance. |
-| 2 | `1804N119` | **Base Centering Die Springs** | ISO Green Heavy-Duty (`12.21 mm OD × 6 mm ID × 51 mm` free, `33.1 mm` min L) | `$9.18` (`$4.59 ea`) | Coaxial on `M6 × 150` stud (`48 mm` rear / `48.5 mm` front preload; `33.88 mm > 33.1 mm` @ `+17°`). |
-| 1 | `1804N19` | **V-Cam "Kthunk" Die Spring** | ISO 10243 Red Heavy-Duty (`12.50 mm OD × 6.30 mm ID × 25.00 mm` free, `15.7 mm` min L, `42.1 N/mm`) | `$3.90` | Drives `2× 7804K113` V-cam rocker (`19.62 mm` @ `0°`, `18.00 mm` min @ `±5.25°`). Lighter options: `1804N159` Blue (`30.0 N/mm`, `$3.27`) or `1804N115` Green (`17.9 N/mm`, `$3.01`). |
-| 3 | `7779K62` | **Roller Microswitches** | SPDT snap-action (`27.8 × 15.9 × 10.3 mm`, `22.2 × 10.3 mm` holes) | `$8.88` (`$2.96 ea`) | `2×` vertical in rear tower (`Downshift -X`, `Reverse +X`), `1×` horizontal in front bridge (`Upshift`). |
-| 1 *(opt)* | `59935K52` | **Spherical Rod End** | `M6 × 1.0` female (**select `Right Hand`**), `9 mm` ball, `19 mm` OD | `$17.60` *(`~$8.80` @ 50%)* | **Keep or source `SI6T/K` / `PHSA6` elsewhere:** at 50% off (`~$8.80`), beats/matches Bearings Direct (`$7.49`), VXB (`$7.77`), or Walmart (`$8.49`) once separate shipping is added. |
-| 1 pk *(opt)* | `91290A206` | **Main Pivot Axle Screw** | `M6 × 55 mm` black-oxide alloy steel SHCS (pack of 5) | `$5.69` *(`~$2.85` @ 50%)* | **Keep as backup:** spans `49.0 mm` (`gate` + `4844N125` + `base_spacer`) + `6 mm` locknut. Verified HD skips `55 mm` (`50`/`70 mm` only) and Ace stock varies (`M6 × 60` + washer also works). |
+Switching from metric 25-Series + coaxial rod-end hardware to **10-Series (`1.000"` grid, `1/4"-20`) aluminum Tee brackets**, **`R4-2Z` (`1/4" × 5/8"`) inch ball bearings**, and **`3/4" × 1.50"` Chrome-Silicon die springs**:
+1. Cuts the McMaster-Carr cart from **12 lines (`$166.15` list)** down to **6 lines (`$116.80` list / `~$58.40` @ 50% corporate)** — saving **`$49.35` list** while eliminating the spherical rod end, `M6 × 150 mm` stud, `5537T937` corner bracket, and coaxial base springs.
+2. Uses **100% off-the-shelf Home Depot / Ace Hardware `1/4"-20` & `3/8"-16` fasteners** (and `4× 47065T278` already includes `20×` black flanged `1/4"-20 × 1/2"` screws & nuts in the box!).
+3. Gives **100% independent Push (Downshift/Reverse) vs. Pull (Upshift) spring-rate and preload tuning** with zero inactive-side drag (`0.00 lbf` across concentric dwell arcs).
 
 ---
 
-## 2. Eliminated via User Bearings, Spare Springs & 3D Printing (`-$59.72` List Saved)
+## 1. Streamlined McMaster-Carr Cart (6 Essential Lines — `$116.80` List / `~$58.40` @ 50% Corporate)
 
-| Dropped McMaster SKU | List Saved | Replacement |
-| :--- | :---: | :--- |
-| `6153K25` (`2× 626-2RS`) | `-$31.42` | **User's `2× 608-2RS` (`8 × 22 × 7 mm`)** main pivot bearings + printed `bearing_sleeve` (`8 → 6 mm`). |
-| `98089A332` (`0.5 mm` bearing shims) | `-$8.40` | **Printed [`cad/stl/bearing_sleeve.stl`](cad/stl/bearing_sleeve.stl)** (`2×` flanged main pivot sleeves; `7804K113` mounts directly on `M6` with zero sleeve!). |
-| `98089A247` (`0.2 mm` rod-end shims) | `-$6.44` | **`4×` Printed [`cad/stl/rod_spacer.stl`](cad/stl/rod_spacer.stl)** (`2×` `Ø11.5 × 0.46 mm` rod-end centering washers + `2×` `Ø8.5 × 0.28 mm` `7804K113` inner-race clamp shims). |
-| `9657K691` (collar spring 12-pk) | `-$13.46` | **Check spare springs on hand:** pocket around `M10` rod accepts `ID ≥ 10.5 mm`, `OD ≤ 14.2 mm`, free length `~35–50 mm`, compressed length `≤ 27 mm` at `+13 mm` collar lift. |
+*(All 6 SKUs, specifications, and unit prices verified live on McMaster-Carr.)*
+
+| Qty | McMaster SKU | Component | Verified Specification | Unit Price | List Subtotal | Role in Assembly |
+| :---: | :---: | :--- | :--- | :---: | :---: | :--- |
+| 1 | `5537T951` | **Sim-Lab M8 Base Spine** | `156 × 36 × 6.0 mm` Al joining plate (`4× Ø8.4 mm` M8 @ `40 mm` pitch; alt: `80/20 #14159`) | `$11.40` | `$11.40` | Centered at `Y = -78..+78 mm`; bolts to Sim-Lab `40×80` top slot at `Y = -60, -20, +20, +60 mm` via user `M8` bolts & drop-in T-nuts. |
+| 4 | `47065T278` | **10-Series `3" × 3"` Tee Brackets** | `3.00" × 3.00" × 3/16"` (`76.2 × 76.2 × 4.78 mm`) 6105-T5 Al (`54 g` ea; alt: **`80/20 #4140`** / **`Tnutz JP-010-J`**), `5× Ø0.281"` @ `1.000"` pitch *(includes `20×` `1/4"-20 × 1/2"` screws & nuts!)* | `$13.31` | `$53.24` | `2×` upright Outer Fixed Towers (`X = ±17.50..±22.26 mm`, `44.5 mm` total frame width) + `2×` inverted Moving Lever Yoke Cheeks (`X = ±4.80..±9.56 mm`). |
+| 1 | `99086A352` | **Shift Stick Shaft** | `3/8"-16 × 8.00"` (`203.2 mm`, `88.5 g`) ASTM Grade B7 alloy steel threaded rod (`125,000 psi`) | `$6.40` | `$6.40` | Uncut (`Z = 36..239.2 mm`); threads into `lever_core` (`+` `3/8"-16` jam nut) and `knob`. *(Optional: trim `1.25"` for `-30%` flick inertia.)* |
+| 4 | `60355K246` | **`R4-2Z` Cam Roller Bearings** | `1/4"` (`6.35 mm`) ID × `5/8"` (`15.875 mm`) OD × `0.196"` (`4.98 mm`) W shielded (`0.300"` / `7.62 mm` max inner shoulder; `333 lb` dyn / `135 lb` static ea) | `$6.09` | `$24.36` | **`2×` side-by-side per rocker** (`9.96 mm` wide, `666 lb` dynamic / **`270 lb` static pair rating**, paired w/ `Ø7.50 mm` `roller_shim` so `2Z` shields never rub). |
+| 2 | `9584K32` | **Opposed Die Springs (Default Red)** | Chrome-Silicon for `3/4"` Hole (`~18.5 mm` OD), `3/8"` Rod (`~9.5–10.2 mm` ID), `1.50"` (`38.10 mm`) Free Length, **`310 lbf/in` (`54.3 N/mm`)**, **`20%` (`7.6 mm`) optimal** / `30%` (`11.4 mm`) max defl | `$6.26` | `$12.52` | `1×` Front (`+Y` Push: `21.5 lbf` break-over @ `+1.4°` → `7.3 lbf` `-66%` Kthunk @ `+6.5°`, `8.09 mm` [`21%`] max comp @ `+10°`) + `1×` Rear (`-Y` Pull). |
+| 3 | `7779K62` | **SPDT Roller Microswitches** | `27.8 × 15.9 × 10.3 mm` body (`22.2 × 10.3 mm` M3 holes, **`OP = 20.7 ± 1.2 mm`**, `OT = 1.6 mm`; alt: **Omron `V-156-1C25`**) | `$2.96` | `$8.88` | `1×` Front centered (`SW_UP` @ `-8.5°`), `1×` Rear centered (`SW_DOWN` @ `+8.5°`), `1×` stationary Top Gate (`SW_ALT` @ `Collar ≥ +7.5 mm`, `+1.20 mm` safe OT). |
+
+### Optional Drop-In `3/4" × 1.50"` Spring & Flick-Damping Tuning
+
+Because Front (`+Y`) and Rear (`-Y`) cradles are completely independent, you can mix-and-match springs (e.g., Medium Blue on Upshift Pull + Heavy Red on Downshift Push), and pack a pea-sized ring of **`Nyogel 767A`** synthetic damping grease (`~$14` tube on Amazon/Oveready) into `base_spacer`'s integrated `Ø24.6 mm` labyrinth shear rings (`0.34 mm` shear gap against the `47065T278` cheeks) for dead-solid, zero-wobble open-palm flicks:
+
+| McMaster SKU | Color Duty | Verified Rate | Optimal / Max Deflection | Live Unit Price | Peak Break-Over (`4.0 mm` Preload) & Bearing Margin |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| `9573K32` | **Blue (Medium)** | `200 lbf/in` (`35.0 N/mm`) | `25%` (`9.5 mm`) / `32%` (`12.2 mm`) | `$6.41 ea` | **`13.9 lbf` → `4.7 lbf`** (`105 lbf` cam load `< 270 lbf` `R4-2Z` $C_{0r}$) |
+| `9584K32` *(default)* | **Red (Heavy)** | `310 lbf/in` (`54.3 N/mm`) | **`20%` (`7.6 mm`)** / `30%` (`11.4 mm`) | `$6.26 ea` | **`21.5 lbf` → `7.3 lbf`** (`158 lbf` cam load `< 270 lbf` `R4-2Z` $C_{0r}$) |
+| `9588K32` *(light preload only)* | **Gold (Extra-Heavy)** | `690 lbf/in` (`120.8 N/mm`) | `15%` (`5.7 mm`) / **`25%` (`9.5 mm`)** | `$6.47 ea` | Keep preload **`≤ 2.5 mm`** (`~33 lbf` peak) so cam load stays `< 270 lbf` `R4-2Z` static rating! |
 
 ---
 
-## 3. Local Hardware Shopping List — Ace Hardware & Home Depot (`-$56.01` to `-$79.30` List Saved)
+## 2. Local Standard Fastener Shopping List — Home Depot / Ace Hardware (`1/4"-20` & `3/8"-16`)
 
-Verified via live store checks: **Home Depot** stocks small `Everbilt` 2–8 pc bags (`$1.50–$8`, e.g., `M6 × 25` SHCS, `M6 SS Lock Nut 4-pk` Model# `837191` `$2.97`, `59-pc Metric Nut & Washer Kit` Model# `803304` `$7.97`), **Ace Hardware** Hillman drawers sell single-piece metric `M6`/`M10`/`M2`, and **Lowe's** metric SHCS/rods are mostly `$66–$80` online-only marketplace packs.
+Every non-rig fastener is common **Standard SAE (`1/4"-20` & `3/8"-16`)** stocked in single pieces or small Everbilt bags at any **Home Depot** or **Ace Hardware**:
 
-| Qty | Fastener / Item | Replaced McMaster Pack | Where to Pick Up | Role in Assembly |
+| Qty | Standard Fastener | Verified Home Depot SKU (Elk Grove Village) | Role in Assembly | Notes |
 | :---: | :--- | :--- | :--- | :--- |
-| 5 | `M6 × 25 mm` SHCS | `91274A138` (`$7.33`) + `91352A145` (`$6.86`) | **HD (Everbilt) / Ace** | `4×` clamping `4844N132` yoke (`(0,26.5)`, `(0,51.5)`, `(+25,76.5)`, `(+50,76.5)` V-cam nose tie — `bay_w=34.0` clears `M6×25` cleanly!) + `1×` `2× 7804K113` cam roller axle `(75.5,76.5)`. |
-| 5 | `M6 × 20 mm` SHCS | `91290A667` (`$8.59`) | **Ace / HD** | `2×` rear tie-bolts `(-25,26.5)` (`pico_mount`), `2×` front tie-bolts `(+25,26.5)` (`cam_cradle`), `1×` `cam_cradle` preload adjuster screw. |
-| 1 | `M6 × 40 mm` SHCS | — | **Ace / HD** | `cam_rocker` pivot axle at `(80.5, 53.0)` seated flush inside `cam_cradle`'s `4 mm` counterbores. |
-| 8 | `M6 × 1.0` nylon-insert locknuts | `90576A814` (`$11.33`) | **HD (`837191` 4-pk × 2 `$5.94`) + Ace** | `1×` main pivot, `4×` yoke bolts, `1×` rod-end spring preload (`Y = +151.5`), `1×` rocker pivot, `1×` `7804K113` roller axle. |
-| 7 | `M6 × 1.0` hex nuts | `90591A151` (`$3.42`) | **Ace / HD (`803304` kit `$7.97`)** | `4×` captive in `base_spacer` tie-bolt traps, `1×` rod-end jam nut (`Y = +38`), `1×` captive top-drop preload nut + `1×` jam nut in `cam_cradle`. |
-| 3 | `M6` or `1/4" × 3/4"` (`~18 mm` OD) steel fender washers | `95211A160` (`$6.67`) | **Ace / HD** | Keep in metal (not plastic!) for `1804N119` die spring seats (`Y = +43`, `Y = +100`, `Y = +150`). |
-| 1 | `M6` standard flat washer (`~12 mm` OD) | — | **Ace / HD** | Spring seat inside `cam_cradle`'s `Ø13.4 mm` pocket (`Y = 108.0`) ahead of `1804N19`. |
-| 2 | `M10 × 1.5` hex nuts | `97700A170` (`$6.36`) | **Ace (Hillman drawer)** | `1×` jammed on `lever_core` (`Z = 91.6`) + `1×` captive inside `knob` (`Z = 160`). |
-| 4 | `M2 × 6 mm` pan-head screws *(or `M2.5`)* | `92005A023` (`$5.45`) | **Ace (Hillman drawer)** | Fasten Raspberry Pi Pico onto `pico_mount` standoffs. |
-| *(opt)* | `M6 × 1.0` female RH rod end (`SI6T/K` / `PHSA6`) | `59935K52` (`$17.60`) | **Ace (`#883848` store-dep.) / Bearings Direct (`$7.49`) / VXB (`$7.77`) / Amazon (`$4–8`)** | Note: Tractor Supply/Rural King usually stock imperial `1/4"`/`3/8"`; Grainger/Motion/Fastenal carry `$10–$25` industrial units. |
-| *(opt)* | `M6 × 55 mm` (or `M6 × 60` + washer) SHCS | `91290A206` (`$5.69`) | **Ace (store-dependent)** | Main pivot axle (`49.0 mm` clamping span + `6 mm` locknut). |
+| 1 *(buy 2)* | `1/4"-20 × 2-1/2"` (or `2-1/4"`) Hex Bolt / SHCS | Everbilt `800626` (`#204633263`, `$0.39 ea`) | **Main Pivot Axle** @ `(0, 80.5 mm)` | Spans `51.88 mm` (`gate` + `47065T278` towers + `608-2RS` sleeves) + `1/4"-20` locknut. |
+| 4 | `1/4"-20 × 1"` (`25.4 mm`) Hex or Button-Head Bolts | Everbilt `800596` (`#204633241`, `$0.21 ea`) or SS Button-Head `866818` (`#323368946`, `$3.97/2-pk`) | **Moving Lever Yoke Clamp Bolts** | Clamps inverted `47065T278` cheeks + `lever_core` (`4.14 mm` hex head leaves `3.80 mm`/side clearance in `35.0 mm` bay). |
+| 4 | `1/4"-20 × 5/8"` (`15.88 mm`) Machine Screws | Everbilt `828681` 5-Pack (`#317479064`, `$1.57`) | **Cradle-to-Tower Tie Screws** | Clamps Front & Rear `cam_cradle` outboard ears through `47065T278` into captive `1/4"-20` nuts in `base_spacer` at `(±25.4, 29.7)`. |
+| 2 | `1/4"-20 × 1-1/2"` (`38.1 mm`) Hex Socket Cap Screw | Everbilt `805338` (`#204274331`, `$3.97 ea`, Aisle 12 Bay 003) | **Front & Rear Rocker Pivot Axles** | Cylindrical `Ø3/8"` SHCS head seats flush inside `Ø11.0 × 4.5 mm` counterbores at `(±54.0, 48.3 mm)`. |
+| 2 | `1/4"-20 × 1"` (`25.4 mm`) Bolts / SHCS | Same Everbilt `800596` (`$0.21 ea`, grab `10×` total) | **Front & Rear `2× R4-2Z` Cam Roller Axles** | Clamps stationary `cam_rocker` fork cheeks + `roller_shim` across `2× R4-2Z` bearings (`1/4"` ID). |
+| 2 | `1/4"-20 × 1"` (`25.4 mm`) Hex Bolts / SHCS | Same Everbilt `800596` (`$0.21 ea`, `7/16"` wrench) | **Front & Rear Die-Spring Preload Screws** | Threads through captive top-drop `1/4"-20` hex nuts at `Y = ±95.0, Z = 82.8 mm` against guided `spring_cap`. |
+| 9 | `1/4"-20` Nylon-Insert Locknuts | Everbilt `843912` SS 15-Pack (`#328737880`, `$4.97`, Aisle 12 Bay 011) | Pivot & roller retention | `1×` main pivot, `4×` yoke bolts, `2×` rocker pivots, `2×` `R4-2Z` roller axles (`6` spares). |
+| 6 *(buy 8)* | `1/4"-20` Standard Hex Nuts *(or reuse free `47065T278` nuts)* | Everbilt `801736` (`#204647886`, `$0.14 ea`) | Captive frame & preload nuts | `4×` captive in `base_spacer` tie-bolt traps + `2×` captive top-drop preload nuts in `cam_cradle`. |
+| 2 *(buy 3)* | `3/8"-16` Standard Hex Nuts | Everbilt `801756` (`#204647890`, `$0.21 ea`) | Shift stick retention (`9/16"` wrench) | `1×` jammed into `lever_core` top boss (`Z = 95.2 mm`) + `1×` rear-entry captive inside `knob` (`Z = 164.0 mm`). |
+| 4 | `M3-0.5 × 12 mm` Pan-Head Screws + `4× #4/M2 × 6 mm` | Everbilt `837761` 4-Pack (`#321071719`, `$1.95`) | Raspberry Pi Pico & Rear Pod mounting | `4× M3 × 12 mm` attach `pico_mount` to Rear Cradle endwall; `4× M2 × 6 mm` / `#4 × 1/4"` fasten Pi Pico PCB. |
+| 1 | Spare Compression Spring *(for Reverse Collar)* | Everbilt `24470` 84-Pc Spring Kit (`#327599350`, `$5.97`) | `ID ≥ 10.0 mm`, `OD ≤ 14.0 mm`, `L_free ~ 30–42 mm` | Sits around `3/8"-16` stick between `collar` (`Z = 123.5`) and `knob` (`Z = 158.0`); skip if using spare spring on hand. |
 
 ---
 
-## 4. User-Supplied Frame, Switch & Electronics Hardware
+## 3. User-Supplied Metric Rig Mount, Bearings & Electronics — Verified Sim-Lab `M8` T-Nut Engagement
 
-| Qty | Component | Spec | Notes |
-| :---: | :--- | :--- | :--- |
-| 2 | **608-2RS Ball Bearings** | `8 × 22 × 7 mm` standard | `2×` main pivot (`X = ±13.0`); V-cam roller uses `2× McMaster 7804K113` (`6 × 13 × 5 mm`). |
-| 4 | **Sim-Lab Drop-In T-Nuts** | `M8` `4040`/`4080` drop-in T-nuts (`~19–20 mm` wingspan) | Required for Sim-Lab GT1 `40×80` `8 mm` T-slots. |
-| 2 | **Frame Bolts (Direct)** | `M8 × 16 mm` SHCS | `Y = -40` (bare `5537T951`, head `Z = 6..14.0` clears `pico_mount` `Z_min = 15.0`) and `Y = 0` (`6 mm` stack). |
-| 2 | **Frame Bolts (Spacer/Bracket)** | `M8 × 20 mm` SHCS (+ optional `M8` flat washers) | `Y = +40` (`9.5 mm` stack: `6 mm` spine + `3.5 mm` `base_spacer` floor, tightened through tray `Ø14.2` hole before switch snap-in) and `Y = +80` (`12.0 mm` stack thru `5537T937`). |
-| 2 | **Rear Switch Screws + Nuts** | `M3 × 30 mm` screws + `M3` hex nuts | `3.5 mm` outer counterbores on `base_spacer` rear switch block (`X = ±17`) keep grip span at **`27.0 mm`**, fitting `M3 × 30` flush. |
-| 2 | **Front Switch Screws + Nuts** | `M3 × 16 mm` screws + `M3` hex nuts | Fasten Front `Upshift` switch along `Y` (`14.2 mm` stack). |
-| 1 | **Microcontroller** | Raspberry Pi Pico / RP2040 (`51 × 21 mm`) + USB cable | Mounts upright in `pico_mount` (`47 × 11.4 mm` M2 standoffs, top USB exit clears `5537T951`). |
+The Sim-Lab GT1 `40×80` Slot-8 extrusion has a **`12.0 mm` total top T-slot depth** (`4.5 mm` lip + `7.5 mm` inner cavity; **hard aluminum slot floor at `Z = -12.00 mm`**). Standard Sim-Lab `M8` roll-in / drop-in spring-ball T-nuts sit at **`Z = -11.80..-3.30 mm`** (`8.5 mm` threaded engagement zone when pulled up against the `Z = -4.50 mm` slot lip). Both inner and outer `M8` bolt stacks are engineered so all 4 bolts reach **the exact same `Z = -8.40 mm` tip depth** inside the drop-in T-nut:
+
+| Hole Position (`Y`) | User Bolt + Washer | Clamped Stack Above `Z = 0` | Bolt Tip Depth (`Z`) | Thread Engagement in `M8` T-Nut | Clearance Above `Z = -12.00 mm` Slot Floor |
+| :---: | :--- | :--- | :---: | :---: | :---: |
+| **`Y = -20 mm` & `+20 mm`** *(Inner `2×`)* | `M8 × 16 mm` SHCS + `1.6 mm` M8 flat washer | `6.0 mm` (`5537T951` bare metal — `base_spacer` has open `Ø15.4 mm` access chimneys!) | **`-8.40 mm`** *(`-10.00 mm` w/o washer)* | **`5.10 mm`** (`~4.1` full `M8×1.25` threads; `6.70 mm` w/o washer) | **`3.60 mm` clear** *(`2.00 mm` w/o washer — never bottoms out!)* |
+| **`Y = -60 mm` & `+60 mm`** *(Outer `2×`)* | `M8 × 20 mm` SHCS + `1.6 mm` M8 flat washer | `10.0 mm` (`6.0 mm` `5537T951` + `4.0 mm` solid `cam_cradle` floor w/ `Ø16.0 mm` wrench chimney!) | **`-8.40 mm`** *(`-10.00 mm` w/o washer)* | **`5.10 mm`** (`~4.1` full `M8×1.25` threads; `6.70 mm` w/o washer) | **`3.60 mm` clear** *(`2.00 mm` w/o washer — never bottoms out!)* |
+
+Additional user-supplied items retained from prior inventory:
+* **`2×` `608-2RS` Ball Bearings (`8 × 22 × 7 mm`):** Press into `base_spacer` at `(0, 80.5 mm)` with printed flanged `8 mm → 1/4"` (`6.35 mm`) `bearing_sleeve` adapters.
+* **`2×` `M3 × 30 mm` + `2×` `M3 × 16 mm` Screws & `M3` Hex Nuts:** Mount the `3× 7779K62` roller microswitches (`4.0 mm` counterbores on `base_spacer` keep rear grip span at `27.0 mm`).
+* **`1×` Raspberry Pi Pico (`RP2040`) + USB Cable:** Mounts upright inside bolt-on rear `pico_mount` (`Z = 8..65 mm`, leaving the Rear `1/4"-20` preload screw at `Z = 82.8 mm` 100% unobstructed!).
 
 ---
 
-## 5. Recommended 3D Print Settings (11 Non-Structural Printed Parts)
+## 4. Recommended 3D Print Settings (11 STL Files = 13 Physical Parts)
 
-All primary lever, pivot, and centering-rod loads stay inside `4–6 mm` aluminum plates and `M6`/`M8`/`M10` steel hardware. The 11 printed parts locate the `608-2RS` & `7804K113` bearings, microswitches, V-cam & rocker arm, Reverse lockout, grip, Pi Pico, eccentric spring bushing, and non-load spacers:
+Because `cam_cradle.stl` and `cam_rocker.stl` are **100% symmetric**, you print **`2×` of `cam_cradle.stl`** and **`2×` of `cam_rocker.stl`** (`1×` Front `+Y`, `1×` rotated `180°` for Rear `-Y`):
 
-* **Material:** **PETG** or **ASA/ABS** (`PLA+` is fine for `collar`, `knob`, and `pico_mount`; use PETG/ASA for `base_spacer`, `lever_core`, `gate`, `cam_cradle`, `cam_rocker`, `spring_bushing`, `bearing_sleeve`, and `rod_spacer`).
-* **Walls / Layer Height:** `4–5` perimeters (`0.20 mm` layer height standard; `0.16 mm` or `0.20 mm` for `bearing_sleeve` & `rod_spacer` flanges).
-* **Infill:** `40%` Gyroid (`60–100%` for `lever_core`, `gate`, `cam_cradle`, `cam_rocker`, `spring_bushing`, `bearing_sleeve`, `rod_spacer`).
+* **Material:** **PETG** or **ASA/ABS** (`60–100%` infill, `5` perimeters on `lever_core`, `cam_rocker`, `cam_cradle`, `bearing_sleeve`, `spring_cap`, and `roller_shim`; `40%` gyroid, `4` perimeters on `base_spacer`, `gate`, `collar`, `knob`, `pico_mount`).
 * **Print Files & Orientation:**
-  * [`cad/stl/base_spacer.stl`](cad/stl/base_spacer.stl): Upright (`Z = 6` flat on bed); light tree support only under `Z = 33.7` Upshift tray and `Z = 49` rear switch block.
-  * [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl): Flat on side (`X = ±4.9`), minimal support under cam wings (V-cam nose spans cleanly between `4844N132` plates).
-  * [`cad/stl/cam_cradle.stl`](cad/stl/cam_cradle.stl): Upright (`Z = 14` rail bottoms flat on bed), minimal support under `Y = 94..100` saddle lip overhang & rocker pivot boss.
-  * [`cad/stl/cam_rocker.stl`](cad/stl/cam_rocker.stl): Flat on fork side (`X = ±8.8` down on bed) — zero supports! (`10.60 mm` clear fork pocket fits `2× 7804K113` + `2× 0.28 mm` inner-race shims).
-  * [`cad/stl/gate.stl`](cad/stl/gate.stl): Upside-down (`Z = 108` top face flat on bed), zero/minimal supports.
-  * [`cad/stl/collar.stl`](cad/stl/collar.stl): Upside-down (`Z = 132` flange flat on bed), zero supports.
-  * [`cad/stl/knob.stl`](cad/stl/knob.stl): Bottom face (`Z = 146`) flat on bed, zero supports.
-  * [`cad/stl/pico_mount.stl`](cad/stl/pico_mount.stl): Backplate (`Y = -59`) flat on bed, zero supports.
-  * [`cad/stl/spring_bushing.stl`](cad/stl/spring_bushing.stl): Flange face (`Y = 92.5`) flat on bed, zero supports (`0.5 mm` eccentric `+Z` bore).
-  * [`cad/stl/bearing_sleeve.stl`](cad/stl/bearing_sleeve.stl): Split to Objects in slicer and click "Lay flat on face" — contains `2×` main pivot `8→6 mm` sleeves (zero supports).
-  * [`cad/stl/rod_spacer.stl`](cad/stl/rod_spacer.stl): Split to Objects in slicer and lay flat — contains `2×` `Ø11.5 × 0.46 mm` rod-end washers + `2×` `Ø8.5 × 0.28 mm` `7804K113` inner-race clamp shims (`4` distinct parts, zero supports).
+  1. [`cad/stl/base_spacer.stl`](cad/stl/base_spacer.stl) (`1×`): Upright (`Z = 6` flat on bed); teardrop cross-holes need minimal support only under switch bridge/pocket roofs.
+  2. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1×`): Flat on side (`X = ±4.90 mm` cam face on bed) for maximum circumferential filament strength around both two-stage cam lobes!
+  3. [`cad/stl/cam_cradle.stl`](cad/stl/cam_cradle.stl) (**Print `2×`**): Upright (`Z = 6` floor flat on bed); teardrop `1/4"-20` & `M3` bores print cleanly.
+  4. [`cad/stl/cam_rocker.stl`](cad/stl/cam_rocker.stl) (**Print `2×`**): Flat on outer fork cheek (`X = ±8.9 mm` on bed) — zero supports on bearing fork!
+  5. [`cad/stl/gate.stl`](cad/stl/gate.stl) (`1×`): Upside-down (`Z = 115.3` top deck flat on bed) — zero supports!
+  6. [`cad/stl/collar.stl`](cad/stl/collar.stl) (`1×`): Upside-down (`Z = 136.5` pull flange flat on bed) — zero supports!
+  7. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1×`): Bottom neck (`Z = 150.0`) flat on bed — zero supports!
+  8. [`cad/stl/pico_mount.stl`](cad/stl/pico_mount.stl) (`1×`): Rear face (`Y = -116.5`) flat on bed — zero supports!
+  9. [`cad/stl/bearing_sleeve.stl`](cad/stl/bearing_sleeve.stl) (`1×` file = `2` sleeves): Split to objects in slicer, lay flange flat on bed — zero supports!
+  10. [`cad/stl/spring_cap.stl`](cad/stl/spring_cap.stl) (`1×` file = `2` caps): Split to objects in slicer, lay rear flange flat on bed — zero supports!
+  11. [`cad/stl/roller_shim.stl`](cad/stl/roller_shim.stl) (`1×` file = `4` shims): Split to objects in slicer, lay flat (`0.16 mm` or `0.14 mm` layer height).
