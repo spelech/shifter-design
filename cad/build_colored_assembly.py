@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Export individual OpenSCAD printed & OTS part STLs and pack them into
-color-coded multi-part .glb assemblies for Sequential Shifter v5.4
-(52 mm Skeleton + ±13.4° GT3 Throw + 47065T259 Spine + Zero-Collision +X Wire Loop).
+color-coded multi-part .glb assemblies for Sequential Shifter v6.0
+(52 mm Enclosed Motorsport Case Sleeve + ±13.4° GT3/Rally Throw + 6 Printed Parts).
 """
 from __future__ import annotations
 
@@ -18,13 +18,14 @@ STL_DIR = CAD_DIR / "stl"
 OTS_DIR = CAD_DIR / "ots_stl"
 
 EXPORT_TARGETS = [
+    # ONLY 6 Printable STL files!
     ("base_tray", True),
     ("detent_cassette", True),
     ("lever_core", True),
-    ("gate", True),
+    ("case_sleeve", True),
     ("knob", True),
-    ("pico_mount", True),
     ("bearing_sleeve", True),
+    # 17 OTS Hardware & Wire Harness STLs for GLB assembly
     ("ots_simlab", False),
     ("ots_tnuts", False),
     ("ots_pillars", False),
@@ -45,31 +46,32 @@ EXPORT_TARGETS = [
 ]
 
 GLB_NODES = [
-    ("base_tray",        True,  "Printed_Base_Tray_20AWG_Raceways",   "#2563EBFF", 0.05, 0.50, (0.0,   0.0,   0.0)),
-    ("detent_cassette",  True,  "Printed_Curved_3Pocket_Cassette",    "#F97316FF", 0.05, 0.45, (0.0,  64.0,   0.0)),
+    # --- 3D-Printed Parts (6 Parts Total!) ---
+    ("base_tray",        True,  "Printed_Unified_Base_And_Pico_Tray", "#2563EBFF", 0.05, 0.50, (0.0,   0.0,   0.0)),
+    ("detent_cassette",  True,  "Printed_Curved_3Pocket_Cassette",    "#F97316FF", 0.05, 0.45, (0.0,  68.0,   0.0)),
     ("lever_core",       True,  "Printed_Rocker_Side_Wire_Shoulder",  "#06B6D4FF", 0.05, 0.45, (0.0,   0.0,  22.0)),
-    ("gate",             True,  "Printed_Flat_8p5mm_Skeleton_Bridge", "#10B981FF", 0.05, 0.45, (0.0,   0.0,  42.0)),
-    ("knob",             True,  "Printed_Clean_Barrel_Knob_NPT",      "#EF4444FF", 0.05, 0.40, (0.0,   0.0,  78.0)),
-    ("pico_mount",       True,  "Printed_Deep_20AWG_Pico_Pod",        "#8B5CF6FF", 0.05, 0.45, (0.0, -42.0,   0.0)),
+    ("case_sleeve",      True,  "Printed_Motorsport_Case_Sleeve",     "#1E293BFF", 0.08, 0.42, (0.0,   0.0,  96.0)),
+    ("knob",             True,  "Printed_Clean_Barrel_Knob_NPT",      "#EF4444FF", 0.05, 0.40, (0.0,   0.0, 150.0)),
     ("bearing_sleeve",   True,  "Printed_Stepped_Pivot_Sleeves_2x",   "#14B8A6FF", 0.05, 0.45, (0.0,   0.0,   0.0)),
 
+    # --- Off-The-Shelf (OTS) Hardware & 20-22 AWG Wire Harnesses ---
     ("ots_simlab",         False, "OTS_SimLab_40x80_Slot8_Arm",          "#33415566", 0.60, 0.40, (0.0,   0.0, -28.0)),
     ("ots_tnuts",          False, "OTS_Free_M8_DropIn_TNuts_6x",         "#D4AF37FF", 0.85, 0.25, (0.0,   0.0, -18.0)),
-    ("ots_pillars",        False, "OTS_McMaster_5537T951_Pillars_2x",    "#E2E8F0BB", 0.88, 0.22, (0.0,   0.0,   0.0)),
-    ("ots_detent_washers", False, "OTS_McMaster_98023A011_Grade8_3x",    "#EAB308FF", 0.90, 0.20, (0.0,  64.0,  10.0)),
+    ("ots_pillars",        False, "OTS_McMaster_5537T951_Pillars_2x",    "#E2E8F0EE", 0.90, 0.20, (0.0,   0.0,   0.0)),
+    ("ots_detent_washers", False, "OTS_Grade8_10SAE_Washers_3x",         "#EAB308FF", 0.90, 0.20, (0.0,  68.0,  10.0)),
     ("ots_yoke",           False, "OTS_McMaster_47065T259_1x4_Spine",    "#94A3B8FF", 0.90, 0.20, (0.0,   0.0,  22.0)),
     ("ots_ball_plunger",   False, "OTS_McMaster_8686A24_5in8_Plunger",   "#CBD5E1FF", 0.92, 0.18, (0.0,   0.0,  22.0)),
-    ("ots_stick",          False, "OTS_McMaster_4830K141_304SS_6in",     "#F1F5F9DD", 0.92, 0.16, (0.0,   0.0,  48.0)),
-    ("ots_top_button",     False, "OTS_McMaster_6023T13_19mm_Button",    "#E2E8F0FF", 0.90, 0.18, (0.0,   0.0, 110.0)),
+    ("ots_stick",          False, "OTS_Hollow_304SS_1in4_NPTx6_Shaft",   "#F1F5F9EE", 0.92, 0.16, (0.0,   0.0,  48.0)),
+    ("ots_top_button",     False, "OTS_19mm_Flush_Stainless_Button",     "#E2E8F0FF", 0.90, 0.18, (0.0,   0.0, 182.0)),
     ("ots_wire_harness",   False, "OTS_20AWG_Stick_Conduit_Pair",        "#EF4444FF", 0.10, 0.55, (0.0,   0.0,  48.0)),
-    ("ots_sloop_wires",    False, "OTS_20AWG_Side_Corridor_Flex_Loop",   "#FB7185FF", 0.10, 0.55, (0.0, -20.0,  12.0)),
+    ("ots_sloop_wires",    False, "OTS_20AWG_Side_Corridor_Flex_Loop",   "#FB7185FF", 0.10, 0.55, (0.0,   0.0,  10.0)),
     ("ots_base_wires",     False, "OTS_20AWG_Raceway_Switch_Trunk",      "#38BDF8FF", 0.10, 0.55, (0.0,   0.0,   0.0)),
     ("ots_bearings",       False, "OTS_User_608_2RS_Pivot_2x",           "#475569FF", 0.90, 0.20, (0.0,   0.0,  22.0)),
-    ("ots_return_springs", False, "OTS_McMaster_9573K32_Springs_2x",     "#2563EBFF", 0.50, 0.35, (0.0,   0.0,   0.0)),
-    ("ots_yoke_bolts",     False, "OTS_McMaster_91255A542_Spine_Bolts",  "#334155FF", 0.85, 0.30, (0.0,   0.0,  22.0)),
+    ("ots_return_springs", False, "OTS_Vertical_Die_Springs_2x",         "#2563EBFF", 0.50, 0.35, (0.0,   0.0,   0.0)),
+    ("ots_yoke_bolts",     False, "OTS_1in4_20_Spine_Bolts_2x",          "#334155FF", 0.85, 0.30, (0.0,   0.0,  22.0)),
     ("ots_bolts",          False, "OTS_Free_M8_Rig_And_Pivot_Bolts",     "#334155FF", 0.85, 0.30, (0.0,   0.0,   0.0)),
-    ("ots_switches",       False, "OTS_McMaster_7779K62_Switches_2x",    "#18181BFF", 0.10, 0.65, (0.0,   0.0,   0.0)),
-    ("ots_pico",           False, "OTS_Raspberry_Pi_Pico",               "#15803DFF", 0.15, 0.50, (0.0, -42.0,   0.0)),
+    ("ots_switches",       False, "OTS_V156_Roller_Switches_2x",         "#18181BFF", 0.10, 0.65, (0.0,   0.0,   0.0)),
+    ("ots_pico",           False, "OTS_Raspberry_Pi_Pico",               "#15803DFF", 0.15, 0.50, (0.0,   0.0,   0.0)),
 ]
 
 
@@ -212,9 +214,9 @@ def build_glb(out_glb: Path, exploded: bool = False) -> None:
         bin_chunks.append(0)
 
     gltf = {
-        "asset": {"version": "2.0", "generator": "shifter-design build_colored_assembly.py (v5.4 Zero-Collision +X Wire Loop)"},
+        "asset": {"version": "2.0", "generator": "shifter-design build_colored_assembly.py (v6.0 Enclosed Case Sleeve)"},
         "scene": 0,
-        "scenes": [{"name": "Sequential_Shifter_v5_4_Skeleton", "nodes": list(range(len(nodes)))}],
+        "scenes": [{"name": "Sequential_Shifter_v6_0_Enclosed", "nodes": list(range(len(nodes)))}],
         "nodes": nodes,
         "meshes": meshes,
         "materials": materials,

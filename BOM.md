@@ -1,96 +1,64 @@
-# McMaster-Carr Copy-Paste Order Pad & BOM — Sequential Sim Shifter v5.4
+# Lean 3-Store Budget Bill of Materials — Sequential Sim Shifter v6.0 (Enclosed Motorsport Case Sleeve Edition)
 
-Ready to paste straight into **`https://www.mcmaster.com/orders/`** → click **`"Paste part numbers and quantities"`** → paste → press **`Tab` then `Enter`** (avoids McMaster's sticky bottom footer overlapping the `Add` button!).
+Cuts out-of-pocket cost **roughly in half (`~$74–$84` total across all stores vs. `$165+` all-McMaster)** by reserving **McMaster-Carr strictly for the `3` precision industrial parts that Amazon & Home Depot do not carry**, moving standard electronics/pipe/springs to **Amazon Prime**, and buying single loose SAE fasteners from **Home Depot / Ace Hardware** specialty drawers instead of `$10–$15` bulk boxes of 100.
 
 ---
 
-## 1. Copy-Paste Block A: MUST-HAVE McMaster-Carr Items (`6` Lines)
+## 1. McMaster-Carr — ONLY Specialty Industrial Items (`3` Must-Have Lines: `~$42–$49`)
 
-*(Specialty engineered parts that Home Depot / Ace Hardware do NOT carry — remember **`2× 5537T951` already include `8× M8×16` screws + `8×` drop-in `M8` T-nuts FREE** in the box!)*
+Paste into **`https://www.mcmaster.com/orders/`** → **`"Paste part numbers and quantities"`** → press **`Tab` then `Enter`**:
 
 ```text
 5537T951 2
 47065T259 1
 8686A24 1
-9573K32 2
-7779K62 2
-4830K141 1
 ```
+
+> [!TIP]
+> **Save another `~$8` on the Ball Plunger:** After pasting `8686A24 1` (`316` Stainless `5/8"-11` `7–50 lb` Ball Plunger), if you want the cheaper **Black-Oxide Alloy Steel** version (`same 5/8"-11 thread, Ø3/8" 440C hardened ball, 7–50 lb heavy spring`), click `8686A24` to open its catalog family and select the **Steel (`Black-Oxide`) Heavy `7–50 lbs`** row right above Stainless!
+
+| Qty | McMaster SKU | Specialty Component | Why McMaster Is Worth It Here | Est. Total |
+| :---: | :---: | :--- | :--- | :---: |
+| `2` | **`5537T951`** | `40 mm` Framing **4-Hole Anodized Wall** (`156 × 36 × 6.0 mm`) | Heavy `6.0 mm` anodized bars (Amazon `4040` plates are thin `4 mm × 120 mm`), **AND includes `8× M8×16` screws + `8×` drop-in `M8` T-nuts FREE** (`saves ~$12` on Amazon!). | `~$22.80` |
+| `1` | **`47065T259`** | `10 Series` **4-Hole Anodized Spine** (`1" × 4" × 3/16"`) | Precision clear-anodized `6105-T5` striker & spring spine (**also includes `4×` `1/4"-20` button-head screws FREE** in the pack!). | `~$9.50` |
+| `1` | **`8686A24`** *(or Steel equiv.)* | **`5/8"-11` Heavy `7–50 lbf` Ball Plunger** (`Ø3/8"` ball, `0.98"` L) | True industrial heavy detent plunger; neither Amazon nor Home Depot stocks `50 lbf` `5/8"-11` ball plungers. | `~$10–$17` |
+
+*(Optional 4th McMaster line ONLY if you prefer US Chrome-Silicon springs over Amazon's `$7.99` 4-pack: **`9573K32 2`** [`$12.82`, Blue `200 lb/in`] or **`9584K32 2`** [`$12.52`, Red `310 lb/in`]. `v6.0`'s universal `Ø20.6 mm` spring cups fit BOTH Amazon and McMaster springs!)*
 
 ---
 
-## 2. Copy-Paste Block B: OPTIONAL McMaster-Carr Add-Ons (Pick Any or Paste All)
+## 2. Amazon Prime (or Shop Stock) — Commodity Pipe, Springs & Switches (`~$20–$27` w/ Free Shipping)
 
-*(Tuning springs, `#10` Grade-8 detent washers, `19 mm` flush stainless top button, and exact SAE socket screws/nuts if you want a 1-box build without stopping by Home Depot/Ace — except grab `2×` loose `5/8"-11` hex jam nuts locally for `$0.65` ea instead of a McMaster bulk pack!)*
+*(Skip any item you already have in your shop—e.g., buttons, `Pi Pico`, or `20–22 AWG` wire!)*
 
-```text
-9584K32 2
-98023A011 1
-6023T13 1
-91251A552 1
-91255A542 1
-91831A029 1
-92196A113 1
-92196A112 1
-92196A110 1
-91841A005 1
-90126A029 1
-```
-
-### Combined All-in-One Copy-Paste Block (Must-Have + All Optional Lines Together)
-
-```text
-5537T951 2
-47065T259 1
-8686A24 1
-9573K32 2
-9584K32 2
-7779K62 2
-4830K141 1
-98023A011 1
-6023T13 1
-91251A552 1
-91255A542 1
-91831A029 1
-92196A113 1
-92196A112 1
-92196A110 1
-91841A005 1
-90126A029 1
-```
+| Qty | Amazon Search Term / Exact Spec | Est. Price | Notes & Fitment in `v6.0` |
+| :---: | :--- | :---: | :--- |
+| `1` | **`1/4" NPT x 6" 304 Stainless Steel Pipe Nipple Schedule 40`** *(or Home Depot plumbing aisle `1/4" × 6"` brass/stainless nipple)* | `~$5.99` | Exact `0.540"` (`13.72 mm`) OD × `0.364"` (`9.25 mm`) smooth ID; threads straight into `lever_core.stl` & `knob.stl` (`~40%` cheaper than McMaster + free Prime shipping). |
+| `1 pk` | **`20mm OD x 10mm ID x 38mm (or 40mm) Blue Mold Die Spring`** *(ISO 10243 Medium Load; grab a Blue + Red assortment if tuning!)* | `~$7.49` *(4-pack)* | `base_tray.stl` now features **universal `Ø20.6 mm` × `Ø9.3 mm` mandrel cups** that accept both `20×10mm` Amazon ISO die springs AND `18.5×9.8mm` McMaster `9573K32`! |
+| `1 pk` | **`Omron V-156-1C25 Micro Switch Roller Lever`** *(or `V-156-1C25` compatible SPDT roller microswitches)* | `~$6.99` *(6–10 pk)* | Uses `2×` (`SW_UP` & `SW_DOWN`) + leaves `4–8` spares (`vs. $15+ for 2 switches on McMaster`). |
+| `1` | **`19mm Momentary Push Button Switch Waterproof Stainless`** *(or use your existing **`12mm / 16mm / 19mm`** shop button!)* | `$0` *(shop)* or `~$6.99` | **Verify "Momentary" (not Latching)!** Set `btn_mount_d = 19.0` (`12.0 / 16.0 / 19.0 / 22.0`) at line `28` of [`sequential_shifter.scad`](file:///home/steve/.t3/projects/shifter-design/cad/sequential_shifter.scad#L28). |
 
 ---
 
-## 3. Line-by-Line Reference Key (Must-Have & Optional McMaster SKUs)
+## 3. Home Depot / Ace Hardware — Loose Fastener Drawers (`~$7.50` Total — Buy Exact Pieces!)
 
-| Group | Qty | Exact McMaster SKU | Verified Specification | Role in `v5.4` Assembly |
-| :---: | :---: | :---: | :--- | :--- |
-| **MUST** | `2` | **`5537T951`** | `40 mm` Framing **4-Hole Straight Bracket**, `156 × 36 × 6 mm`, Silver Anodized *(includes `8× M8×16` screws + `8×` drop-in `M8` T-nuts FREE!)* | Symmetric `52.0 mm` outer metal walls + all `6` Sim-Lab `M8` rig mounts. |
-| **MUST** | `1` | **`47065T259`** | `10 Series` **4-Hole Anodized Aluminum Joining Plate**, `1" W × 4" L × 3/16" T` (`25.4 × 101.6 × 4.76 mm`, `Ø0.281"` holes) | Full-span horizontal anodized spring & switch-striker spine inside `lever_core` (`0` drilling, `1` plate!). |
-| **MUST** | `1` | **`8686A24`** | **`5/8"-11` Heavy Ball-Nose Spring Plunger**, `316` SS, `0.98"` Body, **`Ø3/8"` Ball**, **`7 → 50 lbf`** | Threads into `lever_core` (`R = 56 mm`) for `0°` lock + `±12.94°` steel shift `"CLACK!"`. |
-| **MUST** | `2` | **`9573K32`** | Chrome-Silicon Die Spring, **`3/4"` Hole × `1-1/2"` Long**, Blue Medium (**`200 lb/in`**) | Default GT3/Rally vertical return springs (`~15 lbf` feel, `2.3×` auto-return SF). |
-| **MUST** | `2` | **`7779K62`** | Miniature **Roller-Lever** SPDT Snap-Action Switch (`OP = 20.7 mm`) | Transverse `SW_UP` & `SW_DOWN` (`±12.15°` click, `+X` raceway terminals). |
-| **MUST** | `1` | **`4830K141`** | **`1/4" NPT × 6"`** Standard-Wall (`Sched 40`) Seamless `304/304L` SS Pipe Nipple (`Ø13.72 mm` OD × **`Ø9.25 mm` ID**) | Uncut hollow shift stick + internal `20–22 AWG` wire conduit (`threads directly into knob & lever_core!`). |
-| **OPT** | `2` | **`9584K32`** | Chrome-Silicon Die Spring, **`3/4"` Hole × `1-1/2"` Long**, Red Heavy (**`310 lb/in`**) | Heavy cup-car / rally return spring upgrade (`~24 lbf` feel, `3.5×` return SF). |
-| **OPT** | `1` | **`98023A011`** | **`#10` SAE Grade-8 Thru-Hardened Washers** (`7/32"` ID × `1/2"` OD × `0.065"` T, Pack of 100) | `3×` seated in curved `R = 56 mm` cassette *(or grab `3×` `#10 SAE` Grade-8 washers at Ace/HD)*. |
-| **OPT** | `1` | **`6023T13`** | **`19 mm` (`M19 × 1.0`) IP67 Flush Stainless Momentary Pushbutton** | Top-of-knob Alt button *(skip if using `12/16/19 mm` shop buttons via `btn_mount_d`)*. |
-| **OPT** | `1` | **`91251A552`** | `1/4"-20 × 2-1/2"` Alloy Steel Socket Head Cap Screws (Pack) | Continuous double-shear Main Pivot Axle (`Z = 60.0 mm`). |
-| **OPT** | `1` | **`91255A542`** | `1/4"-20 × 1"` Alloy Steel Button Head Hex Screws (Pack) | `2×` clamp `47065T259` anodized spine into `lever_core` at `Y = ±38.1 mm`. |
-| **OPT** | `1` | **`91831A029`** | `1/4"-20` `18-8` Stainless Nylon-Insert Locknuts (Pack) | Locks Main Pivot axle (`1×`) + `47065T259` spine bolts (`2×`). |
-| **OPT** | `1` | **`92196A113`** | `#4-40 × 3/4"` `18-8` Stainless Socket Head Cap Screws (Pack) | `4×` clamp flat `gate` bridge + `1×` `lever_core` shaft anti-spin pinch clamp. |
-| **OPT** | `1` | **`92196A112`** | `#4-40 × 5/8"` `18-8` Stainless Socket Head Cap Screws (Pack) | `4×` mount `SW_UP` & `SW_DOWN`. |
-| **OPT** | `1` | **`92196A110`** | `#4-40 × 1/2"` `18-8` Stainless Socket Head Cap Screws (Pack) | `4×` mount `pico_mount` to `base_tray`. |
-| **OPT** | `1` | **`91841A005`** | `#4-40` `18-8` Stainless Hex Nuts (Pack of 100) | Captive nut slots in `base_tray`, `gate` tie-posts, & `lever_core` pinch ear. |
-| **OPT** | `1` | **`90126A029`** | `5/16"` SAE Steel Flat Washers (Pack) | `6×` under the free `M8 × 16` Sim-Lab rig bolts (`exact 8.4 mm slot depth`). |
+*(Remember: **`8× M8×16` rig screws + `8×` `M8` T-nuts come FREE** with `5537T951`, and **`4×` `1/4"-20` button-head screws come FREE** with `47065T259`!)*
 
-*(Local Home Depot / Ace Bin Item: **`2× 5/8"-11` Grade-8 Hex Jam Nuts** [`~$0.65 ea`] for mounting & locking the `8686A24` ball plunger!)*
+| Pieces Needed | Loose Hardware Drawer Item | Est. Cost | Where It Goes in `v6.0` |
+| :---: | :--- | :---: | :--- |
+| **`3` pcs** | **`#10` SAE Grade-8 Yellow-Zinc Thru-Hardened Flat Washers** *(verify **`1/2"` [`12.7 mm`] OD** × `7/32"` ID — NOT `#10 USS` `9/16"` OD!)* | `~$0.75` | Snap into the `3` curved `R = 56.0 mm` seats in [`detent_cassette.stl`](file:///home/steve/.t3/projects/shifter-design/cad/stl/detent_cassette.stl) (`-12.94°, 0°, +12.94°`). |
+| **`2` pcs** | **`5/8"-11` Grade-8 Hex Jam Nuts** *(or standard hex nuts, `15/16"` wrench)* | `~$1.30` | `1×` captive inside `lever_core.stl` + `1×` locks `8686A24` ball-plunger preload underneath. |
+| **`1` pc + `3` nuts** | **`1/4"-20 × 2-1/2"` Socket-Head Cap Screw** + **`3×` `1/4"-20` Nylon Locknuts** | `~$2.25` | Continuous Main Pivot Axle (`1×` `2-1/2"` SHCS + `1×` locknut) + `2×` locknuts for the free `1/4"-20` spine screws from `47065T259`! |
+| **`6` pcs** | **`5/16"` SAE (or `M8`) Flat Washers** (`~1.6 mm` thick) | `~$0.90` | Under the `6×` free `M8 × 16` Sim-Lab rig screws (`exact 8.4 mm slot depth`). |
+| **`9` pcs + `9` nuts** | **`#4-40` (or `M3`) Screws**: `4× 1/2"` (`case_sleeve`), `4× 5/8"` (`SW_UP`/`SW_DOWN`), `1× 3/4"` (`shaft pinch`) + **`9×` Hex Nuts** | `~$2.50` | Merging `pico_mount` into `base_tray` & `gate` into `case_sleeve` cut `4` fasteners out of the build! |
 
 ---
 
-## 4. `v5.4` Zero-Collision `+X` Side-Corridor Wire Loop Verification
+## 4. Recommended 3D Print Settings (`v6.0` — Only `6` Printable STL Files!)
 
-* **Why `v5.3` Had a Shift-Throw Wire Violation:** Exiting the button wires along `X = 0` placed the rear loop directly in the vertical sweep plane of `lever_core`'s rear rocker arm (`X = -8..+8 mm`), which bent/clipped the loop at `±13.4°`.
-* **How `v5.4` Eliminates It `100%`:**
-  1. Inside `lever_core`, the `Ø7.6 → Ø6.6 mm` smooth internal conduit curves diagonally above the `1/4"-20` pivot axle (`+1.85 mm` solid wall) out to a **`+X` pivot-height wire shoulder at `(X = +16.0 mm, Y = -18.5 mm, Z = 60.0 mm)`** (`with built-in zip-tie saddle`).
-  2. That **`X = +16.0 mm` corridor** sits **`+3.30 mm` outboard** of the `47065T259` `1" × 4"` aluminum spine (`X = ±12.70 mm`), **`+8.00 mm` outboard** of `lever_core`'s rear beam (`X = ±8.00 mm`), and **`+2.80 mm` inboard** of the slimmed `X = +18.80 mm` gate tie post!
-  3. Across the full `±13.40°` shift stroke, the `46.5 mm` open-air span (`Y = -18.5 → -65.0 mm`) flexes vertically by only **`±4.2 mm` (`< 5°` gentle bend)** in completely unobstructed air—**zero lever contact at any angle!**
+1. [`cad/stl/case_sleeve.stl`](file:///home/steve/.t3/projects/shifter-design/cad/stl/case_sleeve.stl) (`1×` — **NEW Enclosed Motorsport Case & Gate Shroud**): **Flip `180°` upside-down** (`flat Z = 93.50 mm` top roof on build plate — **100% ZERO supports!** `35%` gyroid infill, `4` perimeters; recessed `-` / `+` shift chevrons print cleanly on the bed!).
+2. [`cad/stl/base_tray.stl`](file:///home/steve/.t3/projects/shifter-design/cad/stl/base_tray.stl) (`1×` — **Unified Base + Captive `20 AWG` Raceways + Integrated `Pi Pico` Cradle**): Upright (`Z = 0.04` flat on bed; minimal snug support inside `7.35 mm` front cassette tunnel; `40%` gyroid, `4` perimeters).
+3. [`cad/stl/detent_cassette.stl`](file:///home/steve/.t3/projects/shifter-design/cad/stl/detent_cassette.stl) (`1×`): Upright w/ build-plate support under the `3.8 mm` bottom `Slot-8` key (`80%` infill, `5` perimeters; slides straight out through the front portal of `case_sleeve.stl`!).
+4. [`cad/stl/lever_core.stl`](file:///home/steve/.t3/projects/shifter-design/cad/stl/lever_core.stl) (`1×`): Upright w/ build-plate support under side cheeks (`80%` infill, `5` perimeters).
+5. [`cad/stl/knob.stl`](file:///home/steve/.t3/projects/shifter-design/cad/stl/knob.stl) (`1×`): Upright (`Z = 156.0` bottom on bed, `0.16–0.20 mm` layer height for crisp helical `1/4"-18 NPT` & `M19×1.0` threads — **zero supports!**).
+6. [`cad/stl/bearing_sleeve.stl`](file:///home/steve/.t3/projects/shifter-design/cad/stl/bearing_sleeve.stl) (`1×` = `2` stepped sleeves): Split to objects, `Ø11.6 mm` flange flat on bed — **zero supports!**

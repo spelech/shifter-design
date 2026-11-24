@@ -1,21 +1,24 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# shifter-design (`v5.4` — `52 mm` Skeleton · `±13.4°` GT3 Throw · Zero-Collision `+X` Wire Loop · Exact McMaster Cart)
+# shifter-design (`v6.0` — Enclosed `52 mm` Motorsport Case Sleeve · `±13.4°` GT3 Throw · Lean `~$46` McMaster BOM)
 
-Parametric DIY **sequential sim racing shifter** (`52.0 mm` symmetric flush anodized aluminum skeleton) engineered to bolt directly onto the side & top `Slot-8` faces of a **Sim-Lab GT1 `40×80`** shifter arm with **zero metal cutting**, **realistic `±13.40°` (`~70 mm`) GT3/Rally throw**, **curved `R = 56.0 mm` 3-pocket `#10` SAE Grade-8 washer `"CLACK!"` cassette**, and a **zero-interference `X = +16.0 mm` side-corridor `20–22 AWG` wire loop** that never touches the moving lever across the entire shift stroke.
+Parametric DIY **enclosed sequential sim racing shifter** (`52.0 mm` flush billet-cheek motorsport housing) engineered to bolt directly onto the side & top `Slot-8` faces of a **Sim-Lab GT1 `40×80`** shifter arm with **zero metal cutting**, **realistic `±13.40°` (`~70 mm`) GT3/Rally throw**, **curved `R = 56.0 mm` 3-pocket `#10` SAE Grade-8 washer `"CLACK!"` cassette**, **protected internal `20–22 AWG` wire routing**, and a **1-piece zero-support slip-over Motorsport Case Sleeve** (`only 6 printed parts total!`).
 
-### Key `v5.4` Engineering Highlights
+*(Open-skeleton milestone preserved at git tag **`v5.4`**.)*
 
-* **Zero-Collision `X = +16.0 mm` Side-Corridor `20–22 AWG` Wire Loop:**
-  * Inside `part_lever_core`, a smooth diagonal conduit (`+1.85 mm` solid wall above the `1/4"-20` pivot axle) guides the `20–22 AWG` top-button pair out to a **`+X` pivot-height shoulder at `(X = +16.0, Y = -18.5, Z = 60.0 mm)`**—sitting **`+3.3 mm` outboard** of the moving `McMaster 47065T259` `1" × 4"` anodized aluminum spine (`X = ±12.7 mm`) and **`+8.0 mm` outboard** of `lever_core`'s rear beam (`X = ±8.0 mm`).
-  * Across `±13.40°` shifts, the `46.5 mm` open-air span (`Y = -18.5 → -65.0 mm`) flexes vertically by only **`±4.2 mm` (`< 5°`)** in unobstructed air—**zero lever contact or wire pinching!**
-* **`1× McMaster 47065T259` (`1" × 4" × 3/16"`) Full-Span Anodized Spine:** Replaces two side plates with a single uncut `4-hole` anodized `6105-T5` aluminum spine (`Z = 48.40..53.16 mm`, `Y = -50.8..+50.8 mm`) bearing directly on both `Y = ±33.0 mm` Chrome-Silicon die springs and both `Y = ±49.0 mm` `SW_UP` / `SW_DOWN` rollers (`zero plastic creep`).
-* **Molded `1/4"-18 NPT` Hollow-Shaft Threads (`0` Specialty Pipe Locknuts):** Uncut **`McMaster 4830K141`** (`1/4" NPT × 6.00"` Seamless `304SS` Pipe, `Ø13.72 mm` OD × `Ø9.25 mm` ID) threads directly into helical `1/4"-18 NPT` sockets in `lever_core` (with `#4-40` anti-spin pinch clamp) and `knob` (clean, uninterrupted `Ø36.5 mm` barrel with internal `Ø23 → Ø8.8 mm` anti-chafe funnel).
+### Key `v6.0` Upgrades Over `v5.4`
+
+* **1-Piece Zero-Support Motorsport Protective Case Sleeve ([`case_sleeve.stl`](file:///home/steve/.t3/projects/shifter-design/cad/stl/case_sleeve.stl)):**
+  * Wraps and seals the front/rear die springs, `SW_UP` & `SW_DOWN` microswitches, dynamic `X = +16.0 mm` wire loop, and rear `Raspberry Pi Pico` inside a sleek **`52.00 mm` wide (`3.2 mm` wall)** sculpted housing that sits **dead flush** with the exposed brushed silver `McMaster 5537T951` anodized aluminum side cheeks!
+  * Integrates the **`8.50 mm` thick `±13.40°` V-flared shaft-stop gate roof (`Z = 85.0..93.5 mm`)** directly over the `5537T951` aluminum pillars so hard rally shift-stop impacts transfer straight into bolted `6.0 mm` aluminum—and flips `180°` onto its flat roof to print with **100% zero supports**!
+  * **Full Tool-Light Serviceability:** Front cassette portal lets you loosen `1× M8` screw and slide the curved `#10` Grade-8 washer cassette straight out **without removing the case**; removing `4×` side `#4-40` screws lifts the entire sleeve straight off while the `Pi Pico` stays mounted on [`base_tray.stl`](file:///home/steve/.t3/projects/shifter-design/cad/stl/base_tray.stl) (`only 6 printed parts total!`).
+* **Lean 3-Store Budget BOM (`~$46` McMaster Specialty + `~$20` Amazon + `~$8` Home Depot/Ace):**
+  * Reserves **McMaster-Carr strictly for `3` specialty lines** (`5537T951 2`, `47065T259 1`, `8686A24 1`), adds **universal `Ø20.6 mm` spring cups** that fit both `$7.49` Amazon `20×10×38mm` ISO mold die springs and McMaster `9573K32`/`9584K32`, and uses single loose SAE fasteners from Home Depot/Ace instead of bulk packs.
 
 ## Project Files
 
-* [`BOM.md`](file:///home/steve/.t3/projects/shifter-design/BOM.md) — **Copy-Paste McMaster `/orders` Bulk Blocks** (`Must-Have` + `Optional` exact 8/9-digit SKUs).
-* [`docs/v5-symmetric-3pocket-plunger-design.md`](file:///home/steve/.t3/projects/shifter-design/docs/v5-symmetric-3pocket-plunger-design.md) — Full `v5.4` mechanical, curved-detent, and `+X` side-corridor `20–22 AWG` wire-routing spec.
-* [`docs/v4-vertical-spring-design.md`](file:///home/steve/.t3/projects/shifter-design/docs/v4-vertical-spring-design.md) — Archived `v4` spec + preserved **Approach 3 (`92 mm` Over/Under Vertical Stack)** future concept.
-* [`cad/sequential_shifter.scad`](file:///home/steve/.t3/projects/shifter-design/cad/sequential_shifter.scad) — Parametric OpenSCAD `v5.4` model (`7` printable STLs + `xray_wires` cutaway).
-* [`cad/build_colored_assembly.py`](file:///home/steve/.t3/projects/shifter-design/cad/build_colored_assembly.py) & [`cad/build_motion_simulator.py`](file:///home/steve/.t3/projects/shifter-design/cad/build_motion_simulator.py) — Manifold STL/GLB builder & real-time Bezier-wire WebGL simulator ([`cad/motion_simulator.html`](file:///home/steve/.t3/projects/shifter-design/cad/motion_simulator.html)).
+* [`BOM.md`](file:///home/steve/.t3/projects/shifter-design/BOM.md) — **Lean 3-Store Budget Guide:** `3`-line McMaster specialty copy-paste block (`~$46`) + Amazon Prime equivalents + Home Depot/Ace loose fastener piece list.
+* [`docs/v6-enclosed-case-sleeve-design.md`](file:///home/steve/.t3/projects/shifter-design/docs/v6-enclosed-case-sleeve-design.md) — `v6.0` enclosed motorsport case sleeve, load-path, and serviceability specification.
+* [`docs/v5-symmetric-3pocket-plunger-design.md`](file:///home/steve/.t3/projects/shifter-design/docs/v5-symmetric-3pocket-plunger-design.md) & [`docs/v4-vertical-spring-design.md`](file:///home/steve/.t3/projects/shifter-design/docs/v4-vertical-spring-design.md) — Archived `v5.4` open-skeleton spec & `v4` / **Approach 3 (`92 mm` Over/Under Stack)** references.
+* [`cad/sequential_shifter.scad`](file:///home/steve/.t3/projects/shifter-design/cad/sequential_shifter.scad) — Parametric OpenSCAD `v6.0` model (`6` printable STLs + `open_skeleton`, `xray_wires`, & `exploded` modes).
+* [`cad/build_colored_assembly.py`](file:///home/steve/.t3/projects/shifter-design/cad/build_colored_assembly.py) & [`cad/build_motion_simulator.py`](file:///home/steve/.t3/projects/shifter-design/cad/build_motion_simulator.py) — Manifold STL/GLB exporter & interactive WebGL simulator (`Solid` / `Translucent` / `Hidden` case modes in [`cad/motion_simulator.html`](file:///home/steve/.t3/projects/shifter-design/cad/motion_simulator.html)).

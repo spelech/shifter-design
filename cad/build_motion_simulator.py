@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Builds a self-contained interactive 3D WebGL + Real-Time Deforming +X Wire Loop
-+ Curved 3-Pocket (#10 Grade-8) Force Curve + Top Button + WebAudio "CLACK" + Lagrangian flick-ODE
+Builds a self-contained interactive 3D WebGL + Motorsport Protective Case Sleeve (`Opaque` / `X-Ray` / `Lifted Off`)
++ Real-Time Deforming +X Wire Loop + Curved 3-Pocket (#10 Grade-8) Force Curve + WebAudio "CLACK"
 motion simulator (`cad/motion_simulator.html` & `cad/motion_simulator_hub/index.html`)
-directly from the OpenSCAD v5.4 Skeleton geometry in `sequential_shifter.scad`.
+directly from the OpenSCAD v6.0 Enclosed geometry in `sequential_shifter.scad`.
 """
 from __future__ import annotations
 
@@ -41,40 +41,39 @@ translate([0, 0, 249.4]) cylinder(d=14.8, h=2.0);
 
 BASE_RACEWAY_WIRES_SCAD = """
 union() {
-    wire_polyline([[10.2, 49.0, 21.5],[15.0, 48.0, 14.5],[15.0, 44.0, 4.2],[15.0,-67.0, 4.2],[ 9.5,-74.0, 18.0]], d=2.15);
-    wire_polyline([[10.2,-49.0, 21.5],[15.0,-50.0, 14.5],[15.0,-54.0, 7.2],[15.0,-67.0, 7.2],[ 9.5,-74.0, 26.0]], d=2.15);
+    wire_polyline([[10.2, 49.0, 21.5],[15.0, 48.0, 14.5],[15.0, 44.0, 4.2],[15.0,-70.0, 4.2],[ 9.5,-72.5, 18.0]], d=2.15);
+    wire_polyline([[10.2,-49.0, 21.5],[15.0,-50.0, 14.5],[15.0,-54.0, 7.2],[15.0,-70.0, 7.2],[ 9.5,-72.5, 26.0]], d=2.15);
 }
 """
 
-# Note: The +X side-corridor flex loop (`X = +16.0 mm`) is generated DYNAMICALLY every frame in WebGL
-# via Cubic Bezier tube extrusion so it flexes smoothly with `leverRot` and never disconnects or clips!
 MESH_SPECS = [
-    ("simlab",          "Sim-Lab 40x80 Slot-8 Arm",          "ots_simlab();",                  "#475569", 0.36, "rig",          0.16),
+    ("simlab",          "Sim-Lab 40x80 Slot-8 Arm",          "ots_simlab();",                  "#475569", 0.38, "rig",          0.16),
     ("tnuts",           "Free M8 Drop-In T-Nuts (6x)",       "ots_tnuts();",                   "#EAB308", 1.00, "tnuts",        0.85),
-    ("pillars",         "5537T951 Flush Al Walls (2x)",      "ots_pillars();",                 "#E2E8F0", 0.72, "pillars",      0.14),
+    ("pillars",         "5537T951 Anodized Cheeks (2x)",     "ots_pillars();",                 "#E2E8F0", 0.94, "pillars",      0.20),
 
-    ("base_tray",       "Base Tray (+X/-X 20AWG Raceways)",  "part_base_tray();",              "#2563EB", 1.00, "fixed",        0.30),
-    ("detent_cassette", "Curved R=56mm 3-Pocket Cassette",   "part_detent_cassette();",        "#F97316", 1.00, "cassette",     0.72),
+    ("base_tray",       "Unified Base + Pico Cradle",        "part_base_tray();",              "#2563EB", 1.00, "fixed",        0.30),
+    ("detent_cassette", "Curved R=56mm 3-Pocket Cassette",   "part_detent_cassette();",        "#F97316", 1.00, "cassette",     0.78),
     ("detent_washers",  "3x #10 SAE Grade-8 Washers",        "ots_detent_washers();",          "#FACC15", 1.00, "cassette_w",   1.00),
-    ("gate",            "Sleek 8.5mm Skeleton Bridge",       "part_gate();",                   "#10B981", 1.00, "gate",         0.34),
-    ("pico_mount",      "Deep 20AWG Rear Pico Pod",          "part_pico_mount();",             "#8B5CF6", 1.00, "pico",         0.42),
     ("bearing_sleeve",  "Stepped Pivot Sleeves (2x)",        "part_bearing_sleeve();",         "#14B8A6", 1.00, "fixed",        0.90),
     ("fixed_bolts",     "Free M8x16 Rig & Pivot Bolts",      "ots_bolts();",                   "#334155", 1.00, "fixed",        0.88),
-    ("sw_base",         "Shifted SW_UP & SW_DOWN (2x)",      "ots_sw_base();",                 "#18181B", 1.00, "fixed",        1.00),
+    ("sw_base",         "V-156 Roller Switches (2x)",        "ots_sw_base();",                 "#18181B", 1.00, "fixed",        1.00),
     ("raceway_wires",   "20AWG +X Switch Raceway Trunk",     BASE_RACEWAY_WIRES_SCAD,          "#38BDF8", 1.00, "fixed",        1.00),
-    ("pico",            "Raspberry Pi Pico",                 "ots_pico();",                    "#16A34A", 1.00, "pico",         0.95),
+    ("pico",            "Raspberry Pi Pico",                 "ots_pico();",                    "#16A34A", 1.00, "fixed",        0.95),
 
-    ("lever_core",      "Rocker Core (+X Wire Shoulder)",    "part_lever_core();",             "#06B6D4", 1.00, "lever",        0.42),
-    ("yoke_plates",     "47065T259 1\"x4\" Anodized Spine",  "ots_yoke();",                    "#94A3B8", 0.90, "plate_lever",  0.34),
+    ("lever_core",      "Rocker Core (+X Wire Shoulder)",    "part_lever_core();",             "#06B6D4", 1.00, "lever",        0.44),
+    ("yoke_plates",     "47065T259 1\"x4\" Anodized Spine",  "ots_yoke();",                    "#94A3B8", 0.95, "plate_lever",  0.34),
     ("plunger_body",    "8686A24 5/8\"-11 Heavy Plunger",    PLUNGER_BODY_SCAD,                "#CBD5E1", 1.00, "lever",        1.00),
     ("plunger_ball",    "Ø3/8\" 440C Hardened Ball",         "sphere(d=9.525, $fn=28);",       "#F8FAFC", 1.00, "ball",         1.00),
-    ("stick",           "4830K141 1/4\" NPTx6\" 304SS",      "ots_stick();",                   "#E2E8F0", 1.00, "shaft",        0.28),
+    ("stick",           "1/4\" NPTx6\" Hollow 304SS Shaft",  "ots_stick();",                   "#E2E8F0", 1.00, "shaft",        0.30),
     ("wire_harness",    "20AWG Internal Stick Conduit Pair", "ots_wire_harness();",            "#EF4444", 1.00, "wires",        1.00),
     ("bearings",        "User 608-2RS Bearings (2x)",        "ots_bearings();",                "#64748B", 1.00, "lever",        0.90),
-    ("yoke_bolts",      "91255A542 1/4\"-20 Spine Bolts",    "ots_yoke_bolts();",              "#334155", 1.00, "lever",        0.90),
-    ("knob",            "Clean Barrel Knob (1/4\" NPT)",     "part_knob();",                   "#EF4444", 1.00, "knob",         0.36),
-    ("btn_bezel",       "6023T13 19mm Stainless Switch",     BTN_BEZEL_SCAD,                   "#CBD5E1", 1.00, "btn_body",     0.92),
-    ("btn_cap",         "6023T13 Momentary Thumb Cap",       BTN_CAP_SCAD,                     "#38BDF8", 1.00, "btn_cap",      1.00),
+    ("yoke_bolts",      "1/4\"-20 Spine Clamp Bolts",        "ots_yoke_bolts();",              "#334155", 1.00, "lever",        0.90),
+    ("knob",            "Clean Barrel Knob (1/4\" NPT)",     "part_knob();",                   "#EF4444", 1.00, "knob",         0.38),
+    ("btn_bezel",       "19mm Flush Stainless Switch",       BTN_BEZEL_SCAD,                   "#CBD5E1", 1.00, "btn_body",     0.92),
+    ("btn_cap",         "Momentary Thumb Cap",               BTN_CAP_SCAD,                     "#38BDF8", 1.00, "btn_cap",      1.00),
+
+    # Motorsport Protective Case Sleeve (rendered last in translucent mode so internal mechanism glows cleanly!)
+    ("case_sleeve",     "1-Pc Motorsport Case Sleeve",       "part_case_sleeve();",            "#1E293B", 1.00, "case_sleeve",  0.22),
 ]
 
 
@@ -130,7 +129,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sequential Sim Shifter v5.4 (Zero-Collision +X Wire Loop &middot; 47065T259 Spine &middot; &plusmn;13.4&deg; GT3) — Simulator</title>
+<title>Sequential Sim Shifter v6.0 (Enclosed Motorsport Case Sleeve &middot; &plusmn;13.4&deg; GT3 Throw &middot; 6 Printed Parts) — Simulator</title>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -203,17 +202,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <canvas id="glCanvas"></canvas>
     <div class="hud-top">
       <div class="hud-chips">
-        <button class="btn-chip active" data-cam="iso">Iso</button>
-        <button class="btn-chip" data-cam="pivot">+X Flex Loop (0 Clash!)</button>
-        <button class="btn-chip" data-cam="wires">+X Switch Raceway</button>
-        <button class="btn-chip" data-cam="button">Knob Funnel &amp; Button</button>
-        <button class="btn-chip" data-cam="detent">Curved #10 Cassette</button>
+        <button class="btn-chip active" data-cam="iso">Iso Case</button>
+        <button class="btn-chip" data-cam="pivot">+X Protected Loop</button>
+        <button class="btn-chip" data-cam="rear">Rear USB &amp; Pico</button>
+        <button class="btn-chip" data-cam="button">Top Button</button>
+        <button class="btn-chip" data-cam="detent">Front Cassette</button>
       </div>
       <div class="hud-chips">
-        <button class="btn-chip active" id="btnXray">X-Ray Wire View</button>
+        <button class="btn-chip active" id="btnCaseMode">Case: Solid</button>
+        <button class="btn-chip" id="btnXray">X-Ray Internals</button>
         <button class="btn-chip" id="btnCassette">Pull Cassette</button>
         <button class="btn-chip" id="btnExplode">Exploded</button>
-        <button class="btn-chip active" id="btnSound">&#128266; Clack Audio</button>
+        <button class="btn-chip active" id="btnSound">&#128266; Clack</button>
       </div>
     </div>
     <div class="hud-bottom">
@@ -277,12 +277,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       <div class="slider-box">
         <div class="slider-head">
-          <span>Vertical Return Die Springs (Y = &plusmn;33 mm)</span>
+          <span>Universal &Oslash;20.6mm Die Springs (Amazon or McMaster)</span>
           <span class="mono-val" id="retPreloadVal">1.5 mm @ 0&deg;</span>
         </div>
         <select id="retSpringSel" class="select-inline">
-          <option value="35.03" selected>9573K32 Blue Medium (200 lbf/in = 35.0 N/mm &middot; 2.3x Return SF)</option>
-          <option value="54.29">9584K32 Red Heavy (310 lbf/in = 54.3 N/mm &middot; 3.5x Return SF)</option>
+          <option value="35.03" selected>Blue Medium (20x10x38mm Amazon / 9573K32 &middot; 2.3x Return SF)</option>
+          <option value="54.29">Red Heavy (20x10x38mm Amazon / 9584K32 &middot; 3.5x Return SF)</option>
         </select>
         <input id="retPreloadSlider" type="range" min="1.0" max="3.0" step="0.1" value="1.5">
       </div>
@@ -313,19 +313,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="stat-value" id="statPlunger">Drop 0.89mm &middot; 20 lbf</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">+X Side Wire Loop</div>
-        <div class="stat-value" id="statShaft">X=+16mm &middot; &plusmn;0.0mm Clash</div>
+        <div class="stat-label">52mm Enclosed Case</div>
+        <div class="stat-value" id="statShaft">6 Printed Parts &middot; 0 Supports</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">Auto-Return Safety</div>
-        <div class="stat-value" id="statSafety">2.3x SF &middot; 7 Printed Parts</div>
+        <div class="stat-label">McMaster Specialty BOM</div>
+        <div class="stat-value" id="statSafety">3 Lines (~$46) &middot; 2.3x SF</div>
       </div>
     </div>
   </div>
 
   <div class="panel">
     <div class="chart-head">
-      <div class="chart-title">v5.4 GT3/Rally Force &amp; Shift-Clack Curve (Curved R=56mm #10 Grade-8 @ L_palm = 147 mm)</div>
+      <div class="chart-title">v6.0 GT3/Rally Force &amp; Shift-Clack Curve (Curved R=56mm #10 Grade-8 @ L_palm = 147 mm)</div>
       <div class="mono-val" id="peakForceLabel">0&deg; Lock + &plusmn;12.94&deg; Audible Shift CLACK!</div>
     </div>
     <div class="chart-legend">
@@ -364,15 +364,13 @@ const EXPLODE_VEC = {
   tnuts: [0, 0, -18],
   pillars: [0, 0, 0],
   base_tray: [0, 0, 0],
-  detent_cassette: [0, 64, 0],
-  detent_washers: [0, 64, 10],
-  gate: [0, 0, 42],
-  pico_mount: [0, -42, 0],
+  detent_cassette: [0, 68, 0],
+  detent_washers: [0, 68, 10],
   bearing_sleeve: [0, 0, 0],
   fixed_bolts: [0, 0, 0],
   sw_base: [0, 0, 0],
   raceway_wires: [0, 0, 0],
-  pico: [0, -42, 0],
+  pico: [0, 0, 0],
   lever_core: [0, 0, 22],
   yoke_plates: [0, 0, 22],
   plunger_body: [0, 0, 22],
@@ -381,12 +379,14 @@ const EXPLODE_VEC = {
   wire_harness: [0, 0, 48],
   bearings: [0, 0, 22],
   yoke_bolts: [0, 0, 22],
-  knob: [0, 0, 78],
-  btn_body: [0, 0, 110],
-  btn_bezel: [0, 0, 110],
-  btn_cap: [0, 0, 114],
+  case_sleeve: [0, 0, 96],
+  knob: [0, 0, 150],
+  btn_body: [0, 0, 182],
+  btn_bezel: [0, 0, 182],
+  btn_cap: [0, 0, 186],
 };
 
+// caseMode: "solid" | "ghost" | "off"
 const state = {
   angle: 0,
   btnMm: 0,
@@ -401,7 +401,8 @@ const state = {
   plungerFlatComp: 1.65,
   retRate: 35.03,
   retPreload: 1.5,
-  xray: true,
+  caseMode: "solid",
+  xray: false,
   cassetteOut: false,
   cassetteSlide: 0,
   exploded: false,
@@ -410,8 +411,8 @@ const state = {
   lastPocketIdx: 0,
   camYaw: -0.68,
   camPitch: 0.22,
-  camDist: 380,
-  camTarget: [0, 0, 100],
+  camDist: 385,
+  camTarget: [0, -6, 96],
   camGoal: null,
 };
 
@@ -543,7 +544,6 @@ function getKinematics(angDeg) {
   };
 }
 
-// Dynamic Cubic-Bezier 3D Tube Extruder for the real-time flexing +X side-corridor 20 AWG wire pair!
 function buildBezierWireMesh(p0, p1, p2, p3, p4, radius = 1.05, steps = 20, ringSegs = 6) {
   const centers = [];
   for (let i = 0; i <= steps; i++) {
@@ -591,7 +591,7 @@ function buildBezierWireMesh(p0, p1, p2, p3, p4, radius = 1.05, steps = 20, ring
   return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), count: pos.length / 3 };
 }
 
-function buildSpringMeshZ(len, od = 18.5, wireD = 3.1, turns = 6.5, segsPerTurn = 12) {
+function buildSpringMeshZ(len, od = 19.2, wireD = 3.1, turns = 6.5, segsPerTurn = 12) {
   const R = (od - wireD) * 0.5, rw = wireD * 0.5;
   const steps = Math.round(turns * segsPerTurn), ringSegs = 6;
   const pos = [], nrm = [], centers = [], tangs = [];
@@ -753,7 +753,7 @@ async function init() {
   glCanvas.addEventListener("pointerup", () => { dragging = false; });
   glCanvas.addEventListener("wheel", e => {
     e.preventDefault();
-    state.camDist = Math.max(80, Math.min(560, state.camDist * (1 + e.deltaY * 0.001)));
+    state.camDist = Math.max(80, Math.min(580, state.camDist * (1 + e.deltaY * 0.001)));
   }, { passive: false });
 
   const angleSlider = document.getElementById("angleSlider");
@@ -772,6 +772,8 @@ async function init() {
   const retSpringSel = document.getElementById("retSpringSel");
   const retPreloadSlider = document.getElementById("retPreloadSlider");
   const retPreloadVal = document.getElementById("retPreloadVal");
+  const btnCaseMode = document.getElementById("btnCaseMode");
+  const btnXray = document.getElementById("btnXray");
 
   function checkPocketClack(ang) {
     let cur = null;
@@ -848,26 +850,49 @@ async function init() {
   });
 
   const camPresets = {
-    iso:     { yaw: -0.68, pitch: 0.22, dist: 380, target: [0, 0, 100] },
-    pivot:   { yaw: -0.18, pitch: 0.16, dist: 155, target: [8, -32, 58] },
-    wires:   { yaw: -0.35, pitch: 0.26, dist: 210, target: [10, -14, 34] },
+    iso:     { yaw: -0.68, pitch: 0.22, dist: 385, target: [0, -6, 96] },
+    pivot:   { yaw: -0.20, pitch: 0.16, dist: 165, target: [8, -32, 56] },
+    rear:    { yaw: -2.45, pitch: 0.20, dist: 215, target: [0, -45, 42] },
     button:  { yaw: -0.52, pitch: 0.30, dist: 165, target: [0, 0, 218] },
-    detent:  { yaw: -0.32, pitch: 0.14, dist: 140, target: [0, 4, 14] },
+    detent:  { yaw: -0.35, pitch: 0.16, dist: 155, target: [0, 12, 16] },
   };
   document.querySelectorAll("[data-cam]").forEach(b => {
     b.addEventListener("click", () => {
       document.querySelectorAll("[data-cam]").forEach(x => x.classList.remove("active"));
       b.classList.add("active");
-      state.camGoal = camPresets[b.dataset.cam];
+      const key = b.dataset.cam;
+      state.camGoal = camPresets[key];
+      if (key === "pivot" || key === "detent") {
+        if (state.caseMode === "solid") {
+          state.caseMode = "ghost";
+          btnCaseMode.textContent = "Case: Translucent";
+        }
+      }
     });
   });
 
-  const btnXray = document.getElementById("btnXray");
-  btnXray.addEventListener("click", () => { state.xray = !state.xray; btnXray.classList.toggle("active", state.xray); });
+  btnCaseMode.addEventListener("click", () => {
+    if (state.caseMode === "solid") {
+      state.caseMode = "ghost"; btnCaseMode.textContent = "Case: Translucent"; btnCaseMode.classList.add("active");
+    } else if (state.caseMode === "ghost") {
+      state.caseMode = "off"; btnCaseMode.textContent = "Case: Hidden"; btnCaseMode.classList.remove("active");
+    } else {
+      state.caseMode = "solid"; btnCaseMode.textContent = "Case: Solid"; btnCaseMode.classList.add("active");
+    }
+  });
+
+  btnXray.addEventListener("click", () => {
+    state.xray = !state.xray;
+    btnXray.classList.toggle("active", state.xray);
+    if (state.xray && state.caseMode === "solid") {
+      state.caseMode = "ghost"; btnCaseMode.textContent = "Case: Translucent";
+    }
+  });
+
   const btnCassette = document.getElementById("btnCassette");
   btnCassette.addEventListener("click", () => {
     state.cassetteOut = !state.cassetteOut; btnCassette.classList.toggle("active", state.cassetteOut);
-    if (state.cassetteOut) state.camGoal = { yaw: -0.48, pitch: 0.22, dist: 205, target: [0, 28, 12] };
+    if (state.cassetteOut) state.camGoal = { yaw: -0.48, pitch: 0.22, dist: 215, target: [0, 32, 12] };
   });
   const btnExplode = document.getElementById("btnExplode");
   btnExplode.addEventListener("click", () => { state.exploded = !state.exploded; btnExplode.classList.toggle("active", state.exploded); });
@@ -995,7 +1020,7 @@ async function init() {
       for (let i = 0; i < 3; i++) state.camTarget[i] += (state.camGoal.target[i] - state.camTarget[i]) * 0.14;
     }
     state.explodeFactor += ((state.exploded ? 1.0 : 0.0) - state.explodeFactor) * 0.14;
-    state.cassetteSlide += ((state.cassetteOut ? 56.0 : 0.0) - state.cassetteSlide) * 0.14;
+    state.cassetteSlide += ((state.cassetteOut ? 58.0 : 0.0) - state.cassetteSlide) * 0.14;
 
     const dpr = window.devicePixelRatio || 1, cw = glCanvas.clientWidth || 728, ch = glCanvas.clientHeight || 420;
     if (glCanvas.width !== Math.round(cw*dpr) || glCanvas.height !== Math.round(ch*dpr)) {
@@ -1009,7 +1034,7 @@ async function init() {
       state.camTarget[1] - state.camDist * Math.cos(state.camPitch) * Math.sin(state.camYaw),
       state.camTarget[2] + state.camDist * Math.sin(state.camPitch),
     ];
-    gl.uniformMatrix4fv(uProj, false, m4Perspective(38 * Math.PI / 180, cw / ch, 5, 1800));
+    gl.uniformMatrix4fv(uProj, false, m4Perspective(38 * Math.PI / 180, cw / ch, 5, 1900));
     gl.uniformMatrix4fv(uView, false, m4LookAt(eye, state.camTarget, [0, 0, 1]));
     gl.uniform3f(uCamPos, eye[0], eye[1], eye[2]);
 
@@ -1024,9 +1049,6 @@ async function init() {
     const ef = state.explodeFactor;
     const leverRot = m4Mul(m4Translate(0, 0, PIVOT_Z), m4Mul(m4RotX(-state.angle), m4Translate(0, 0, -PIVOT_Z)));
 
-    // Build dynamic real-time Bezier flex wires in the X = +16.0 mm side corridor:
-    // Local exit on `lever_core`: (16.0, -18.5, 61.1 & 58.9), rotated by `m4RotX(-state.angle)` around (0, 60.0):
-    // Note: in OpenSCAD `rotate([-ang,0,0])` maps (y, dz) -> (y*cos + dz*sin, -y*sin + dz*cos)
     const ar = state.angle * Math.PI / 180, ca = Math.cos(ar), sa = Math.sin(ar);
     function rotExit(yL, dzL) {
       return [
@@ -1037,13 +1059,12 @@ async function init() {
     }
     const p0R = rotExit(-18.5,  1.1), p1R = rotExit(-31.0,  1.1);
     const p0B = rotExit(-18.5, -1.1), p1B = rotExit(-31.0, -1.1);
-    const dyPico = -42 * ef;
 
     const wRed = buildBezierWireMesh(
       p0R, p1R,
-      [WIRE_CORRIDOR_X, -51.0 + dyPico, 56.2],
-      [WIRE_CORRIDOR_X, -65.0 + dyPico, 56.2],
-      [6.0, -74.0 + dyPico, 44.0],
+      [WIRE_CORRIDOR_X, -53.0, 56.0],
+      [WIRE_CORRIDOR_X, -68.0, 56.0],
+      [7.5, -72.5, 44.0],
       1.05
     );
     gl.bindBuffer(gl.ARRAY_BUFFER, flexWireRedBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, wRed.pos, gl.DYNAMIC_DRAW);
@@ -1052,21 +1073,21 @@ async function init() {
 
     const wBlk = buildBezierWireMesh(
       p0B, p1B,
-      [WIRE_CORRIDOR_X, -51.0 + dyPico, 54.0],
-      [WIRE_CORRIDOR_X, -65.0 + dyPico, 54.0],
-      [8.5, -74.0 + dyPico, 41.0],
+      [WIRE_CORRIDOR_X, -53.0, 53.8],
+      [WIRE_CORRIDOR_X, -68.0, 53.8],
+      [9.0, -72.5, 41.0],
       1.05
     );
     gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBlkBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, wBlk.pos, gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBlkBuf.nrm); gl.bufferData(gl.ARRAY_BUFFER, wBlk.nrm, gl.DYNAMIC_DRAW);
     flexWireBlkBuf.count = wBlk.count;
 
-    const sFront = buildSpringMeshZ(kin.fLen, 18.5, 3.1, 6.5, 12);
+    const sFront = buildSpringMeshZ(kin.fLen, 19.2, 3.1, 6.5, 12);
     gl.bindBuffer(gl.ARRAY_BUFFER, frontSpringBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, sFront.pos, gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, frontSpringBuf.nrm); gl.bufferData(gl.ARRAY_BUFFER, sFront.nrm, gl.DYNAMIC_DRAW);
     frontSpringBuf.count = sFront.count;
 
-    const sRear = buildSpringMeshZ(kin.rLen, 18.5, 3.1, 6.5, 12);
+    const sRear = buildSpringMeshZ(kin.rLen, 19.2, 3.1, 6.5, 12);
     gl.bindBuffer(gl.ARRAY_BUFFER, rearSpringBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, sRear.pos, gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, rearSpringBuf.nrm); gl.bufferData(gl.ARRAY_BUFFER, sRear.nrm, gl.DYNAMIC_DRAW);
     rearSpringBuf.count = sRear.count;
@@ -1074,6 +1095,9 @@ async function init() {
     const sprRgb = state.retRate > 45 ? [0.86, 0.16, 0.16] : [0.18, 0.52, 0.96];
 
     function getModelAndAlpha(m) {
+      if (m.group === "case_sleeve" && state.caseMode === "off" && ef < 0.02) {
+        return { model: m4Identity(), rgb: m.rgb, alpha: 0.0 };
+      }
       const ev = EXPLODE_VEC[m.id] || [0,0,0];
       let dx = ev[0]*ef, dy = ev[1]*ef, dz = ev[2]*ef;
       if (m.group === "cassette" || m.group === "cassette_w") dy += state.cassetteSlide;
@@ -1087,10 +1111,14 @@ async function init() {
         model = m4Mul(leverRot, m4Mul(expMat, m4Translate(0, 0, -state.btnMm)));
       }
       const rgb = (m.group === "btn_cap" && state.btnMm >= 1.1) ? [0.96, 0.25, 0.25] : m.rgb;
-      return { model, rgb, alpha: state.xray ? m.alphaXray : m.alpha };
+      let alpha = state.xray ? m.alphaXray : m.alpha;
+      if (m.group === "case_sleeve") {
+        alpha = state.caseMode === "solid" ? 1.0 : (state.caseMode === "ghost" ? 0.22 : (ef > 0.02 ? 0.65 : 0.0));
+      }
+      return { model, rgb, alpha };
     }
 
-    const items = meshes.map(m => ({ m, ...getModelAndAlpha(m) }));
+    const items = meshes.map(m => ({ m, ...getModelAndAlpha(m) })).filter(it => it.alpha > 0.01);
     gl.disable(gl.BLEND); gl.depthMask(true);
     for (const it of items) if (it.alpha >= 0.99) drawBuffer(it.m.posBuf, it.m.nrmBuf, it.m.count, it.model, it.rgb, 1.0);
     drawBuffer(flexWireRedBuf.pos, flexWireRedBuf.nrm, flexWireRedBuf.count, m4Identity(), [0.96, 0.24, 0.24], 1.0);
@@ -1124,8 +1152,8 @@ async function init() {
     const fN = Math.abs(kin.knobForceN);
     document.getElementById("statForce").textContent = `${throwMm.toFixed(1)} mm \u00b7 ${(fN*0.224809).toFixed(1)} lbf (${fN.toFixed(0)} N)`;
     document.getElementById("statPlunger").textContent = `Drop ${kin.zDrop.toFixed(2)}mm \u00b7 ${kin.fnLbf.toFixed(0)} lbf`;
-    document.getElementById("statShaft").textContent = `X=+16mm \u00b7 \u00b10.0mm Clash`;
-    document.getElementById("statSafety").textContent = `${kin.safetyFactor.toFixed(1)}x SF \u00b7 7 Printed Parts`;
+    document.getElementById("statShaft").textContent = `6 Printed Parts \u00b7 0 Supports`;
+    document.getElementById("statSafety").textContent = `3 Lines (~$46) \u00b7 ${kin.safetyFactor.toFixed(1)}x SF`;
 
     drawForceChart();
     requestAnimationFrame(frame);
@@ -1174,8 +1202,8 @@ def main() -> None:
     hub_dir.mkdir(parents=True, exist_ok=True)
     hub_hdr = (
         '<div class="hub-hdr">'
-        '<h1>Sequential Sim Shifter v5.4 &mdash; Zero-Collision +X Wire Loop &amp; McMaster 47065T259 Spine</h1>'
-        '<span>X=+16mm Side Corridor (0 Lever Contact!) &middot; Real-Time Deforming Bezier Wire Loop &middot; Exact McMaster Bulk Cart</span>'
+        '<h1>Sequential Sim Shifter v6.0 &mdash; Enclosed 52 mm Motorsport Case Sleeve + Lean 3-Line McMaster BOM</h1>'
+        '<span>1-Pc Zero-Support Case Shroud &middot; Exposed 5537T951 Anodized Cheeks &middot; ~$46 McMaster + Amazon/HD Split</span>'
         '</div>'
     )
     hub_html = html.replace("</head>", HUB_CSS + "\n</head>").replace('<div class="sim-root">', hub_hdr + '\n<div class="sim-root">', 1)
