@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Export individual OpenSCAD printed & OTS part STLs and pack them into
-color-coded multi-part .glb assemblies for Sequential Shifter v3 (Architecture A:
-Dual Opposed Roller-Cam Die-Spring Units on 10-Series Standard Hardware + Sim-Lab M8 Drop-In T-Nuts).
+color-coded multi-part .glb assemblies for Sequential Shifter v5.4
+(52 mm Skeleton + ±13.4° GT3 Throw + 47065T259 Spine + Zero-Collision +X Wire Loop).
 """
 from __future__ import annotations
 
@@ -17,70 +17,59 @@ SCAD_FILE = CAD_DIR / "sequential_shifter.scad"
 STL_DIR = CAD_DIR / "stl"
 OTS_DIR = CAD_DIR / "ots_stl"
 
-# Unique OpenSCAD export targets -> saved to cad/stl/*.stl (printed) or cad/ots_stl/*.stl (OTS)
 EXPORT_TARGETS = [
-    # 11 Printable STL files (cam_cradle.stl & cam_rocker.stl are printed 2x each: Front +Y & Rear -Y!)
-    ("base_spacer", True),
+    ("base_tray", True),
+    ("detent_cassette", True),
     ("lever_core", True),
-    ("cam_cradle", True),
-    ("cam_rocker", True),
     ("gate", True),
-    ("collar", True),
     ("knob", True),
     ("pico_mount", True),
     ("bearing_sleeve", True),
-    ("spring_cap", True),
-    ("roller_shim", True),
-    # 13 Off-The-Shelf (OTS) Hardware STL files
     ("ots_simlab", False),
     ("ots_tnuts", False),
-    ("ots_spine", False),
-    ("ots_towers", False),
+    ("ots_pillars", False),
+    ("ots_detent_washers", False),
     ("ots_yoke", False),
+    ("ots_ball_plunger", False),
     ("ots_stick", False),
+    ("ots_top_button", False),
+    ("ots_wire_harness", False),
+    ("ots_sloop_wires", False),
+    ("ots_base_wires", False),
     ("ots_bearings", False),
-    ("ots_cam_roller_front", False),
-    ("ots_cam_roller_rear", False),
-    ("ots_cam_springs", False),
+    ("ots_return_springs", False),
     ("ots_yoke_bolts", False),
     ("ots_bolts", False),
     ("ots_switches", False),
     ("ots_pico", False),
 ]
 
-# Scene instances in the assembled & exploded GLBs:
-# (stl_stem, is_printed, node_name, hex_rgba, metallic, roughness, rot_z_180, explode_xyz)
 GLB_NODES = [
-    # --- 3D-Printed Parts (Vibrant Distinct Matte Plastic Colors) ---
-    ("base_spacer",    True,  "Printed_Base_Spacer_Carrier",     "#2563EBFF", 0.05, 0.50, False, (0.0,   0.0,   0.0)),
-    ("lever_core",     True,  "Printed_Lever_Core_Dual_Cams",    "#06B6D4FF", 0.05, 0.45, False, (0.0,   0.0,  26.0)),
-    ("cam_cradle",     True,  "Printed_Front_Cam_Cradle",        "#0EA5E9FF", 0.05, 0.45, False, (0.0,  34.0,   0.0)),
-    ("cam_cradle",     True,  "Printed_Rear_Cam_Cradle",         "#0EA5E9FF", 0.05, 0.45, True,  (0.0, -34.0,   0.0)),
-    ("cam_rocker",     True,  "Printed_Front_Cam_Rocker",        "#84CC16FF", 0.05, 0.45, False, (0.0,  22.0,  22.0)),
-    ("cam_rocker",     True,  "Printed_Rear_Cam_Rocker",         "#84CC16FF", 0.05, 0.45, True,  (0.0, -22.0,  22.0)),
-    ("gate",           True,  "Printed_Lockout_Gate_Bridge",     "#10B981FF", 0.05, 0.45, False, (0.0,   0.0,  52.0)),
-    ("collar",         True,  "Printed_Reverse_Collar",          "#F59E0BFF", 0.05, 0.45, False, (0.0,   0.0,  78.0)),
-    ("knob",           True,  "Printed_Shift_Knob",              "#EF4444FF", 0.05, 0.40, False, (0.0,   0.0, 112.0)),
-    ("pico_mount",     True,  "Printed_Rear_Pico_Pod",           "#8B5CF6FF", 0.05, 0.45, False, (0.0, -56.0,   0.0)),
-    ("bearing_sleeve", True,  "Printed_608_1in4_Sleeves_2x",     "#14B8A6FF", 0.05, 0.45, False, (0.0,   0.0,   0.0)),
-    ("spring_cap",     True,  "Printed_DieSpring_Caps_2x",       "#EC4899FF", 0.05, 0.45, False, (0.0,   0.0,  18.0)),
-    ("roller_shim",    True,  "Printed_R4_Roller_Shims_4x",      "#F97316FF", 0.05, 0.45, False, (0.0,   0.0,  22.0)),
+    ("base_tray",        True,  "Printed_Base_Tray_20AWG_Raceways",   "#2563EBFF", 0.05, 0.50, (0.0,   0.0,   0.0)),
+    ("detent_cassette",  True,  "Printed_Curved_3Pocket_Cassette",    "#F97316FF", 0.05, 0.45, (0.0,  64.0,   0.0)),
+    ("lever_core",       True,  "Printed_Rocker_Side_Wire_Shoulder",  "#06B6D4FF", 0.05, 0.45, (0.0,   0.0,  22.0)),
+    ("gate",             True,  "Printed_Flat_8p5mm_Skeleton_Bridge", "#10B981FF", 0.05, 0.45, (0.0,   0.0,  42.0)),
+    ("knob",             True,  "Printed_Clean_Barrel_Knob_NPT",      "#EF4444FF", 0.05, 0.40, (0.0,   0.0,  78.0)),
+    ("pico_mount",       True,  "Printed_Deep_20AWG_Pico_Pod",        "#8B5CF6FF", 0.05, 0.45, (0.0, -42.0,   0.0)),
+    ("bearing_sleeve",   True,  "Printed_Stepped_Pivot_Sleeves_2x",   "#14B8A6FF", 0.05, 0.45, (0.0,   0.0,   0.0)),
 
-    # --- Off-The-Shelf (OTS) Hardware (Metallic / Neutral / Translucent Rig) ---
-    ("ots_simlab",           False, "OTS_SimLab_40x80_Slot8_Arm",     "#33415566", 0.60, 0.40, False, (0.0,   0.0, -28.0)),
-    ("ots_tnuts",            False, "OTS_SimLab_M8_DropIn_TNuts_4x",  "#D4AF37FF", 0.85, 0.25, False, (0.0,   0.0, -18.0)),
-    ("ots_spine",            False, "OTS_McMaster_5537T951_Spine",    "#CBD5E1FF", 0.85, 0.25, False, (0.0,   0.0, -10.0)),
-    ("ots_towers",           False, "OTS_McMaster_47065T278_Towers",  "#E2E8F0AA", 0.85, 0.25, False, (0.0,   0.0,   0.0)),
-    ("ots_yoke",             False, "OTS_McMaster_47065T278_Yoke",    "#94A3B8FF", 0.90, 0.20, False, (0.0,   0.0,  26.0)),
-    ("ots_stick",            False, "OTS_McMaster_99086A352_3in8_8in","#F1F5F9FF", 0.90, 0.18, False, (0.0,   0.0,  26.0)),
-    ("ots_bearings",         False, "OTS_User_608_2RS_Pivot_2x",      "#475569FF", 0.90, 0.20, False, (0.0,   0.0,   0.0)),
-    ("ots_cam_roller_front", False, "OTS_McMaster_60355K246_Front_2x","#475569FF", 0.90, 0.20, False, (0.0,  22.0,  22.0)),
-    ("ots_cam_roller_rear",  False, "OTS_McMaster_60355K246_Rear_2x", "#475569FF", 0.90, 0.20, False, (0.0, -22.0,  22.0)),
-    ("ots_cam_springs",      False, "OTS_McMaster_9584K32_Springs_2x","#DC2626FF", 0.50, 0.35, False, (0.0,   0.0,  18.0)),
-    ("ots_yoke_bolts",       False, "OTS_SAE_1in4_20_Yoke_Bolts",     "#334155FF", 0.85, 0.30, False, (0.0,   0.0,  26.0)),
-    ("ots_bolts",            False, "OTS_M8_Rig_And_SAE_Frame_Bolts", "#334155FF", 0.85, 0.30, False, (0.0,   0.0,   0.0)),
-    ("ots_switches",         False, "OTS_McMaster_7779K62_Switches",  "#18181BFF", 0.10, 0.65, False, (0.0,   0.0,   0.0)),
-    ("ots_pico",             False, "OTS_Raspberry_Pi_Pico",          "#15803DFF", 0.15, 0.50, False, (0.0, -56.0,   0.0)),
+    ("ots_simlab",         False, "OTS_SimLab_40x80_Slot8_Arm",          "#33415566", 0.60, 0.40, (0.0,   0.0, -28.0)),
+    ("ots_tnuts",          False, "OTS_Free_M8_DropIn_TNuts_6x",         "#D4AF37FF", 0.85, 0.25, (0.0,   0.0, -18.0)),
+    ("ots_pillars",        False, "OTS_McMaster_5537T951_Pillars_2x",    "#E2E8F0BB", 0.88, 0.22, (0.0,   0.0,   0.0)),
+    ("ots_detent_washers", False, "OTS_McMaster_98023A011_Grade8_3x",    "#EAB308FF", 0.90, 0.20, (0.0,  64.0,  10.0)),
+    ("ots_yoke",           False, "OTS_McMaster_47065T259_1x4_Spine",    "#94A3B8FF", 0.90, 0.20, (0.0,   0.0,  22.0)),
+    ("ots_ball_plunger",   False, "OTS_McMaster_8686A24_5in8_Plunger",   "#CBD5E1FF", 0.92, 0.18, (0.0,   0.0,  22.0)),
+    ("ots_stick",          False, "OTS_McMaster_4830K141_304SS_6in",     "#F1F5F9DD", 0.92, 0.16, (0.0,   0.0,  48.0)),
+    ("ots_top_button",     False, "OTS_McMaster_6023T13_19mm_Button",    "#E2E8F0FF", 0.90, 0.18, (0.0,   0.0, 110.0)),
+    ("ots_wire_harness",   False, "OTS_20AWG_Stick_Conduit_Pair",        "#EF4444FF", 0.10, 0.55, (0.0,   0.0,  48.0)),
+    ("ots_sloop_wires",    False, "OTS_20AWG_Side_Corridor_Flex_Loop",   "#FB7185FF", 0.10, 0.55, (0.0, -20.0,  12.0)),
+    ("ots_base_wires",     False, "OTS_20AWG_Raceway_Switch_Trunk",      "#38BDF8FF", 0.10, 0.55, (0.0,   0.0,   0.0)),
+    ("ots_bearings",       False, "OTS_User_608_2RS_Pivot_2x",           "#475569FF", 0.90, 0.20, (0.0,   0.0,  22.0)),
+    ("ots_return_springs", False, "OTS_McMaster_9573K32_Springs_2x",     "#2563EBFF", 0.50, 0.35, (0.0,   0.0,   0.0)),
+    ("ots_yoke_bolts",     False, "OTS_McMaster_91255A542_Spine_Bolts",  "#334155FF", 0.85, 0.30, (0.0,   0.0,  22.0)),
+    ("ots_bolts",          False, "OTS_Free_M8_Rig_And_Pivot_Bolts",     "#334155FF", 0.85, 0.30, (0.0,   0.0,   0.0)),
+    ("ots_switches",       False, "OTS_McMaster_7779K62_Switches_2x",    "#18181BFF", 0.10, 0.65, (0.0,   0.0,   0.0)),
+    ("ots_pico",           False, "OTS_Raspberry_Pi_Pico",               "#15803DFF", 0.15, 0.50, (0.0, -42.0,   0.0)),
 ]
 
 
@@ -109,7 +98,6 @@ def export_stl(part_select: str, out_path: Path) -> None:
 
 
 def load_binary_stl(path: Path) -> tuple[np.ndarray, np.ndarray]:
-    """Return (positions Nx3 float32, normals Nx3 float32) for triangle soup."""
     data = path.read_bytes()
     tri_count = struct.unpack("<I", data[80:84])[0]
     dt = np.dtype([
@@ -131,7 +119,6 @@ def load_binary_stl(path: Path) -> tuple[np.ndarray, np.ndarray]:
 
 
 def check_manifold(stl_path: Path) -> tuple[int, int]:
-    """Return (triangles, unmatched_half_edges) using exact float32 vertex pairing."""
     pos, _ = load_binary_stl(stl_path)
     _, inv = np.unique(pos, axis=0, return_inverse=True)
     tris = inv.reshape(-1, 3)
@@ -151,16 +138,12 @@ def build_glb(out_glb: Path, exploded: bool = False) -> None:
     meshes = []
     nodes = []
 
-    for idx, (stem, is_printed, name, hex_col, metallic, roughness, rot180, exp_vec) in enumerate(GLB_NODES):
+    for idx, (stem, is_printed, name, hex_col, metallic, roughness, exp_vec) in enumerate(GLB_NODES):
         stl_path = (STL_DIR if is_printed else OTS_DIR) / f"{stem}.stl"
         pos_zup, nrm_zup = load_binary_stl(stl_path)
-        if rot180:
-            pos_zup = np.column_stack([-pos_zup[:, 0], -pos_zup[:, 1], pos_zup[:, 2]]).astype(np.float32)
-            nrm_zup = np.column_stack([-nrm_zup[:, 0], -nrm_zup[:, 1], nrm_zup[:, 2]]).astype(np.float32)
         if exploded:
             pos_zup = pos_zup + np.array(exp_vec, dtype=np.float32)
 
-        # Convert OpenSCAD Z-up -> glTF Y-up: (x, y, z) -> (x, z, -y)
         pos = np.column_stack([pos_zup[:, 0], pos_zup[:, 2], -pos_zup[:, 1]]).astype(np.float32)
         nrm = np.column_stack([nrm_zup[:, 0], nrm_zup[:, 2], -nrm_zup[:, 1]]).astype(np.float32)
 
@@ -229,9 +212,9 @@ def build_glb(out_glb: Path, exploded: bool = False) -> None:
         bin_chunks.append(0)
 
     gltf = {
-        "asset": {"version": "2.0", "generator": "shifter-design build_colored_assembly.py"},
+        "asset": {"version": "2.0", "generator": "shifter-design build_colored_assembly.py (v5.4 Zero-Collision +X Wire Loop)"},
         "scene": 0,
-        "scenes": [{"name": "Sequential_Shifter_v3_ArchA", "nodes": list(range(len(nodes)))}],
+        "scenes": [{"name": "Sequential_Shifter_v5_4_Skeleton", "nodes": list(range(len(nodes)))}],
         "nodes": nodes,
         "meshes": meshes,
         "materials": materials,
@@ -263,7 +246,7 @@ def main() -> None:
         export_stl(part_sel, stl_path)
         if is_printed:
             nt, bad = check_manifold(stl_path)
-            print(f"Printed {stl_path.name:20s}: {nt:6d} tris | non-manifold edges: {bad}")
+            print(f"Printed {stl_path.name:22s}: {nt:6d} tris | non-manifold edges: {bad}")
         else:
             print(f"OTS     {stl_path.name:24s}: exported")
 

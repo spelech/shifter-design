@@ -1,29 +1,21 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# shifter-design (v3.1 — Architecture A: Dual Opposed Roller-Cam, Collar "Alt Mode" & Flick-Damped)
+# shifter-design (`v5.4` — `52 mm` Skeleton · `±13.4°` GT3 Throw · Zero-Collision `+X` Wire Loop · Exact McMaster Cart)
 
-Parametric DIY **sequential sim racing shifter** engineered around **Architecture A (Symmetric Opposed Front `+Y` & Rear `-Y` Roller-Cam Die-Spring Units)** to bolt directly onto the top `40 mm` Slot-8 face of a **Sim-Lab GT1 `40×80`** shifter arm with **zero metal machining**, **Standard (SAE / Imperial) hardware outside the metric `M8` rig mount**, **Collar-Up "Alt Mode" Reverse & Neutral** (zero wires on the moving stick), and **integrated `Nyogel 767A` pivot shear-damping rings** for crisp, bounce-free open-palm flicks.
+Parametric DIY **sequential sim racing shifter** (`52.0 mm` symmetric flush anodized aluminum skeleton) engineered to bolt directly onto the side & top `Slot-8` faces of a **Sim-Lab GT1 `40×80`** shifter arm with **zero metal cutting**, **realistic `±13.40°` (`~70 mm`) GT3/Rally throw**, **curved `R = 56.0 mm` 3-pocket `#10` SAE Grade-8 washer `"CLACK!"` cassette**, and a **zero-interference `X = +16.0 mm` side-corridor `20–22 AWG` wire loop** that never touches the moving lever across the entire shift stroke.
 
-### Key `v3.1` Architecture Highlights
+### Key `v5.4` Engineering Highlights
 
-* **Single Opposed Spring Pair = Self-Centering + `"Kthunk"`:** Two symmetric high-ratio (`1.56×`) `2× R4-2Z` roller-rocker units (`+Y` Front for Push, `-Y` Rear for Pull) ride on dual two-stage cam lobes with **concentric dwell arcs** on the inactive side (`Ø7.50 mm` inner-race shims clear the `R4-2Z` shields 100%). With verified `McMaster 9584K32` Red `3/4" × 1.50"` die springs (`310 lbf/in = 54.3 N/mm`, operating right at their `20%` infinite-life deflection optimum), knob effort peaks at **`21.5 lbf` (`±1.4°`)** and **drops `-66%` to `7.3 lbf` (`±6.5°`)** right before the `7779K62` (`Omron V-156-1C25`) roller microswitches click (`±8.5°`, with `+1.27 mm < 1.60 mm` safe overtravel up to the `±10.25°` gate hard stops).
-* **Collar-Up "Alt Mode" (`Reverse` + Bonus `Neutral`) with Zero Moving Wires:** Lifting the non-rotating keyed `collar` (`≥ +7.5 mm`) raises a pivot-concentric flat `+X` cam cheek into the stationary 3rd `7779K62` (`SW_ALT`) mounted on `part_gate` across the full `-10°..+10°` sweep — turning **Collar Up + Push (`+10°`)** into **`USB Button 3 (Reverse)`** and **Collar Up + Pull (`-10°`)** into **`USB Button 4 (Neutral)`**, with the exact same `±10°` Kthunk throw!
-* **Flick-Damped Main Pivot (`Nyogel 767A` Labyrinth Shear Hub):** `part_base_spacer` integrates concentric `Ø24.6 mm` grease-retaining shear rings (`0.34 mm` shear gap against the `47065T278` yoke cheeks) that add `< 0.8 lbf` on outbound shifts while damping the `5 m/s` return spike so flick-releases snap dead to center in `~30 ms` without ringing.
-* **10-Series Standard Aluminum Frame + Modeled Sim-Lab `M8` Drop-In T-Nuts:** Built around `4× McMaster 47065T278` (`80/20 #4140` / `Tnutz JP-010-J`, `3" × 3" × 3/16"` Tee Plates) over `McMaster 5537T951` (`156 × 36 × 6.0 mm`). Both inner (`M8 × 16` + washer @ `Y = ±20`) and outer (`M8 × 20` + washer @ `Y = ±60`) rig bolts reach **`Z = -8.40 mm`** (`5.10 mm` T-nut thread grab, `3.60 mm` clear of the `Z = -12.00 mm` extrusion floor).
+* **Zero-Collision `X = +16.0 mm` Side-Corridor `20–22 AWG` Wire Loop:**
+  * Inside `part_lever_core`, a smooth diagonal conduit (`+1.85 mm` solid wall above the `1/4"-20` pivot axle) guides the `20–22 AWG` top-button pair out to a **`+X` pivot-height shoulder at `(X = +16.0, Y = -18.5, Z = 60.0 mm)`**—sitting **`+3.3 mm` outboard** of the moving `McMaster 47065T259` `1" × 4"` anodized aluminum spine (`X = ±12.7 mm`) and **`+8.0 mm` outboard** of `lever_core`'s rear beam (`X = ±8.0 mm`).
+  * Across `±13.40°` shifts, the `46.5 mm` open-air span (`Y = -18.5 → -65.0 mm`) flexes vertically by only **`±4.2 mm` (`< 5°`)** in unobstructed air—**zero lever contact or wire pinching!**
+* **`1× McMaster 47065T259` (`1" × 4" × 3/16"`) Full-Span Anodized Spine:** Replaces two side plates with a single uncut `4-hole` anodized `6105-T5` aluminum spine (`Z = 48.40..53.16 mm`, `Y = -50.8..+50.8 mm`) bearing directly on both `Y = ±33.0 mm` Chrome-Silicon die springs and both `Y = ±49.0 mm` `SW_UP` / `SW_DOWN` rollers (`zero plastic creep`).
+* **Molded `1/4"-18 NPT` Hollow-Shaft Threads (`0` Specialty Pipe Locknuts):** Uncut **`McMaster 4830K141`** (`1/4" NPT × 6.00"` Seamless `304SS` Pipe, `Ø13.72 mm` OD × `Ø9.25 mm` ID) threads directly into helical `1/4"-18 NPT` sockets in `lever_core` (with `#4-40` anti-spin pinch clamp) and `knob` (clean, uninterrupted `Ø36.5 mm` barrel with internal `Ø23 → Ø8.8 mm` anti-chafe funnel).
 
 ## Project Files
 
-* [`cad/sequential_shifter.scad`](cad/sequential_shifter.scad) — Complete parametric OpenSCAD `v3.1` model (`part_select` for `all`, `exploded`, all 11 printable STL targets, and 14 OTS hardware targets).
-* [`cad/build_colored_assembly.py`](cad/build_colored_assembly.py) — Exports all 11 manifold-verified printed STLs (`cad/stl/*.stl`) + 14 OTS STLs (`cad/ots_stl/*.stl`) and builds [`cad/sequential_shifter_colored.glb`](cad/sequential_shifter_colored.glb) & [`cad/sequential_shifter_colored_exploded.glb`](cad/sequential_shifter_colored_exploded.glb).
-* [`cad/build_motion_simulator.py`](cad/build_motion_simulator.py) — Generates the interactive 3D WebGL + real-time Lagrangian flick-ODE simulator ([`cad/motion_simulator.html`](cad/motion_simulator.html) & `cad/motion_simulator_hub/index.html`) with live **`⚡ Flick ±10°`** buttons and `Nyogel 767A` vs. bare-bearing damping comparison.
-* [`BOM.md`](BOM.md) — Datasheet-verified 6-line McMaster-Carr cart (`$116.80` list / `~$58.40` @ 50% off), Home Depot `1/4"-20` & `3/8"-16` SKU table, and Sim-Lab `M8` T-nut depth table.
-
-## Kinematics, Tactile Curve & USB HID Switch Map
-
-| Action | Lever Throw | Collar State (`SW_ALT`) | Tactile Feel (`2× 9584K32` Red @ `4.0 mm` Preload) | USB HID Output (Pi Pico) |
-| :--- | :---: | :---: | :--- | :--- |
-| **Upshift** (Pull `-Y`) | `-10.0°` | Down (`Open`) | `21.5 lbf` break-over @ `-1.4°` → `-66%` Kthunk to `7.3 lbf` | **`BTN 1` (`Upshift`)** via Front `SW_UP` (`≤ -8.5°`) |
-| **Center** | `0.0°` | Down (`Open`) | `±17 lbf` opposed preload cliff (`±0.15°` real play; `0` deadzone) | None |
-| **Downshift** (Push `+Y`) | `+10.0°` | Down (`Open`) | `21.5 lbf` break-over @ `+1.4°` → `-66%` Kthunk to `7.3 lbf` | **`BTN 2` (`Downshift`)** via Rear `SW_DOWN` (`≥ +8.5°`) |
-| **Reverse** (Alt + Push `+Y`) | `+10.0°` | **Lifted (`SW_ALT` Closed)** | Exact same `+10.0°` Kthunk & `8.1 mm` (`21%`) spring travel! | **`BTN 3` (`Reverse`)** (`SW_ALT && SW_DOWN`, suppresses `BTN 2`) |
-| **Neutral** (Alt + Pull `-Y`) | `-10.0°` | **Lifted (`SW_ALT` Closed)** | Exact same `-10.0°` Kthunk & `8.1 mm` (`21%`) spring travel! | **`BTN 4` (`Neutral`)** (`SW_ALT && SW_UP`, suppresses `BTN 1`) |
+* [`BOM.md`](file:///home/steve/.t3/projects/shifter-design/BOM.md) — **Copy-Paste McMaster `/orders` Bulk Blocks** (`Must-Have` + `Optional` exact 8/9-digit SKUs).
+* [`docs/v5-symmetric-3pocket-plunger-design.md`](file:///home/steve/.t3/projects/shifter-design/docs/v5-symmetric-3pocket-plunger-design.md) — Full `v5.4` mechanical, curved-detent, and `+X` side-corridor `20–22 AWG` wire-routing spec.
+* [`docs/v4-vertical-spring-design.md`](file:///home/steve/.t3/projects/shifter-design/docs/v4-vertical-spring-design.md) — Archived `v4` spec + preserved **Approach 3 (`92 mm` Over/Under Vertical Stack)** future concept.
+* [`cad/sequential_shifter.scad`](file:///home/steve/.t3/projects/shifter-design/cad/sequential_shifter.scad) — Parametric OpenSCAD `v5.4` model (`7` printable STLs + `xray_wires` cutaway).
+* [`cad/build_colored_assembly.py`](file:///home/steve/.t3/projects/shifter-design/cad/build_colored_assembly.py) & [`cad/build_motion_simulator.py`](file:///home/steve/.t3/projects/shifter-design/cad/build_motion_simulator.py) — Manifold STL/GLB builder & real-time Bezier-wire WebGL simulator ([`cad/motion_simulator.html`](file:///home/steve/.t3/projects/shifter-design/cad/motion_simulator.html)).
