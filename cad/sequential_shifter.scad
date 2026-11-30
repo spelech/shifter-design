@@ -1,21 +1,24 @@
 // ============================================================================
-// DIY Sequential Sim Shifter v6.0 — Enclosed 52 mm Motorsport Case Sleeve +
-// ±13.4° GT3/Rally Throw + Curved 3x #10 Cassette + Lean 3-Line McMaster BOM
+// DIY Sequential Sim Shifter v6.1 — STEP-Verified 52 mm Enclosed Case Sleeve +
+// ±13.4° GT3/Rally Throw + Curved 3x #10 Cassette + Live-Verified McMaster BOM
 // ============================================================================
-// v6.0 Highlights (Built over tagged `v5.4` Open Skeleton):
-//   1. Full Motorsport Protective Case Sleeve (`part_case_sleeve` — ZERO Supports!):
-//      - 1-piece slip-over enclosed housing (`52.00 mm` exact width, flush with the brushed silver
-//        McMaster 5537T951 anodized aluminum side cheeks!) wraps and seals the front/rear die springs,
-//        SW_UP & SW_DOWN microswitches, X = +16.0 mm dynamic wire loop, and rear Raspberry Pi Pico!
-//      - Integrates the 8.50 mm thick ±13.40° V-flared full-face shaft-stop gate roof (Z = 85.0..93.5 mm)
-//        with recessed `-` / `+` sequential shift chevrons AND saddles directly atop the 6.0 mm thick
-//        5537T951 aluminum pillars so shift-stop loads transfer straight into bolted aluminum!
-//      - Leaves dedicated front Pull-Out Cassette Portal (swap #10 washers without removing the case!)
-//        and rear bottom USB-C cable portal; lifts straight off via 4x side #4-40 / M3 screws!
-//      - Merges `pico_mount` into `base_tray` -> ONLY 6 PRINTED PARTS TOTAL!
-//   2. Lean Budget Hardware Split (~$46 McMaster Specialty Cart + Amazon Prime + Home Depot):
-//      - Universal Ø20.6 mm spring cups accept BOTH $7.99 Amazon 20x10x38-40mm ISO mold die springs
-//        AND McMaster 9573K32 / 9584K32 3/4" x 1.5" Chrome-Silicon die springs!
+// v6.1 STEP-Verified Engineering Updates (Audited vs Official McMaster .STEP B-Reps):
+//   1. `5537T951.step` Exact Pivot & Boss Fitment:
+//      - `Ø9.00 mm` through-holes + `4x` `7.8 x 5.0 x 2.10 mm` (`|X| = 17.90..20.00 mm`) backside
+//        Slot-8 alignment bosses modeled; `bearing_sleeve` upgraded to `Ø8.88 mm` outer spigot +
+//        inboard `Ø10.80 mm` inner-race thrust flange (`|X| = 17.25..17.90 mm`), `608-2RS` centered
+//        at `|X| = 13.95 mm`, and explicit `Z = +20 mm` boss reliefs added to `base_tray`!
+//   2. `47065T259.step` Exact `7/8"` (`22.225 mm`) Spine Slot + Free `1/4"-20 x 1/2"` Clamp Screws:
+//      - Narrowed `lever_core` spine slot to `22.48 mm` (`zero side play` on `22.225 mm` 10-Series bar)
+//        and moved spine clamp bolts to the inner `Y = ±12.70 mm` holes (clear of the `Y = ±33 mm`
+//        die springs, using `2x` of the FREE `1/4"-20 x 1/2"` screws included with `47065T259`!).
+//   3. `7779K62.step` (`Omron V15G51C25` `0.5"` Short Roller Lever) Exact Actuation & Pocket:
+//      - Raised switch seat to `Z = 15.00 mm` (`Y = ±48.50 mm`), widened `+X` `.187"` QC terminal bay
+//        to `X = +21.50 mm`, and added coplanar `Z = 48.40 mm` `-X` striker wings (`X = -16.8..-11.24 mm`)
+//        on `lever_core` so BOTH short-lever `7779K62` (`roller @ X = -13.51 mm`) and long-lever
+//        `V-156-1C25` (`roller @ X = +4.5 mm`) click crisply at `±11.2°` with `+0.61 mm` overtravel margin!
+//   4. Corrected SKUs: `3408A87` (`5/8"-11` Steel/440C 7-50 lb Without Threadlocker, `$9.96`) &
+//      `4830K138` (`1/4" NPT x 6.00"` Seamless 304SS Pipe, `$8.58`).
 // ============================================================================
 
 /* [Assembly Selection] */
@@ -37,17 +40,20 @@ preview_btn_mm = 0; // [0:0.2:2.0]
 show_hardware  = true;
 show_case      = true;
 
-/* [Master v6.0 Coordinates & Dimensions] */
+/* [Master v6.1 STEP-Verified Coordinates & Dimensions] */
 rail_half_x    = 20.0;
 pillar_t       = 6.0;
 outer_w        = rail_half_x + pillar_t; // 26.00 mm -> 52.00 mm flush width matching 5537T951 outer faces!
 pillar_w       = 36.0;
 pillar_h       = 156.0;
+pillar_hole_d  = 9.00;          // Verified from 5537T951.step (Ø9.000 mm)
+pillar_tab_d   = 2.10;          // Verified from 5537T951.step (7.8 x 5.0 x 2.10 mm backside Slot-8 boss)
 
 pivot_z        = 60.0;          // Main Pivot @ top hole of 5537T951 (Y = 0.0, Z = +60.0 mm)
-spine_w        = 25.40;         // McMaster 47065T259 1.00" (25.4 mm) x 4.00" (101.6 mm) x 3/16" (4.7625 mm)
+brg_x          = 13.95;         // 608-2RS center (`|X| = 10.45..17.45 mm`, +0.45 mm inboard of ±17.90 boss!)
+spine_w        = 22.225;        // Verified from 47065T259.step: 7/8" (22.225 mm) x 4.00" (101.6 mm) x 3/16" (4.775 mm)
 spine_l        = 101.60;
-spine_t        = 4.7625;
+spine_t        = 4.775;
 
 washer_top_z   = 4.00;
 r_det          = pivot_z - washer_top_z; // 56.00 mm pivot-concentric curved detent radius
@@ -57,25 +63,26 @@ washer_t       = 1.651;         // #10 SAE Grade-8 Thru-Hardened Washer Thicknes
 pocket_deg     = 2 * atan((washer_od / 2) / r_det); // Exact 12.9385° tangent spacing
 max_throw_deg  = 13.40;         // Positive shaft stop against `part_case_sleeve` roof
 
-ball_d         = 9.525;         // Ø3/8" hardened ball on 5/8"-11 heavy ball plunger
+ball_d         = 9.525;         // Verified from 3408A87.step: Ø3/8" 440C ball on 5/8"-11 7-50 lb steel plunger
 ball_r         = ball_d / 2;
 
-shaft_od       = 13.72;         // 1/4" NPT x 6.00" Seamless 304SS Hollow Pipe Shaft OD (0.540")
+shaft_od       = 13.72;         // Verified from 4830K138.step: 1/4" NPT x 6.00" Seamless 304SS Pipe OD (0.540")
 shaft_id       = 9.25;          // Smooth internal wire conduit bore (0.364" Sched 40)
 shaft_len      = 152.40;
 shaft_z0       = 70.50;
 
-spr_y          = 33.0;          // Universal Ø20.6 mm spring seats accept Amazon 20x10mm OR McMaster 9573K32!
+spr_y          = 33.0;          // Verified vs 9573K32.step & 9584K32.step (38.10 mm free -> 1.50 mm preload @ 0°)
 spr_seat_z     = 11.80;
 spr_top0_z     = 48.40;
 
-sw_y           = 49.0;          // Omron V-156-1C25 / McMaster 7779K62 roller microswitches
+sw_y           = 48.50;         // Verified vs 7779K62.step (Omron V15G51C25): clicks @ ±11.2°, +0.61 mm OT margin @ ±13.4°!
+sw_z_bot       = 15.00;
 sw_x_off       = -5.00;
 sw_len         = 27.8;
 sw_h           = 15.9;
 sw_w           = 10.3;
 
-wire_corridor_x = 16.00;        // Protected +10.1 mm wide enclosed corridor (X = +12.7..+22.8 mm)!
+wire_corridor_x = 16.00;        // Protected enclosed corridor (+4.89 mm outboard of 22.225 mm 47065T259 spine!)
 
 gate_z0        = 85.00;         // Underside of case_sleeve's solid 8.50 mm gate roof
 gate_h         = 8.50;          // Top deck at Z = 93.50 mm
@@ -163,8 +170,8 @@ module part_base_tray() {
                 translate([-tray_x, yb, 11.60])
                     rbox([tray_x * 2, 33.7, 22.60], r=1.8);
 
-                // Side locator & screw-boss cheeks (`X = -22.55..+22.55 mm` slip-fits snugly inside case_sleeve `±22.80`!)
-                yl = sy > 0 ? 44.0 : -55.0;
+                // Side locator & screw-boss cheeks at Y = ±31.0 mm (clear of Y = ±48.5 mm 7779K62 .187" QC tabs!)
+                yl = sy > 0 ? 25.5 : -36.5;
                 translate([-22.55, yl, 0.04])
                     rbox([45.10, 11.0, 29.0], r=1.4);
 
@@ -202,8 +209,8 @@ module part_base_tray() {
         // Top `+X` Wire-Saddle Cradle & Zip-Tie Eye on integrated Pico frame
         translate([13.2, -70.0, 52.5])
             cube([5.2, 7.0, 6.0]);
-        translate([11.8, -68.2, 50.2])
-            cube([7.8, 2.8, 1.7]);
+        translate([11.5, -68.0, 50.2])
+            cube([8.5, 2.2, 1.7]);
 
         // Bottom USB-C / Micro-USB Plug Recess under Pico (`X = -6.5..+6.5, Y = -80.5..-66.0, Z = 0..5.5 mm`)
         translate([-6.5, -80.5, -eps])
@@ -217,14 +224,18 @@ module part_base_tray() {
         translate([-9.25, -21.20, -eps])
             cube([18.50, 79.00, 7.35]);
 
-        // C. Side clearance reliefs for 5537T951 aluminum pillars (X = ±19.95..±26.20, Y = -18.08..+18.08)
+        // C. Side clearance reliefs for 5537T951.step aluminum pillars (`|X| = 19.95..26.20`)
+        //    PLUS explicit pocket for 5537T951.step's `Z = +20.0 mm` (`7.8 x 5.0 x 2.10 mm`) backside Slot-8 boss!
         for (sx = [-1, 1]) {
             xc = sx > 0 ? 19.95 : -26.20;
             translate([xc, -18.08, -1.0])
                 cube([6.25, 36.16, 40.0]);
+            xb = sx > 0 ? 17.60 : -26.20;
+            translate([xb, -4.60, 14.80])
+                cube([8.60, 9.20, 10.40]);
         }
 
-        // D. Universal Ø20.60 mm Annular Spring Cups @ Y = ±33.0 mm (fits BOTH Amazon 20mm OD & McMaster 18.5mm OD die springs!)
+        // D. Universal Ø20.60 mm Annular Spring Cups @ Y = ±33.0 mm (fits 9573K32, 9584K32, & 20x10mm ISO springs!)
         for (sy = [-1, 1]) {
             difference() {
                 translate([0, sy * spr_y, spr_seat_z])
@@ -237,20 +248,21 @@ module part_base_tray() {
                 cube([22.4, 12.0, 18.0]);
         }
 
-        // E. Shifted Transverse SW_UP & SW_DOWN Pockets (`sw_x_off = -5.0 mm`) + `+X` Terminal Bay
+        // E. STEP-Verified 7779K62 (`Omron V15G51C25`) Switch Pockets (`sw_z_bot = 15.00 mm`, `sw_y = ±48.50 mm`)
+        //    + Full-Width `+X` `.187"` Quick-Disconnect Terminal Bay (`X = +8.80..+21.60 mm` — clears +20.69 mm tabs!)
         for (sy = [-1, 1]) {
             scale([1, sy, 1]) {
-                translate([sw_x_off - 14.15, 43.70, 14.10])
+                translate([sw_x_off - 14.15, sw_y - 5.30, sw_z_bot - 0.05])
                     cube([28.30, 10.60, 20.50]);
-                translate([8.80, 43.20, 2.00])
-                    cube([9.85, 11.40, 32.60]);
-                for (mh = [[sw_x_off - 11.1, 16.95], [sw_x_off + 11.1, 27.25]]) {
-                    translate([mh[0], 49.0, mh[1]])
-                        teardrop_y(d=3.3, h=28.0);
-                    translate([mh[0], 41.8, mh[1]])
+                translate([8.80, sw_y - 5.80, 2.00])
+                    cube([12.80, 11.80, 33.00]);
+                for (mh = [[sw_x_off - 11.10, sw_z_bot + 2.80], [sw_x_off + 11.10, sw_z_bot + 13.10]]) {
+                    translate([mh[0], sw_y, mh[1]])
+                        teardrop_y(d=3.25, h=28.0);
+                    translate([mh[0], sw_y - 7.20, mh[1]])
                         rotate([90, 0, 0])
                         cylinder(d=7.5, h=3.0, center=true, $fn=6);
-                    translate([mh[0] - 3.30, 40.3, mh[1]])
+                    translate([mh[0] - 3.30, sw_y - 8.70, mh[1]])
                         cube([6.60, 3.0, 18.0]);
                 }
             }
@@ -274,8 +286,8 @@ module part_base_tray() {
             cylinder(d=8.5, h=6.2);
 
         // H. 4x Side `#4-40` / `M3` Case-Sleeve Retaining Screw Bores & Top-Drop Captive Hex Nut Slots
-        //    at `(X = ±22.55, Y = +49.5 & -49.5 mm, Z = 22.0 mm)`!
-        for (sx = [-1, 1], yc = [-49.5, 49.5]) {
+        //    at `(X = ±22.55, Y = ±31.0 mm, Z = 22.0 mm)`!
+        for (sx = [-1, 1], yc = [-31.0, 31.0]) {
             translate([sx * 20.0, yc, 22.0])
                 teardrop_x(d=3.3, h=12.0);
             xn = sx > 0 ? 18.80 : -21.50;
@@ -331,25 +343,43 @@ module part_detent_cassette() {
 module part_lever_core() {
     difference() {
         union() {
-            translate([-8.00, -45.00, 53.16])
-                rbox([16.00, 90.00, 72.70 - 53.16], r=1.5);
+            // Main longitudinal upper beam (`Y = -50.8..+50.8 mm` backs the full 4.00" spine!)
+            translate([-8.00, -50.80, 53.20])
+                rbox([16.00, 101.60, 72.70 - 53.20], r=1.5);
 
-            translate([-12.80, -14.00, 53.16])
-                rbox([25.60, 28.00, 19.64], r=1.6);
+            // Central hub around `22.225 mm` (`7/8"`) 47065T259 spine & `Y = ±12.70 mm` bolt bosses
+            translate([-12.40, -19.50, 53.20])
+                rbox([24.80, 39.00, 19.60], r=1.6);
 
+            // Coplanar `-X` Switch-Striker Wings @ `Y = ±41.5..±50.8 mm, Z = 48.40..61.0 mm`:
+            // Extends the `Z = 48.40 mm` striker plane to `X = -16.80 mm` right beside `47065T259` (`X = -11.11 mm`)
+            // so McMaster `7779K62`'s `0.5"` short roller lever (`X = -13.51 mm`) AND `V-156` (`X = +4.5 mm`) hit dead-flat!
+            for (sy = [-1, 1]) {
+                yw = sy > 0 ? 41.50 : -50.80;
+                hull() {
+                    translate([-16.80, yw, 48.40])
+                        rbox([8.80, 9.30, 10.50], r=1.2);
+                    translate([-11.50, yw, 53.20])
+                        rbox([6.50, 9.30, 9.50], r=1.2);
+                }
+            }
+
+            // Bearing boss cheeks (`608-2RS` centered at `|X| = 13.95 mm` -> outer face `|X| = 17.45 mm`,
+            // `+0.45 mm` clear of `5537T951.step`'s `±17.90 mm` backside Slot-8 alignment boss!)
             for (sx = [-1, 1]) {
                 hull() {
-                    translate([sx * 16.08, 0, pivot_z])
+                    translate([sx * 13.95, 0, pivot_z])
                         rotate([0, 90, 0])
-                        cylinder(d=25.6, h=6.56, center=true);
-                    translate([sx > 0 ? 12.80 : -17.40, -11.5, 42.00])
+                        cylinder(d=25.6, h=7.00, center=true);
+                    translate([sx > 0 ? 11.20 : -15.80, -11.5, 42.00])
                         cube([4.60, 23.0, 12.0]);
                 }
             }
 
+            // `+X` Pivot-Height Protected Wire Shoulder (`exits @ X = +16.0, Y = -18.5, Z = 60.0 mm`)
             hull() {
-                translate([4.0, -11.0, 62.0]) rbox([11.0, 10.0, 9.5], r=1.4);
-                translate([12.2, -18.5, 55.8]) rbox([6.2, 10.5, 9.2], r=1.4);
+                translate([4.0, -13.5, 62.5]) rbox([11.5, 10.0, 9.5], r=1.4);
+                translate([12.2, -19.5, 55.8]) rbox([6.4, 11.0, 9.2], r=1.4);
             }
 
             translate([0, 0, 72.60])
@@ -357,9 +387,10 @@ module part_lever_core() {
             translate([-5.2, -17.5, 73.20])
                 rbox([10.4, 9.0, 7.60], r=1.2);
 
+            // Lower `5/8"-11` (`3408A87`) Ball Plunger & Captive Jam-Nut Housing
             hull() {
-                translate([-17.4, -11.5, 43.0])
-                    rbox([34.8, 23.0, 5.36], r=1.6);
+                translate([-15.8, -11.5, 43.0])
+                    rbox([31.6, 23.0, 5.45], r=1.6);
                 translate([-15.2, -13.2, 21.0])
                     rbox([30.4, 26.4, 18.0], r=2.2);
                 translate([-11.5, -9.8, 16.5])
@@ -367,20 +398,30 @@ module part_lever_core() {
             }
         }
 
-        translate([-12.82, -52.0, 48.32])
-            cube([25.64, 104.0, 4.92]);
+        // Precision `22.48 mm` (`7/8"` + `0.25 mm`) x `4.95 mm` Horizontal Slot for `McMaster 47065T259.step`!
+        translate([-11.24, -52.0, 48.35])
+            cube([22.48, 104.0, 4.95]);
 
-        for (yc = [-38.10, 38.10]) {
+        // Inner `Y = ±12.70 mm` Spine Clamp Bores (uses `2x` FREE `1/4"-20 x 1/2"` screws included with `47065T259`!
+        // Keeps `Y = ±23..±50.8 mm` 100% flat & bare for the `Y = ±33 mm` die springs!)
+        for (sy = [-1, 1]) {
+            yc = sy * 12.70;
             translate([0, yc, 47.0])
-                cylinder(d=6.60, h=27.0);
-            translate([0, yc, 67.2])
-                cylinder(d=12.9, h=6.0, $fn=6);
+                cylinder(d=6.60, h=16.0);
+            // Diagonal `-X` side-entry captive `1/4"-20` nut/nyloc slot @ `Z = 55.15..63.50 mm` (8.35 mm tall -> fits 95615A120 nyloc!)
+            hull() {
+                translate([0, yc, 55.15])
+                    cylinder(d=13.0, h=8.35, $fn=6);
+                translate([-14.5, yc + sy * 10.5, 55.15])
+                    cylinder(d=13.0, h=8.35, $fn=6);
+            }
         }
 
+        // `608-2RS` Bearing Press-Fit Seats (`|X| = 10.42 .. 17.48 mm`, centered @ `|X| = 13.95 mm`)
         for (sx = [-1, 1]) {
-            translate([sx * 15.86, 0, pivot_z])
+            translate([sx * brg_x, 0, pivot_z])
                 rotate([0, 90, 0])
-                cylinder(d=22.0 + fit_press, h=7.12, center=true);
+                cylinder(d=22.0 + fit_press, h=7.08, center=true);
         }
 
         translate([0, 0, pivot_z])
@@ -388,35 +429,36 @@ module part_lever_core() {
             cylinder(d=6.70, h=42.0, center=true);
 
         translate([0, 0, shaft_z0])
-            metric_thread_bore(d_major=shaft_od + 0.18, pitch=1.411, length=11.0);
-        translate([-0.7, -18.5, 72.8])
-            cube([1.4, 12.0, 8.8]);
+            metric_thread_bore(d_major=shaft_od + 0.18, pitch=1.411, length=11.5);
+        translate([-0.7, -19.0, 72.5])
+            cube([1.4, 15.0, 9.5]);
         translate([0, -14.5, 77.0])
             teardrop_x(d=3.2, h=14.0);
         translate([3.8, -14.5, 77.0])
             rotate([0, 90, 0])
             cylinder(d=7.4, h=2.5, $fn=6);
 
+        // Smooth `+X` Internal Wire Conduit (routed around `|X|=13.95` `608-2RS` bearing with +1.4 mm solid wall!)
         translate([0, 0, 69.2])
             cylinder(d1=8.0, d2=8.80, h=1.5);
         hull() {
-            translate([ 0.0,   0.0, 69.3]) sphere(d=7.6, $fn=24);
-            translate([ 5.5,  -4.8, 67.5]) sphere(d=7.2, $fn=24);
+            translate([ 0.0,   0.0, 69.3]) sphere(d=7.4, $fn=24);
+            translate([ 5.5,  -5.5, 67.8]) sphere(d=6.8, $fn=24);
         }
         hull() {
-            translate([ 5.5,  -4.8, 67.5]) sphere(d=7.2, $fn=24);
-            translate([13.8, -11.2, 62.2]) sphere(d=6.8, $fn=24);
+            translate([ 5.5,  -5.5, 67.8]) sphere(d=6.8, $fn=24);
+            translate([14.2, -14.5, 65.2]) sphere(d=6.2, $fn=24);
         }
         hull() {
-            translate([13.8, -11.2, 62.2]) sphere(d=6.8, $fn=24);
-            translate([wire_corridor_x, -16.8, 60.0]) sphere(d=6.6, $fn=24);
+            translate([14.2, -14.5, 65.2]) sphere(d=6.2, $fn=24);
+            translate([wire_corridor_x, -17.2, 60.0]) sphere(d=6.4, $fn=24);
         }
         hull() {
-            translate([wire_corridor_x, -16.5, 60.0]) sphere(d=6.6, $fn=24);
-            translate([wire_corridor_x, -19.0, 60.0]) sphere(d=8.4, $fn=24);
+            translate([wire_corridor_x, -16.8, 60.0]) sphere(d=6.4, $fn=24);
+            translate([wire_corridor_x, -20.0, 60.0]) sphere(d=8.2, $fn=24);
         }
-        translate([11.5, -18.0, 56.0])
-            cube([7.5, 2.8, 1.7]);
+        translate([11.0, -17.5, 56.2])
+            cube([8.8, 2.2, 1.7]);
 
         translate([0, 0, 16.0])
             cylinder(d=16.3, h=22.5);
@@ -493,9 +535,9 @@ module part_case_sleeve() {
         translate([-7.00, case_y_rear - 1.0, -eps])
             cube([14.00, 6.0, 14.00]);
 
-        // F. 4x Flush Side Counterbored `#4-40` / `M3` Retaining Screw Holes @ `(Y = ±49.5 mm, Z = 22.0 mm)`:
+        // F. 4x Flush Side Counterbored `#4-40` / `M3` Retaining Screw Holes @ `(Y = ±31.0 mm, Z = 22.0 mm)`:
         //    Printable upside-down via `teardrop_x`!
-        for (sx = [-1, 1], yc = [-49.5, 49.5]) {
+        for (sx = [-1, 1], yc = [-31.0, 31.0]) {
             translate([sx * 24.0, yc, 22.0])
                 teardrop_x(d=3.4, h=8.0);
             xc_cb = sx > 0 ? (outer_w - 1.8) : -(outer_w + 0.5);
@@ -559,25 +601,28 @@ module part_knob() {
 }
 
 // ============================================================================
-// PART 6: Stepped 608-2RS (Ø8.0) & 5537T951 (Ø8.4) -> 1/4"-20 Pivot Sleeves (2x)
+// PART 6: STEP-Verified Stepped 608-2RS (Ø8.0) & 5537T951 (Ø9.0 + 2.1mm Boss) -> 1/4"-20 Pivot Sleeves (2x)
 // ============================================================================
 module part_bearing_sleeve() {
     for (sx = [-1, 1]) {
         difference() {
             union() {
-                translate([sx * 22.90, 0, pivot_z])
+                // Outer Ø8.88 mm spigot seats across 5537T951.step's full 8.10 mm Ø9.00 mm bore + Slot-8 boss (`|X| = 17.90..25.90`)
+                translate([sx * 21.90, 0, pivot_z])
                     rotate([0, 90, 0])
-                    cylinder(d=8.32, h=5.80, center=true);
-                translate([sx * 19.68, 0, pivot_z])
+                    cylinder(d=8.88, h=8.00, center=true);
+                // Ø10.80 mm thrust collar sits cleanly inboard of 5537T951's `±17.90` boss & +0.05 mm clear of `±17.45` 608 face!
+                translate([sx * 17.68, 0, pivot_z])
                     rotate([0, 90, 0])
-                    cylinder(d=11.60, h=0.64, center=true);
-                translate([sx * 15.96, 0, pivot_z])
+                    cylinder(d=10.80, h=0.36, center=true);
+                // Ø7.94 mm spigot inside 608-2RS (`|X| = 10.55..17.50 mm`, centered inside `Ø8.00` bore!)
+                translate([sx * 14.02, 0, pivot_z])
                     rotate([0, 90, 0])
-                    cylinder(d=7.94, h=6.80, center=true);
+                    cylinder(d=7.94, h=6.95, center=true);
             }
-            translate([sx * 19.2, 0, pivot_z])
+            translate([sx * 18.2, 0, pivot_z])
                 rotate([0, 90, 0])
-                cylinder(d=6.50, h=16.0, center=true);
+                cylinder(d=6.50, h=18.0, center=true);
         }
     }
 }
@@ -632,16 +677,24 @@ module ots_tnuts() {
 }
 
 module ots_pillars() {
+    // Exact `5537T951.step` geometry: 156 x 36 x 6.0 mm plate + 4x backside 7.8 x 5.0 x 2.10 mm Slot-8 bosses + Ø9.00 mm holes!
     color([0.82, 0.85, 0.90])
     for (sx = [-1, 1]) {
         xp = sx > 0 ? 20.0 : -26.0;
+        xb = sx > 0 ? (20.0 - pillar_tab_d) : -20.0;
         difference() {
-            translate([xp, -pillar_w/2, -78.0])
-                cube([pillar_t, pillar_w, pillar_h]);
+            union() {
+                translate([xp, -pillar_w/2, -78.0])
+                    cube([pillar_t, pillar_w, pillar_h]);
+                for (zh = [-60.0, -20.0, 20.0, 60.0]) {
+                    translate([xb, -3.90, zh - 2.50])
+                        cube([pillar_tab_d, 7.80, 5.00]);
+                }
+            }
             for (zh = [-60.0, -20.0, 20.0, 60.0]) {
-                translate([xp + 3.0, 0, zh])
+                translate([sx * 21.95, 0, zh])
                     rotate([0, 90, 0])
-                    cylinder(d=8.4, h=7.0, center=true);
+                    cylinder(d=pillar_hole_d, h=10.5, center=true);
             }
         }
     }
@@ -661,13 +714,14 @@ module ots_detent_washers() {
 }
 
 module ots_yoke() {
+    // Exact `47065T259.step` geometry: 7/8" (22.225 mm) x 4.00" (101.60 mm) x 3/16" (4.775 mm), 4x Ø6.53 mm holes
     color([0.62, 0.68, 0.76])
     translate([0, 0, spr_top0_z])
     linear_extrude(height=spine_t)
     difference() {
         translate([-spine_w/2, -spine_l/2]) square([spine_w, spine_l]);
         for (yh = [-38.1, -12.7, 12.7, 38.1]) {
-            translate([0.0, yh]) circle(d=7.14);
+            translate([0.0, yh]) circle(d=6.53);
         }
     }
 }
@@ -720,8 +774,8 @@ module ots_wire_harness() {
         [-2.8,   0.0, 229.0],
         [-1.1,   0.0, 224.0],
         [-1.1,   0.0,  70.5],
-        [ 5.5,  -4.8,  68.4],
-        [13.8, -11.2,  63.2],
+        [ 5.5,  -5.5,  68.6],
+        [14.2, -14.5,  66.0],
         [wire_corridor_x, -18.5, 61.1]
     ], d=2.10);
 
@@ -730,8 +784,8 @@ module ots_wire_harness() {
         [ 2.8,   0.0, 229.0],
         [ 1.1,   0.0, 224.0],
         [ 1.1,   0.0,  70.5],
-        [ 5.5,  -4.8,  66.2],
-        [13.8, -11.2,  61.0],
+        [ 5.5,  -5.5,  66.8],
+        [14.2, -14.5,  64.2],
         [wire_corridor_x, -18.5, 58.9]
     ], d=2.10);
 }
@@ -803,7 +857,7 @@ module ots_base_wires() {
 module ots_bearings() {
     color([0.35, 0.40, 0.46])
     for (sx = [-1, 1]) {
-        translate([sx * 15.86, 0, pivot_z])
+        translate([sx * brg_x, 0, pivot_z])
             rotate([0, 90, 0])
             difference() {
                 cylinder(d=22.0, h=7.0, center=true);
@@ -819,18 +873,19 @@ module ots_return_springs(ang=0) {
         h_sp = max(24.0, (spr_top0_z + dz) - spr_seat_z);
         translate([0, sy * spr_y, spr_seat_z])
         difference() {
-            cylinder(d=19.2, h=h_sp);
-            translate([0, 0, -0.5]) cylinder(d=10.0, h=h_sp + 1.0);
+            cylinder(d=18.8, h=h_sp);
+            translate([0, 0, -0.5]) cylinder(d=10.7, h=h_sp + 1.0);
         }
     }
 }
 
 module ots_yoke_bolts() {
+    // Uses 2x of the FREE `1/4"-20 x 1/2"` (12.7 mm) flanged button-head screws included with `47065T259` @ `Y = ±12.70 mm`!
     color([0.22, 0.25, 0.30])
-    for (yc = [-38.10, 38.10]) {
-        translate([0, yc, 48.0]) cylinder(d=6.35, h=24.5);
-        translate([0, yc, 45.2]) cylinder(d=11.1, h=3.2);
-        translate([0, yc, 67.5]) cylinder(d=12.6, h=4.8, $fn=6);
+    for (yc = [-12.70, 12.70]) {
+        translate([0, yc, 48.4]) cylinder(d=6.35, h=12.7);
+        translate([0, yc, 45.2]) cylinder(d=13.5, h=3.2);
+        translate([0, yc, 55.8]) cylinder(d=12.6, h=5.5, $fn=6);
     }
 }
 
@@ -859,8 +914,8 @@ module ots_bolts() {
         translate([26.5, 0, pivot_z])
             rotate([0, 90, 0]) cylinder(d=12.7, h=5.5, $fn=6);
 
-        // 4x Side #4-40 x 1/2" (or M3x12) Case-Sleeve Retaining Screws
-        for (sx = [-1, 1], yc = [-49.5, 49.5]) {
+        // 4x Side #4-40 x 1/2" (or M3x12) Case-Sleeve Retaining Screws @ Y = ±31.0 mm
+        for (sx = [-1, 1], yc = [-31.0, 31.0]) {
             translate([sx * 22.0, yc, 22.0])
                 rotate([0, 90, 0]) cylinder(d=2.85, h=7.5, center=true);
             translate([sx * 25.0, yc, 22.0])
@@ -870,17 +925,27 @@ module ots_bolts() {
 }
 
 module ots_sw_base() {
+    // Exact `7779K62.step` (`Omron V15G51C25KBYOMI` 0.5" Short Roller Lever):
+    //   - Body: 27.8 x 10.3 x 15.9 mm @ `Z = 15.00..30.90 mm, Y = ±48.50 mm`
+    //   - Roller (`Ø4.80 mm`): centered at `X = sw_x_off - 8.51 = -13.51 mm, Z = 37.53 mm` (top @ `Z = 39.97 mm`!)
+    //   - `.187"` QC Tabs: extend `+11.79 mm` out `+X` face (`X = +8.90..+20.69 mm`, +2.11 mm clear inside ±22.80 case!)
     for (sy = [-1, 1]) {
         color([0.12, 0.12, 0.14])
-            translate([sw_x_off - sw_len/2, sy * sw_y - sw_w/2, 14.15])
+            translate([sw_x_off - sw_len/2, sy * sw_y - sw_w/2, sw_z_bot])
             cube([sw_len, sw_w, sw_h]);
-        color([0.75, 0.78, 0.82])
-            translate([sw_x_off + 9.5, sy * sw_y, 36.85])
-            rotate([90, 0, 0])
-            cylinder(d=4.8, h=4.2, center=true);
+        // Stainless 0.5" hinged roller lever + Ø4.80 mm roller (`exact 7779K62.step` coordinates!)
+        color([0.75, 0.78, 0.82]) {
+            hull() {
+                translate([sw_x_off - 12.0, sy * sw_y - 2.0, sw_z_bot + sw_h + 0.5]) cube([1.5, 4.0, 1.0]);
+                translate([sw_x_off - 8.51, sy * sw_y - 2.0, sw_z_bot + 21.8]) cube([1.5, 4.0, 1.2]);
+            }
+            translate([sw_x_off - 8.51, sy * sw_y, sw_z_bot + 22.57])
+                rotate([90, 0, 0])
+                cylinder(d=4.80, h=4.4, center=true);
+        }
         color([0.85, 0.72, 0.30]) {
-            translate([sw_x_off + sw_len/2, sy * sw_y - 0.4, 21.0]) cube([4.2, 0.8, 4.75]);
-            translate([sw_x_off + sw_len/2, sy * sw_y - 2.5, 15.5]) cube([4.2, 0.8, 4.75]);
+            translate([sw_x_off + sw_len/2, sy * sw_y - 0.4, sw_z_bot + 6.8]) cube([11.79, 0.8, 4.75]);
+            translate([sw_x_off + sw_len/2, sy * sw_y - 2.5, sw_z_bot + 1.3]) cube([11.79, 0.8, 4.75]);
         }
     }
 }

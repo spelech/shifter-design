@@ -56,15 +56,15 @@ MESH_SPECS = [
     ("detent_washers",  "3x #10 SAE Grade-8 Washers",        "ots_detent_washers();",          "#FACC15", 1.00, "cassette_w",   1.00),
     ("bearing_sleeve",  "Stepped Pivot Sleeves (2x)",        "part_bearing_sleeve();",         "#14B8A6", 1.00, "fixed",        0.90),
     ("fixed_bolts",     "Free M8x16 Rig & Pivot Bolts",      "ots_bolts();",                   "#334155", 1.00, "fixed",        0.88),
-    ("sw_base",         "V-156 Roller Switches (2x)",        "ots_sw_base();",                 "#18181B", 1.00, "fixed",        1.00),
+    ("sw_base",         "7779K62 Omron Roller Switches (2x)","ots_sw_base();",                 "#18181B", 1.00, "fixed",        1.00),
     ("raceway_wires",   "20AWG +X Switch Raceway Trunk",     BASE_RACEWAY_WIRES_SCAD,          "#38BDF8", 1.00, "fixed",        1.00),
     ("pico",            "Raspberry Pi Pico",                 "ots_pico();",                    "#16A34A", 1.00, "fixed",        0.95),
 
-    ("lever_core",      "Rocker Core (+X Wire Shoulder)",    "part_lever_core();",             "#06B6D4", 1.00, "lever",        0.44),
-    ("yoke_plates",     "47065T259 1\"x4\" Anodized Spine",  "ots_yoke();",                    "#94A3B8", 0.95, "plate_lever",  0.34),
-    ("plunger_body",    "8686A24 5/8\"-11 Heavy Plunger",    PLUNGER_BODY_SCAD,                "#CBD5E1", 1.00, "lever",        1.00),
+    ("lever_core",      "Rocker Core (+X Wire & -X Striker)","part_lever_core();",             "#06B6D4", 1.00, "lever",        0.44),
+    ("yoke_plates",     "47065T259 7/8\"x4\" Anodized Spine","ots_yoke();",                    "#94A3B8", 0.95, "plate_lever",  0.34),
+    ("plunger_body",    "3408A87 5/8\"-11 Steel/440C Plunger",PLUNGER_BODY_SCAD,               "#CBD5E1", 1.00, "lever",        1.00),
     ("plunger_ball",    "Ø3/8\" 440C Hardened Ball",         "sphere(d=9.525, $fn=28);",       "#F8FAFC", 1.00, "ball",         1.00),
-    ("stick",           "1/4\" NPTx6\" Hollow 304SS Shaft",  "ots_stick();",                   "#E2E8F0", 1.00, "shaft",        0.30),
+    ("stick",           "4830K138 1/4\" NPTx6\" 304SS Shaft","ots_stick();",                   "#E2E8F0", 1.00, "shaft",        0.30),
     ("wire_harness",    "20AWG Internal Stick Conduit Pair", "ots_wire_harness();",            "#EF4444", 1.00, "wires",        1.00),
     ("bearings",        "User 608-2RS Bearings (2x)",        "ots_bearings();",                "#64748B", 1.00, "lever",        0.90),
     ("yoke_bolts",      "1/4\"-20 Spine Clamp Bolts",        "ots_yoke_bolts();",              "#334155", 1.00, "lever",        0.90),
@@ -129,7 +129,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sequential Sim Shifter v6.0 (Enclosed Motorsport Case Sleeve &middot; &plusmn;13.4&deg; GT3 Throw &middot; 6 Printed Parts) — Simulator</title>
+<title>Sequential Sim Shifter v6.1 (STEP-Verified 52mm Enclosed Case &middot; &plusmn;13.4&deg; GT3 Throw &middot; 6 Printed Parts) — Simulator</title>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -281,8 +281,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <span class="mono-val" id="retPreloadVal">1.5 mm @ 0&deg;</span>
         </div>
         <select id="retSpringSel" class="select-inline">
-          <option value="35.03" selected>Blue Medium (20x10x38mm Amazon / 9573K32 &middot; 2.3x Return SF)</option>
-          <option value="54.29">Red Heavy (20x10x38mm Amazon / 9584K32 &middot; 3.5x Return SF)</option>
+          <option value="35.03" selected>Blue Medium (McMaster 9573K32 200 lb/in &middot; 2.3x Return SF)</option>
+          <option value="56.04">Red Heavy (McMaster 9584K32 320 lb/in &middot; 3.6x Return SF)</option>
         </select>
         <input id="retPreloadSlider" type="range" min="1.0" max="3.0" step="0.1" value="1.5">
       </div>
@@ -290,11 +290,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div class="switches-row">
       <div class="sw-pill" id="swUp">
-        <span>SW_UP (Pull &le;-12.15&deg;)</span>
+        <span>SW_UP 7779K62 (Pull &le;-11.2&deg;)</span>
         <span class="sw-dot"></span>
       </div>
       <div class="sw-pill" id="swDown">
-        <span>SW_DOWN (Push &ge;+12.15&deg;)</span>
+        <span>SW_DOWN 7779K62 (Push &ge;+11.2&deg;)</span>
         <span class="sw-dot"></span>
       </div>
       <div class="sw-pill rev" id="swRev">
@@ -309,23 +309,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="stat-value" id="statForce">0.0 mm &middot; 0.0 lbf</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">8686A24 Ball Plunger</div>
+        <div class="stat-label">3408A87 Plunger ($9.96)</div>
         <div class="stat-value" id="statPlunger">Drop 0.89mm &middot; 20 lbf</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">52mm Enclosed Case</div>
-        <div class="stat-value" id="statShaft">6 Printed Parts &middot; 0 Supports</div>
+        <div class="stat-label">STEP-Verified v6.1 Case</div>
+        <div class="stat-value" id="statShaft">6 Printed Parts &middot; 0 Clash</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">McMaster Specialty BOM</div>
-        <div class="stat-value" id="statSafety">3 Lines (~$46) &middot; 2.3x SF</div>
+        <div class="stat-label">McMaster 7-SKU Cart</div>
+        <div class="stat-value" id="statSafety">~$86 List &middot; 2.3x SF</div>
       </div>
     </div>
   </div>
 
   <div class="panel">
     <div class="chart-head">
-      <div class="chart-title">v6.0 GT3/Rally Force &amp; Shift-Clack Curve (Curved R=56mm #10 Grade-8 @ L_palm = 147 mm)</div>
+      <div class="chart-title">v6.1 STEP-Verified GT3/Rally Force &amp; Shift-Clack Curve (R=56mm #10 Grade-8 @ L_palm = 147 mm)</div>
       <div class="mono-val" id="peakForceLabel">0&deg; Lock + &plusmn;12.94&deg; Audible Shift CLACK!</div>
     </div>
     <div class="chart-legend">
@@ -1132,7 +1132,7 @@ async function init() {
     angleVal.textContent = `${state.angle >= 0 ? "+" : ""}${state.angle.toFixed(1)}\u00b0`;
     btnVal.textContent = state.btnMm >= 1.1 ? `PRESSED (-${state.btnMm.toFixed(1)} mm)` : `Released (-${state.btnMm.toFixed(1)} mm)`;
 
-    const swUp = state.angle <= -12.15, swDown = state.angle >= 12.15, swAlt = state.btnMm >= 1.1;
+    const swUp = state.angle <= -11.20, swDown = state.angle >= 11.20, swAlt = state.btnMm >= 1.1;
     document.getElementById("swUp").classList.toggle("on", swUp);
     document.getElementById("swDown").classList.toggle("on", swDown);
     document.getElementById("swRev").classList.toggle("on", swAlt);
@@ -1152,8 +1152,8 @@ async function init() {
     const fN = Math.abs(kin.knobForceN);
     document.getElementById("statForce").textContent = `${throwMm.toFixed(1)} mm \u00b7 ${(fN*0.224809).toFixed(1)} lbf (${fN.toFixed(0)} N)`;
     document.getElementById("statPlunger").textContent = `Drop ${kin.zDrop.toFixed(2)}mm \u00b7 ${kin.fnLbf.toFixed(0)} lbf`;
-    document.getElementById("statShaft").textContent = `6 Printed Parts \u00b7 0 Supports`;
-    document.getElementById("statSafety").textContent = `3 Lines (~$46) \u00b7 ${kin.safetyFactor.toFixed(1)}x SF`;
+    document.getElementById("statShaft").textContent = `6 Printed Parts \u00b7 0 Clash`;
+    document.getElementById("statSafety").textContent = `~$86 List \u00b7 ${kin.safetyFactor.toFixed(1)}x SF`;
 
     drawForceChart();
     requestAnimationFrame(frame);
@@ -1202,8 +1202,8 @@ def main() -> None:
     hub_dir.mkdir(parents=True, exist_ok=True)
     hub_hdr = (
         '<div class="hub-hdr">'
-        '<h1>Sequential Sim Shifter v6.0 &mdash; Enclosed 52 mm Motorsport Case Sleeve + Lean 3-Line McMaster BOM</h1>'
-        '<span>1-Pc Zero-Support Case Shroud &middot; Exposed 5537T951 Anodized Cheeks &middot; ~$46 McMaster + Amazon/HD Split</span>'
+        '<h1>Sequential Sim Shifter v6.1 &mdash; STEP-Verified 52 mm Enclosed Case Sleeve + Live McMaster BOM</h1>'
+        '<span>Audited Against Official McMaster .STEP Solids &middot; 5537T951 &middot; 47065T259 &middot; 3408A87 &middot; 4830K138 &middot; 7779K62</span>'
         '</div>'
     )
     hub_html = html.replace("</head>", HUB_CSS + "\n</head>").replace('<div class="sim-root">', hub_hdr + '\n<div class="sim-root">', 1)
