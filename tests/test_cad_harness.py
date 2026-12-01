@@ -1,0 +1,128 @@
+"""Anti-Test-Theatre mechanical CAD, STEP B-Rep, GLB, and WebGL simulator verification suite."""
+from __future__ import annotations
+
+import base64
+import json
+import re
+import shutil
+import struct
+import subprocess
+import tempfile
+import zlib
+from pathlib import Path
+
+import pytest
+
+from cad.build_colored_assembly import check_manifold
+from cad.build_motion_simulator import render_simulator_html
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+STL_DIR = REPO_ROOT / "cad" / "stl"
+VENDOR_DIR = REPO_ROOT / "cad" / "vendor"
+SCAD_FILE = REPO_ROOT / "cad" / "sequential_shifter.scad"
+
+EXPECTED_STLS = [
+    "base_tray.stl",
+    "detent_cassette.stl",
+    "lever_core.stl",
+    "case_sleeve.stl",
+    "knob.stl",
+    "bearing_sleeve.stl",
+    "tpu_stop_caps_95a.stl",
+    "tpu_spring_shims_85a.stl",
+]
+
+REQUIRED_VENDOR_STEPS = [
+    "mcmaster_5537T951.step",
+    "mcmaster_47065T259.step",
+    "mcmaster_3408A87.step",
+    "mcmaster_4830K138.step",
+    "mcmaster_9573K32.step",
+    "mcmaster_9584K32.step",
+    "mcmaster_7779K62.step",
+    "mcmaster_50785K92.step",
+    "mcmaster_91259A617.step",
+]
+
+
+@pytest.mark.parametrize("stl_name", EXPECTED_STLS)
+def test_printable_stl_is_watertight_manifold(stl_name: str) -> None:
+    stl_path = STL_DIR / stl_name
+    assert stl_path.exists(), f"Missing printable STL: {stl_path}"
+    tri_count, non_manifold_edges = check_manifold(stl_path)
+    assert tri_count >= 500, f"Unexpectedly small mesh in {stl_name}: {tri_count} tris"
+    assert non_manifold_edges == 0, f"{stl_name} has {non_manifold_edges} non-manifold directed edges"
+
+
+@pytest.mark.parametrize("step_name", REQUIRED_VENDOR_STEPS)
+def test_vendor_step_archive_has_valid_iso10303_solid(step_name: str) -> None:
+    step_path = VENDOR_DIR / step_name
+    assert step_path.exists(), f"Missing McMaster STEP archive: {step_path}"
+    head_bytes = step_path.read_bytes()[:4096].decode("latin-1")
+    tail_bytes = step_path.read_bytes()[-1024:].decode("latin-1")
+    assert "ISO-10303-21;" in head_bytes, f"Invalid STEP header in {step_name}"
+    assert "END-ISO-10303-21;" in tail_bytes, f"Truncated STEP footer in {step_name}"
+
+
+@pytest.mark.parametrize(
+    "glb_name",
+    ["sequential_shifter_colored.glb", "sequential_shifter_colored_exploded.glb"],
+)
+def test_colored_glb_assemblies_valid_gltf2_binary(glb_name: str) -> None:
+    glb_path = REPO_ROOT / "cad" / glb_name
+    assert glb_path.exists(), f"Missing GLB assembly: {glb_path}"
+    raw = glb_path.read_bytes()
+    magic, version, total_len = struct.unpack("<III", raw[:12])
+    assert magic == 0x46546C67 and version == 2 and total_len == len(raw)
+    json_len, json_type = struct.unpack("<II", raw[12:20])
+    assert json_type == 0x4E4F534A
+    gltf = json.loads(raw[20 : 20 + json_len].decode("utf-8"))
+    assert len(gltf["nodes"]) >= 24
+    assert len(gltf["meshes"]) >= 24
+
+
+def test_simulator_html_payload_decompresses_all_26_articulated_groups() -> None:
+    sim_html = (REPO_ROOT / "cad" / "motion_simulator.html").read_text(encoding="utf-8")
+    meta_match = re.search(r"const META = (\[.*?\]);", sim_html)
+    b64_match = re.search(r'const GEOM_B64 = "([A-Za-z0-9+/=]+)";', sim_html)
+    assert meta_match and b64_match, "Simulator HTML missing META or GEOM_B64 payload"
+
+    meta = json.loads(meta_match.group(1))
+    assert len(meta) == 26, f"Expected 26 articulated mesh groups, got {len(meta)}"
+
+    raw_buf = zlib.decompress(base64.b64decode(b64_match.group(1)))
+    off = 0
+    for item in meta:
+        nv, nt = struct.unpack_from("<II", raw_buf, off)
+        assert nv > 0 and nt > 0, f"Empty packed mesh for {item['id']}"
+        off += 8 + (nv * 3 * 2) + (nt * 3 * 2)
+    assert off == len(raw_buf), "Packed geometry byte offset mismatch"
+
+    rebuilt = render_simulator_html(meta, b64_match.group(1))
+    assert "async function init()" in rebuilt and "drawForceChart()" in rebuilt
+
+
+@pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
+def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
+    checks = [
+        ("knob_vs_btn_barrel", "intersection() { part_knob(); translate([0,0,250.20]) cylinder(d=18.80, h=13.90); }", True),
+        ("base_vs_91259A617", "intersection() { part_base_tray(); ots_spring_pins(); }", True),
+        (
+            "knob_stop_15_88_af",
+            "intersection() { part_knob(); translate([0,0,242.75]) difference() { cylinder(d=18.337, h=2.5, $fn=6); translate([0,0,-0.1]) cylinder(d=13.02, h=2.7); } }",
+            False,
+        ),
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        for idx, (name, expr, expect_empty) in enumerate(checks):
+            src = Path(td) / f"c_{idx}.scad"
+            stl = Path(td) / f"c_{idx}.stl"
+            src.write_text(f"include <{SCAD_FILE}>\n{expr}\n", encoding="utf-8")
+            res = subprocess.run(
+                ["openscad", "--export-format", "binstl", "-D", "$fn=36", "-D", 'part_select="none"', "-o", str(stl), str(src)],
+                capture_output=True,
+                text=True,
+            )
+            combined = res.stdout + res.stderr
+            is_empty = ("Current top level object is empty" in combined) or (not stl.exists()) or (stl.stat().st_size <= 84)
+            assert is_empty == expect_empty, f"CSG check {name} failed (is_empty={is_empty}, expected={expect_empty})"

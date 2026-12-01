@@ -6,7 +6,6 @@ from the verified OpenSCAD CAD model for Sequential Sim Shifter v6.3 (Assembly-V
 from __future__ import annotations
 
 import concurrent.futures
-import math
 import subprocess
 import tempfile
 from pathlib import Path
@@ -314,7 +313,7 @@ def main() -> None:
             translate([0, 0, {slv_dz:.2f}])
                 color([0.16, 0.19, 0.24, 0.88]) part_case_sleeve();
         """
-        gif3_frames.append((f"gif3_f{i:02d}.png", "0, 8, 95, 64, 0, 38, 720", f"STEP 5-6 · SERVICE & ENCLOSURE", lbl, scad_c))
+        gif3_frames.append((f"gif3_f{i:02d}.png", "0, 8, 95, 64, 0, 38, 720", "STEP 5-6 · SERVICE & ENCLOSURE", lbl, scad_c))
         gif3_durs.append(850 if i in (6, 13) else 150)
 
     with tempfile.TemporaryDirectory() as tmp_frames:
