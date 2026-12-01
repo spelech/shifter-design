@@ -1,6 +1,6 @@
-# Sequential Sim Shifter (`v6.3`) — Step-by-Step Illustrated Assembly Manual
+# Sequential Sim Shifter (`v6.4`) — Step-by-Step Illustrated Assembly Manual
 
-Complete bench-to-rig build guide for the **52 mm Enclosed Motorsport Sequential Sim Shifter** (`v6.3` Assembly-Verified Edition, built on the `11`-line McMaster-Carr hardware kit in [`BOM.md`](BOM.md)).
+Complete bench-to-rig build guide for the **52 mm Enclosed Motorsport Sequential Sim Shifter** (`v6.4` Brass-Coupled Shaft + `3/8"` Steel Spring-Pin Edition, built on the STEP-verified McMaster-Carr hardware kit in [`BOM.md`](BOM.md)).
 
 ![Live X-Ray Shift Kinematics — Detent Clack, Constant-Dwell Switch Cams & Steel Hard Stops](docs/assembly_assets/gif_02_shift_action_xray.gif)
 
@@ -10,7 +10,7 @@ Complete bench-to-rig build guide for the **52 mm Enclosed Motorsport Sequential
 
 | Tool | Size / Spec | Where It Is Used |
 | --- | --- | --- |
-| **Hex / Allen Keys** | **`5/32"`** (`included screws`), **`6 mm`** (`or 5 mm` for M8 rig bolts), **`2.5 mm`** (`M3` screws), **`7/16"` wrench** (`1/4"-20` nylocs) | `47065T259` spine clamp screws, `2x` steel hard-stop screws, `5537T951` rig/cheek bolts, switches & case |
+| **Hex / Allen Keys** | **`5/32"`** (`included screws`), **`6 mm`** (`M8` rig bolts), **`2.5 mm`** (`M3` screws), **`7/16"` & `5/8"` (`or 16.5 mm`) wrenches** | `47065T259` clamp & hard-stop screws, `50785K92` brass stick/knob couplings, switches & case |
 | **Open-End Wrench** | **`15/16"`** (`or adjustable crescent wrench`) | Snugging the external **`5/8"-11` thin jam nut (`94846A213`)** on the `3408A87` ball plunger |
 | **Flathead Screwdriver** | Medium (`5–7 mm` tip) | Turning the back slot of `3408A87` during detent preload tuning |
 | **Synthetic Grease** | Super Lube PTFE (`or white lithium grease`) | `1` dab on the `3x` `#10` Grade-8 detent washers & `Ø3/8"` 440C plunger ball |
@@ -46,7 +46,7 @@ Complete bench-to-rig build guide for the **52 mm Enclosed Motorsport Sequential
    - Thread **`2x` of the free `1/4"-20 x 1/2"` steel flanged button-head screws** (from the `47065T259` hardware bag) down through those locknuts using a **`5/32"` Allen key**:
      - **Bare steel stops:** set screw head crown **`5.05 mm`** above the flat pedestal top (`Z = 36.85 mm`).
      - **With `95A` TPU Damped Caps (`tpu_stop_caps_95a.stl`):** snap the black `95A` caps over both screw heads and turn each screw **`1.0 full turn` deeper** (`5/32"` hex key fits right through the `Ø4.8 mm` center hole in the cap!).
-2. **Drop in Spring Anti-Ring Shims *(Optional)*:** Place the `2x` **`85A` NinjaFlex shims** (`tpu_spring_shims_85a.stl`) over the `Ø9.3 mm` centering mandrels at `Y = ±29.0 mm`.
+2. **Drop in `3/8"` Steel Spring Pins (`91259A617`) + TPU Anti-Ring Shims:** Drop **`2x` `91259A617` (`3/8" x 3/8"` alloy steel shoulder screws, head DOWN)** into the `Ø14.58 mm` counterbores inside both `Y = ±29.0 mm` spring cups—their hardened `Ø14.29 mm` heads form solid steel spring seats, and the `2x` **`85A` NinjaFlex shims** (`tpu_spring_shims_85a.stl`) slip right over the ground `3/8"` steel shoulders.
 3. **Mount & Pre-Wire Both `7779K62` Omron Roller Microswitches (`Y = ±58.6 mm`):**
    - Crimp/solder `20–22 AWG` wires to the `.187"` quick-disconnect tabs (`COM` + `NO` — the `+X` corridor leaves the tabs in open air) and route the wires down the `+X` floor raceway back to the rear Pico cradle.
    - Drop `2x` `M3` (`or #4-40`) nuts into the inner side slots and secure each switch with `2x` `M3 x 16 mm` screws so **both stainless rollers face inward (`-X` side)**.
@@ -87,8 +87,9 @@ Follow this exact **6-step bench order** on `lever_core.stl`:
 5. **Lock the Spine with `2x` Free `1/4"-20 x 1/2"` Screws + `2x` `95615A120` Nylocs:**
    - Slide **`2x` `95615A120` `1/4"-20` locknuts** (`nylon ring UP`) into the diagonal `-X` upper slots.
    - Insert the **`2x` remaining free `1/4"-20 x 1/2"` flanged button-head screws** straight UP through the bottom `Ø14.4 mm` access wells at `Y = ±12.70 mm` and tighten snugly with your `5/32"` Allen key.
-6. **Thread the `4830K138` Hollow Stick & Feed the Top-Button Wire:**
-   - Feed your twisted `20–22 AWG` button wire pair down the center of the `6"` `304SS` pipe (`4830K138`) and out the curved **`+X` pivot-height wire exit (`Z = 60 mm`)** before threading the pipe `~10 mm` into `lever_core`. Snug the rear `M3 x 20 mm` pinch bolt + M3 nut, and secure the wire loop to the `+X` strain-relief eye with a mini zip-tie.
+6. **Press in Lower `50785K92` Brass Hex Coupling, Thread `4830K138` Stick & Feed Wire:**
+   - Press **`1x` `50785K92` (`1/4" NPTF` machined brass hex coupling)** straight down into the top hex socket of `lever_core` until seated on the `Z = 69.5 mm` internal shelf (`40%` of the brass hex remains exposed above the turret!).
+   - Feed your twisted `20–22 AWG` button wire pair down the center of the `6"` `304SS` pipe (`4830K138`), through the `Ø13.02 mm` brass bore, and out the **`+X` pivot-height wire exit (`Z = 60 mm`)**, then hold the exposed brass hex with a `5/8"` / `16.5 mm` wrench while tightening the pipe (`zero wrench torque on the plastic!`). Secure the wire loop to the `+X` strain-relief eye with a mini zip-tie.
 
 ---
 
@@ -128,7 +129,9 @@ Follow this exact **6-step bench order** on `lever_core.stl`:
    - `SW_DOWN` (`7779K62` Front `+Y`, pushed forward): `NO -> GP3`, `COM -> GND`
    - `SW_ALT` (`Top Knob Button` via `+X` flex loop): `Pin 1 -> GP4`, `Pin 2 -> GND`
 2. **Drop On `case_sleeve.stl`:** Slide `case_sleeve.stl` straight down over the `6"` stainless stick so its side cutouts frame the silver `5537T951` aluminum cheeks flush (`52.0 mm` total width) and lock it with `4x` `M3 x 12 mm` (`or #4-40 x 1/2"`) side screws at `Y = ±29.0 mm`.
-3. **Install Top Button & Thread On `knob.stl`:** Solder/connect the top thumb button leads, snap/nut the button into `knob.stl`, and thread `knob.stl` onto the `1/4" NPT` top threads of `4830K138` (`hand-tight self-locks on the 1:16 NPT taper`).
+3. **Thread On Upper `50785K92` Brass Coupling & Slide On Zero-Twist `knob.stl`:**
+   - Thread the **`2nd` `50785K92` brass hex coupling** wrench-tight onto the top `1/4" NPT` threads of `4830K138` *before* connecting the top button.
+   - Connect/snap your top thumb button into `knob.stl`, slide `knob.stl`'s internal hex chimney **straight down onto the `50785K92` brass hex without rotating (`zero wire twist!`)**, and snug the flush rear `M3 x 8 mm` set screw against the brass hex flat.
 
 ---
 

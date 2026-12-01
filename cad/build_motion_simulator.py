@@ -23,20 +23,20 @@ OUT_HTML = CAD_DIR / "motion_simulator.html"
 PLUNGER_BODY_SCAD = """
 union() {
     translate([0, 0, 4.85]) cylinder(d=15.88, h=25.0);
-    translate([0, 0, 21.5]) rotate([0, 0, 30]) cylinder(d=27.2, h=9.8, $fn=6);
-    translate([0, 0,  9.5]) rotate([0, 0, 30]) cylinder(d=27.2, h=6.8, $fn=6);
+    translate([0, 0, 21.5]) cylinder(d=27.2, h=9.53, $fn=6);
+    translate([0, 0,  9.5]) cylinder(d=27.2, h=6.8, $fn=6);
 }
 """
 
 BTN_BEZEL_SCAD = """
 union() {
-    translate([0, 0, 228.2]) cylinder(d=18.8, h=21.0);
-    translate([0, 0, 249.2]) cylinder(d1=22.0, d2=21.4, h=1.8);
+    translate([0, 0, 250.2]) cylinder(d=18.8, h=21.0);
+    translate([0, 0, 271.2]) cylinder(d1=22.0, d2=21.4, h=1.8);
 }
 """
 
 BTN_CAP_SCAD = """
-translate([0, 0, 249.4]) cylinder(d=14.8, h=2.0);
+translate([0, 0, 271.4]) cylinder(d=14.8, h=2.0);
 """
 
 BASE_RACEWAY_WIRES_SCAD = """
@@ -55,6 +55,7 @@ MESH_SPECS = [
     ("detent_cassette", "Curved R=56mm 3-Pocket Cassette",   "part_detent_cassette();",        "#F97316", 1.00, "cassette",     0.78),
     ("detent_washers",  "3x #10 SAE Grade-8 Washers",        "ots_detent_washers();",          "#FACC15", 1.00, "cassette_w",   1.00),
     ("bearing_sleeve",  "Stepped Pivot Sleeves (2x)",        "part_bearing_sleeve();",         "#14B8A6", 1.00, "fixed",        0.90),
+    ("spring_pins",     "91259A617 3/8\" Steel Spring Pins", "ots_spring_pins();",             "#334155", 1.00, "fixed",        1.00),
     ("stop_bolts",      "2x 1/4\"-20 Steel Hard-Stop Bolts", "ots_stop_bolts();",              "#F59E0B", 1.00, "fixed",        1.00),
     ("fixed_bolts",     "Free M8x16 Rig & Pivot Bolts",      "ots_bolts();",                   "#334155", 1.00, "fixed",        0.88),
     ("sw_base",         "7779K62 Omron Roller Switches (2x)","ots_sw_base();",                 "#18181B", 1.00, "fixed",        1.00),
@@ -65,6 +66,7 @@ MESH_SPECS = [
     ("yoke_plates",     "47065T259 7/8\"x4\" Anodized Spine","ots_yoke();",                    "#94A3B8", 0.95, "plate_lever",  0.34),
     ("plunger_body",    "3408A87 5/8\"-11 Steel/440C Plunger",PLUNGER_BODY_SCAD,               "#CBD5E1", 1.00, "lever",        1.00),
     ("plunger_ball",    "Ø3/8\" 440C Hardened Ball",         "sphere(d=9.525, $fn=28);",       "#F8FAFC", 1.00, "ball",         1.00),
+    ("couplings",       "50785K92 Brass 1/4\" NPTF Hex (2x)","ots_couplings();",               "#D97706", 1.00, "lever",        0.96),
     ("stick",           "4830K138 1/4\" NPTx6\" 304SS Shaft","ots_stick();",                   "#E2E8F0", 1.00, "shaft",        0.30),
     ("wire_harness",    "20AWG Internal Stick Conduit Pair", "ots_wire_harness();",            "#EF4444", 1.00, "wires",        1.00),
     ("bearings",        "User 608-2RS Bearings (2x)",        "ots_bearings();",                "#64748B", 1.00, "lever",        0.90),
@@ -314,19 +316,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="stat-value" id="statPlunger">Drop 0.89mm &middot; 20 lbf</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">All-Metal v6.2 Stops</div>
-        <div class="stat-value" id="statShaft">2x Steel Bolts + Dwell Cam</div>
+        <div class="stat-label">All-Metal v6.4 Load Path</div>
+        <div class="stat-value" id="statShaft">Brass Hex + 3/8&quot; Pins</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">Ordered McMaster BOM</div>
-        <div class="stat-value" id="statSafety">11 Lines &middot; 2.1x SF</div>
+        <div class="stat-label">McMaster Kit Cost</div>
+        <div class="stat-value" id="statSafety">$84.88 MSRP &middot; 13 SKUs</div>
       </div>
     </div>
   </div>
 
   <div class="panel">
     <div class="chart-head">
-      <div class="chart-title">v6.2 GT3/Rally Force Curve (All-Metal 1/4&quot;-20 Stops @ &plusmn;13.4&deg; + R=61.65mm Dwell Cam)</div>
+      <div class="chart-title">v6.4 GT3/Rally Force Curve (50785K92 Brass Couplings + 91259A617 3/8&quot; Steel Pins + All-Metal Stops)</div>
       <div class="mono-val" id="peakForceLabel">0&deg; Lock + &plusmn;12.94&deg; Audible Shift CLACK!</div>
     </div>
     <div class="chart-legend">
@@ -355,9 +357,9 @@ const PL_K_LBF_MM = (50.0 - 7.0) / 2.44;
 const MU_STEEL = 0.10;
 
 const SPR_Y = 29.0;
-const SPR_SEAT_Z = 11.80;
+const SPR_SEAT_Z = 15.40;
 const SPR_TOP0_Z = 48.40;
-const KNOB_ARM_MM = 147.0;
+const KNOB_ARM_MM = 158.0;
 const WIRE_CORRIDOR_X = 16.0;
 
 const EXPLODE_VEC = {
@@ -368,6 +370,8 @@ const EXPLODE_VEC = {
   detent_cassette: [0, 68, 0],
   detent_washers: [0, 68, 10],
   bearing_sleeve: [0, 0, 0],
+  spring_pins: [0, 0, 12],
+  stop_bolts: [0, 0, 10],
   fixed_bolts: [0, 0, 0],
   sw_base: [0, 0, 0],
   raceway_wires: [0, 0, 0],
@@ -376,6 +380,7 @@ const EXPLODE_VEC = {
   yoke_plates: [0, 0, 22],
   plunger_body: [0, 0, 22],
   plunger_ball: [0, 0, 22],
+  couplings: [0, 0, 34],
   stick: [0, 0, 48],
   wire_harness: [0, 0, 48],
   bearings: [0, 0, 22],
@@ -1203,8 +1208,8 @@ def main() -> None:
     hub_dir.mkdir(parents=True, exist_ok=True)
     hub_hdr = (
         '<div class="hub-hdr">'
-        '<h1>Sequential Sim Shifter v6.2 &mdash; All-Metal Adjustable Steel Bolt Hard Stops + Constant-Dwell Switch Cams</h1>'
-        '<span>47065T259 Aluminum Spine &rarr; 1/4&quot;-20 Steel Stop Bolts &middot; Uncrushable R=61.65mm 7779K62 Dwell Cams &middot; Works Case-On or Case-Off!</span>'
+        '<h1>Sequential Sim Shifter v6.4 &mdash; Brass 1/4&quot; NPTF Hex Couplings + 3/8&quot; Steel Spring Pins + All-Metal Stops</h1>'
+        '<span>50785K92 ($2.17 MSRP) Brass Shaft/Knob Couplings &middot; 91259A617 ($3.38 MSRP) 3/8&quot; Ground Shoulder Pins &middot; $84.88 Core Kit MSRP</span>'
         '</div>'
     )
     hub_html = html.replace("</head>", HUB_CSS + "\n</head>").replace('<div class="sim-root">', hub_hdr + '\n<div class="sim-root">', 1)

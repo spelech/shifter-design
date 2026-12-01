@@ -36,9 +36,9 @@ cap_od_x        = 15.84;  // Full snap-hook wall across X (1.13 mm wall)
 cap_flat_y      = 14.50;  // Y-flats clear Ø18.80 mm die springs @ Y=±29.0 mm by +0.55 mm
 cap_hex_hole_d  = 4.80;   // Pass-through for 5/32" (3.97 mm) Allen key adjustment
 
-shim_od         = 20.30;  // Drops cleanly into Ø20.60 mm spring cup
-shim_id         = 9.52;   // Drops cleanly over Ø9.30 mm spring mandrel
-shim_h          = 1.40;   // 85A NinjaFlex acoustic isolation thickness
+shim_od         = 20.30;  // Drops cleanly into Ø20.80 mm spring cup (+0.50 mm clearance)
+shim_id         = 9.90;   // Generous +0.37 mm slip fit over 91259A617's Ø9.53 mm (3/8") steel shoulder!
+shim_h          = 1.20;   // 85A NinjaFlex acoustic isolation thickness
 
 // Single 95A Stop Cap oriented UPSIDE-DOWN (`Z = 0` = flat impact face on print bed!)
 module single_stop_cap_printable() {
@@ -115,10 +115,10 @@ module installed_tpu_addons_v62() {
             rotate([180, 0, 0])
             single_stop_cap_printable();
     }
-    // 2x 85A Spring Shims @ (X=0, Y=±29.00, Z=11.82..13.22 mm)
+    // 2x 85A Spring Shims @ (X=0, Y=±29.00, Z=15.42..16.62 mm above 91259A617 steel heads)
     color([0.55, 0.88, 0.98, 0.78])
     for (sy = [-1, 1]) {
-        translate([0, sy * 29.00, 11.82])
+        translate([0, sy * 29.00, 15.42])
             single_spring_shim_printable();
     }
 }

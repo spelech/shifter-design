@@ -67,10 +67,17 @@ ball_r         = ball_d / 2;
 shaft_od       = 13.72;         // Verified from 4830K138.step: 1/4" NPT x 6.00" Seamless 304SS Pipe OD (0.540")
 shaft_id       = 9.25;          // Smooth internal wire conduit bore (0.364" Sched 40)
 shaft_len      = 152.40;
-shaft_z0       = 70.50;
+cpl_af         = 16.51;         // Verified from 50785K92.step: 0.6500" (16.51 mm) across flats -> 19.064 mm corners!
+cpl_hex_d      = cpl_af / cos(30);
+cpl_len        = 22.35;         // Verified from 50785K92.step: 0.880" (22.35 mm) machined brass hex coupling length
+cpl_bore       = 13.02;         // Verified from 50785K92.step: Ø13.02 mm internal smooth clearance bore
+cpl_bot_z0     = 69.50;         // Lower 50785K92 spans Z = 69.50 .. 91.85 mm (60% captive in lever_core, 40% wrench-accessible!)
+shaft_z0       = 81.35;         // 4830K138 threads 10.50 mm into lower 50785K92 -> top of 6" pipe @ Z = 233.75 mm
+cpl_top_z0     = 220.40;        // Upper 50785K92 threads 13.35 mm onto top of 4830K138 -> spans Z = 220.40 .. 242.75 mm!
 
 spr_y          = 29.00;         // Moved 4.0 mm inward to open solid steel-stop pedestals @ `Y = ±46.20 mm`!
-spr_seat_z     = 11.80;
+pin_z_bot      = 9.05;          // 91259A617 (3/8" x 3/8" shoulder screw) head bottom (+1.70 mm chamfered bridge roof above Z=7.35 tunnel!)
+spr_seat_z     = 15.40;         // Flush top of 91259A617's Ø14.29 x 6.35 mm hardened alloy-steel head!
 spr_top0_z     = 48.40;
 
 stop_y         = 46.20;         // Adjustable `1/4"-20` Steel Hard-Stop Bolts directly under `47065T259` (`±50.8 mm`)!
@@ -92,8 +99,8 @@ case_wall      = 3.20;          // 3.20 mm solid perimeter shell (inner X = -22.
 case_y_front   = 70.00;         // Covers expanded `base_tray` (`y_front = 66.40 mm`); cassette tab at `Y = +76 mm`
 case_y_rear    = -87.80;        // Rear face flush inside `Y = -88.0 mm` Sim-Lab 40x80 arm!
 
-knob_z0        = 156.00;
-knob_h         = 96.00;
+knob_z0        = 167.00;        // Zero-wire-twist axial hex socket slides over upper 50785K92 (`Z = 220.40..242.75 mm`)
+knob_h         = 107.00;        // Top deck at Z = 274.00 mm (clears 21 mm button barrel above 45° hourglass stop-cone!)
 
 function nearest_washer_deg(ang) =
     abs(ang) <= (pocket_deg / 2) ? 0.0 : (ang > 0 ? pocket_deg : -pocket_deg);
@@ -164,9 +171,10 @@ module part_base_tray() {
         union() {
             // 1. Continuous base floor plate from front switch block all the way under rear Pi Pico!
             translate([-tray_x, y_rear, 0.04])
-                rbox([tray_x * 2, y_front - y_rear, spr_seat_z - 0.04], r=1.8);
+                rbox([tray_x * 2, y_front - y_rear, 11.76], r=1.8);
 
-            // 2. Front & Rear Spring Cups (`Y = ±29.0 mm`) + Steel-Stop Pedestals (`Y = ±46.2 mm`) + Switch Blocks (`Y = ±58.6 mm`)
+            // 2. Front & Rear Spring Cups (`Y = ±29.0 mm`, housing `91259A619` `3/8" x 1/2"` Alloy Steel Shoulder Pins!)
+            //    + Steel-Stop Pedestals (`Y = ±46.2 mm`) + Switch Blocks (`Y = ±58.6 mm`)
             for (sy = [-1, 1]) {
                 yb = sy > 0 ? 18.4 : -66.4;
                 translate([-tray_x, yb, 11.60])
@@ -176,12 +184,6 @@ module part_base_tray() {
                 yl = sy > 0 ? 23.5 : -34.5;
                 translate([-22.55, yl, 0.04])
                     rbox([45.10, 11.0, 29.0], r=1.4);
-
-                // Universal Ø9.3 mm inner mandrel
-                translate([0, sy * spr_y, spr_seat_z - 0.1])
-                    cylinder(d=9.3, h=7.0);
-                translate([0, sy * spr_y, spr_seat_z + 6.8])
-                    cylinder(d1=9.3, d2=7.2, h=1.6);
             }
 
             // 3. Integrated Rear Raspberry Pi Pico Vertical Backplane & `+X` Strain-Relief Saddle (`Y = -84.2..-70.0`)
@@ -219,9 +221,13 @@ module part_base_tray() {
         translate([-13.50, -20.80, -eps])
             cube([27.00, 41.60, 15.0]);
 
-        // B. Full-length front pull-out cassette tunnel (`Z = 0..7.35 mm`, `Y = -23.20..+68.30 mm`)
-        translate([-9.25, -23.20, -eps])
-            cube([18.50, 91.50, 7.35]);
+        // B. Full-length front pull-out cassette tunnel (`Z = 0..7.35 mm`, `Y = -23.20..+68.30 mm`, clears `Z = 6.90 mm` cassette block!)
+        hull() {
+            translate([-9.25, -23.20, -eps])
+                cube([18.50, 91.50, 7.02]);
+            translate([-8.35, -23.20, -eps])
+                cube([16.70, 91.50, 7.38]);
+        }
 
         // C. Side clearance reliefs for 5537T951.step aluminum pillars + `Z = +20.0 mm` backside Slot-8 bosses!
         for (sx = [-1, 1]) {
@@ -238,12 +244,12 @@ module part_base_tray() {
         translate([-16.50, -22.60, 15.00])
             cube([33.00, 45.20, 19.00]);
         for (sy = [-1, 1]) {
-            difference() {
-                translate([0, sy * spr_y, spr_seat_z])
-                    cylinder(d=20.6, h=22.0);
-                translate([0, sy * spr_y, spr_seat_z - eps])
-                    cylinder(d=9.35, h=8.8);
-            }
+            // Ø20.80 mm Annular Die-Spring Cup (`Z = 15.40..33.80 mm`) + Generous Top-Drop Counterbore (`Ø14.85 mm`, `Z = 9.05..15.50 mm`)
+            // for `McMaster 91259A617` (`3/8" x 3/8"` Alloy Steel Shoulder Screw, nominal 9/16" = 14.29 mm head + +0.56 mm lot/seam clearance)!
+            translate([0, sy * spr_y, spr_seat_z])
+                cylinder(d=20.80, h=19.50);
+            translate([0, sy * spr_y, pin_z_bot])
+                cylinder(d=14.85, h=spr_seat_z - pin_z_bot + 0.20);
 
             // Top-open `1/4"-20` Nyloc (`95615A120`) hex well @ `(X = 0, Y = ±46.20 mm, Z = 23.80..32.00 mm)`
             // + `Ø6.80 mm` clearance tail-bore down to `Z = 16.50 mm` for the `1/4"-20 x 1/2"` steel stop bolt!
@@ -393,10 +399,16 @@ module part_lever_core() {
                 translate([12.2, -19.5, 55.8]) rbox([6.4, 11.0, 9.2], r=1.4);
             }
 
-            translate([0, 0, 72.60])
-                cylinder(d=24.0, h=8.60);
-            translate([-5.2, -17.5, 73.20])
-                rbox([10.4, 9.0, 7.60], r=1.2);
+            // v6.4 Heavy Gusseted Hex Turret (`Z = 69.50..82.60 mm`) for `McMaster 50785K92` Brass `1/4" NPTF` Coupling!
+            //   - Lower `13.10 mm` (`59%`) of `50785K92` seats inside a `4.6 mm`-wall CF-PLA hex socket;
+            //   - Upper `9.25 mm` (`41%`) of `50785K92` protrudes above `Z = 82.60 mm` so a `5/8"` / `16.5 mm` wrench holds
+            //     the brass hex directly when tightening `4830K138` (zero installation wrench torque on plastic!)
+            hull() {
+                translate([-12.40, -13.40, 69.00])
+                    rbox([24.80, 26.80, 9.50], r=2.0);
+                translate([-10.80, -11.50, 78.50])
+                    rbox([21.60, 23.00, 4.10], r=2.0);
+            }
 
             // Lower `5/8"-11` (`3408A87`) Ball Plunger & Captive Jam-Nut Housing
             hull() {
@@ -446,22 +458,36 @@ module part_lever_core() {
             rotate([0, 90, 0])
             cylinder(d=6.70, h=42.0, center=true);
 
-        translate([0, 0, shaft_z0])
-            metric_thread_bore(d_major=shaft_od + 0.18, pitch=1.411, length=11.5);
-        translate([-0.7, -19.0, 72.5])
-            cube([1.4, 15.0, 9.5]);
-        translate([0, -14.5, 77.0])
-            teardrop_x(d=3.2, h=14.0);
-        translate([3.8, -14.5, 77.0])
-            rotate([0, 90, 0])
-            cylinder(d=7.4, h=2.5, $fn=6);
+        // v6.4 Multi-Lot Tolerance-Compensating Hex Socket (`15.88 mm` catalog 5/8" spec .. `16.51 mm` STEP lot!)
+        //   - Base hex pocket is `16.80 mm` AF (`d = 19.40 mm, $fn=6`) so even an oversized `16.51 mm` lot + printer seam enters freely;
+        //   - 6x narrow (`1.2 mm` wide x `0.44 mm` proud, tapered top) vertical crush ribs bring rib-to-rib span to `15.92 mm` AF:
+        //     -> `5/8"` (`15.88 mm`) lot gets a line-to-line `0.04 mm` snug fit; `16.51 mm` lot coins just `0.30 mm` off the sacrifice ribs!
+        difference() {
+            union() {
+                translate([0, 0, cpl_bot_z0])
+                    cylinder(d=19.40, h=15.00, $fn=6);
+                // Top 1.2 mm entry chamfer for effortless starting
+                translate([0, 0, 81.45])
+                    cylinder(d1=19.40, d2=20.40, h=1.30, $fn=6);
+            }
+            for (ang_r = [30, 90, 150, 210, 270, 330]) {
+                rotate([0, 0, ang_r])
+                hull() {
+                    translate([7.96, -0.60, cpl_bot_z0 - 0.1])
+                        cube([0.84, 1.20, 10.50]);
+                    translate([8.42, -0.60, cpl_bot_z0 + 12.20])
+                        cube([0.40, 1.20, 0.50]);
+                }
+            }
+        }
 
-        // Smooth `+X` Internal Wire Conduit (routed around `|X|=13.95` `608-2RS` bearing with +1.4 mm solid wall!)
-        translate([0, 0, 69.2])
-            cylinder(d1=8.0, d2=8.80, h=1.5);
+        // Smooth `+X` Internal Wire Conduit (`Ø11.8 -> Ø8.0 mm` funnel right under `50785K92`'s `Ø13.02 mm` bore,
+        // routed around `|X|=13.95` `608-2RS` bearing with +1.4 mm solid wall!)
+        translate([0, 0, 68.4])
+            cylinder(d1=7.8, d2=11.80, h=1.25);
         hull() {
-            translate([ 0.0,   0.0, 69.3]) sphere(d=7.4, $fn=24);
-            translate([ 5.5,  -5.5, 67.8]) sphere(d=6.8, $fn=24);
+            translate([ 0.0,   0.0, 68.6]) sphere(d=7.4, $fn=24);
+            translate([ 5.5,  -5.5, 67.5]) sphere(d=6.8, $fn=24);
         }
         hull() {
             translate([ 5.5,  -5.5, 67.8]) sphere(d=6.8, $fn=24);
@@ -528,22 +554,21 @@ module part_case_sleeve() {
                 cube([6.60, 36.30, 78.15]);
         }
 
-        // C. Non-Impact ±14.15° Clearance Slot in the 8.50 mm Roof (`+0.75°` past the `±13.40°` all-metal stop!):
+        // C. Non-Impact ±14.15° Clearance Slot in the 8.50 mm Roof (`20.80 mm` wide for exposed `50785K92` brass hex!):
         hull() {
             for (sa = [-gate_slot_deg, gate_slot_deg]) {
                 translate([0, 0, pivot_z])
                     rotate([-sa, 0, 0])
                     translate([0, 0, 18.0])
-                    scale([(shaft_od + 0.60) / shaft_od, 1.0, 1.0])
-                    cylinder(d=shaft_od, h=26.0, $fn=48);
+                    cylinder(d=20.80, h=26.0, $fn=48);
             }
         }
-        // Subtle 1.0 mm top chamfer ring around the shaft slot on Z = 93.50 mm deck
+        // Subtle 1.0 mm top chamfer ring around the shaft/coupling slot on Z = 93.50 mm deck
         hull() {
             for (sa = [-gate_slot_deg, gate_slot_deg]) {
                 translate([0, 0, z_top - 1.0])
                     translate([0, (z_top - pivot_z) * tan(sa), 0])
-                    cylinder(d1=shaft_od + 0.6, d2=shaft_od + 2.8, h=1.1, $fn=36);
+                    cylinder(d1=20.80, d2=23.00, h=1.1, $fn=36);
             }
         }
 
@@ -583,39 +608,66 @@ module part_case_sleeve() {
 }
 
 // ============================================================================
-// PART 5: Clean Motorsport Barrel Knob (Helical 1/4"-18 NPT + 20AWG Pipe Funnel)
+// PART 5: Motorsport Barrel Knob (Zero-Wire-Twist Axial Hex Socket for 50785K92!)
 // ============================================================================
 module part_knob() {
     bezel_seat_d = btn_mount_d + 3.6;
     dish_top_d   = max(26.8, bezel_seat_d + 4.2);
+    z_cpl_top    = cpl_top_z0 + cpl_len + 0.10; // 242.85 mm ceiling above upper 50785K92
 
     difference() {
         union() {
             translate([0, 0, knob_z0])
-                cylinder(d1=23.0, d2=26.0, h=14.0);
+                cylinder(d1=25.8, d2=28.4, h=14.0);
             translate([0, 0, knob_z0 + 14.0])
-                cylinder(d1=26.0, d2=36.5, h=16.0);
+                cylinder(d1=28.4, d2=36.5, h=16.0);
             translate([0, 0, knob_z0 + 30.0])
-                cylinder(d=36.5, h=54.0);
-            translate([0, 0, knob_z0 + 84.0])
+                cylinder(d=36.5, h=65.0);
+            translate([0, 0, knob_z0 + 95.0])
                 cylinder(d1=36.5, d2=31.5, h=12.0);
         }
 
+        // Top thumb-button flush dish & thread bore
         translate([0, 0, knob_z0 + knob_h - 2.8])
             cylinder(d1=bezel_seat_d, d2=dish_top_d, h=2.9);
 
         translate([0, 0, knob_z0 + knob_h - 9.8])
             metric_thread_bore(d_major=btn_mount_d + 0.25, pitch=btn_pitch, length=7.3);
 
-        translate([0, 0, 227.2])
-            cylinder(d=23.0, h=15.3);
-        translate([0, 0, 222.9])
-            cylinder(d1=8.80, d2=23.0, h=4.35);
+        // Internal button body chamber (`Z = 249.75 .. 264.40 mm`) + 45° Hourglass Axial-Stop & Wire Funnel (`ZERO supports!`)
+        //   - Tapers IN at exact 45° (`19.50 -> Ø14.20 mm`) so BOTH `15.88 mm` (5/8") AND `16.51 mm` brass couplings positively bottom out,
+        //     then flares OUT at exact 45° (`Ø14.20 -> Ø23.0 mm`) into the button solder cavity below the `Z = 250.20 mm` button barrel!
+        translate([0, 0, 249.75])
+            cylinder(d=23.0, h=14.65);
+        translate([0, 0, 245.40])
+            cylinder(d1=14.20, d2=23.0, h=4.40);
+        translate([0, 0, z_cpl_top - 0.05])
+            cylinder(d1=19.50, d2=14.20, h=2.65);
 
-        translate([0, 0, knob_z0 - eps])
-            cylinder(d=shaft_od + 0.25, h=53.5);
-        translate([0, 0, 209.0])
-            metric_thread_bore(d_major=shaft_od + 0.16, pitch=1.411, length=14.0);
+        // Zero-Wire-Twist Multi-Lot Hex Chimney (`16.85 mm` AF base = `d = 19.46 mm, $fn=6` + 6x `16.02 mm` AF crush ribs @ top `22 mm`!)
+        //   - Fits BOTH `5/8"` (`15.88 mm`) catalog lots AND `16.51 mm` STEP lots without binding down the long skirt,
+        //     while the rear `M3` set screw locks any lot dead-tight against the opposite hex walls!
+        difference() {
+            translate([0, 0, knob_z0 - eps])
+                cylinder(d=19.46, h=(z_cpl_top - knob_z0) + eps, $fn=6);
+            for (ang_r = [30, 90, 150, 210, 270, 330]) {
+                rotate([0, 0, ang_r])
+                hull() {
+                    translate([8.01, -0.70, cpl_top_z0 + 2.50])
+                        cube([0.85, 1.40, cpl_len - 3.00]);
+                    translate([8.45, -0.70, cpl_top_z0 + 0.20])
+                        cube([0.42, 1.40, 0.50]);
+                }
+            }
+        }
+
+        // Flush Rear `M3` Axial Lock-Screw Bore + Captive M3 Nut Slot @ `Z = 231.50 mm` (bears directly on `-Y` flat of `50785K92`!)
+        translate([0, -13.0, 231.50])
+            teardrop_y(d=3.2, h=14.0);
+        translate([0, -16.8, 231.50])
+            teardrop_y(d=6.2, h=4.2);
+        translate([-2.85, -13.2, 228.50])
+            cube([5.70, 2.50, 9.0]);
     }
 }
 
@@ -759,6 +811,33 @@ module ots_ball_plunger(ang=0) {
         sphere(d=ball_d);
 }
 
+module ots_couplings() {
+    // 2x `McMaster 50785K92.step`: Machined Brass 1/4" NPTF Hex Couplings (`16.51 mm` AF / `19.064 mm` corners x `22.35 mm` L, `Ø13.02 mm` bore)
+    color([0.85, 0.68, 0.22])
+    for (zc = [cpl_bot_z0, cpl_top_z0]) {
+        translate([0, 0, zc])
+        difference() {
+            cylinder(d=cpl_hex_d, h=cpl_len, $fn=6);
+            translate([0, 0, -0.2])
+                cylinder(d=cpl_bore, h=cpl_len + 0.4);
+        }
+    }
+}
+
+module ots_spring_pins() {
+    // 2x `McMaster 91259A617.step`: Black-Oxide Alloy Steel Shoulder Screws (`3/8"` [9.53 mm] Shoulder x `3/8"` [9.53 mm] L, `28.58 mm` OAL)
+    color([0.20, 0.22, 0.26])
+    for (sy = [-1, 1]) {
+        translate([0, sy * spr_y, pin_z_bot]) {
+            cylinder(d=14.29, h=6.35);
+            translate([0, 0, 6.35])
+                cylinder(d=9.53, h=9.525);
+            translate([0, 0, 15.875])
+                cylinder(d=7.95, h=12.70);
+        }
+    }
+}
+
 module ots_stick() {
     color([0.88, 0.91, 0.95])
     translate([0, 0, shaft_z0])
@@ -790,20 +869,20 @@ module ots_top_button(btn_mm=0) {
 module ots_wire_harness() {
     color([0.95, 0.22, 0.22])
     wire_polyline([
-        [-2.8,   0.0, 229.0],
-        [-1.1,   0.0, 224.0],
-        [-1.1,   0.0,  70.5],
-        [ 5.5,  -5.5,  68.6],
+        [-2.8,   0.0, 248.0],
+        [-1.1,   0.0, 242.0],
+        [-1.1,   0.0,  69.2],
+        [ 5.5,  -5.5,  68.3],
         [14.2, -14.5,  66.0],
         [wire_corridor_x, -18.5, 61.1]
     ], d=2.10);
 
     color([0.20, 0.22, 0.26])
     wire_polyline([
-        [ 2.8,   0.0, 229.0],
-        [ 1.1,   0.0, 224.0],
-        [ 1.1,   0.0,  70.5],
-        [ 5.5,  -5.5,  66.8],
+        [ 2.8,   0.0, 248.0],
+        [ 1.1,   0.0, 242.0],
+        [ 1.1,   0.0,  69.2],
+        [ 5.5,  -5.5,  66.5],
         [14.2, -14.5,  64.2],
         [wire_corridor_x, -18.5, 58.9]
     ], d=2.10);
@@ -1011,6 +1090,7 @@ module moving_lever_group(ang=0, btn_mm=0, inc_ots=true) {
         if (inc_ots) {
             ots_yoke();
             ots_ball_plunger(ang);
+            ots_couplings();
             ots_stick();
             ots_top_button(btn_mm);
             ots_wire_harness();
@@ -1032,6 +1112,7 @@ module full_assembly(ang=preview_angle, btn_mm=preview_btn_mm, inc_case=show_cas
         ots_tnuts();
         ots_pillars();
         ots_detent_washers();
+        ots_spring_pins();
         ots_return_springs(ang);
         ots_stop_bolts();
         ots_bolts();
@@ -1049,10 +1130,14 @@ module full_assembly(ang=preview_angle, btn_mm=preview_btn_mm, inc_case=show_cas
 
 module xray_wires_assembly(ang=preview_angle) {
     ots_top_button(0);
+    ots_spring_pins();
     ots_stop_bolts();
     ots_sw_base();
     ots_pico();
-    translate([0, 0, pivot_z]) rotate([-ang, 0, 0]) translate([0, 0, -pivot_z]) ots_wire_harness();
+    translate([0, 0, pivot_z]) rotate([-ang, 0, 0]) translate([0, 0, -pivot_z]) {
+        ots_couplings();
+        ots_wire_harness();
+    }
     ots_sloop_wires(ang);
     ots_base_wires();
     color([0.24, 0.27, 0.32, 0.22]) ots_simlab();
@@ -1083,6 +1168,7 @@ module exploded_assembly() {
         if (show_hardware) {
             ots_yoke();
             ots_ball_plunger(0);
+            translate([0, 0, 12]) ots_couplings();
             translate([0, 0, 26]) ots_stick();
             translate([0, 0, 160]) ots_top_button(0);
             translate([0, 0, 26]) ots_wire_harness();
@@ -1099,6 +1185,7 @@ module exploded_assembly() {
                 ots_pillars();
                 translate([sx > 0 ? 0 : -40, -30, -90]) cube([40, 60, 180]);
             }
+        ots_spring_pins();
         ots_return_springs(0);
         ots_stop_bolts();
         ots_bolts();
@@ -1126,6 +1213,8 @@ else if (part_select == "ots_pillars")           ots_pillars();
 else if (part_select == "ots_detent_washers")    ots_detent_washers();
 else if (part_select == "ots_yoke")              ots_yoke();
 else if (part_select == "ots_ball_plunger")      ots_ball_plunger(0);
+else if (part_select == "ots_couplings")         ots_couplings();
+else if (part_select == "ots_spring_pins")       ots_spring_pins();
 else if (part_select == "ots_stick")             ots_stick();
 else if (part_select == "ots_top_button")        ots_top_button(0);
 else if (part_select == "ots_wire_harness")      ots_wire_harness();
@@ -1140,7 +1229,7 @@ else if (part_select == "ots_switches")          ots_switches();
 else if (part_select == "ots_pico")              ots_pico();
 else if (part_select == "hardware") {
     ots_simlab(); ots_tnuts(); ots_pillars(); ots_detent_washers();
-    ots_yoke(); ots_ball_plunger(0); ots_stick(); ots_top_button(0);
+    ots_yoke(); ots_ball_plunger(0); ots_couplings(); ots_spring_pins(); ots_stick(); ots_top_button(0);
     ots_wire_harness(); ots_sloop_wires(0); ots_base_wires(); ots_bearings();
     ots_return_springs(0); ots_yoke_bolts(); ots_stop_bolts(); ots_bolts(); ots_switches(); ots_pico();
 }

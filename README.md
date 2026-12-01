@@ -1,10 +1,10 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# shifter-design (`v6.2` — All-Metal Steel Bolt Hard Stops + Constant-Dwell Switch Cams · `52 mm` Enclosed Case)
+# shifter-design (`v6.4` — Brass `1/4" NPTF` Shaft/Knob Couplings + `3/8"` Steel Spring Pins + All-Metal Hard Stops)
 
-Parametric DIY **enclosed sequential sim racing shifter** (`52.0 mm` flush billet-cheek motorsport housing) audited directly against **official McMaster-Carr `ISO-10303-21` `.STEP` solids** ([`cad/vendor/`](file:///repos/shifter-design/cad/vendor/)) with **all-metal adjustable `1/4"-20` steel hard stops (`47065T259` aluminum spine landing on steel screw heads @ `±13.40°`, active with the case ON or OFF!)** and **uncrushable `R = 61.65 mm` pivot-concentric constant-dwell switch cams**.
+Parametric DIY **enclosed sequential sim racing shifter** (`52.0 mm` flush billet-cheek motorsport housing, **`$84.88` core specialty McMaster kit MSRP**) audited directly against **official McMaster-Carr `ISO-10303-21` `.STEP` solids** ([`cad/vendor/`](file:///repos/shifter-design/cad/vendor/)) with **`50785K92` machined brass `1/4" NPTF` shaft & zero-wire-twist knob couplings**, **`91259A617` `3/8"` ground alloy-steel spring guide pins**, **all-metal adjustable `1/4"-20` steel hard stops**, and **uncrushable `R = 61.65 mm` constant-dwell switch cams**.
 
-*(Previous milestones preserved at git tags **`v5.4`**, **`v6.0`**, and **`v6.1`**.)*
+*(Previous milestones preserved at git tags **`v5.4`**, **`v6.0`**, **`v6.1`**, **`v6.2`**, and **`v6.3`**.)*
 
 ### Key `v6.2` Upgrades Over `v6.1`
 

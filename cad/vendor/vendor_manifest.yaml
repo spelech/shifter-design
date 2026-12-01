@@ -49,3 +49,17 @@ parts:
     step_file: cad/vendor/mcmaster_7779K62.step
     size_bytes: 647671
     sha256: 0bc3e1825a1c93c7953ed8abb4d1015c090627026ba594864d457a029e9dcc08
+  - sku: 50785K92
+    qty: 2
+    list_price_usd: 2.17
+    description: "High-Pressure Machined Brass Hex Straight Coupling, 1/4 NPTF Female (16.51mm AF x 22.35mm L, Ø13.02mm bore)"
+    step_file: cad/vendor/mcmaster_50785K92.step
+    size_bytes: 1343840
+    sha256: a955cdb2b56d7d86473ad198cc9f6789518362d9421c5b03327e17252a7d5d58
+  - sku: 91259A617
+    qty: 2
+    list_price_usd: 3.38
+    description: "Black-Oxide Alloy Steel Shoulder Screw, 3/8in (9.53mm) Shoulder x 3/8in (9.53mm) L, 5/16-18 Tip (28.58mm OAL, 140 ksi)"
+    step_file: cad/vendor/mcmaster_91259A617.step
+    size_bytes: 1481757
+    sha256: 6d15036715945cfbd33a5245e518df616f896ed073d9f174443ff393a98da033

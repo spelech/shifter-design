@@ -89,11 +89,12 @@ def main() -> None:
     static_jobs = [
         (
             "step_01_base_and_stops.png",
-            "0, -8, 30, 62, 0, 36, 470",
-            "STEP 1 · BASE TRAY, TPU SHIMS & HARD STOPS",
-            "Drop 2x 95615A120 1/4\"-20 nylocs @ Y=±46.2mm, thread 1/2\" stop screws + 95A caps, drop 85A shims + switches",
+            "0,-8,30,62,0,36,470",
+            "STEP 1 · BASE TRAY, 3/8\" STEEL PINS & HARD STOPS",
+            "Drop 2x 91259A617 3/8\" steel pins + 85A shims @ Y=±29mm; 2x 1/4\"-20 nylocs + stop screws + 95A caps @ Y=±46.2mm",
             """
             color([0.15, 0.39, 0.92]) part_base_tray();
+            ots_spring_pins();
             installed_tpu_addons_v62();
             ots_stop_bolts();
             ots_switches();
@@ -123,17 +124,17 @@ def main() -> None:
         ),
         (
             "step_03_lever_core_cutaway.png",
-            "0, 0, 56, 66, 0, 34, 430",
-            "STEP 3 · LEVER CORE SUB-ASSEMBLY (BENCH)",
-            "Press 2x 608-2RS (±X), slide 5/8\"-11 nut (+X), thread 3408A87 + jam nut, slide 4\" bar & 2x 1/4\"-20 screws",
+            "0,0,58,66,0,34,440",
+            "STEP 3 · LEVER CORE + 50785K92 BRASS COUPLING",
+            "Press 2x 608-2RS (±X), press 50785K92 brass hex (top), slide 5/8\"-11 nut (+X), 3408A87 + 4\" bar + 1/4\" NPT pipe",
             """
             color([0.02, 0.71, 0.83, 0.50]) part_lever_core();
             ots_bearings();
             ots_ball_plunger(0);
             ots_yoke();
             ots_yoke_bolts();
-            intersection() { ots_stick(); translate([-20, -20, 65]) cube([40, 40, 65]); }
-            intersection() { ots_wire_harness(); translate([-25, -30, 50]) cube([50, 60, 80]); }
+            intersection() { union() { ots_couplings(); ots_stick(); } translate([-20, -20, 65]) cube([40, 40, 75]); }
+            intersection() { ots_wire_harness(); translate([-25, -30, 50]) cube([50, 60, 90]); }
             """,
         ),
         (
@@ -242,9 +243,9 @@ def main() -> None:
                 }}
             """)
         if i >= 16:
-            parts_scad.append(f'translate([0, 0, {stk_dz:.2f}]) intersection() {{ union() {{ ots_stick(); ots_wire_harness(); }} translate([-25,-30,50]) cube([50,60,80]); }}')
+            parts_scad.append(f'translate([0, 0, {stk_dz:.2f}]) intersection() {{ union() {{ ots_couplings(); ots_stick(); ots_wire_harness(); }} translate([-25,-30,50]) cube([50,60,90]); }}')
 
-        gif1_frames.append((f"gif1_f{i:02d}.png", "0, 0, 54, 65, 0, 34, 430", badge, "lever_core 6-Step Bench Sub-Assembly", "\n".join(parts_scad)))
+        gif1_frames.append((f"gif1_f{i:02d}.png", "0,0,56,65,0,34,440", badge, "lever_core + 50785K92 Brass Hex Build", "\n".join(parts_scad)))
         gif1_durs.append(900 if i in (3, 6, 9, 12, 15, 17) else 180)
 
     # -------------------------------------------------------------------------
@@ -265,6 +266,7 @@ def main() -> None:
             color([0.15, 0.39, 0.92, 0.38]) part_base_tray();
             color([0.98, 0.45, 0.09, 0.78]) part_detent_cassette();
             ots_detent_washers();
+            ots_spring_pins();
             installed_tpu_addons_v62();
             ots_stop_bolts();
             ots_switches();
@@ -275,6 +277,7 @@ def main() -> None:
                 color([0.02, 0.71, 0.83, 0.52]) part_lever_core();
                 ots_yoke();
                 ots_ball_plunger({ang});
+                ots_couplings();
                 ots_stick();
                 ots_wire_harness();
                 ots_bearings();
