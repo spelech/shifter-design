@@ -409,30 +409,37 @@ module part_lever_core() {
             }
         }
 
-        // Precision `22.48 mm` (`7/8"` + `0.25 mm`) x `4.95 mm` Horizontal Slot for `McMaster 47065T259.step`!
-        translate([-11.24, -52.0, 48.35])
-            cube([22.48, 104.0, 4.95]);
+        // Precision `22.48 mm` (`7/8"` + `0.25 mm`) x `4.95 mm` Full Slide-Through Slot for `McMaster 47065T259.step`!
+        translate([-11.24, -70.0, 48.35])
+            cube([22.48, 140.0, 4.95]);
 
-        // Inner `Y = ±12.70 mm` Spine Clamp Bores (uses `2x` FREE `1/4"-20 x 1/2"` screws included with `47065T259`!
-        // Keeps `Y = ±23..±50.8 mm` 100% flat & bare for the `Y = ±33 mm` die springs!)
+        // Inner `Y = ±12.70 mm` Spine Clamp Bores + Bottom Screw-Head Access Wells (`Ø14.40 mm` for `Ø13.50 mm` heads!)
+        //   - Nyloc slot floor at `Z = 53.95 mm` gives `7.15 mm` (`90%`) thread engagement through `95615A120`'s nylon collar!
         for (sy = [-1, 1]) {
             yc = sy * 12.70;
             translate([0, yc, 47.0])
                 cylinder(d=6.60, h=16.0);
-            // Diagonal `-X` side-entry captive `1/4"-20` nut/nyloc slot @ `Z = 55.15..63.50 mm` (8.35 mm tall -> fits 95615A120 nyloc!)
+            // Full straight-up insertion & Allen-key access counterbore from below up to `Z = 48.40 mm`
             hull() {
-                translate([0, yc, 55.15])
-                    cylinder(d=13.0, h=8.35, $fn=6);
-                translate([-14.5, yc + sy * 10.5, 55.15])
-                    cylinder(d=13.0, h=8.35, $fn=6);
+                translate([0, yc, 14.0])
+                    cylinder(d=14.40, h=34.42);
+                translate([0, yc + sy * 8.0, 14.0])
+                    cylinder(d=14.40, h=34.42);
+            }
+            // Diagonal `-X` side-entry captive `1/4"-20` nyloc slot @ `Z = 53.95..62.35 mm` (`8.40 mm` tall -> fits `95615A120`!)
+            hull() {
+                translate([0, yc, 53.95])
+                    cylinder(d=13.0, h=8.40, $fn=6);
+                translate([-14.5, yc + sy * 10.5, 53.95])
+                    cylinder(d=13.0, h=8.40, $fn=6);
             }
         }
 
-        // `608-2RS` Bearing Press-Fit Seats (`|X| = 10.42 .. 17.48 mm`, centered @ `|X| = 13.95 mm`)
+        // `608-2RS` Bearing Press-Fit Seats (`|X| = 10.41..17.49 mm`, cut cleanly all the way out past `|X| = 24 mm` for unobstructed press-in!)
         for (sx = [-1, 1]) {
-            translate([sx * brg_x, 0, pivot_z])
+            translate([sx * 17.41, 0, pivot_z])
                 rotate([0, 90, 0])
-                cylinder(d=22.0 + fit_press, h=7.08, center=true);
+                cylinder(d=22.0 + fit_press, h=14.00, center=true);
         }
 
         translate([0, 0, pivot_z])
@@ -471,13 +478,16 @@ module part_lever_core() {
         translate([11.0, -17.5, 56.2])
             cube([8.8, 2.2, 1.7]);
 
+        // `3408A87` (`5/8"-11`) Clearance Bore + Flathead Screwdriver Top Access Bore (`Ø8.5 mm`)
+        // + `+X` Side-Entry Captive `94846A213` Jam-Nut Pocket (`flats = 23.81 mm` oriented along `±Y`, `24.40 mm` chute!)
         translate([0, 0, 16.0])
             cylinder(d=16.3, h=22.5);
+        translate([0, 0, 30.0])
+            cylinder(d=8.5, h=19.0);
         translate([0, 0, 26.5])
-            rotate([0, 0, 30])
-            cylinder(d=27.8, h=10.5, center=true, $fn=6);
-        translate([0, -12.05, 21.25])
-            cube([16.5, 24.10, 10.5]);
+            cylinder(d=28.10, h=10.5, center=true, $fn=6);
+        translate([0, -12.20, 21.25])
+            cube([18.0, 24.40, 10.5]);
     }
 }
 
@@ -741,8 +751,8 @@ module ots_ball_plunger(ang=0) {
         translate([0, 0, 4.85])
         cylinder(d=15.88, h=25.0);
     color([0.85, 0.68, 0.22]) {
-        translate([0, 0, 21.5]) rotate([0, 0, 30]) cylinder(d=27.2, h=9.8, $fn=6);
-        translate([0, 0,  9.5]) rotate([0, 0, 30]) cylinder(d=27.2, h=6.8, $fn=6);
+        translate([0, 0, 21.5]) cylinder(d=27.2, h=9.53, $fn=6);
+        translate([0, 0,  9.5]) cylinder(d=27.2, h=6.8, $fn=6);
     }
     color([0.96, 0.98, 1.00])
         translate([0, 0, zb])
@@ -894,7 +904,7 @@ module ots_yoke_bolts() {
     for (yc = [-12.70, 12.70]) {
         translate([0, yc, 48.4]) cylinder(d=6.35, h=12.7);
         translate([0, yc, 45.2]) cylinder(d=13.5, h=3.2);
-        translate([0, yc, 55.8]) cylinder(d=12.6, h=5.5, $fn=6);
+        translate([0, yc, 54.05]) cylinder(d=12.7, h=7.95, $fn=6);
     }
 }
 

@@ -243,7 +243,8 @@ def main() -> None:
     for d in (STL_DIR, OTS_DIR):
         if d.exists():
             for f in d.glob("*.stl"):
-                f.unlink()
+                if not f.name.startswith("tpu_"):
+                    f.unlink()
 
     for part_sel, is_printed in EXPORT_TARGETS:
         stl_path = (STL_DIR if is_printed else OTS_DIR) / f"{part_sel}.stl"

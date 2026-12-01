@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequential Sim Shifter v6.3 — Illustrated Assembly Manual</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #111827; --border: #1f2937; --text: #e5e7eb;
+    --muted: #9ca3af; --accent: #38bdf8; --accent2: #f97316;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15.5px/1.62 system-ui, -apple-system, sans-serif; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20; background: rgba(11,17,32,0.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+  }
+  .topbar strong { color: #f8fafc; font-size: 15px; }
+  .navlinks a {
+    color: var(--accent); text-decoration: none; font-weight: 600; font-size: 13.5px;
+    padding: 6px 12px; border: 1px solid rgba(56,189,248,0.32); border-radius: 999px; margin-left: 6px;
+  }
+  .navlinks a:hover { background: rgba(56,189,248,0.12); }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 22px 72px; }
+  h1 { font-size: 28px; line-height: 1.25; color: #f8fafc; margin: 6px 0 14px; }
+  h2 { font-size: 21px; color: #f8fafc; margin: 34px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 17.5px; color: var(--accent); margin: 28px 0 10px; }
+  code { background: #1e293b; color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.9em; }
+  a { color: var(--accent); }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
+  .callout {
+    padding: 14px 18px; border-radius: 10px; margin: 16px 0; background: #132038; border-left: 4px solid var(--accent);
+  }
+  .callout.important { background: #261a14; border-left-color: var(--accent2); }
+  .table-wrap { overflow-x: auto; margin: 14px 0 20px; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); font-size: 14px; }
+  th, td { padding: 10px 13px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #172135; color: #f1f5f9; font-weight: 600; }
+  li { margin: 7px 0; }
+  .media-card {
+    margin: 18px 0 22px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+  }
+  .media-card img { display: block; width: 100%; height: auto; }
+  .media-card figcaption {
+    padding: 10px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .pill {
+    background: rgba(56,189,248,0.16); color: var(--accent); font-weight: 700; font-size: 11px;
+    padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <strong>Sequential Sim Shifter v6.3 &middot; Step-by-Step Assembly Manual</strong>
+  <div class="navlinks">
+    <a href="/shifter-sim/">3D WebGL Simulator &rarr;</a>
+    <a href="/shifter-bom/">Ordered McMaster BOM &rarr;</a>
+    <a href="/shifter-v6-spec/">v6 Spec &amp; Boolean Proof &rarr;</a>
+  </div>
+</div>
+<main>
+<h1>Sequential Sim Shifter (<code>v6.3</code>) — Step-by-Step Illustrated Assembly Manual</h1>
+<p>Complete bench-to-rig build guide for the <strong>52 mm Enclosed Motorsport Sequential Sim Shifter</strong> (<code>v6.3</code> Assembly-Verified Edition, built on the <code>11</code>-line McMaster-Carr hardware kit in <a href="BOM.md"><code>BOM.md</code></a>).</p>
+<p><figure class="media-card"><img src="assets/gif_02_shift_action_xray.gif" alt="Live X-Ray Shift Kinematics — Detent Clack, Constant-Dwell Switch Cams &amp; Steel Hard Stops" loading="lazy"><figcaption><span class="pill">ANIMATED GIF</span> Live X-Ray Shift Kinematics — Detent Clack, Constant-Dwell Switch Cams &amp; Steel Hard Stops</figcaption></figure></p>
+<hr>
+<h2>1. Tools & Bench Supplies Required</h2>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Size / Spec</th><th>Where It Is Used</th></tr></thead><tbody>
+<tr><td><strong>Hex / Allen Keys</strong></td><td><strong><code>5/32&quot;</code></strong> (<code>included screws</code>), <strong><code>6 mm</code></strong> (<code>or 5 mm</code> for M8 rig bolts), <strong><code>2.5 mm</code></strong> (<code>M3</code> screws), <strong><code>7/16&quot;</code> wrench</strong> (<code>1/4&quot;-20</code> nylocs)</td><td><code>47065T259</code> spine clamp screws, <code>2x</code> steel hard-stop screws, <code>5537T951</code> rig/cheek bolts, switches & case</td></tr>
+<tr><td><strong>Open-End Wrench</strong></td><td><strong><code>15/16&quot;</code></strong> (<code>or adjustable crescent wrench</code>)</td><td>Snugging the external <strong><code>5/8&quot;-11</code> thin jam nut (<code>94846A213</code>)</strong> on the <code>3408A87</code> ball plunger</td></tr>
+<tr><td><strong>Flathead Screwdriver</strong></td><td>Medium (<code>5–7 mm</code> tip)</td><td>Turning the back slot of <code>3408A87</code> during detent preload tuning</td></tr>
+<tr><td><strong>Synthetic Grease</strong></td><td>Super Lube PTFE (<code>or white lithium grease</code>)</td><td><code>1</code> dab on the <code>3x</code> <code>#10</code> Grade-8 detent washers & <code>Ø3/8&quot;</code> 440C plunger ball</td></tr>
+</tbody></table></div>
+<hr>
+<h2>2. 3D Printed Parts Checklist (<code>6</code> Rigid CF-PLA Parts + <code>2</code> Optional TPU Upgrades)</h2>
+<div class="callout tip"><strong>Testing the Bare Mechanism First:</strong> You only need the <strong>first <code>4</code> rigid parts</strong> (<code>bearing_sleeve</code>, <code>base_tray</code>, <code>lever_core</code>, <code>detent_cassette</code>) to bolt up and test the complete shifting mechanism on your rig—<code>case_sleeve</code> and <code>knob</code> can be added anytime afterward!</div>
+<div class="table-wrap"><table><thead><tr><th>Part File</th><th>Material</th><th>Orientation & Supports</th><th>Infill / Walls</th></tr></thead><tbody>
+<tr><td><a href="cad/stl/bearing_sleeve.stl"><code>cad/stl/bearing_sleeve.stl</code></a></td><td>CF-PLA / PETG</td><td>Split to <code>2</code> objects, collar face flat on bed (<strong><code>0</code> supports</strong>)</td><td><code>100%</code> concentric</td></tr>
+<tr><td><a href="cad/stl/base_tray.stl"><code>cad/stl/base_tray.stl</code></a></td><td>CF-PLA / PETG</td><td>Upright on flat bottom (<code>build-plate support</code> inside <code>7.35 mm</code> front tunnel only)</td><td><code>4</code> walls, <code>40%</code> gyroid</td></tr>
+<tr><td><a href="cad/stl/lever_core.stl"><code>cad/stl/lever_core.stl</code></a></td><td>CF-PLA / PA-CF</td><td>Upright (<code>build-plate support</code> under bearing cheeks & <code>-X</code> striker cams)</td><td><code>5</code> walls, <code>80%</code> gyroid</td></tr>
+<tr><td><a href="cad/stl/detent_cassette.stl"><code>cad/stl/detent_cassette.stl</code></a></td><td>CF-PLA / PA-CF</td><td>Upright (<code>build-plate support</code> under bottom <code>Slot-8</code> alignment key)</td><td><code>5</code> walls, <code>80%</code> gyroid</td></tr>
+<tr><td><a href="cad/stl/case_sleeve.stl"><code>cad/stl/case_sleeve.stl</code></a></td><td>CF-PLA / Matte PLA</td><td><strong>Flip <code>180°</code> upside-down</strong> on flat top roof (<strong><code>0</code> supports!</strong>)</td><td><code>4</code> walls, <code>35%</code> gyroid</td></tr>
+<tr><td><a href="cad/stl/knob.stl"><code>cad/stl/knob.stl</code></a></td><td>CF-PLA / Weighted PLA</td><td>Upright (<strong><code>0</code> supports</strong>), <code>0.16–0.20 mm</code> layer height for crisp <code>1/4&quot; NPT</code> threads</td><td><code>5</code> walls, <code>50%+</code> gyroid</td></tr>
+<tr><td><a href="cad/stl/tpu_stop_caps_95a.stl"><code>cad/stl/tpu_stop_caps_95a.stl</code></a> <em>(Optional)</em></td><td><strong>Black <code>95A</code> TPU</strong></td><td>As-exported (flat impact face on bed, <strong><code>0</code> supports</strong>)</td><td><code>100%</code> concentric</td></tr>
+<tr><td><a href="cad/stl/tpu_spring_shims_85a.stl"><code>cad/stl/tpu_spring_shims_85a.stl</code></a> <em>(Optional)</em></td><td><strong>Clear <code>85A</code> NinjaFlex</strong></td><td>Flat on bed (<strong><code>0</code> supports</strong>)</td><td><code>100%</code> concentric</td></tr>
+</tbody></table></div>
+<hr>
+<h2>3. Step-by-Step Assembly Sequence</h2>
+<h3>Step 1 — Prep <code>base_tray</code>: Hard-Stop Pedestals, TPU Shims, Microswitches & Pico</h3>
+<p><figure class="media-card"><img src="assets/step_01_base_and_stops.png" alt="Step 1 — Base Tray, TPU Shims, Hard-Stop Bolts &amp; Switches" loading="lazy"><figcaption><span class="pill">CAD STEP RENDER</span> Step 1 — Base Tray, TPU Shims, Hard-Stop Bolts &amp; Switches</figcaption></figure></p>
+<ol>
+<li><strong>Install the <code>2x</code> All-Metal Hard-Stop Pedestals (<code>Y = ±46.2 mm</code>):</strong><br>&bull; Drop <strong><code>2x</code> <code>95615A120</code> (<code>1/4&quot;-20</code> nylon-insert locknuts, nylon collar facing UP)</strong> straight into the top hex wells at <code>Y = ±46.2 mm</code>.<br>&bull; Thread <strong><code>2x</code> of the free <code>1/4&quot;-20 x 1/2&quot;</code> steel flanged button-head screws</strong> (from the <code>47065T259</code> hardware bag) down through those locknuts using a <strong><code>5/32&quot;</code> Allen key</strong>:<br>&bull; <strong>Bare steel stops:</strong> set screw head crown <strong><code>5.05 mm</code></strong> above the flat pedestal top (<code>Z = 36.85 mm</code>).<br>&bull; <strong>With <code>95A</code> TPU Damped Caps (<code>tpu_stop_caps_95a.stl</code>):</strong> snap the black <code>95A</code> caps over both screw heads and turn each screw <strong><code>1.0 full turn</code> deeper</strong> (<code>5/32&quot;</code> hex key fits right through the <code>Ø4.8 mm</code> center hole in the cap!).</li>
+<li>*<em>Drop in Spring Anti-Ring Shims </em>(Optional)<em>:<strong> Place the <code>2x</code> </strong><code>85A</code> NinjaFlex shims</em>* (<code>tpu_spring_shims_85a.stl</code>) over the <code>Ø9.3 mm</code> centering mandrels at <code>Y = ±29.0 mm</code>.</li>
+<li><strong>Mount & Pre-Wire Both <code>7779K62</code> Omron Roller Microswitches (<code>Y = ±58.6 mm</code>):</strong><br>&bull; Crimp/solder <code>20–22 AWG</code> wires to the <code>.187&quot;</code> quick-disconnect tabs (<code>COM</code> + <code>NO</code> — the <code>+X</code> corridor leaves the tabs in open air) and route the wires down the <code>+X</code> floor raceway back to the rear Pico cradle.<br>&bull; Drop <code>2x</code> <code>M3</code> (<code>or #4-40</code>) nuts into the inner side slots and secure each switch with <code>2x</code> <code>M3 x 16 mm</code> screws so <strong>both stainless rollers face inward (<code>-X</code> side)</strong>.<br>&bull; Drop <code>4x</code> <code>M3</code> (<code>or #4-40</code>) nuts into the top-entry side cheek slots at <code>Y = ±29.0 mm</code> (for holding <code>case_sleeve.stl</code> later) and screw the <strong>Raspberry Pi Pico</strong> onto the rear standoffs (<code>USB port facing straight down</code> into the bottom plug recess).</li>
+</ol>
+<hr>
+<h3>Step 2 — Mount <code>base_tray</code> & <code>5537T951</code> Side Cheeks to Your <code>40x80</code> Rig Arm</h3>
+<p><figure class="media-card"><img src="assets/step_02_rig_and_cheeks.png" alt="Step 2 — 40x80 T-Nuts and 5537T951 Anodized Cheeks" loading="lazy"><figcaption><span class="pill">CAD STEP RENDER</span> Step 2 — 40x80 T-Nuts and 5537T951 Anodized Cheeks</figcaption></figure></p>
+<ol>
+<li>Slide <strong><code>6x</code> of the free drop-in <code>M8</code> T-nuts</strong> (included with <code>5537T951</code>) into your <code>40x80</code> profile slots:<br>&bull; <strong><code>2x</code> in the TOP slot</strong> (<code>1</code> rear under <code>Y = -69.5 mm</code>, <code>1</code> front at <code>Y = +76.0 mm</code> for the pull-out cassette).<br>&bull; <strong><code>2x</code> in each SIDE slot</strong> (<code>upper &amp; lower</code> slots on left and right).</li>
+<li>Set <code>base_tray</code> onto the top of the <code>40x80</code> arm and loosely start <code>1x</code> free <code>M8 x 16 mm</code> screw (+ M8 washer) in the rear <code>Y = -69.5 mm</code> access well.</li>
+<li>Place both <strong><code>5537T951</code> <code>6-1/8&quot;</code> silver anodized side brackets</strong> against the left and right faces of the <code>40x80</code> profile (<code>their backside 2.1 mm Slot-8 alignment bosses snap directly into the profile slots and base_tray&#x27;s relief pockets</code>) and bolt each cheek down with <code>2x</code> free <code>M8 x 16 mm</code> screws—leave one cheek slightly loose by <code>1</code> turn until Step 4 so the pivot spigots slip right in.</li>
+</ol>
+<hr>
+<h3>Step 3 — Build the <code>lever_core</code> Sub-Assembly on the Bench (<code>Animated Sequence</code>)</h3>
+<p><figure class="media-card"><img src="assets/gif_01_lever_core_build.gif" alt="Animated Lever Core Build Sequence — 6 Steps" loading="lazy"><figcaption><span class="pill">ANIMATED GIF</span> Animated Lever Core Build Sequence — 6 Steps</figcaption></figure></p>
+<p><figure class="media-card"><img src="assets/step_03_lever_core_cutaway.png" alt="Step 3 — Cutaway View of Assembled Lever Core" loading="lazy"><figcaption><span class="pill">CAD STEP RENDER</span> Step 3 — Cutaway View of Assembled Lever Core</figcaption></figure></p>
+<div class="callout important"><strong>Why <code>2x</code> Thin Jam Nuts (<code>94846A213</code>) Instead of a <code>5/8&quot;-11</code> Nyloc?</strong> A <code>5/8&quot;-11</code> nylon-insert locknut is nearly <strong><code>20 mm</code> (<code>25/32&quot;</code>) tall</strong>—which would swallow <code>80%</code> of <code>3408A87</code>'s <code>24.9 mm</code> (<code>0.98&quot;</code>) body! Using <strong>one captive <code>3/8&quot;</code> (<code>9.5 mm</code>) steel nut inside the pocket</strong> + <strong>one external <code>3/8&quot;</code> jam nut tightened upward against the bottom of <code>lever_core</code></strong> creates a zero-backlash <strong>jam-nut lock</strong> (<code>&gt;500 lbf</code> axial thread preload) in half the height while leaving full travel to tune detent force.</div>
+<p>Follow this exact <strong>6-step bench order</strong> on <code>lever_core.stl</code>:</p>
+<ol>
+<li><strong>Press in Both <code>608-2RS</code> Bearings (<code>±X</code> Cheeks):</strong> Push one <code>608-2RS</code> (<code>8 x 22 x 7 mm</code>) bearing straight into the left cheek and one straight into the right cheek until seated flush against the internal shoulders.</li>
+<li><strong>Slide Captive <code>5/8&quot;-11</code> Nut #1 into the <code>+X</code> Pocket:</strong> Take <code>1x</code> <strong><code>94846A213</code> (<code>5/8&quot;-11</code> thin hex nut)</strong> with two parallel flats facing front/rear (<code>±Y</code>) and push it all the way into the <code>+X</code> lower side slot until coaxial with the bottom bore.</li>
+<li><strong>Thread in <code>3408A87</code> Ball Plunger + Jam Nut #2 (Before Sliding in the <code>4&quot;</code> Bar!):</strong><br>&bull; Spin a <strong>second <code>94846A213</code> (<code>5/8&quot;-11</code> jam nut)</strong> halfway onto the <code>3408A87</code> plunger body (<code>ball pointing DOWN</code>).<br>&bull; Thread <code>3408A87</code> up from the bottom into captive Nut #1 until roughly <code>7–8 mm</code> of body protrudes below <code>lever_core</code>. <em>(Because the <code>4&quot;</code> bar isn't installed yet, you can also reach a flathead screwdriver straight down the <code>Ø8.5 mm</code> top access bore into <code>3408A87</code>'s rear slot!)</em></li>
+<li><strong>Slide the <code>47065T259</code> <code>4&quot;</code> Aluminum Spine Through the <code>Y</code> Slot:</strong> Slide the <code>7/8&quot; x 4&quot; x 3/16&quot;</code> anodized bar straight through <code>lever_core</code> from front or back until its inner pair of holes (<code>Y = ±12.70 mm</code>) lines up with the vertical clamp bores.</li>
+<li><strong>Lock the Spine with <code>2x</code> Free <code>1/4&quot;-20 x 1/2&quot;</code> Screws + <code>2x</code> <code>95615A120</code> Nylocs:</strong><br>&bull; Slide <strong><code>2x</code> <code>95615A120</code> <code>1/4&quot;-20</code> locknuts</strong> (<code>nylon ring UP</code>) into the diagonal <code>-X</code> upper slots.<br>&bull; Insert the <strong><code>2x</code> remaining free <code>1/4&quot;-20 x 1/2&quot;</code> flanged button-head screws</strong> straight UP through the bottom <code>Ø14.4 mm</code> access wells at <code>Y = ±12.70 mm</code> and tighten snugly with your <code>5/32&quot;</code> Allen key.</li>
+<li><strong>Thread the <code>4830K138</code> Hollow Stick & Feed the Top-Button Wire:</strong><br>&bull; Feed your twisted <code>20–22 AWG</code> button wire pair down the center of the <code>6&quot;</code> <code>304SS</code> pipe (<code>4830K138</code>) and out the curved <strong><code>+X</code> pivot-height wire exit (<code>Z = 60 mm</code>)</strong> before threading the pipe <code>~10 mm</code> into <code>lever_core</code>. Snug the rear <code>M3 x 20 mm</code> pinch bolt + M3 nut, and secure the wire loop to the <code>+X</code> strain-relief eye with a mini zip-tie.</li>
+</ol>
+<hr>
+<h3>Step 4 — Drop Onto Die Springs & Bolt Through the <code>91257A553</code> Main Pivot Axle</h3>
+<p><figure class="media-card"><img src="assets/step_04_pivot_bolt_stackup.png" alt="Step 4 — Main Pivot Stack-Up &amp; Stepped Bearing Sleeves" loading="lazy"><figcaption><span class="pill">CAD STEP RENDER</span> Step 4 — Main Pivot Stack-Up &amp; Stepped Bearing Sleeves</figcaption></figure></p>
+<ol>
+<li>Drop your chosen centering springs into <code>base_tray</code>'s <code>Y = ±29.0 mm</code> cups:<br>&bull; <strong>Medium GT3 (<code>2x Blue 9573K32</code>, <code>200 lbf/in</code>)</strong>, <strong>Heavy Rally (<code>2x Red 9584K32</code>, <code>320 lbf/in</code>)</strong>, or <strong>Asymmetric (<code>1 Blue + 1 Red</code> = <code>260 lbf/in</code>)</strong>.</li>
+<li>Lower the <code>lever_core</code> assembly between the <code>5537T951</code> cheeks so the bare ends of the <code>47065T259</code> aluminum spine sit squarely on the two die springs.</li>
+<li>Push the <strong><code>2x</code> stepped <code>bearing_sleeve.stl</code> spigots</strong> from the <em>outside</em> through the upper <code>Ø9.0 mm</code> holes in both <code>5537T951</code> cheeks—their <code>Ø8.00 mm</code> nose enters the <code>608-2RS</code> inner races while their <code>Ø10.80 mm</code> inner step spaces the bearings cleanly off the cheeks.</li>
+<li>Slide <strong><code>1x</code> <code>91257A553</code> (<code>1/4&quot;-20 x 2-3/4&quot;</code> Grade-8 partially threaded hex bolt)</strong> + <code>1/4&quot;</code> flat washer all the way through (<code>its smooth 2.00&quot; unthreaded steel shank supports both bearing sleeves!</code>), add a <code>1/4&quot;</code> washer + <strong><code>1x</code> <code>95615A120</code> <code>1/4&quot;-20</code> locknut</strong> on the outside, and torque both the <code>M8</code> cheek bolts and <code>1/4&quot;-20</code> pivot nut snug. <em>(Because <code>bearing_sleeve</code> clamps only the <code>608</code> inner races, tightening the pivot nut produces zero bearing drag!)</em></li>
+</ol>
+<hr>
+<h3>Step 5 — Slide In the Curved <code>#10</code> Grade-8 Washer Cassette & Tune Detent Clack</h3>
+<p><figure class="media-card"><img src="assets/step_05_cassette_and_preload.png" alt="Step 5 — Curved 3-Pocket Washer Cassette &amp; Preload Adjustment" loading="lazy"><figcaption><span class="pill">CAD STEP RENDER</span> Step 5 — Curved 3-Pocket Washer Cassette &amp; Preload Adjustment</figcaption></figure></p>
+<ol>
+<li>Press <strong><code>3x</code> <code>98023A114</code> (<code>#10</code> SAE Grade-8 yellow-chromate hardened steel washers)</strong> into the curved <code>R = 56 mm</code> pockets (<code>-12.94°</code>, <code>0°</code>, <code>+12.94°</code>) in <code>detent_cassette.stl</code> and apply a thin film of PTFE grease across the <code>3</code> washers.</li>
+<li>Slide <code>detent_cassette.stl</code> straight into the front tunnel of <code>base_tray</code> until the <code>Ø3/8&quot;</code> plunger ball clicks dead-center into the middle washer (<code>0.0°</code>), then snug the single front <strong><code>M8 x 16 mm</code></strong> rig bolt at <code>Y = +76 mm</code>.</li>
+<li><strong>Dial In Your Exact Shift Feel (Open-Skeleton Test!):</strong><br>&bull; Because <code>v6.2</code>/<code>v6.3</code> uses <strong>all-metal <code>1/4&quot;-20</code> hard stops</strong> and <strong>uncrushable <code>R = 61.65 mm</code> constant-dwell switch cams</strong>, it is <strong><code>100%</code> safe to slam-test full shifts right now with the case off!</strong><br>&bull; Turn <code>3408A87</code> UP or DOWN by hand (<code>1/2 turn</code> at a time) until breakaway clack feels crisp and the die springs snap the stick decisively back to <code>0.0°</code>, then <strong>lock the external <code>5/8&quot;-11</code> jam nut (<code>94846A213</code>) firmly upward against the bottom of <code>lever_core</code></strong> with your <code>15/16&quot;</code> wrench.<br>&bull; Fine-tune either <code>1/4&quot;-20</code> hard-stop screw (<code>5/32&quot;</code> Allen key) if you want the stop tighter or closer to the <code>±12.94°</code> pocket clack.</li>
+</ol>
+<hr>
+<h3>Step 6 — Pico Wiring, <code>1-Pc</code> Motorsport Case Sleeve & Knob</h3>
+<p><figure class="media-card"><img src="assets/gif_03_case_and_cassette.gif" alt="Animated Serviceability — Cassette Slide-In &amp; 1-Pc Case Drop-On" loading="lazy"><figcaption><span class="pill">ANIMATED GIF</span> Animated Serviceability — Cassette Slide-In &amp; 1-Pc Case Drop-On</figcaption></figure></p>
+<p><figure class="media-card"><img src="assets/step_06_case_and_knob.png" alt="Step 6 — Completed Enclosed Motorsport Sequential Shifter" loading="lazy"><figcaption><span class="pill">CAD STEP RENDER</span> Step 6 — Completed Enclosed Motorsport Sequential Shifter</figcaption></figure></p>
+<ol>
+<li><strong>Connect <code>3</code> Switch Pairs to the Raspberry Pi Pico:</strong><br>&bull; <code>SW_UP</code> (<code>7779K62</code> Rear <code>-Y</code>, pulled back): <code>NO -&gt; GP2</code>, <code>COM -&gt; GND</code><br>&bull; <code>SW_DOWN</code> (<code>7779K62</code> Front <code>+Y</code>, pushed forward): <code>NO -&gt; GP3</code>, <code>COM -&gt; GND</code><br>&bull; <code>SW_ALT</code> (<code>Top Knob Button</code> via <code>+X</code> flex loop): <code>Pin 1 -&gt; GP4</code>, <code>Pin 2 -&gt; GND</code></li>
+<li><strong>Drop On <code>case_sleeve.stl</code>:</strong> Slide <code>case_sleeve.stl</code> straight down over the <code>6&quot;</code> stainless stick so its side cutouts frame the silver <code>5537T951</code> aluminum cheeks flush (<code>52.0 mm</code> total width) and lock it with <code>4x</code> <code>M3 x 12 mm</code> (<code>or #4-40 x 1/2&quot;</code>) side screws at <code>Y = ±29.0 mm</code>.</li>
+<li><strong>Install Top Button & Thread On <code>knob.stl</code>:</strong> Solder/connect the top thumb button leads, snap/nut the button into <code>knob.stl</code>, and thread <code>knob.stl</code> onto the <code>1/4&quot; NPT</code> top threads of <code>4830K138</code> (<code>hand-tight self-locks on the 1:16 NPT taper</code>).</li>
+</ol>
+<hr>
+<h2>4. Quick-Swap Trackside Maintenance (<code>Without Removing the Shifter</code>)</h2>
+<ul>
+<li><strong>Swap <code>3</code>-Pocket ↔ <code>2</code>-Pocket ↔ <code>1</code>-Pocket Detent Feel (<code>15 seconds</code>):</strong> Loosen the exposed front <code>M8</code> screw (<code>Y = +76 mm</code>) by <code>1</code> turn and slide <code>detent_cassette.stl</code> straight out the front—<strong>no need to remove <code>case_sleeve.stl</code> or the knob!</strong></li>
+<li><strong>Swap Blue (<code>200 lbf/in</code>) ↔ Red (<code>320 lbf/in</code>) Die Springs (<code>60 seconds</code>):</strong> Remove the <code>4x</code> side <code>M3</code> case screws, lift <code>case_sleeve.stl</code>, pull the <code>1/4&quot;-20</code> pivot bolt, swap springs, and drop back together.</li>
+</ul>
+</main>
+</body>
+</html>

@@ -18,6 +18,7 @@ Parametric DIY **enclosed sequential sim racing shifter** (`52.0 mm` flush bille
 
 ## Project Files
 
+* [`ASSEMBLY.md`](file:///repos/shifter-design/ASSEMBLY.md) — **Step-by-Step Illustrated & Animated-GIF Assembly Manual** (`v6.3` Assembly-Verified Edition).
 * [`BOM.md`](file:///repos/shifter-design/BOM.md) — **Ordered `11`-Line STEP-Verified McMaster BOM** + home bench fastener checklist.
 * [`cad/vendor/`](file:///repos/shifter-design/cad/vendor/) & [`cad/vendor/vendor_manifest.yaml`](file:///repos/shifter-design/cad/vendor/vendor_manifest.yaml) — Official McMaster `.STEP` CAD files (`SHA-256` + B-Rep bounding-box manifest).
 * [`docs/v6-enclosed-case-sleeve-design.md`](file:///repos/shifter-design/docs/v6-enclosed-case-sleeve-design.md) — `v6.2` all-metal stop architecture, STEP audit, and 3D Boolean collision proof.
