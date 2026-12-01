@@ -41,8 +41,8 @@ translate([0, 0, 249.4]) cylinder(d=14.8, h=2.0);
 
 BASE_RACEWAY_WIRES_SCAD = """
 union() {
-    wire_polyline([[10.2, 49.0, 21.5],[15.0, 48.0, 14.5],[15.0, 44.0, 4.2],[15.0,-70.0, 4.2],[ 9.5,-72.5, 18.0]], d=2.15);
-    wire_polyline([[10.2,-49.0, 21.5],[15.0,-50.0, 14.5],[15.0,-54.0, 7.2],[15.0,-70.0, 7.2],[ 9.5,-72.5, 26.0]], d=2.15);
+    wire_polyline([[10.2, 58.6, 18.8],[15.0, 57.5, 13.5],[15.0, 53.0, 4.2],[15.0,-74.0, 4.2],[ 9.5,-76.5, 18.0]], d=2.15);
+    wire_polyline([[10.2,-58.6, 18.8],[15.0,-59.5, 13.5],[15.0,-63.0, 7.2],[15.0,-74.0, 7.2],[ 9.5,-76.5, 26.0]], d=2.15);
 }
 """
 
@@ -51,16 +51,17 @@ MESH_SPECS = [
     ("tnuts",           "Free M8 Drop-In T-Nuts (6x)",       "ots_tnuts();",                   "#EAB308", 1.00, "tnuts",        0.85),
     ("pillars",         "5537T951 Anodized Cheeks (2x)",     "ots_pillars();",                 "#E2E8F0", 0.94, "pillars",      0.20),
 
-    ("base_tray",       "Unified Base + Pico Cradle",        "part_base_tray();",              "#2563EB", 1.00, "fixed",        0.30),
+    ("base_tray",       "Unified Base + Stop Pedestals",     "part_base_tray();",              "#2563EB", 1.00, "fixed",        0.30),
     ("detent_cassette", "Curved R=56mm 3-Pocket Cassette",   "part_detent_cassette();",        "#F97316", 1.00, "cassette",     0.78),
     ("detent_washers",  "3x #10 SAE Grade-8 Washers",        "ots_detent_washers();",          "#FACC15", 1.00, "cassette_w",   1.00),
     ("bearing_sleeve",  "Stepped Pivot Sleeves (2x)",        "part_bearing_sleeve();",         "#14B8A6", 1.00, "fixed",        0.90),
+    ("stop_bolts",      "2x 1/4\"-20 Steel Hard-Stop Bolts", "ots_stop_bolts();",              "#F59E0B", 1.00, "fixed",        1.00),
     ("fixed_bolts",     "Free M8x16 Rig & Pivot Bolts",      "ots_bolts();",                   "#334155", 1.00, "fixed",        0.88),
     ("sw_base",         "7779K62 Omron Roller Switches (2x)","ots_sw_base();",                 "#18181B", 1.00, "fixed",        1.00),
     ("raceway_wires",   "20AWG +X Switch Raceway Trunk",     BASE_RACEWAY_WIRES_SCAD,          "#38BDF8", 1.00, "fixed",        1.00),
     ("pico",            "Raspberry Pi Pico",                 "ots_pico();",                    "#16A34A", 1.00, "fixed",        0.95),
 
-    ("lever_core",      "Rocker Core (+X Wire & -X Striker)","part_lever_core();",             "#06B6D4", 1.00, "lever",        0.44),
+    ("lever_core",      "Rocker Core (Dwell Cam + +X Wire)", "part_lever_core();",             "#06B6D4", 1.00, "lever",        0.44),
     ("yoke_plates",     "47065T259 7/8\"x4\" Anodized Spine","ots_yoke();",                    "#94A3B8", 0.95, "plate_lever",  0.34),
     ("plunger_body",    "3408A87 5/8\"-11 Steel/440C Plunger",PLUNGER_BODY_SCAD,               "#CBD5E1", 1.00, "lever",        1.00),
     ("plunger_ball",    "Ø3/8\" 440C Hardened Ball",         "sphere(d=9.525, $fn=28);",       "#F8FAFC", 1.00, "ball",         1.00),
@@ -129,7 +130,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sequential Sim Shifter v6.1 (STEP-Verified 52mm Enclosed Case &middot; &plusmn;13.4&deg; GT3 Throw &middot; 6 Printed Parts) — Simulator</title>
+<title>Sequential Sim Shifter v6.2 (All-Metal Steel Bolt Hard Stops + Constant-Dwell Switch Cams &middot; 6 Printed Parts) — Simulator</title>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -290,11 +291,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div class="switches-row">
       <div class="sw-pill" id="swUp">
-        <span>SW_UP 7779K62 (Pull &le;-11.2&deg;)</span>
+        <span>SW_UP 7779K62 (Pull &le;-11.4&deg;)</span>
         <span class="sw-dot"></span>
       </div>
       <div class="sw-pill" id="swDown">
-        <span>SW_DOWN 7779K62 (Push &ge;+11.2&deg;)</span>
+        <span>SW_DOWN 7779K62 (Push &ge;+11.4&deg;)</span>
         <span class="sw-dot"></span>
       </div>
       <div class="sw-pill rev" id="swRev">
@@ -313,19 +314,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="stat-value" id="statPlunger">Drop 0.89mm &middot; 20 lbf</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">STEP-Verified v6.1 Case</div>
-        <div class="stat-value" id="statShaft">6 Printed Parts &middot; 0 Clash</div>
+        <div class="stat-label">All-Metal v6.2 Stops</div>
+        <div class="stat-value" id="statShaft">2x Steel Bolts + Dwell Cam</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">McMaster 7-SKU Cart</div>
-        <div class="stat-value" id="statSafety">~$86 List &middot; 2.3x SF</div>
+        <div class="stat-label">Ordered McMaster BOM</div>
+        <div class="stat-value" id="statSafety">11 Lines &middot; 2.1x SF</div>
       </div>
     </div>
   </div>
 
   <div class="panel">
     <div class="chart-head">
-      <div class="chart-title">v6.1 STEP-Verified GT3/Rally Force &amp; Shift-Clack Curve (R=56mm #10 Grade-8 @ L_palm = 147 mm)</div>
+      <div class="chart-title">v6.2 GT3/Rally Force Curve (All-Metal 1/4&quot;-20 Stops @ &plusmn;13.4&deg; + R=61.65mm Dwell Cam)</div>
       <div class="mono-val" id="peakForceLabel">0&deg; Lock + &plusmn;12.94&deg; Audible Shift CLACK!</div>
     </div>
     <div class="chart-legend">
@@ -353,7 +354,7 @@ const PL_F_INIT_LBF = 7.0;
 const PL_K_LBF_MM = (50.0 - 7.0) / 2.44;
 const MU_STEEL = 0.10;
 
-const SPR_Y = 33.0;
+const SPR_Y = 29.0;
 const SPR_SEAT_Z = 11.80;
 const SPR_TOP0_Z = 48.40;
 const KNOB_ARM_MM = 147.0;
@@ -1062,9 +1063,9 @@ async function init() {
 
     const wRed = buildBezierWireMesh(
       p0R, p1R,
-      [WIRE_CORRIDOR_X, -53.0, 56.0],
-      [WIRE_CORRIDOR_X, -68.0, 56.0],
-      [7.5, -72.5, 44.0],
+      [WIRE_CORRIDOR_X, -56.0, 56.0],
+      [WIRE_CORRIDOR_X, -72.0, 56.0],
+      [7.5, -76.5, 44.0],
       1.05
     );
     gl.bindBuffer(gl.ARRAY_BUFFER, flexWireRedBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, wRed.pos, gl.DYNAMIC_DRAW);
@@ -1073,9 +1074,9 @@ async function init() {
 
     const wBlk = buildBezierWireMesh(
       p0B, p1B,
-      [WIRE_CORRIDOR_X, -53.0, 53.8],
-      [WIRE_CORRIDOR_X, -68.0, 53.8],
-      [9.0, -72.5, 41.0],
+      [WIRE_CORRIDOR_X, -56.0, 53.8],
+      [WIRE_CORRIDOR_X, -72.0, 53.8],
+      [9.0, -76.5, 41.0],
       1.05
     );
     gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBlkBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, wBlk.pos, gl.DYNAMIC_DRAW);
@@ -1132,7 +1133,7 @@ async function init() {
     angleVal.textContent = `${state.angle >= 0 ? "+" : ""}${state.angle.toFixed(1)}\u00b0`;
     btnVal.textContent = state.btnMm >= 1.1 ? `PRESSED (-${state.btnMm.toFixed(1)} mm)` : `Released (-${state.btnMm.toFixed(1)} mm)`;
 
-    const swUp = state.angle <= -11.20, swDown = state.angle >= 11.20, swAlt = state.btnMm >= 1.1;
+    const swUp = state.angle <= -11.40, swDown = state.angle >= 11.40, swAlt = state.btnMm >= 1.1;
     document.getElementById("swUp").classList.toggle("on", swUp);
     document.getElementById("swDown").classList.toggle("on", swDown);
     document.getElementById("swRev").classList.toggle("on", swAlt);
@@ -1152,8 +1153,8 @@ async function init() {
     const fN = Math.abs(kin.knobForceN);
     document.getElementById("statForce").textContent = `${throwMm.toFixed(1)} mm \u00b7 ${(fN*0.224809).toFixed(1)} lbf (${fN.toFixed(0)} N)`;
     document.getElementById("statPlunger").textContent = `Drop ${kin.zDrop.toFixed(2)}mm \u00b7 ${kin.fnLbf.toFixed(0)} lbf`;
-    document.getElementById("statShaft").textContent = `6 Printed Parts \u00b7 0 Clash`;
-    document.getElementById("statSafety").textContent = `~$86 List \u00b7 ${kin.safetyFactor.toFixed(1)}x SF`;
+    document.getElementById("statShaft").textContent = `2x Steel Bolts + Dwell Cam`;
+    document.getElementById("statSafety").textContent = `11 Lines \u00b7 ${kin.safetyFactor.toFixed(1)}x SF`;
 
     drawForceChart();
     requestAnimationFrame(frame);
@@ -1202,8 +1203,8 @@ def main() -> None:
     hub_dir.mkdir(parents=True, exist_ok=True)
     hub_hdr = (
         '<div class="hub-hdr">'
-        '<h1>Sequential Sim Shifter v6.1 &mdash; STEP-Verified 52 mm Enclosed Case Sleeve + Live McMaster BOM</h1>'
-        '<span>Audited Against Official McMaster .STEP Solids &middot; 5537T951 &middot; 47065T259 &middot; 3408A87 &middot; 4830K138 &middot; 7779K62</span>'
+        '<h1>Sequential Sim Shifter v6.2 &mdash; All-Metal Adjustable Steel Bolt Hard Stops + Constant-Dwell Switch Cams</h1>'
+        '<span>47065T259 Aluminum Spine &rarr; 1/4&quot;-20 Steel Stop Bolts &middot; Uncrushable R=61.65mm 7779K62 Dwell Cams &middot; Works Case-On or Case-Off!</span>'
         '</div>'
     )
     hub_html = html.replace("</head>", HUB_CSS + "\n</head>").replace('<div class="sim-root">', hub_hdr + '\n<div class="sim-root">', 1)
