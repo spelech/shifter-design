@@ -523,7 +523,7 @@ module part_lever_core() {
             cube([2.80, 5.80, 6.00]);
 
         // Smooth `+X` Internal Wire Conduit (`Ø11.8 -> Ø8.0 mm` funnel right under `50785K92`'s `Ø13.02 mm` bore,
-        // routed cleanly around `+X` `Ø11.22 mm` bronze bushing bore with `+1.30 mm` solid wall!)
+        // routed cleanly around `+X` `Ø11.35 mm` bronze bushing bore with `+1.24 mm` solid wall!)
         translate([0, 0, 68.4])
             cylinder(d1=7.8, d2=11.80, h=1.25);
         hull() {

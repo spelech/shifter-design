@@ -67,6 +67,9 @@ To validate real 3D stress concentrations around the `Ø9.0 mm` side-plate holes
 | **1B · Side Plate Yaw Torsion (Case-Braced)** | `6063-T6` (`145 MPa`) | `4,032` | `0.9 / 1.5 MPa` | `0.0008 mm` | **`157x`** | `case_sleeve.stl` closes the torsion box (`150x` stiffer!) |
 | **2 · Rocker Spine (`15 lbf` Hard-Stop)** | `6063-T6` (`145 MPa`) | `3,308` | `53.4 / 59.3 MPa` | `0.189 mm` | **`2.72x`** | Real `1.23x` hole `Kt` captured; mechanical fuse sits near `~40 lbf` |
 | **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `4,726` | `9.0 / 15.0 MPa` | `0.085 mm` | **`5.53x`** | Slotted `M3` pinch collar carries `9.8 N·m` cleanly (`1.66x` @ `50 lbf`) |
+| **4 · `base_tray.stl` Flat-Bed Chassis (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,902` | `4.1 / 12.6 MPa` | `0.045 mm` | **`12.2x`** | Solid flat-bed floor carries `915 N` stop + `320 N` spring in compression |
+| **5 · `detent_insert.stl` Puck (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `1,551` | `1.7 / 4.3 MPa` | `0.007 mm` | **`29.3x`** | Extrusion-backed center keel keeps deflection to `7 µm` at max preload |
+| **6 · `case_sleeve.stl` Torsion Box (`2.5 N·m`)** | CF-PLA (`50 MPa`) | `4,250` | `1.8 / 4.9 MPa` | `0.261 mm` | **`27.7x`** | Roof + side saddles brace both aluminum plates cleanly with `27.7x` margin |
 
 ![FEA Study 1A — Aluminum Side Plate 50 lbf Panic Slam](/fea/fea_01_side_plate_slam.png)
 
@@ -75,6 +78,12 @@ To validate real 3D stress concentrations around the `Ø9.0 mm` side-plate holes
 ![FEA Study 2 — Aluminum Rocker Spine Hard-Stop Impact](/fea/fea_03_rocker_spine_stop.png)
 
 ![FEA Study 3 — CF-PLA Lever Core Slotted Hex Collar](/fea/fea_04_lever_core_collar.png)
+
+![FEA Study 4 — CF-PLA Flat-Bed Base Tray 50 lbf Panic Slam](/fea/fea_05_base_tray_slam.png)
+
+![FEA Study 5 — CF-PLA Top-Drop Detent Insert 50 lbf Plunger Load](/fea/fea_06_detent_insert_snap.png)
+
+![FEA Study 6 — CF-PLA Case Sleeve Torsion Box Bracing](/fea/fea_07_case_sleeve_torsion.png)
 
 ---
 
@@ -88,28 +97,31 @@ flowchart LR
         DOCS["BOM.md · ASSEMBLY.md<br/>CHANGELOG.md"]
     end
     subgraph Build["Deterministic Generators (<=500 LOC)"]
-        EXP["build_colored_assembly.py<br/>7 STLs + 2 GLBs"]
+        EXP["build_colored_assembly.py<br/>8 STLs + 2 GLBs"]
         SIM["build_motion_simulator.py<br/>Three.js WebGL Bundle"]
+        FEA["run_fea_studies.py<br/>3D HEX8 FEA Heatmaps"]
         SYNC["scripts/sync_site_assets.py<br/>Zero-Dup Asset Stage"]
     end
     subgraph Gate["Pytest + CI Gates"]
-        MAN["0 Non-Manifold Half-Edges<br/>Multi-Lot CSG Fit Suite"]
+        MAN["0 Non-Manifold Half-Edges<br/>HEX8 FEA & CSG Fit Suite"]
         PLAY["Playwright Layout Audit<br/>Desktop + Mobile Fit"]
     end
     subgraph Pub["GitHub Pages (VitePress)"]
         SITE["spelech.github.io/shifter-design/<br/>3D Sim · BOM · Build Guide · STLs"]
     end
     SCAD & STEP --> EXP & SIM
-    EXP & SIM & DOCS --> SYNC --> SITE
-    EXP & SIM --> MAN
+    EXP --> FEA
+    EXP & SIM & FEA & DOCS --> SYNC --> SITE
+    EXP & SIM & FEA --> MAN
     SITE --> PLAY
 ```
 
-[Short Diagram Link](https://da.gd/r5CAp) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNp9VNtq20AQ_ZVBD6VpK9m0lEBJA7LkKgHJNpZpm9bFrLRjaxtJq-6lwYT8e2flCyiF6EFoz86cObNztI9eKTl6n8Db1vKhrJgykC7XLdCjbbFTrKsgl1aV-HPt5aLd1Xhcg9zCSllTrb1fhwT35FEYU2TJ-EjjH4utEaze6EpsDapAE35VqNG12zed3TDOZat7fEizmi6ONH-x5VKN3gTaYNcnL3GLCluS4MJg4i-x04P0eB7llD6ZZ0HDYW3H4-ISwjyfZpP0jqCeJroJZ8k0nScEnLOp2LPuJ1bUnMhipA4a0QptRAkJtqiYkUrD66vPH8djSOfRxUDE9LtroXDpm1LWUiHfMK2xKep90O17DZfUQqrhLbyHJJ0Mm8hvs3N-I42Q7UaLxtau6il_VSnE4LeGb1gkKWlteY1DlrtZRDS6VKIzeqT3bUk0BnspRp-IfqCSfmw7CB0MuWE7fOFQEmacIRZ7g9qQ_Oi2h4YNZOGMYsYwk62fsVZsZc3hhtVbf8p3qPu6ma2N8FNpIMoT-CKotCV1A55FGt65YjXbPyixq8iibC-tgdByYXqaGPW9kR0pyWQhyKPE9IL8hS2IMBHmxhawoFZpil-p7EKh1hfPprCauvPrsMayCnbCVLYIhBwdPe1z1GLXjnoZH2LIRXMyHNnv_OmmCIkVHE-QG_z_Et3_A68Oxvb9a2cit7zNDtvnJb2dyfsYN-LDB2l9HudwGsSRnQJ6xB2p9w68hizNBKcL4NEzFTb9VcCZuveeaJdZI3MyDIFGWSTEdpzGHAtG59gc4ad_UWlTzQ==)
+[Short Diagram Link](https://da.gd/CqiTeP) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNp9VGtvlEAU_SsTPhir7iMaY2OqCQuUbcI-Ujba6hoyMBcYCzM4D5tN0__uHfZhqKZ8IMy59577mHN58ArJwPtIvLKR90VNlSHJ9VYQfLTNK0W7mqTSqgK-b72Ui6qBw5nIkmyUNfXW-7EPcE8a-CF6FpRNNPyyIAynTaZrXhpQY434Ra4mn53ddDajjEmhe3xIs4nWB5rfIJhUk1djbaDrg6-hBAUCS3BuZDa6hk4PwsNVkGL4bLUYt4xs7XSafyB-mkaLWXKLUE8TzP1lHCWrGIFTNCZ70v3M8oYhWQjYQcsF14YXJAYBihqpNHl58en9dEqSVXA2KCK6cS3kLjwrZCMVsIxqDW3e7Mbdrq_hHFtINHlN3pI4mQ2bSK8Wp_hWGi5FpnlrG5f1GL-pFcD4pyZfIY8TrFWwBgYsl5GPLMqKrASaaWMZB30MfxeSeXRz7pzIHKhp6ZNBprfLAMN1oXhn9ETvRIFFGOgbMSeeb6DkKLQd8R1MUkMreGakMTVOTuudAW2w-eCqh4apF_4SfaZkKcVoQQUvZcPInDblKGIV6D7vqfgXJEhjcskxt8XyBkTrxL912Rq6u1e8qlHhdCetIT7OwvQ8Ieg7IzssZSFzjhJHpmfqX9scCWNu5jYna-wVRfAF064VaH325BI3kRtgBw0U9bjiprb5mMvJYSVGDDSvxOR4HSlvj3pF9Z4-nQhIbDmDI-R082-Jbv1wGP1ejEafnQbd8WqxN7ujg3Fkf4Heju_9HN3q9D7u6vcf2ML_vZ0Vr-mQGt16xM3be0O8FteFcoY_lwfP1ND2vxlG1Z33iFZqjUxRTggaZQER2zEUQcgpDrk9wI9_AFYXbAY=)
 
-Every commit runs `pytest` (`tests/test_cad_harness.py` & `tests/test_repo_guardrails.py`) verifying:
-- **`0` non-manifold directed half-edges** across all `7` `.stl` meshes (`5` rigid + `2` optional TPU)
+Every commit runs `pytest` (`tests/test_cad_harness.py`, `tests/test_fea_solver.py`, & `tests/test_repo_guardrails.py`) verifying:
+- **`0` non-manifold directed half-edges** across all `8` `.stl` meshes (`6` rigid incl. `19 mm` & `24 mm` knob variants + `2` optional TPU)
 - Valid `glTF 2.0` binary headers & node graphs on both `.glb` assemblies
-- Valid `ISO-10303-21` B-Rep solids across all archived reference `.step` models
+- Valid `ISO-10303-21` B-Rep solids across all `12` archived reference `.step` models (including `91259A591`, `6338K453`, & `7820K11`)
 - Zlib decompression integrity across all `25` articulated simulator mesh groups
-- OpenSCAD Boolean clearances (`0` button-barrel clash, `0` shoulder-pin clash, `0` detent-insert vs. base-tray clash, `0` bronze-bushing clash, and positive axial stop on both `15.88 mm` and `16.51 mm` brass hex lots)
+- 3D `HEX8` FEA analytical cantilever convergence and structural safety factor bounds across all `6` metal + plastic studies
+- OpenSCAD Boolean clearances (`0` button-barrel clash on `knob.stl` & `knob_24mm_arcade.stl`, `0` shoulder-pin clash, `0` detent-insert vs. base-tray clash, `0` bronze-bushing clash, and positive axial stop on both `15.88 mm` and `16.51 mm` brass hex lots)

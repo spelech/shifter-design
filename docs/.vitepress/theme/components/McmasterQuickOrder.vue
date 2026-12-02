@@ -33,7 +33,9 @@ const FULL_KIT = [
   '6338K453 2',
   '94846A213 1',
   '98023A114 1',
-  '95615A120 1'
+  '95615A120 1',
+  '7820K11 1',
+  '8904T11 1'
 ].join('\n')
 
 const activeBlock = computed(() => (mode.value === 'lean' ? LEAN_KIT : FULL_KIT))
@@ -62,14 +64,14 @@ async function copyOrderBlock() {
           :class="['qo-tab', { active: mode === 'lean' }]"
           @click="mode = 'lean'"
         >
-          Core Specialty Kit (10 SKUs)
+          Core Specialty Kit (10 SKUs · $91.79 MSRP)
         </button>
         <button
           type="button"
           :class="['qo-tab', { active: mode === 'full' }]"
           @click="mode = 'full'"
         >
-          1-Box All Bulk Packs (14 SKUs)
+          1-Box All Bulk Packs (16 SKUs · $146.58 MSRP)
         </button>
       </div>
     </div>

@@ -312,12 +312,119 @@ def run_lever_core_study() -> dict:
     }
 
 
+def run_base_tray_study() -> dict:
+    """Study 4: base_tray.stl CF-PLA under 50 lbf panic slam (915 N stop + 320 N spring cup)."""
+    spacing = (2.8, 2.8, 2.4)
+    mask, origin = voxelize_stl(CAD_DIR / "stl" / "base_tray.stl", spacing)
+    coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
+
+    # Bottom flat-bed face rests solidly on 40x80 aluminum extrusion (Z <= 0.8 mm)
+    fixed_nodes = np.nonzero(coords[:, 2] <= 0.8)[0]
+    fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
+
+    # 915 N downward (-Z) on front Y=+46.2 mm hard-stop pedestal + 320 N on front Y=+29.0 mm spring seat
+    stop_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - 46.2) <= 9.0) & (coords[:, 2] >= 22.0))[0]
+    spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - 29.0) <= 10.5) & (coords[:, 2] >= 8.0) & (coords[:, 2] <= 16.5))[0]
+    f_vec = np.zeros(3 * len(coords))
+    f_vec[3 * stop_nodes + 2] -= 915.0 / len(stop_nodes)
+    f_vec[3 * spr_nodes + 2] -= 320.0 / len(spr_nodes)
+
+    res_bt = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
+    render_fea_heatmap(
+        res_bt, spacing,
+        "FEA Study 4 · base_tray.stl CF-PLA Flat-Bed Chassis (50 lbf Panic Slam)",
+        "Fixed: Extrusion Contact (Z=0)  |  Load: 915 N Hard-Stop Pedestal + 320 N Die-Spring Cup Compression",
+        CF_PLA, FEA_DIR / "fea_05_base_tray_slam.png", yaw_deg=-38.0, pitch_deg=26.0, disp_scale=100.0,
+    )
+    return {
+        "base_tray_50lbf_slam": {
+            "elements": len(elems), "p99_vm_mpa": round(res_bt.p99_vm_mpa, 2),
+            "max_vm_mpa": round(res_bt.max_vm_mpa, 2), "max_disp_mm": round(res_bt.max_disp_mm, 4),
+            "safety_factor": round(CF_PLA["sy"] / res_bt.p99_vm_mpa, 2),
+            "rel_residual": res_bt.rel_residual,
+        }
+    }
+
+
+def run_detent_insert_study() -> dict:
+    """Study 5: detent_insert.stl CF-PLA under max 50 lbf (222 N) ball-plunger detent snap."""
+    spacing = (1.4, 1.4, 1.1)
+    mask, origin = voxelize_stl(CAD_DIR / "stl" / "detent_insert.stl", spacing)
+    coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
+
+    # Supported on extrusion-resting center keel (Z <= 0.6) + 2x diagonal M3x8 SHCS clamp pads
+    m3_pos = (np.hypot(coords[:, 0] - 9.3, coords[:, 1] - 17.4) <= 4.2) & (coords[:, 2] <= 5.2)
+    m3_neg = (np.hypot(coords[:, 0] + 9.3, coords[:, 1] + 17.4) <= 4.2) & (coords[:, 2] <= 5.2)
+    fixed_nodes = np.nonzero((coords[:, 2] <= 0.6) | m3_pos | m3_neg)[0]
+    fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
+
+    # Max 50 lbf (222.4 N) downward + 45 N tangential shear across outer +12.94° (#10 washer seat @ Y=+12.54)
+    w_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - 12.54) <= 6.5) & (coords[:, 2] >= 2.5))[0]
+    f_vec = np.zeros(3 * len(coords))
+    f_vec[3 * w_nodes + 2] -= 222.4 / len(w_nodes)
+    f_vec[3 * w_nodes + 1] += 45.0 / len(w_nodes)
+
+    res_di = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
+    render_fea_heatmap(
+        res_di, spacing,
+        "FEA Study 5 · detent_insert.stl CF-PLA Puck (Max 50 lbf Ball-Plunger Load)",
+        "Fixed: Extrusion Keel (Z=0) + 2x Diagonal M3 Bosses  |  Load: 222 N Normal + 45 N Shear on Washer Seat",
+        CF_PLA, FEA_DIR / "fea_06_detent_insert_snap.png", yaw_deg=-36.0, pitch_deg=30.0, disp_scale=120.0,
+    )
+    return {
+        "detent_insert_50lbf": {
+            "elements": len(elems), "p99_vm_mpa": round(res_di.p99_vm_mpa, 2),
+            "max_vm_mpa": round(res_di.max_vm_mpa, 2), "max_disp_mm": round(res_di.max_disp_mm, 4),
+            "safety_factor": round(CF_PLA["sy"] / res_di.p99_vm_mpa, 2),
+            "rel_residual": res_di.rel_residual,
+        }
+    }
+
+
+def run_case_sleeve_study() -> dict:
+    """Study 6: case_sleeve.stl CF-PLA under 2.5 N*m side-plate yaw-torsion bracing load."""
+    spacing = (3.2, 3.2, 3.2)
+    mask, origin = voxelize_stl(CAD_DIR / "stl" / "case_sleeve.stl", spacing)
+    coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
+
+    # Fixed at 4x flush M3x10 SHCS side bosses (Y = ±29 mm, Z = 22 mm) + bottom rim
+    m3_pads = (np.abs(np.abs(coords[:, 1]) - 29.0) <= 6.5) & (np.abs(coords[:, 2] - 22.0) <= 6.5) & (np.abs(coords[:, 0]) >= 20.0)
+    fixed_nodes = np.nonzero(m3_pads | (coords[:, 2] <= 2.5))[0]
+    fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
+
+    # 89.3 N opposing lateral bracing couple (2.5 N*m yaw) at Y = ±18.15 mm plate saddle edges (Z = 45..78 mm)
+    f_edge = np.nonzero((np.abs(coords[:, 1] - 18.15) <= 4.0) & (coords[:, 2] >= 45.0) & (coords[:, 2] <= 78.5) & (coords[:, 0] >= 18.0))[0]
+    r_edge = np.nonzero((np.abs(coords[:, 1] + 18.15) <= 4.0) & (coords[:, 2] >= 45.0) & (coords[:, 2] <= 78.5) & (coords[:, 0] >= 18.0))[0]
+    f_vec = np.zeros(3 * len(coords))
+    f_vec[3 * f_edge + 0] += 89.3 / len(f_edge)
+    f_vec[3 * r_edge + 0] -= 89.3 / len(r_edge)
+
+    res_cs = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
+    render_fea_heatmap(
+        res_cs, spacing,
+        "FEA Study 6 · case_sleeve.stl CF-PLA Torsion Box (2.5 N·m Side-Plate Yaw Brace)",
+        "Fixed: 4x M3x10 Side Bosses + Base Rim  |  Load: ±89 N Opposing Yaw Bracing Couple @ Plate Saddles",
+        CF_PLA, FEA_DIR / "fea_07_case_sleeve_torsion.png", yaw_deg=-42.0, pitch_deg=22.0, disp_scale=80.0,
+    )
+    return {
+        "case_sleeve_torsion": {
+            "elements": len(elems), "p99_vm_mpa": round(res_cs.p99_vm_mpa, 2),
+            "max_vm_mpa": round(res_cs.max_vm_mpa, 2), "max_disp_mm": round(res_cs.max_disp_mm, 4),
+            "safety_factor": round(CF_PLA["sy"] / res_cs.p99_vm_mpa, 2),
+            "rel_residual": res_cs.rel_residual,
+        }
+    }
+
+
 def main() -> None:
     FEA_DIR.mkdir(parents=True, exist_ok=True)
     results = {}
     results.update(run_side_plate_studies())
     results.update(run_rocker_spine_study())
     results.update(run_lever_core_study())
+    results.update(run_base_tray_study())
+    results.update(run_detent_insert_study())
+    results.update(run_case_sleeve_study())
     out_json = FEA_DIR / "fea_results.json"
     out_json.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(results, indent=2))

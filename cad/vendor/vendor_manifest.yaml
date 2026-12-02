@@ -1,4 +1,4 @@
-# Official McMaster-Carr ISO-10303-21 3D STEP Manifest (v6.1)
+# Official McMaster-Carr ISO-10303-21 3D STEP Manifest (Updated w/ Shoulder Pivot, Bronze Bushings & Flag Spades)
 parts:
   - sku: 5537T951
     qty: 2
@@ -63,3 +63,24 @@ parts:
     step_file: cad/vendor/mcmaster_91259A617.step
     size_bytes: 1481757
     sha256: 6d15036715945cfbd33a5245e518df616f896ed073d9f174443ff393a98da033
+  - sku: 91259A591
+    qty: 1
+    list_price_usd: 3.59
+    description: "Alloy Steel Socket Head Shoulder Screw, 5/16in (7.938mm) Shoulder x 2in (50.800mm) L, 1/4-20 Thread"
+    step_file: cad/vendor/mcmaster_91259A591.step
+    size_bytes: 1478060
+    sha256: 560fbab3f127bd6e933499120865f333af1f50b2de1517e731af54e045e2a20a
+  - sku: 6338K453
+    qty: 2
+    list_price_usd: 1.66
+    description: "SAE 841 Oil-Embedded Sintered Bronze Flanged Sleeve Bearing, 5/16in (7.976mm) ID x 0.440in (11.176mm) OD x 3/8in (9.525mm) L"
+    step_file: cad/vendor/mcmaster_6338K453.step
+    size_bytes: 227048
+    sha256: a2ef17cf2590cc27caa95adceb4d93c004bfd75f2fb24b5bf03e7822007c6859
+  - sku: 7820K11
+    qty: 1
+    list_price_usd: 12.64
+    description: "Fully Insulated Nylon 90-Degree Flag Female Quick-Disconnect (22-18 AWG, 0.187x0.020in Tab, Pack of 25)"
+    step_file: cad/vendor/mcmaster_7820K11.step
+    size_bytes: 570036
+    sha256: ae6c5ceb4d16114d72ebdb076d80558cfe55170e5d66b2f1a743c1357f0a1e43

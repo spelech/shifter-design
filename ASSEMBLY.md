@@ -17,18 +17,19 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 
 ---
 
-## 2. 3D Printed Parts Checklist (`5` Rigid CF-PLA Housings + `2` Optional TPU Dampers)
+## 2. 3D Printed Parts Checklist (`6` Rigid CF-PLA STLs Incl. Both Knob Options + `2` Optional TPU Dampers)
 
 > [!TIP]
-> **Test the Bare Mechanism First:** You only need the **first `3` rigid parts** (`base_tray`, `detent_insert`, `lever_core`) to bolt the complete shifting mechanism onto your rig and dial in your detent feel—`case_sleeve` and `knob` drop right on afterward.
+> **Test the Bare Mechanism First:** You only need the **first `3` rigid parts** (`base_tray`, `detent_insert`, `lever_core`) to bolt the complete shifting mechanism onto your rig and dial in your detent feel—`case_sleeve` and your chosen knob (`knob.stl` **or** `knob_24mm_arcade.stl`) drop right on afterward.
 
 | Part File | Material | Orientation & Supports | Walls / Infill |
 | --- | --- | --- | --- |
 | [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) | CF-PLA / PETG | Flat on bed (**`0` supports** — solid bottom under both spring cups) | `4` walls, `40%` gyroid |
 | [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) | CF-PLA / PA-CF | Upright (`build-plate support` under outer bolt ears only) | `5` walls, `80%` gyroid |
 | [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) | CF-PLA / PA-CF | Upright (`build-plate support` under bushing cheeks & `-X` switch cams) | `5` walls, `80%` gyroid |
-| [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat top roof (**`0` supports**) | `4` walls, `35%` gyroid |
-| [`cad/stl/knob.stl`](cad/stl/knob.stl) | CF-PLA / Weighted PLA | Upright (**`0` supports**), `0.16–0.20 mm` layer height | `5` walls, `50%+` gyroid |
+| [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat top roof (**`0` supports**, includes internal `+X` relief pockets for `90°` flag spades) | `4` walls, `35%` gyroid |
+| [`cad/stl/knob.stl`](cad/stl/knob.stl) *(Option A · 19 mm)* | CF-PLA / Weighted PLA | Upright (**`0` supports**), `0.16–0.20 mm` layer height | `5` walls, `50%+` gyroid |
+| [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(Option B · 24 mm Arcade)* | CF-PLA / Weighted PLA | Upright (**`0` supports**, coarse `M24 × 2.0` threads for `26 mm` deep arcade button) | `5` walls, `50%+` gyroid |
 | [`cad/stl/tpu_stop_caps_95a.stl`](cad/stl/tpu_stop_caps_95a.stl) *(Optional)* | **Black `95A` TPU** | Flat impact face on bed (**`0` supports**) | `100%` concentric |
 | [`cad/stl/tpu_spring_shims_85a.stl`](cad/stl/tpu_spring_shims_85a.stl) *(Optional)* | **Clear `85A` NinjaFlex** | Flat on bed (**`0` supports**) | `100%` concentric |
 
@@ -50,7 +51,7 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
    - If using the optional **`85A` NinjaFlex anti-ring shims** (`tpu_spring_shims_85a.stl`), slip one shim over each `3/8"` steel shoulder until seated against the bolt head.
 3. **Mount & Pre-Wire Both Roller-Lever Microswitches (`Y = ±58.6 mm`) & Captive `M3` Hex Nuts:**
    - Press **`2x` `M3` hex nuts** into the bottom-entry diagonal hex pockets underneath `base_tray`'s center detent pocket (`(+9.3, +17.4)` and `(-9.3, -17.4)`) — once `base_tray` sits on the extrusion, those nuts are permanently trapped.
-   - Connect `20–22 AWG` leads to the `.187"` quick-disconnect terminals (`COM` + `NO`) and lay the wires along the `+X` floor raceway toward the rear electronics bay.
+   - Crimp **`4x` `90°` flag `.187"` female quick-disconnects (`7820K11`)** onto `22 AWG` stranded leads (`COM` + `NO` per switch) and push them sideways onto both switches' `.187"` tabs so the wire turns straight down/back into the `+X` floor raceway *(or solder leads directly onto the tabs + heat-shrink)*. Note that `case_sleeve.stl` has dedicated `+X` internal relief pockets at `Y = ±58.6 mm` to clear the nylon `90°` flag boots cleanly.
    - Drop `4x` `M3` hex nuts into the inner switch nut slots and fasten each switch with `2x` `M3 x 16 mm` SHCS so **both stainless rollers face inward (`-X` side)**.
    - Drop `4x` `M3` hex nuts into the side case-retaining slots at `Y = ±29.0 mm`, then mount the **Raspberry Pi Pico** onto the rear standoffs (`4x` `M2 x 6 mm` self-tapping screws) with its USB port facing straight down.
 
@@ -80,7 +81,7 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 
 Follow this exact **6-step press-free bench order** on `lever_core.stl`:
 
-1. **Seat Both Flanged Sintered Bronze Bushings (`±X` Cheeks):** Push one SAE 841 oil-embedded bronze flanged bushing (`5/16"` ID × `7/16"` OD × `3/8"` L) into each `Ø11.22 mm` side bore until its `1/16"` bronze thrust flange rests flush against the outer cheek (`X = ±16.15 mm`). *(Sized for a light thumb-start fit—if snug, gently draw both bushings home simultaneously using the `5/16"` shoulder screw + a washer; no press required.)*
+1. **Seat Both Flanged Sintered Bronze Bushings (`±X` Cheeks):** Push one SAE 841 oil-embedded bronze flanged bushing (`5/16"` ID × `0.440"`/`11.18 mm` OD × `3/8"` L) into each `Ø11.35 mm` side bore until its `1/16"` bronze thrust flange rests flush against the outer cheek (`X = ±16.15 mm`). *(Sized for a light thumb-start fit—if snug, gently draw both bushings home simultaneously using the `5/16"` shoulder screw + a washer; no press required.)*
 2. **Slide Captive `5/8"-11` Thin Nut #1 into the `+X` Chute:** Orient one **`5/8"-11` thin hex nut** with parallel flats facing front/rear (`±Y`) and push it fully into the lower `+X` side chute until coaxial with the bottom plunger bore.
 3. **Thread in the `5/8"-11` Ball-Nose Spring Plunger + Jam Nut #2 (Before Installing the Rocker Bar):**
    - Spin the **second `5/8"-11` thin jam nut** halfway onto the ball-plunger body (`ball pointing DOWN`).
@@ -118,23 +119,55 @@ Follow this exact **6-step press-free bench order** on `lever_core.stl`:
 
 ---
 
-### Step 5 — Connect Pi Pico, Drop On Outer Case Sleeve & Lock Zero-Twist Knob
+### Step 5 — Wire Modular Connections to Pi Pico, Drop On Case Sleeve & Lock Zero-Twist Knob
 
 ![Animated Serviceability — Detent Insert Drop-In & 1-Pc Case Drop-On](docs/assembly_assets/gif_03_case_and_cassette.gif)
 
 ![Step 6 — Completed Enclosed Sequential Shifter](docs/assembly_assets/step_06_case_and_knob.png)
 
-1. **Wire the Three Switch Inputs to the Raspberry Pi Pico:**
-   - **Upshift Switch** (rear `-Y`, lever pulled back): `NO -> GP2`, `COM -> GND`
-   - **Downshift Switch** (front `+Y`, lever pushed forward): `NO -> GP3`, `COM -> GND`
-   - **Top Thumb Button** (`+X` flex loop): `Pin 1 -> GP4`, `Pin 2 -> GND`
-2. **Install `case_sleeve.stl`:** Slide the one-piece enclosure straight down over the stainless shaft so its side windows frame the silver anodized aluminum side plates flush (`52.0 mm` overall width), and secure it with **`4x` flush `M3 x 10 mm` SHCS** into the captive `M3` hex nuts at `Y = ±29.0 mm`.
-3. **Install Upper Brass Coupling & Zero-Twist `knob.stl`:**
-   - Thread the **second brass `1/4" NPTF` hex coupling** wrench-tight (`~7.0 mm` measured tapered NPT engagement) onto the top `1/4" NPT` threads of the stainless shaft *before* attaching the button leads.
-   - Drop `1x` captive `M3` hex nut into the rear nut slot of `knob.stl`, connect and thread your momentary thumb button into the top of the knob, slide the knob's internal hex chimney **straight down over the upper brass hex without rotating (`zero wire twist`)**, and snug the flush rear **`M3 x 10 mm` SHCS** against the brass flat.
+#### Modular Electrical & Prototyping Harness (`7820K11` Flags + `8904T11` Lever-Locks)
+
+```mermaid
+flowchart LR
+    subgraph Knob["Detachable Knob (Option A 19mm or Option B 24mm Arcade)"]
+        Btn["Momentary Switch (22 AWG) + Optional LED"]
+    end
+    subgraph Shaft["Hollow 1/4 NPT Pipe + Lever Core"]
+        Pipe["Ø9.25 mm Conduit -> +X Flex Loop (Z=60)"]
+    end
+    subgraph Base["Base Tray Floor Raceways & Switch Pockets"]
+        SwUp["Rear Switch (7779K62) + 7820K11 90° Flag"]
+        SwDn["Front Switch (7779K62) + 7820K11 90° Flag"]
+        Lever["8904T11 2-Wire Lever Connectors (Rear Bay)"]
+    end
+    subgraph Pico["Raspberry Pi Pico USB HID"]
+        GP2["GP2 Upshift (NO) + GND"]
+        GP3["GP3 Downshift (NO) + GND"]
+        GP4["GP4 Alt Button + GND / Optional LED"]
+    end
+    Btn --> Pipe --> Lever --> GP4
+    SwUp --> Lever --> GP2
+    SwDn --> Lever --> GP3
+```
+
+[Short Diagram Link](https://da.gd/XkGeT) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqdU2FvmzAQ_SsnPkxEXVZCWBMmbVIoazolTVFI1GnLPhi4FFSwkTFjqOp_75mkkZJKrTR_AOvu3fPzu_OjEYsEjS9gbHPRxCmTCubLDQdaVR3dS1amMOMi-r0xfFSMEFGOXQTM21JlgsMEBm5RgJCwD3hgOxSYyJgl2NsYf3Z8enmKE9ONKJArJlsIm0zFKZi2DZO7aQ_O9hwsh_l3_1CKPDnRFKZsq4jqWuQkHAbnDiyCFQRZiUQyx78o4VJIPDpdZ6lmU1tWMnY_2Z-BZF4KntSZgv43OPsJVzn-g7kQJZi_vl5YvTckeKzSbPoHK8laqhVkwpLF2LC2gg8vtwtE_ICqOpISNuuSipfI5MGE0Wjkzi5s7cJobFuzwQBcS4uNLOJm9ycEvrbySgqu_o-hM4koxq7lrAhp9-8yiQfvOMdYCVmB2Yn0WPuWGUEWC30fVpURSupskHUxWIceXP_wj06eBjZh6QvrskqzrQJzcatFTxenwGEHHIIvGv4O1OmgDkxyBV6tFE1iB4Pzd4aKhhL61P5uePRmZ4HeEd8Oo_v1Kme_5Hz-Kjc0PoJRoCxYltD7ejRUikX30hImH4wnyrJaibDlMQWVrJEidZkwhX7GyNRiH356BoJvEN8=)
+
+1. **Connect the Three Inputs via `8904T11` 2-Wire Lever Connectors (Rear Electronics Bay):**
+   - Route both microswitch leads (via `7820K11` `90°` flag spades) and the `22 AWG` shaft conduit wires into the rear bay, and join each conductor to short Raspberry Pi Pico tails using **`8904T11` clamp-on lever connectors** (`24–12 AWG`). Flipping a lever open lets you detach either switch, remove the rocker/shaft assembly, or swap knobs in seconds without cutting or resoldering:
+     - **Upshift Switch** (rear `-Y`, lever pulled back): `NO -> GP2`, `COM -> GND`
+     - **Downshift Switch** (front `+Y`, lever pushed forward): `NO -> GP3`, `COM -> GND`
+     - **Top Button / Alt Mode** (`+X` flex loop): `Switch Pin 1 -> GP4`, `Switch Pin 2 -> GND` *(if using a `24 mm` illuminated arcade pushbutton, connect its LED `−` to `GND` and LED `+` either to `GP5` for alt-mode status feedback or `VBUS`/`3V3`)*
+2. **Install `case_sleeve.stl`:** Slide the one-piece enclosure straight down over the stainless shaft so its side windows frame the silver anodized aluminum side plates flush (`52.0 mm` overall width) and its internal `+X` relief pockets clear the `7820K11` flag boots, then secure it with **`4x` flush `M3 x 10 mm` SHCS** into the captive `M3` hex nuts at `Y = ±29.0 mm`.
+3. **Install Upper Brass Coupling & Zero-Twist Knob (`knob.stl` Option A or `knob_24mm_arcade.stl` Option B):**
+   - Thread the **second brass `1/4" NPTF` hex coupling** wrench-tight (`~7.0 mm` measured tapered NPT engagement) onto the top `1/4" NPT` threads of the stainless shaft *before* attaching your button leads.
+   - **Solder (`22 AWG`) & leave `~45 mm` service loop inside the upper chamber** so you can pull the button slightly upward if needed—join your upper button leads cleanly *after* feeding them through the brass coupling or make the splice right inside the knob cavity before seating the button:
+     - **Option A (`knob.stl` · `19 mm` `M19 × 1.0` switch):** Thread button into the printed `M19 × 1.0` bore flush into the top dish.
+     - **Option B (`knob_24mm_arcade.stl` · `24 mm` `M24 × 2.0` `26 mm`-deep arcade button):** Thread directly into the coarse `M24 × 2.0` printed threads (`5.5` turns; omit the knurled nut—the `Ø27.6 mm` bezel seats flush in the top bevel).
+   - Drop `1x` captive `M3` hex nut into the rear nut slot of the knob, slide the knob's internal hex chimney **straight down over the upper brass hex without rotating (`zero wire twist`)**, and snug the flush rear **`M3 x 10 mm` SHCS** against the brass flat.
 
 ---
 
 ## 4. Quick Trackside Adjustments (`Without Unbolting From Your Rig`)
 
+- **Swap Knob Variants (`15 seconds`):** Loosen the rear `M3 x 10 mm` SHCS knob screw, lift `knob.stl` (or `knob_24mm_arcade.stl`) straight off, flip open the `8904T11` lever connectors (or keep each knob's Pico pigtail ready), and drop on another knob (`19 mm`, `24 mm` arcade, or future trigger knob) without twisting a single wire!
 - **Swap Detent Insert Profiles or Die Springs (`60 seconds`):** Remove the `4x` side `M3 x 10 mm` case screws, lift `case_sleeve.stl`, pull the `5/16"` shoulder-screw pivot axle, lift `lever_core` out, and swap either the `2x` centering die springs or the `2x` `M3 x 8 mm` bolts on `detent_insert.stl`—without ever unbolting `base_tray` or the side plates from your aluminum rig!
