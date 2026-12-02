@@ -1,4 +1,4 @@
-# System Architecture — Sequential Sim Shifter (`v6.4`)
+# System Architecture — Sequential Sim Shifter
 
 Living architecture blueprint for the **52 mm Enclosed All-Metal Sequential Sim Shifter** and its automated **VitePress + GitHub Pages** interactive showcase.
 
@@ -10,7 +10,7 @@ Living architecture blueprint for the **52 mm Enclosed All-Metal Sequential Sim 
 flowchart LR
     subgraph Source["Single Source of Truth"]
         SCAD["cad/sequential_shifter.scad<br/>cad/tpu_addons.scad"]
-        STEP["cad/vendor/*.step<br/>Official McMaster B-Reps"]
+        STEP["cad/vendor/*.step<br/>Reference STEP B-Reps"]
         DOCS["BOM.md · ASSEMBLY.md<br/>CHANGELOG.md"]
     end
     subgraph Build["Deterministic Generators (<=500 LOC)"]
@@ -39,10 +39,10 @@ flowchart LR
 
 | Path | Responsibility | Key Invariants |
 | :--- | :--- | :--- |
-| [`cad/sequential_shifter.scad`](cad/sequential_shifter.scad) | Parametric OpenSCAD source for the `6` rigid CF-PLA parts and `18` OTS hardware solids | `52 mm` enclosed width, `±13.30°` throw, `15.88–16.51 mm` AF crush-rib hex sockets |
-| [`cad/tpu_addons.scad`](cad/tpu_addons.scad) | Optional `95A` hard-stop cushion caps and `85A` NinjaFlex spring isolator shims | `0` supports, drop-in fit on `v6.2–v6.4` |
-| [`cad/vendor/`](cad/vendor/) | Archived official McMaster-Carr `ISO-10303-21` `.STEP` B-Rep models | Exact dimensional & hole-pattern ground truth |
-| [`cad/sim_mesh_packer.py`](cad/sim_mesh_packer.py) & [`cad/sim_viewer/`](cad/sim_viewer/) | Modular (`≤ 500 LOC`) OpenSCAD mesh compressor and Three.js kinematic/stress engine | Packs `26` articulated mesh groups into a `~300 KB` zlib bundle |
+| [`cad/sequential_shifter.scad`](cad/sequential_shifter.scad) | Parametric OpenSCAD source for the `6` rigid CF-PLA housings and `18` off-the-shelf hardware solids | `52 mm` enclosed width, `±13.30°` throw, `15.88–16.51 mm` AF crush-rib hex sockets |
+| [`cad/tpu_addons.scad`](cad/tpu_addons.scad) | Optional `95A` hard-stop cushion caps and `85A` NinjaFlex spring isolator shims | `0` supports, drop-in fit |
+| [`cad/vendor/`](cad/vendor/) | Archived `ISO-10303-21` `.STEP` B-Rep reference models for standard hardware | Exact dimensional & hole-pattern ground truth |
+| [`cad/build_motion_simulator.py`](cad/build_motion_simulator.py) & [`cad/sim_viewer/`](cad/sim_viewer/) | Modular (`≤ 500 LOC`) OpenSCAD mesh compressor and WebGL kinematic/force engine | Packs `26` articulated mesh groups into a `~300 KB` zlib bundle |
 | [`scripts/sync_site_assets.py`](scripts/sync_site_assets.py) | Stages root `BOM.md`, `ASSEMBLY.md`, `CHANGELOG.md`, STLs, GLBs, renders, and simulator into VitePress | Zero committed binary or Markdown duplication |
 | [`docs/.vitepress/`](docs/.vitepress/) | VitePress + Mermaid configuration and custom Vue components (`SimulatorFrame`, `McmasterQuickOrder`, `DownloadCatalog`) | Auto-adjusts `base` path (`/` locally, `/shifter-design/` on GitHub Pages) |
 | [`tests/`](tests/) | `pytest` guardrail and mechanical verification harness | Enforces `≤ 500 LOC`, `0` non-manifold edges, valid GLB/STEP headers, and CSG fit |

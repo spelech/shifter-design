@@ -7,12 +7,12 @@ const base =
 
 export default withMermaid(
   defineConfig({
-    title: 'Sequential Sim Shifter v6.4',
+    title: 'Sequential Sim Shifter',
     description:
-      'Open-source 52 mm enclosed all-metal sequential sim racing shifter built around STEP-verified McMaster-Carr industrial hardware ($84.88 core kit MSRP).',
+      'Open-source 52 mm enclosed all-metal sequential sim racing shifter built from standard industrial hardware and 3D-printed housings.',
     base,
     appearance: 'dark',
-    srcExclude: ['assembly_hub/**', 'superpowers/**'],
+    srcExclude: ['assembly_hub/**', 'superpowers/**', 'v4-*.md', 'v5-*.md', 'v6-*.md'],
     ignoreDeadLinks: [
       /\/downloads\//,
       /\.\.\/cad\//
@@ -22,7 +22,7 @@ export default withMermaid(
     ],
     themeConfig: {
       logo: '/icon.svg',
-      siteTitle: 'Sequential Shifter v6.4',
+      siteTitle: 'Sequential Sim Shifter',
       outline: {
         level: [2, 3],
         label: 'On this page'
@@ -34,8 +34,8 @@ export default withMermaid(
         { text: 'Home', link: '/' },
         { text: '3D Simulator', link: '/simulator' },
         { text: 'Build Guide', link: '/assembly' },
-        { text: 'BOM (MSRP)', link: '/bom' },
-        { text: 'Engineering', link: '/engineering' },
+        { text: 'Bill of Materials', link: '/bom' },
+        { text: 'Mechanical Design', link: '/engineering' },
         { text: 'Downloads', link: '/downloads' }
       ],
       sidebar: [
@@ -44,7 +44,7 @@ export default withMermaid(
           collapsed: false,
           items: [
             { text: 'Overview', link: '/' },
-            { text: '3D Motion & Stress Lab', link: '/simulator' },
+            { text: '3D Motion & Force Lab', link: '/simulator' },
             { text: 'STLs & CAD Downloads', link: '/downloads' }
           ]
         },
@@ -52,19 +52,16 @@ export default withMermaid(
           text: 'Build & Hardware',
           collapsed: false,
           items: [
-            { text: 'Priced Bill of Materials', link: '/bom' },
+            { text: 'Bill of Materials', link: '/bom' },
             { text: 'Illustrated Assembly Manual', link: '/assembly' }
           ]
         },
         {
-          text: 'Engineering & Evolution',
+          text: 'Engineering',
           collapsed: false,
           items: [
-            { text: 'v6.4 Load Path & Verification', link: '/engineering' },
-            { text: 'v6 Enclosed Case Design', link: '/v6-enclosed-case-sleeve-design' },
-            { text: 'v5 Curved 3-Pocket Cassette', link: '/v5-symmetric-3pocket-plunger-design' },
-            { text: 'v4 Vertical Die-Spring Core', link: '/v4-vertical-spring-design' },
-            { text: 'Release Changelog', link: '/changelog' }
+            { text: 'Mechanical Design & Verification', link: '/engineering' },
+            { text: 'Design Changelog', link: '/changelog' }
           ]
         }
       ],
@@ -72,7 +69,7 @@ export default withMermaid(
         { icon: 'github', link: 'https://github.com/spelech/shifter-design' }
       ],
       footer: {
-        message: 'Open-Source Parametric CAD · STEP-Verified McMaster-Carr Hardware · Zero Printed Load Threads',
+        message: 'Open-Source Parametric CAD · All-Metal Primary Load Path · Zero Printed Load Threads',
         copyright: 'MIT License · Steven T. Pelech'
       }
     },

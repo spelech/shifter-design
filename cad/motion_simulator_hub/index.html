@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sequential Sim Shifter v6.4 (Brass 1/4&quot; NPTF Couplings + 3/8&quot; Steel Spring Pins + All-Metal Stops) — Simulator</title>
+<title>Sequential Sim Shifter — Interactive 3D Kinematics &amp; Force Simulator</title>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -153,11 +153,11 @@
     <div class="sliders-row">
       <div class="slider-box">
         <div class="slider-head">
-          <span>Curved R=56mm Cassette (#10 SAE Grade-8)</span>
+          <span>Curved R=56mm Steel-Washer Detent Cassette</span>
           <span class="mono-val" id="plungerPreVal">1.65 mm preload</span>
         </div>
         <select id="cassetteModeSel" class="select-inline">
-          <option value="3pocket" selected>3-Pocket: 3x #10 SAE Grade-8 (-12.94&deg;, 0&deg;, +12.94&deg; Lock + Clack)</option>
+          <option value="3pocket" selected>3-Pocket: 3x #10 Grade-8 Washers (-12.94&deg;, 0&deg;, +12.94&deg; Lock + Clack)</option>
           <option value="2pocket">2-Pocket: Shift-Activation Only (-12.94&deg; &amp; +12.94&deg; Clack)</option>
           <option value="center">1-Pocket: Center Lock Only (0&deg; Breakaway)</option>
         </select>
@@ -166,12 +166,12 @@
 
       <div class="slider-box">
         <div class="slider-head">
-          <span>Universal &Oslash;20.6mm Die Springs (Amazon or McMaster)</span>
+          <span>Chrome-Silicon Centering Die Springs (3/4&quot; OD)</span>
           <span class="mono-val" id="retPreloadVal">1.5 mm @ 0&deg;</span>
         </div>
         <select id="retSpringSel" class="select-inline">
-          <option value="35.03" selected>Blue Medium (McMaster 9573K32 200 lb/in &middot; 2.3x Return SF)</option>
-          <option value="56.04">Red Heavy (McMaster 9584K32 320 lb/in &middot; 3.6x Return SF)</option>
+          <option value="35.03" selected>Blue Medium (200 lbf/in &middot; GT3 Feel &middot; 2.3x Return SF)</option>
+          <option value="56.04">Red Heavy (320 lbf/in &middot; Rally Feel &middot; 3.6x Return SF)</option>
         </select>
         <input id="retPreloadSlider" type="range" min="1.0" max="3.0" step="0.1" value="1.5">
       </div>
@@ -179,15 +179,15 @@
 
     <div class="switches-row">
       <div class="sw-pill" id="swUp">
-        <span>SW_UP 7779K62 (Pull &le;-11.4&deg;)</span>
+        <span>Upshift Switch (Pull &le;-11.4&deg;)</span>
         <span class="sw-dot"></span>
       </div>
       <div class="sw-pill" id="swDown">
-        <span>SW_DOWN 7779K62 (Push &ge;+11.4&deg;)</span>
+        <span>Downshift Switch (Push &ge;+11.4&deg;)</span>
         <span class="sw-dot"></span>
       </div>
       <div class="sw-pill rev" id="swRev">
-        <span id="swAltLabel">SW_ALT (Top Button)</span>
+        <span id="swAltLabel">Top Thumb Button</span>
         <span class="sw-dot"></span>
       </div>
     </div>
@@ -198,23 +198,23 @@
         <div class="stat-value" id="statForce">0.0 mm &middot; 0.0 lbf</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">3408A87 Plunger ($9.96)</div>
+        <div class="stat-label">Ball-Nose Detent Plunger</div>
         <div class="stat-value" id="statPlunger">Drop 0.89mm &middot; 20 lbf</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">All-Metal v6.4 Load Path</div>
-        <div class="stat-value" id="statShaft">Brass Hex + 3/8&quot; Pins</div>
+        <div class="stat-label">Stops &amp; Switch Cams</div>
+        <div class="stat-value" id="statShaft">Steel Bolts + Dwell Cam</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">Core Kit / Return SF</div>
-        <div class="stat-value" id="statSafety">$84.88 MSRP &middot; 2.3x SF</div>
+        <div class="stat-label">Self-Centering Margin</div>
+        <div class="stat-value" id="statSafety">2.3x Return SF</div>
       </div>
     </div>
   </div>
 
   <div class="panel">
     <div class="chart-head">
-      <div class="chart-title">v6.4 GT3/Rally Force Curve (50785K92 Brass Couplings + 91259A617 3/8&quot; Steel Pins + All-Metal Stops)</div>
+      <div class="chart-title">Hand Force vs. Lever Throw (Die-Spring Return + Curved Ball-Detent Profile)</div>
       <div class="mono-val" id="peakForceLabel">0&deg; Lock + &plusmn;12.94&deg; Audible Shift CLACK!</div>
     </div>
     <div class="chart-legend">
@@ -1032,7 +1032,7 @@ async function init() {
     document.getElementById("swRev").classList.toggle("on", swAlt);
     document.getElementById("swAltLabel").textContent = swAlt
       ? (swDown ? "BTN+DN \u2192 REVERSE!" : swUp ? "BTN+UP \u2192 NEUTRAL!" : "TOP BTN ON (Alt Mode)")
-      : "SW_ALT (Top Button)";
+      : "Top Thumb Button";
 
     gearBadge.className = "badge-state";
     if (swAlt && swDown) { gearBadge.textContent = `USB BTN 3: REVERSE (+${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("reverse"); }
@@ -1046,8 +1046,8 @@ async function init() {
     const fN = Math.abs(kin.knobForceN);
     document.getElementById("statForce").textContent = `${throwMm.toFixed(1)} mm \u00b7 ${(fN*0.224809).toFixed(1)} lbf (${fN.toFixed(0)} N)`;
     document.getElementById("statPlunger").textContent = `Drop ${kin.zDrop.toFixed(2)}mm \u00b7 ${kin.fnLbf.toFixed(0)} lbf`;
-    document.getElementById("statShaft").textContent = `2x Steel Bolts + Dwell Cam`;
-    document.getElementById("statSafety").textContent = `$84.88 MSRP \u00b7 ${kin.safetyFactor.toFixed(1)}x SF`;
+    document.getElementById("statShaft").textContent = `Steel Bolts + Dwell Cam`;
+    document.getElementById("statSafety").textContent = `${kin.safetyFactor.toFixed(1)}x Return SF`;
 
     drawForceChart();
     requestAnimationFrame(frame);
