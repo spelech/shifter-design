@@ -30,6 +30,8 @@ def rewrite_common_links(md: str) -> str:
         ("(BOM.md)", "(./bom)"),
         ("(ASSEMBLY.md)", "(./assembly)"),
         ("(cad/tpu_addons.scad)", "(/downloads/cad/tpu_addons.scad)"),
+        ("(cad/fea_solver.py)", "(https://github.com/spelech/shifter-design/blob/main/cad/fea_solver.py)"),
+        ("(cad/run_fea_studies.py)", "(https://github.com/spelech/shifter-design/blob/main/cad/run_fea_studies.py)"),
     ]
     for old, new in replacements:
         md = md.replace(old, new)

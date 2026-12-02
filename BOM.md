@@ -4,8 +4,8 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 
 > [!TIP]
 > **Two Easy Ways to Source Hardware:**
-> - **Core Specialty Hardware (`10` McMaster SKUs + local fastener drawer):** Order the `10` specialty mechanical components (`Lines 1–3, 5–11`) from McMaster-Carr (includes the precision ground `5/16" × 2"` shoulder pivot screw and `2x` SAE 841 oil-embedded bronze flanged bushings), and pick up the `10` individual standard SAE fasteners (`2x 5/8"-11` thin jam nuts, `3x #10` SAE Grade-8 washers, `5x 1/4"-20` nylon locknuts) locally instead of buying bulk packs of `25–100`.
-> - **1-Box Complete Order (`14` SKUs):** Order all `14` lines together (includes both medium and heavy die-spring sets plus full fastener packs).
+> - **Core Specialty Hardware (`10` McMaster SKUs · `$91.79` MSRP + local fastener drawer):** Order the `10` specialty mechanical components (`Lines 1–3, 5–11`, including the `5/16" × 2"` shoulder pivot screw and `2x` flanged bronze bushings) from McMaster-Carr, and pick up `10` individual SAE fasteners locally.
+> - **1-Box All Bulk Packs (`16` McMaster SKUs · `$146.58` MSRP):** Includes all `11` specialty SKUs (both medium and heavy die springs), `3` SAE bulk fastener packs, plus **`7820K11`** 90° flag spades & **`8904T11`** lever-lock connectors for plug-and-play wiring.
 
 ---
 
@@ -42,6 +42,16 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 
 ---
 
+## 2b. Optional Electrical & Prototyping Connectors (`Lines 15–16 · Solderless Bench Setup`)
+
+| Line | Component & Functional Role | Specification | Qty | UOM | McMaster Part # | Unit MSRP | Line MSRP |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 15 | **Right-Angle Switch Disconnects (`7779K62`)** | Fully Insulated Nylon `90°` Flag Female Quick-Disconnect (`22–18 AWG`, `0.187" × 0.020"` tab) | 1 | Pack of 25 | **7820K11** | $12.64 | $12.64 |
+| 16 | **Tool-Free Modular Wire Connectors** | 2-Wire Lever-Lock Inline Clamp Connector (`24–12 AWG` solid & stranded, clear/orange) | 1 | Pack of 10 | **8904T11** | $6.24 | $6.24 |
+| | **Complete 16-Line 1-Box Order MSRP** | *(Mechanical kit `$127.70` + `2` optional electrical packs `$18.88`)* | | | | | **$146.58** |
+
+---
+
 ## 3. Bench-Stock Small Items (`100% Captive M3 Hex Nuts`)
 
 - **`12x` `M3` Socket Head Cap Screws (`SHCS`) + `12x` Captive `M3` Hex Nuts** *(zero M3 screws thread into bare plastic—every M3 joint clamps metal-on-metal into a captive hex nut with flush `Ø6.2 mm` SHCS counterbores)*:
@@ -53,9 +63,6 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 - **`1x` `1/4"` Flat Washer + `6x` `M8` (`or 5/16"`) Flat Washers** → under the main pivot locknut (`X = +26 mm`) and `40x80` rig mounting screws
 - **`4x` `M2 x 6 mm` Self-Tapping Screws** → mounts the Raspberry Pi Pico PCB to the rear cradle standoffs
 - **`1x` `Raspberry Pi Pico` + `22 AWG` Stranded Wire + `1x` Momentary Pushbutton** (`19 mm` M19×1.0 default via `knob.stl`, or `24 mm` M24×2.0 arcade button via `knob_24mm_arcade.stl`)
-- **Optional Plug-and-Play Prototyping Connectors (McMaster-Carr):**
-  - `1` pack of **`7820K11`** (`$12.64` MSRP / pack of 25) — Fully Insulated 90° Flag `.187" × .020"` Female Quick-Disconnects (`22–18 AWG`) for `7779K62` microswitches (clears `case_sleeve.stl` via internal `+X` relief pockets)
-  - `1` pack of **`8904T11`** (`$6.24` MSRP / pack of 10) — 2-Wire Lever-Lock Clamp-On Connectors (`24–12 AWG` solid & stranded) for tool-free temporary wiring & knob swaps
 - **Cyanoacrylate (CA) Superglue** → permanently bonds the `3x` `#10` Grade-8 steel washers into the relief-grooved seats of [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl)
 
 ---
