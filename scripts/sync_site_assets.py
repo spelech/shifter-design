@@ -83,6 +83,9 @@ def sync_public_assets() -> None:
     shutil.copy2(sim_hub if sim_hub.exists() else sim_plain, sim_dst / "index.html")
 
     n_asm = copy_tree_clean(DOCS_DIR / "assembly_assets", PUBLIC_DIR / "assembly_assets")
+    fea_src = REPO_ROOT / "cad" / "fea"
+    if fea_src.exists():
+        copy_tree_clean(fea_src, PUBLIC_DIR / "fea", "*.png")
 
     renders_dst = PUBLIC_DIR / "renders"
     if renders_dst.exists():
