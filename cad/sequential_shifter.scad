@@ -49,11 +49,11 @@ pillar_tab_d   = 2.10;          // Verified from 5537T951.step (7.8 x 5.0 x 2.10
 pivot_z        = 60.0;          // Main Pivot @ top hole of 5537T951 (Y = 0.0, Z = +60.0 mm)
 pivot_sh_d     = 7.9375;        // 91259A591 ground 5/16" shoulder diameter
 pivot_sh_l     = 50.80;         // 91259A591 2.000" shoulder length (stops 1.20 mm inside 52.00 mm plate span)
-bushing_id     = 7.9375;        // 6338K453 SAE 841 oil-embedded bronze flanged bushing: 5/16" ID
-bushing_od     = 11.1125;       // 7/16" OD (lever_core bore sized to Ø11.22 mm light bolt-drawn fit)
-bushing_l      = 9.525;         // 3/8" overall length (barrel = 7.9375 mm + flange = 1.5875 mm)
-bushing_flg_d  = 14.2875;       // 9/16" flange OD
-bushing_flg_t  = 1.5875;        // 1/16" flange thickness
+bushing_id     = 7.976;         // Verified from 6338K453.step: 0.314" (7.976 mm) ID (+0.038 mm running clearance on 5/16" shoulder)
+bushing_od     = 11.176;        // Verified from 6338K453.step: 0.440" (11.176 mm) press OD (lever_core bore = Ø11.35 mm bolt-drawn fit!)
+bushing_l      = 9.525;         // Verified from 6338K453.step: 0.375" (9.525 mm) overall length (barrel = 7.938 + flange = 1.588)
+bushing_flg_d  = 14.300;        // Verified from 6338K453.step: 0.563" (14.300 mm) flange OD
+bushing_flg_t  = 1.5875;        // Verified from 6338K453.step: 0.0625" (1.5875 mm) flange thickness
 lever_cheek_x  = 16.15;         // Outer cheek of lever_core (+1.5875 mm bronze flange = ±17.74 mm, +0.16 mm clear of ±17.90 mm bosses!)
 spine_w        = 22.225;        // Verified from 47065T259.step: 7/8" (22.225 mm) x 4.00" (101.6 mm) x 3/16" (4.775 mm)
 spine_l        = 101.60;
@@ -485,15 +485,15 @@ module part_lever_core() {
             }
         }
 
-        // `6338K453` Flanged Bronze Bushing Bolt-Drawn Seats (`Ø11.22 mm` light thumb-start/bolt-drawn fit,
+        // `6338K453.step` Flanged Bronze Bushing Bolt-Drawn Seats (`Ø11.35 mm` = `+0.174 mm` over `11.176 mm` STEP OD,
         // `|X| = 6.20..16.50 mm` with `0.45 mm` outer lead-in chamfer & `Ø15.0 mm` outer flange relief) + `Ø8.40 mm` center bore!
         for (sx = [-1, 1]) {
             translate([sx * 11.35, 0, pivot_z])
                 rotate([0, 90, 0])
-                cylinder(d=bushing_od + 0.11, h=10.50, center=true);
+                cylinder(d=bushing_od + 0.174, h=10.50, center=true);
             translate([sx * (lever_cheek_x - 0.10), 0, pivot_z])
                 rotate([0, sx > 0 ? 90 : -90, 0])
-                cylinder(d1=bushing_od + 0.11, d2=bushing_od + 1.00, h=0.60, center=true);
+                cylinder(d1=bushing_od + 0.174, d2=bushing_od + 1.05, h=0.60, center=true);
             translate([sx * (lever_cheek_x + 1.60), 0, pivot_z])
                 rotate([0, 90, 0])
                 cylinder(d=bushing_flg_d + 0.70, h=3.20, center=true);
@@ -632,6 +632,18 @@ module part_case_sleeve() {
         // E. Rear Bottom USB-C / Micro-USB Cable Portal (`X = -7.0..+7.0, Y = -88.8..-82.8, Z = 0..14.0 mm`):
         translate([-7.00, case_y_rear - 1.0, -eps])
             cube([14.00, 6.0, 14.00]);
+
+        // E2. STEP-Verified `+X` Internal Relief Pockets for `7820K11.step` 90° Flag Quick-Disconnect Shrouds (`Y = ±58.6 mm`):
+        //     - `7820K11` nylon body adds ~1.6 mm clearance depth past `7779K62`'s `X = +20.69 mm` `.187"` tab tips;
+        //     - `45°` upper chamfer prints upside-down with 0 supports and leaves a solid `1.60 mm` exterior wall!
+        for (sy = [-1, 1]) {
+            hull() {
+                translate([in_x - 0.10, sy * sw_y - 8.50, -eps])
+                    cube([1.70, 17.00, 30.00]);
+                translate([in_x - 0.10, sy * sw_y - 8.50, -eps])
+                    cube([0.15, 17.00, 31.80]);
+            }
+        }
 
         // F. 4x Flush Side Counterbored M3 SHCS Retaining Screw Holes @ `(Y = ±29.0 mm, Z = 22.0 mm)`:
         //    `Ø6.2 mm x 3.10 mm` deep counterbore sits 100% flush with `M3` SHCS head (`3.0 mm` tall)!

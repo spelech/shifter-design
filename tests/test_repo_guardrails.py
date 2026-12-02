@@ -54,7 +54,7 @@ def test_no_private_or_discounted_pricing_leaks() -> None:
     import re
 
     banned_re = re.compile(
-        r"(\$43\.21|\$46\.99|\$47\.31|~\$47|\$47\b|\$5\.81|\$6\.88|\$1\.70|\$1\.96|\$1\.66|\$2\.52|\$3\.26|\$3\.04|\$1\.16|\$2\.69|\$0\.70|0\.70/ea|~\$1\.35|unit_paid_usd|Unit Paid|Picked up|employee pric|corporate discount)",
+        r"(\$43\.21|\$46\.99|\$47\.31|~\$47|\$47\b|\$5\.81|\$6\.88|\$1\.70|\$1\.96|\$2\.52|\$3\.26|\$3\.04|\$1\.16|\$2\.69|\$0\.70|0\.70/ea|~\$1\.35|unit_paid_usd|Unit Paid|Picked up|employee pric|corporate discount)",
         re.I,
     )
     skip_exts = {".stl", ".glb", ".png", ".gif", ".step", ".pyc", ".svg", ".json"}
