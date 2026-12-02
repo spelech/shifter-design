@@ -3,11 +3,11 @@ layout: home
 
 hero:
   name: "Sequential Sim Shifter"
-  text: "52 mm All-Metal Motorsport Build (v6.4)"
-  tagline: "Crisp 440C ball-plunger clack, Chrome-Silicon die springs, brass 1/4\" NPTF couplings, and STEP-verified McMaster-Carr industrial hardware ($84.88 core kit MSRP)."
+  text: "52 mm All-Metal Motorsport Build"
+  tagline: "Tactile steel-on-steel ball detent, Chrome-Silicon die-spring centering, and an all-metal primary load path built from standard industrial hardware and 3D-printed housings."
   image:
     src: /renders/v6_enclosed_iso.png
-    alt: Sequential Sim Shifter v6.4 Enclosed Isometric Render
+    alt: Sequential Sim Shifter Enclosed Isometric Render
   actions:
     - theme: brand
       text: Launch 3D Motion Lab
@@ -16,34 +16,30 @@ hero:
       text: Step-by-Step Build Guide
       link: /assembly
     - theme: alt
-      text: MSRP BOM & Quick-Order
+      text: Bill of Materials
       link: /bom
     - theme: alt
       text: Download STLs & CAD
       link: /downloads
 
 features:
-  - title: "100% Metal Primary Load Path"
-    details: "304SS 1/4\" NPT pipe stick threaded into machined 50785K92 brass hex couplings, clamped to a 3/16\" anodized T-slot spine on 608-2RS bearings and a Grade-8 1/4\"-20 axle."
-  - title: "Adjustable 7–50 lbf Detent Clack"
-    details: "A 5/8\"-11 440C stainless ball plunger (3408A87) snaps across three hardened #10 SAE Grade-8 steel washers set in a 15-second front pull-out curved R = 56 mm cassette."
-  - title: "GT3 & Rally Die-Spring Centering"
-    details: "Dual 3/4\" Chrome-Silicon die springs (Blue 200 lbf/in or Red 320 lbf/in) ride on hardened 91259A617 3/8\" alloy steel shoulder pins with optional 85A NinjaFlex anti-ring shims."
-  - title: "Uncrushable Switch Cams & Steel Stops"
-    details: "Dual 1/4\"-20 steel flanged button-head hard stops arrest 50 lbf panic slams metal-on-aluminum at ±13.4°, while R = 61.65 mm pivot-concentric cams protect both Omron roller switches."
-  - title: "Zero-Wire-Twist Top Thumb Button"
-    details: "Button wires pass straight down the hollow Ø9.25 mm stainless pipe; the barrel knob slides axially onto an upper brass hex coupling and locks with a single rear M3 set screw."
-  - title: "Multi-Lot Crush-Rib Fit Verified"
-    details: "All 8 STLs have 0 non-manifold edges and 6-flat sacrifice crush ribs engineered to fit both 5/8\" (15.88 mm) catalog and 16.51 mm STEP brass hex stock without filing."
+  - title: "All-Metal Primary Load Path"
+    details: "A hollow 1/4\" NPT stainless pipe shaft threads into machined brass hex couplings and clamps onto a 3/16\" anodized aluminum rocker bar pivoting on dual ball bearings—eliminating printed load threads."
+  - title: "Tactile Steel-on-Steel Detent"
+    details: "A heavy 5/8\"-11 stainless ball-nose spring plunger (7–50 lbf) snaps across three hardened Grade-8 steel washers seated in a 15-second front pull-out curved cassette."
+  - title: "Chrome-Silicon Die-Spring Centering"
+    details: "Dual 3/4\" compression die springs (200 lbf/in medium GT3 or 320 lbf/in heavy Rally) ride over ground 3/8\" alloy-steel shoulder pins with optional 85A TPU isolator shims."
+  - title: "Positive Hard Stops & Dwell Cams"
+    details: "Adjustable 1/4\"-20 steel stop bolts arrest heavy shifts metal-on-aluminum at ±13.4°, while pivot-concentric cam profiles actuate both roller microswitches without over-travel."
+  - title: "Zero-Twist Thumb-Button Wiring"
+    details: "Button leads pass straight down the hollow Ø9.25 mm stainless pipe; the barrel knob slides axially over an upper brass hex coupling and locks with a single rear M3 set screw."
+  - title: "Compact 52 mm Rig Footprint"
+    details: "Bolts directly to 40x80 or 40x120 aluminum profile rigs between two 6 mm anodized aluminum side plates, housing an integrated rear Raspberry Pi Pico USB mount."
 ---
 
-## At a Glance — Engineering & Build Specs
+## Key Mechanical Specifications
 
 <div class="stat-strip">
-  <div class="stat-pill">
-    <strong>$84.88</strong>
-    <span>Core McMaster Kit (MSRP)</span>
-  </div>
   <div class="stat-pill">
     <strong>52.0 mm</strong>
     <span>Slim Enclosed Case Width</span>
@@ -51,6 +47,10 @@ features:
   <div class="stat-pill">
     <strong>±13.3°</strong>
     <span>GT3 / Rally Shift Throw</span>
+  </div>
+  <div class="stat-pill">
+    <strong>7–50 lbf</strong>
+    <span>Adjustable Ball-Detent Snap</span>
   </div>
   <div class="stat-pill">
     <strong>6 + 2</strong>
@@ -62,34 +62,34 @@ features:
   </div>
 </div>
 
-## Inside the 52 mm Motorsport Enclosure
+## Inside the 52 mm Enclosure
 
 <div class="showcase-grid">
   <div class="showcase-card">
     <img src="/assembly_assets/gif_02_shift_action_xray.gif" alt="Animated X-Ray Shift Action" />
     <div class="showcase-card-body">
       <h3>Live X-Ray Shift Kinematics</h3>
-      <p>Watch the 440C plunger ball snap into the curved R = 56 mm Grade-8 washer pockets while the R = 61.65 mm cams hold constant switch dwell.</p>
+      <p>Watch the stainless plunger ball snap into the curved R = 56 mm Grade-8 washer pockets while concentric cams hold constant switch dwell.</p>
     </div>
   </div>
   <div class="showcase-card">
     <img src="/renders/v6_xray_case.png" alt="X-Ray Cutaway Render" />
     <div class="showcase-card-body">
-      <h3>Internal Packaging &amp; Wire Corridor</h3>
-      <p>Protected +X wire loop at pivot height feeds into the integrated rear Raspberry Pi Pico USB-C / Micro-USB cradle.</p>
+      <h3>Internal Packaging &amp; Wire Routing</h3>
+      <p>Protected pivot-height wire loop feeds thumb-button and microswitch leads cleanly into the rear Raspberry Pi Pico USB cradle.</p>
     </div>
   </div>
   <div class="showcase-card">
     <img src="/assembly_assets/gif_01_lever_core_build.gif" alt="Animated Lever Core Bench Assembly" />
     <div class="showcase-card-body">
       <h3>6-Step Bench Sub-Assembly</h3>
-      <p>Every nut chute, wrench flat, and screw-head access well is swept-clearance verified in 3D CSG before printing.</p>
+      <p>Every nut chute, wrench flat, and screw-head access well is swept-clearance verified in 3D CAD before printing.</p>
     </div>
   </div>
 </div>
 
 ## Try the Interactive 3D Simulator Right Here
 
-Drag to orbit, flick upshifts and downshifts with synthesized steel-on-steel clack audio, swap between **Blue (`200 lbf/in`)** and **Red (`320 lbf/in`)** die springs, or click **Expand Theater Mode** for a full-viewport inspection:
+Drag to orbit, flick upshifts and downshifts with synthesized steel-on-steel clack audio, compare **Medium (`200 lbf/in`)** vs. **Heavy (`320 lbf/in`)** centering die springs, or click **Expand Theater Mode** for a full-viewport inspection:
 
 <SimulatorFrame height="740px" />
