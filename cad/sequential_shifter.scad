@@ -79,8 +79,8 @@ cpl_hex_d      = cpl_af / cos(30);
 cpl_len        = 22.35;         // Verified from 50785K92.step: 0.880" (22.35 mm) machined brass hex coupling length
 cpl_bore       = 13.02;         // Verified from 50785K92.step: Ø13.02 mm internal smooth clearance bore
 cpl_bot_z0     = 69.50;         // Lower 50785K92 spans Z = 69.50 .. 91.85 mm (clamped in slotted M3 pinch collar)
-shaft_z0       = 82.85;         // Realistic 9.00 mm tapered 1/4" NPT wrench-tight engagement -> pipe top @ Z = 235.25 mm
-cpl_top_z0     = 226.25;        // Realistic 9.00 mm tapered 1/4" NPT engagement -> upper coupling spans Z = 226.25 .. 248.60 mm!
+shaft_z0       = 84.85;         // Bench-measured 7.00 mm tapered 1/4" NPT engagement -> pipe top @ Z = 237.25 mm
+cpl_top_z0     = 230.25;        // Bench-measured 7.00 mm tapered 1/4" NPT engagement -> upper coupling spans Z = 230.25 .. 252.60 mm!
 
 spr_y          = 29.00;         // Solid compression pads over extrusion; opens steel-stop pedestals @ `Y = ±46.20 mm`!
 pin_z_bot      = 9.05;          // 91259A617 (3/8" x 3/8" shoulder screw) head bottom on solid 9.05 mm CF-PLA foundation!
@@ -107,8 +107,8 @@ case_y_front   = 73.20;         // Inner front wall @ Y = 69.80 mm (+3.40 mm cle
 case_y_rear    = -87.80;        // Rear face flush inside `Y = -88.0 mm` Sim-Lab 40x80 arm!
 front_bolt_y   = 81.50;         // Front M8 top-slot rig mounting bolt on solid base_tray ear (+0.9 mm clear of case!)
 
-knob_z0        = 173.00;        // Zero-wire-twist axial hex socket slides over upper 50785K92 (`Z = 226.25..248.60 mm`)
-knob_h         = 107.00;        // Top deck at Z = 280.00 mm (clears 21 mm button barrel above 45° hourglass stop-cone!)
+knob_z0        = 177.00;        // Zero-wire-twist axial hex socket slides over upper 50785K92 (`Z = 230.25..252.60 mm`)
+knob_h         = 107.00;        // Top deck at Z = 284.00 mm (clears 21 mm button barrel above 45° hourglass stop-cone!)
 
 function nearest_washer_deg(ang) =
     abs(ang) <= (pocket_deg / 2) ? 0.0 : (ang > 0 ? pocket_deg : -pocket_deg);
@@ -688,12 +688,12 @@ module part_knob() {
         translate([0, 0, knob_z0 + knob_h - 9.8])
             metric_thread_bore(d_major=btn_mount_d + 0.25, pitch=btn_pitch, length=7.3);
 
-        // Internal button body chamber (`Z = 255.75 .. 270.40 mm`) + 45° Hourglass Axial-Stop & Wire Funnel (`ZERO supports!`)
+        // Internal button body chamber (`Z = 259.75 .. 274.40 mm`) + 45° Hourglass Axial-Stop & Wire Funnel (`ZERO supports!`)
         //   - Tapers IN at exact 45° (`19.50 -> Ø14.20 mm`) so BOTH `15.88 mm` (5/8") AND `16.51 mm` brass couplings positively bottom out,
-        //     then flares OUT at exact 45° (`Ø14.20 -> Ø23.0 mm`) into the button solder cavity below the `Z = 256.20 mm` button barrel!
-        translate([0, 0, 255.75])
+        //     then flares OUT at exact 45° (`Ø14.20 -> Ø23.0 mm`) into the button solder cavity below the `Z = 260.20 mm` button barrel!
+        translate([0, 0, 259.75])
             cylinder(d=23.0, h=14.65);
-        translate([0, 0, 251.40])
+        translate([0, 0, 255.40])
             cylinder(d1=14.20, d2=23.0, h=4.40);
         translate([0, 0, z_cpl_top - 0.05])
             cylinder(d1=19.50, d2=14.20, h=2.75);
@@ -715,12 +715,12 @@ module part_knob() {
             }
         }
 
-        // Flush Rear `M3` SHCS Axial Lock-Screw Bore + Captive M3 Hex Nut Slot @ `Z = 237.40 mm` (bears directly on `-Y` flat of `50785K92`!)
-        translate([0, -13.0, 237.40])
+        // Flush Rear `M3` SHCS Axial Lock-Screw Bore + Captive M3 Hex Nut Slot @ `Z = 241.40 mm` (bears directly on `-Y` flat of `50785K92`!)
+        translate([0, -13.0, 241.40])
             teardrop_y(d=3.4, h=14.0);
-        translate([0, -16.8, 237.40])
+        translate([0, -16.8, 241.40])
             teardrop_y(d=6.2, h=4.4);
-        translate([-2.85, -13.2, 234.40])
+        translate([-2.85, -13.2, 238.40])
             cube([5.70, 2.60, 9.0]);
     }
 }
@@ -896,8 +896,8 @@ module ots_top_button(btn_mm=0) {
 module ots_wire_harness() {
     color([0.95, 0.22, 0.22])
     wire_polyline([
-        [-2.8,   0.0, 254.0],
-        [-1.1,   0.0, 248.0],
+        [-2.8,   0.0, 258.0],
+        [-1.1,   0.0, 252.0],
         [-1.1,   0.0,  69.2],
         [ 5.5,  -6.5,  68.8],
         [14.2, -14.5,  66.0],
@@ -906,8 +906,8 @@ module ots_wire_harness() {
 
     color([0.20, 0.22, 0.26])
     wire_polyline([
-        [ 2.8,   0.0, 254.0],
-        [ 1.1,   0.0, 248.0],
+        [ 2.8,   0.0, 258.0],
+        [ 1.1,   0.0, 252.0],
         [ 1.1,   0.0,  69.2],
         [ 5.5,  -6.5,  67.0],
         [14.2, -14.5,  64.2],
