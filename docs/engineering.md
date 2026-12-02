@@ -2,7 +2,7 @@
 
 Most DIY 3D-printed sequential shifters fail in the same three places: **printed threads strip** under repeated 20–50 lbf slam shifts, **plastic detent ramps wear smooth** within weeks, and **microswitch levers get crushed** when forced to act as mechanical end stops.
 
-This design eliminates all three failure modes by putting **standard off-the-shelf metal hardware** in every high-stress, wear, and thread-engagement role, while using **6 compact CF-PLA housings** strictly in compression and multi-flat capture.
+This design eliminates all three failure modes by putting **standard off-the-shelf metal hardware** in every high-stress, wear, and thread-engagement role, while using **5 compact CF-PLA housings** strictly in compression and multi-flat capture—fastened throughout with **`12x` flush `M3` socket-head cap screws into captive `M3` hex nuts** (zero `M3` threads in bare plastic).
 
 ---
 
@@ -10,35 +10,35 @@ This design eliminates all three failure modes by putting **standard off-the-she
 
 ```mermaid
 flowchart TD
-    Hand["Driver Shift Input (15-50 lbf)<br/>±13.3° Throw at Grip"] --> Knob["Barrel Knob + Upper Brass Hex Coupling<br/>Zero-Wire-Twist Axial Socket + M3 Set Screw"]
+    Hand["Driver Shift Input (15-50 lbf)<br/>±13.4° Throw at Grip"] --> Knob["Barrel Knob + Upper Brass Hex Coupling<br/>Zero-Wire-Twist Socket + Flush M3 SHCS"]
     Knob --> Shaft["Hollow 1/4 NPT Stainless Pipe Shaft (6 in)<br/>Rigid Lever + Internal Button Wire Conduit"]
-    Shaft --> BotCpl["Lower Brass 1/4 NPTF Hex Coupling<br/>6-Flat Crush-Rib Turret Socket"]
-    BotCpl --> Spine["3/16 in Anodized Aluminum Rocker Bar<br/>Dual 608-2RS Bearings on 1/4-20 Grade-8 Axle"]
+    Shaft --> BotCpl["Lower Brass 1/4 NPTF Hex Coupling<br/>Slotted M3 SHCS Pinch Collar (Press-Free)"]
+    BotCpl --> Spine["3/16 in Anodized Aluminum Rocker Bar<br/>Flanged Bronze Bushings on 5/16 in Shoulder Screw"]
     Spine --> Plunger["5/8-11 Stainless Ball-Nose Spring Plunger<br/>Adjustable 7-50 lbf Tactile Snap"]
-    Spine --> Springs["Dual 3/4 in Chrome-Silicon Die Springs<br/>Guided Over 3/8 in Alloy-Steel Shoulder Pins"]
+    Spine --> Springs["Dual 3/4 in Chrome-Silicon Die Springs<br/>Solid Flat-Bed Pads + 3/8 in Steel Guide Pins"]
     Spine --> Stops["Dual 1/4-20 Steel Hard-Stop Pedestals<br/>Metal-on-Aluminum Over-Travel Limit @ ±13.4°"]
     Spine --> Cams["Concentric R = 61.65 mm Dwell Cams<br/>Roller Microswitches -> Raspberry Pi Pico USB"]
-    Plunger --> Cassette["Front Pull-Out Curved R = 56 mm Cassette<br/>Three Hardened #10 Grade-8 Steel Washers"]
+    Plunger --> Insert["Top-Drop Bolt-In Curved R = 56 mm Insert<br/>Three CA-Bonded #10 Grade-8 Steel Washers"]
 ```
 
-[Short Diagram Link](https://da.gd/nHybI) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNptlFtvGjEQhf_KaPuSKnFgQ6AoaqNyUULVXBBLFamlD2Y9sG699sqXbNIo_73jXUIqNYgHs2ufb86ZMU9JbgQmZ8lGmTovuPWwnK400GfGtfixSqZW3qOFrJAbD190FTwcpH3W74Jab95_XNvO-Sp0u-s07R33mlUXloU1NXAPl1ZWq-QnMHYOX7VZk96YW4uq-QWH8K2qSHxsuXMwwweYmFApqbeN7ne0ht1Ji2xZS-dh9CC5gszkv9HT2eseZLTIcos1QdqqG92Iywq-8cSbGUXWIO2cws18CZnnUisk3FxW2O6CgwFI3XpZyK0UcIXR8yH59Wg1QcfBe6MhFkM1ahGk3yNbjcgcGz-pFEGvTL23tSNf_O9vwC4UhTSxwRVsIdewDJSN3znc67eqralKaiT9XieNJcNIGyH_oICRCqXUoYRFPEtobhvENFDxg-6QnSwyGCO3xHZATqgqdtKlBnGBbEjRKnw1FCkNb66C3qIlYr8zZGn6T3xjrhS7MY4yrKLqy94GOxK_gvN8rRA-7EYFljz3kh5kmldvoFoVFycu1tyj1MjghCapRJZJJXOqeipfcK7hXAYpyP1t7FavM2wioXY_sswjDVlWmKAEvZtL7d5ielPtibtE2pMzbgWLr2GOAsmKaoHXSEtmNNsHHtlsafk9nbqSpfTwGfYX4rS9EG-gJ7yMZJqlHLW3MocFfIJBejzoQ1nCtEalmk3tVNIQk41rmVvjaunzAh2QyoK7ao3WPpJD-uYGvmXjPW3XkR3POfQ-Ds-FNdrDPFD_buk2T4K9pwwjvj-I7JetDZmuMmITB2ra9S59nZk2qTvuCrQx3eQoKdGWXIrk7CnxBZbxj0Xghgflk-ejhAdvskedJ2feBjxKQiW4x6nkW8vL9uHzX8opemk=)
+[Short Diagram Link](https://da.gd/XWiN) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNptlNtO20AQhl9l5N6A6JK4ISmqWtQ4UQgq0CgOQmrTi409ibesd63ZXVJAvHvHdkirligX9h7-b_45-CnKbI7RB4jW2m6zQpKHxXhpgH9TafLvy2hM6h4J0kKtPVyYKng4iPui3wW9Wh9-XFHnbBm63VUc945PmqcuLAqyW5AezklVy-gHCHEGX4xdsV4iiVA3b3AEN1XF4glJ52CKv2BkQ6WV2TS635CsuFWEYrFVzkNqszv0fGuigyvgqgfpdJSyfhtwI1mT0kKuPaOmVrMriDsncD1bQOqlMhqZNFMVtqfgYADKtDbmaqNyuMTa7hFb9UhGakiC99ZAHQeHZ_Kg_B7ZatTMxPpRpRl6abd7Rzvy5H9rqbbeY_7igSMyWcFHtJYEBzPiKMWEEA_3qBbQ-quUQUb1OnEdPQyNzdUjqw11KJUJJczrTHEUkhraREuz4f2ErHlEduQKDsQB2-rvNNLCBp3Xhc4It38M1qgGOtOBNYix_c6piOO_0plIrcW1dZzTilj45WzDHuY_g_NypRHe77oGFjLzihdSI6tXUK2Kq5svcAF6nEWOcMRNVaJIlVYZBz5WLzjXZtRqrh479SJhqzOZO65ir3PauPPIPXceVI51qt1rUG-rPZILJ951d9emknJRb8MMc2QvuiVeIT8Ka8Q-7V-5dcSC5D3fulSl8vAZ_h2OV9AjWdZkbq4MjSeVwRw-wSA-HvShLGG8Ra2bQ22bcpNwna5URtZtlc8KdMAqc-mqFRI9sEP-ZxZu0mRP25Wk4V0Yh1QPyMJWYkxsLLHaiwvOcaB7Tl6N7w9qdnu04fJQI0_AUCQ8BHzoTdzl-ZY5itNdom6lK5Dq5EZvISqRSqly_rg8Rb7AsvnM5JLuomfelcHb9MFkvOgpIK-EKpcex0puSJa75effXfR9Mw==)
 
 ### Core Subsystem Roles
 
-- **Shaft & Zero-Twist Knob Couplings:** Rather than threading steel pipe into plastic, both ends of the hollow `1/4" NPT x 6"` stainless steel shaft thread into machined brass `1/4" NPTF` hex couplings. At the base, the brass hex sits in a deep `6`-flat turret pocket with exposed top wrench flats so tightening torque stays metal-on-metal. At the top, `knob.stl` slides straight down over the upper brass hex without spinning—preventing the internal thumb-button wires from twisting—and locks with a rear `M3` set screw.
-- **Curved Steel-Washer Detent & Centering Die Springs:** A `5/8"-11` stainless ball-nose spring plunger rides along an `R = 56 mm` arc concentric with the main pivot, snapping cleanly into three hardened `#10` Grade-8 steel washers (`-12.94°`, `0°`, `+12.94°`). Two `3/4"` Chrome-Silicon compression die springs straddle the pivot on `3/8"` alloy-steel shoulder pins, returning the `3/16"` aluminum rocker bar crisply to neutral.
+- **Precision Bronze Bushing Pivot:** A ground `5/16" × 2"` alloy-steel socket-head shoulder screw rides inside `2x` SAE 841 oil-embedded sintered bronze flanged sleeve bearings (`5/16"` ID × `7/16"` OD × `3/8"` L). Because the `50.80 mm` shoulder stops `1.20 mm` inside the `52.00 mm` aluminum side-plate span, tightening the `1/4"-20` locknut clamps the axle rigidly without ever pinching the moving rocker (`+0.16 mm` oil-film clearance per bronze flange).
+- **Press-Free Slotted Hex Collar & Zero-Twist Knob Couplings:** Rather than threading steel pipe into plastic or hammering couplings into blind sockets, both ends of the hollow `1/4" NPT x 6"` stainless steel shaft thread `~9.0 mm` wrench-tight into machined brass `1/4" NPTF` hex couplings. At the base, `lever_core.stl` clamps any `5/8"` (`15.88 mm`) to `16.51 mm` brass lot by hand via a slotted rear `M3` SHCS pinch collar + captive `M3` hex nut. At the top, `knob.stl` slides straight down over the upper brass hex without spinning—preventing the internal thumb-button wires from twisting—and locks with a flush rear `M3` SHCS into a captive `M3` hex nut.
+- **Flat-Bed Base Tray & Top-Drop Bolt-In Detent Insert:** Eliminating the horizontal cassette tunnel allows `base_tray.stl` to print **100% flat on the bed (`Z = 0`, zero supports)** with solid `9.05 mm` compression pads directly beneath both `3/4"` Chrome-Silicon die springs. The swappable `~7 g` curved `R = 56 mm` `detent_insert.stl` drops into a precision-keyed pocket, holds `3x` CA-bonded `#10` Grade-8 steel washers over bottom glue-relief grooves, and bolts down with `2x` diagonal flush `M3 × 8 mm` SHCS into bottom-entry captive `M3` hex nuts.
 - **Metal-on-Metal Hard Stops & Constant-Dwell Cams:** At `±13.40°`, the underside of the `3/16"` aluminum rocker bar lands directly on two adjustable `1/4"-20` steel flanged button-head screws seated over captive locknuts. Meanwhile, the roller microswitches are actuated at `±11.4°` by pivot-concentric `R = 61.65 mm` cam arcs that hold a constant `2.06 mm` plunger depression across the rest of the stroke—making switch over-compression physically impossible.
 
 ---
 
-## 2. Multi-Lot Hardware Tolerance Compensation (`Crush-Rib Hex Sockets`)
+## 2. Multi-Lot Hardware Tolerance & Fastening Discipline
 
 Standard brass `1/4" NPTF` hex couplings vary across bar-stock suppliers: nominal `5/8"` hex stock measures **`15.88 mm`** across flats, whereas heavy-hex lots measure up to **`16.51 mm` (`0.650"`)** across flats—a **`0.63 mm`** spread before accounting for FDM seam tolerances.
 
-To fit any vendor lot cleanly without hand-filing or splitting printed walls, both hex sockets use **oversized base pockets (`16.80–16.85 mm` AF) lined with `6` narrow (`1.2–1.4 mm` wide), tapered sacrifice crush ribs (`15.92–16.02 mm` AF)**:
-- **`5/8"` (`15.88 mm`) Nominal Stock:** Enters line-to-line against the `6` ribs with zero rotational play; tapered `1/4" NPT` pipe engagement (`lever_core.stl`) and the rear `M3` set screw (`knob.stl`) clamp it solid.
-- **`0.650"` (`16.51 mm`) Heavy Stock:** Coins `0.30 mm` off the thin sacrifice ribs (displaced plastic flows into the wide `16.80 mm` AF flanking flats), keeping hoop stress out of the structural turret wall.
-- **Support-Free `45°` Hourglass Axial Stop (`knob.stl`):** Tapers inward at `45°` (`19.50 → Ø14.20 mm`) above the upper coupling so both `15.88 mm` and `16.51 mm` couplings positively bottom out, then flares back out at `45°` (`Ø14.20 → Ø23.0 mm`) into the button solder cavity with zero print supports.
+- **Slotted Pinch Collar (`lever_core.stl`):** Uses an open `16.85 mm` AF hex bore with a `1.80 mm` rear relief slit so *any* brass hex lot drops in freely by hand and clamps solid with `1x` flush `M3 × 12 mm` SHCS + captive `M3` hex nut (zero press or hammering required).
+- **Multi-Lot Crush-Rib Chimney (`knob.stl`):** Uses a `16.85 mm` AF chimney with `6` tapered sacrifice crush ribs (`16.02 mm` AF) and a support-free `45°` hourglass axial-stop neck (`19.50 → Ø14.20 → Ø23.0 mm`) so both `15.88 mm` and `16.51 mm` lots seat solidly and lock with a flush rear `M3 × 10 mm` SHCS + captive `M3` hex nut.
+- **100% Captive `M3` Hex Nuts (`Zero` M3 Threads in Plastic):** Every structural `M3` joint (`4x` case sleeve, `4x` microswitches, `2x` detent insert, `1x` hex pinch collar, `1x` knob lock) uses flush `Ø6.2 mm` SHCS counterbores clamping into captive `M3` hex nuts (`5.5 mm` AF). Only the four low-load Raspberry Pi Pico PCB standoffs self-tap `M2` screws.
 
 ---
 
@@ -66,7 +66,7 @@ flowchart LR
         DOCS["BOM.md · ASSEMBLY.md<br/>CHANGELOG.md"]
     end
     subgraph Build["Deterministic Generators (<=500 LOC)"]
-        EXP["build_colored_assembly.py<br/>8 STLs + 2 GLBs"]
+        EXP["build_colored_assembly.py<br/>7 STLs + 2 GLBs"]
         SIM["build_motion_simulator.py<br/>Three.js WebGL Bundle"]
         SYNC["scripts/sync_site_assets.py<br/>Zero-Dup Asset Stage"]
     end
@@ -83,11 +83,11 @@ flowchart LR
     SITE --> PLAY
 ```
 
-[Short Diagram Link](https://da.gd/z8Xe2) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNp9VNtum0AQ_ZURD1XTBmy1qlpFaSSMXRIJbCtYbdO6shZ2gG2BJXtpZEX5987ii-RUCg-IPcycOTNz4NErJEfvwisb-VDUTBlIbtcd0KVtXinW15BJqwr8ufYy0VUN7s8gS1gpa-q192uX4K4sCqcUWTA-0nhvsTOCNRtdi9KgCjThl7kaXbn3prcbxrns9ICf0qxmyz3NX-y4VKM3gTbYD8mLshQF0UJapIxQBRP_Fnt9wjBdRBkxTBZp0HJY2_E4_whhls3SSXJH0MAUXYfzeJYsYgKO2VTv2QAmVjScyKZIxVrRCW1EATF2qJiRSsPry88fxmNIFtHZiYjZd9dF7tI3hWykQr5hWmObN9ug3w4aPlGziYa38A7iZHLaRHaTHvNbaYTsNlq0tnFVD_mrWiEGvzV8wzxOSGvHGzxluZtHRKMLJXqjR3rbFURjcJBi9IHoByrpT20PoYMhM6zCF4YSM-M8sdwa1IbkRzcDdNpAGs4pZgxz2fkp60QpGw7XrCn9Ga9QD3VT2xjhJ9JAlMXwRVBpS-pOeJZJeOeKNWz7oERVk0vZVloDoeXCDDRT1H-M7ElJKnNBNiWmF-QvbU6EsTDXNocltUpb_Epllwq1Pnu2hdXMza_HBos6qISpbR4IOdrb2ueoRdWNBhnvp5CJ9mA4st_x0W0RYis4HiC3-P8luk8IXg2fAPj-lTORO96ku9fHI92dyYcYt-LdA2l9HudwWsSenQIGxI3UO_dacjQT3Lt49EyNrfsVcCwZ7cR7OveYNTIjv3gXRlk892zPacdTwWiI7Q58-geEI1V_)
+[Short Diagram Link](https://da.gd/r5CAp) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNp9VNtq20AQ_ZVBD6VpK9m0lEBJA7LkKgHJNpZpm9bFrLRjaxtJq-6lwYT8e2flCyiF6EFoz86cObNztI9eKTl6n8Db1vKhrJgykC7XLdCjbbFTrKsgl1aV-HPt5aLd1Xhcg9zCSllTrb1fhwT35FEYU2TJ-EjjH4utEaze6EpsDapAE35VqNG12zed3TDOZat7fEizmi6ONH-x5VKN3gTaYNcnL3GLCluS4MJg4i-x04P0eB7llD6ZZ0HDYW3H4-ISwjyfZpP0jqCeJroJZ8k0nScEnLOp2LPuJ1bUnMhipA4a0QptRAkJtqiYkUrD66vPH8djSOfRxUDE9LtroXDpm1LWUiHfMK2xKep90O17DZfUQqrhLbyHJJ0Mm8hvs3N-I42Q7UaLxtau6il_VSnE4LeGb1gkKWlteY1DlrtZRDS6VKIzeqT3bUk0BnspRp-IfqCSfmw7CB0MuWE7fOFQEmacIRZ7g9qQ_Oi2h4YNZOGMYsYwk62fsVZsZc3hhtVbf8p3qPu6ma2N8FNpIMoT-CKotCV1A55FGt65YjXbPyixq8iibC-tgdByYXqaGPW9kR0pyWQhyKPE9IL8hS2IMBHmxhawoFZpil-p7EKh1hfPprCauvPrsMayCnbCVLYIhBwdPe1z1GLXjnoZH2LIRXMyHNnv_OmmCIkVHE-QG_z_Et3_A68Oxvb9a2cit7zNDtvnJb2dyfsYN-LDB2l9HudwGsSRnQJ6xB2p9w68hizNBKcL4NEzFTb9VcCZuveeaJdZI3MyDIFGWSTEdpzGHAtG59gc4ad_UWlTzQ==)
 
 Every commit runs `pytest` (`tests/test_cad_harness.py` & `tests/test_repo_guardrails.py`) verifying:
-- **`0` non-manifold directed half-edges** across all `8` `.stl` meshes
+- **`0` non-manifold directed half-edges** across all `7` `.stl` meshes (`5` rigid + `2` optional TPU)
 - Valid `glTF 2.0` binary headers & node graphs on both `.glb` assemblies
 - Valid `ISO-10303-21` B-Rep solids across all archived reference `.step` models
-- Zlib decompression integrity across all `26` articulated simulator mesh groups
-- OpenSCAD Boolean clearances (`0` button-barrel clash, `0` shoulder-pin clash, positive axial stop on both `15.88 mm` and `16.51 mm` brass hex lots, and `0` cassette pull-out sweep clash)
+- Zlib decompression integrity across all `25` articulated simulator mesh groups
+- OpenSCAD Boolean clearances (`0` button-barrel clash, `0` shoulder-pin clash, `0` detent-insert vs. base-tray clash, `0` bronze-bushing clash, and positive axial stop on both `15.88 mm` and `16.51 mm` brass hex lots)

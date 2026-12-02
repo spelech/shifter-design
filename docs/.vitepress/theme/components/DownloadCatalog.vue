@@ -14,56 +14,47 @@ interface PartItem {
 const rigidParts: PartItem[] = [
   {
     file: 'case_sleeve.stl',
-    title: '1-Pc Motorsport Case Sleeve',
+    title: '1-Pc Motorsport Case Sleeve (Flush M3 SHCS)',
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '2,660 tris',
+    tris: '2,756 tris',
     href: '/downloads/stl/case_sleeve.stl'
   },
   {
     file: 'base_tray.stl',
-    title: 'Unified Base + Stop Pedestals + Pico Cradle',
+    title: 'Flat-Bed Unified Base + Stop Pedestals + Pico Cradle',
     material: 'CF-PLA / PETG',
-    orientation: 'Upright (tunnel support only)',
+    orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '7,546 tris',
+    tris: '7,886 tris',
     href: '/downloads/stl/base_tray.stl'
   },
   {
+    file: 'detent_insert.stl',
+    title: 'Top-Drop Bolt-In Curved R=56 mm Detent Insert',
+    material: 'CF-PLA / PA-CF',
+    orientation: 'Upright (CA-glue relief grooves)',
+    settings: '5 walls · 80% gyroid',
+    tris: '2,100 tris',
+    href: '/downloads/stl/detent_insert.stl'
+  },
+  {
     file: 'lever_core.stl',
-    title: 'Crush-Rib Brass Hex Turret + Dwell Cams',
+    title: 'Bronze Bushing Rocker + Slotted M3 Hex Pinch Collar',
     material: 'CF-PLA / PA-CF',
     orientation: 'Upright (build-plate support)',
     settings: '5 walls · 80% gyroid',
-    tris: '7,124 tris',
+    tris: '7,842 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
-    file: 'detent_cassette.stl',
-    title: 'Curved R=56 mm 3-Pocket Washer Cassette',
-    material: 'CF-PLA / PA-CF',
-    orientation: 'Upright (Slot-8 key support)',
-    settings: '5 walls · 80% gyroid',
-    tris: '1,652 tris',
-    href: '/downloads/stl/detent_cassette.stl'
-  },
-  {
-    file: 'bearing_sleeve.stl',
-    title: 'Stepped 608-to-1/4"-20 Pivot Sleeves (2x)',
-    material: 'CF-PLA / PETG',
-    orientation: 'Collar flat on bed (0 supports)',
-    settings: '100% concentric',
-    tris: '2,304 tris',
-    href: '/downloads/stl/bearing_sleeve.stl'
-  },
-  {
     file: 'knob.stl',
-    title: 'Zero-Wire-Twist Barrel Knob (M3 Lock)',
+    title: 'Zero-Wire-Twist Barrel Knob (Flush M3 SHCS Lock)',
     material: 'CF-PLA / Weighted PLA',
     orientation: 'Upright (0 supports · 45° cone)',
     settings: '5 walls · 50%+ gyroid',
-    tris: '23,608 tris',
+    tris: '23,416 tris',
     href: '/downloads/stl/knob.stl'
   }
 ]
@@ -92,17 +83,17 @@ const tpuParts: PartItem[] = [
 const cadBundles = [
   {
     file: 'sequential_shifter_colored.glb',
-    desc: 'Full color-coded 3D glTF 2.0 assembly (24 printed + OTS nodes, 4.8 MB)',
+    desc: 'Full color-coded 3D glTF 2.0 assembly (23 printed + OTS nodes)',
     href: '/downloads/cad/sequential_shifter_colored.glb'
   },
   {
     file: 'sequential_shifter_colored_exploded.glb',
-    desc: 'Exploded 3D glTF 2.0 assembly for inspection & viewers (4.8 MB)',
+    desc: 'Exploded 3D glTF 2.0 assembly for inspection & viewers',
     href: '/downloads/cad/sequential_shifter_colored_exploded.glb'
   },
   {
     file: 'sequential_shifter.scad',
-    desc: 'Parametric OpenSCAD master source (all 6 rigid housings + OTS reference assembly)',
+    desc: 'Parametric OpenSCAD master source (all 5 rigid housings + OTS reference assembly)',
     href: '/downloads/cad/sequential_shifter.scad'
   },
   {
@@ -115,7 +106,7 @@ const cadBundles = [
 
 <template>
   <div>
-    <h2>1. Core Printable Parts (6 Rigid CF-PLA STLs · 0 Non-Manifold Edges)</h2>
+    <h2>1. Core Printable Parts (5 Rigid CF-PLA STLs · 0 Non-Manifold Edges)</h2>
     <div class="dl-grid">
       <div v-for="p in rigidParts" :key="p.file" class="dl-card">
         <div class="dl-top">

@@ -18,13 +18,12 @@ STL_DIR = CAD_DIR / "stl"
 OTS_DIR = CAD_DIR / "ots_stl"
 
 EXPORT_TARGETS = [
-    # ONLY 6 Printable STL files!
+    # ONLY 5 Rigid Printable STL files!
     ("base_tray", True),
-    ("detent_cassette", True),
+    ("detent_insert", True),
     ("lever_core", True),
     ("case_sleeve", True),
     ("knob", True),
-    ("bearing_sleeve", True),
     # 17 OTS Hardware & Wire Harness STLs for GLB assembly
     ("ots_simlab", False),
     ("ots_tnuts", False),
@@ -49,29 +48,28 @@ EXPORT_TARGETS = [
 ]
 
 GLB_NODES = [
-    # --- 3D-Printed Parts (6 Parts Total!) ---
+    # --- 3D-Printed Parts (5 Rigid Parts Total!) ---
     ("base_tray",        True,  "Printed_Unified_Base_And_Pico_Tray", "#2563EBFF", 0.05, 0.50, (0.0,   0.0,   0.0)),
-    ("detent_cassette",  True,  "Printed_Curved_3Pocket_Cassette",    "#F97316FF", 0.05, 0.45, (0.0,  68.0,   0.0)),
-    ("lever_core",       True,  "Printed_Rocker_Side_Wire_Shoulder",  "#06B6D4FF", 0.05, 0.45, (0.0,   0.0,  22.0)),
+    ("detent_insert",    True,  "Printed_TopDrop_Detent_Insert",      "#F97316FF", 0.05, 0.45, (0.0,   0.0,  18.0)),
+    ("lever_core",       True,  "Printed_Rocker_Bronze_Pinch_Collar", "#06B6D4FF", 0.05, 0.45, (0.0,   0.0,  32.0)),
     ("case_sleeve",      True,  "Printed_Motorsport_Case_Sleeve",     "#1E293BFF", 0.08, 0.42, (0.0,   0.0,  96.0)),
     ("knob",             True,  "Printed_Clean_Barrel_Knob_NPT",      "#EF4444FF", 0.05, 0.40, (0.0,   0.0, 150.0)),
-    ("bearing_sleeve",   True,  "Printed_Stepped_Pivot_Sleeves_2x",   "#14B8A6FF", 0.05, 0.45, (0.0,   0.0,   0.0)),
 
     # --- Off-The-Shelf (OTS) Hardware & 20-22 AWG Wire Harnesses ---
     ("ots_simlab",         False, "OTS_SimLab_40x80_Slot8_Arm",          "#33415566", 0.60, 0.40, (0.0,   0.0, -28.0)),
     ("ots_tnuts",          False, "OTS_Free_M8_DropIn_TNuts_6x",         "#D4AF37FF", 0.85, 0.25, (0.0,   0.0, -18.0)),
     ("ots_pillars",        False, "OTS_McMaster_5537T951_Pillars_2x",    "#E2E8F0EE", 0.90, 0.20, (0.0,   0.0,   0.0)),
-    ("ots_detent_washers", False, "OTS_Grade8_10SAE_Washers_3x",         "#EAB308FF", 0.90, 0.20, (0.0,  68.0,  10.0)),
-    ("ots_yoke",           False, "OTS_McMaster_47065T259_7in8x4_Spine",  "#94A3B8FF", 0.90, 0.20, (0.0,   0.0,  22.0)),
-    ("ots_ball_plunger",   False, "OTS_McMaster_3408A87_5in8_Plunger",    "#CBD5E1FF", 0.92, 0.18, (0.0,   0.0,  22.0)),
-    ("ots_couplings",      False, "OTS_McMaster_50785K92_Brass_Couplings","#D97706FF", 0.88, 0.22, (0.0,   0.0,  34.0)),
+    ("ots_detent_washers", False, "OTS_Grade8_10SAE_Washers_3x",         "#EAB308FF", 0.90, 0.20, (0.0,   0.0,  28.0)),
+    ("ots_yoke",           False, "OTS_McMaster_47065T259_7in8x4_Spine",  "#94A3B8FF", 0.90, 0.20, (0.0,   0.0,  32.0)),
+    ("ots_ball_plunger",   False, "OTS_McMaster_3408A87_5in8_Plunger",    "#CBD5E1FF", 0.92, 0.18, (0.0,   0.0,  32.0)),
+    ("ots_couplings",      False, "OTS_McMaster_50785K92_Brass_Couplings","#D97706FF", 0.88, 0.22, (0.0,   0.0,  44.0)),
     ("ots_spring_pins",    False, "OTS_McMaster_91259A617_Shoulder_Pins", "#334155FF", 0.90, 0.25, (0.0,   0.0,   6.0)),
-    ("ots_stick",          False, "OTS_McMaster_4830K138_1in4_NPTx6_304", "#F1F5F9EE", 0.92, 0.16, (0.0,   0.0,  48.0)),
+    ("ots_stick",          False, "OTS_McMaster_4830K138_1in4_NPTx6_304", "#F1F5F9EE", 0.92, 0.16, (0.0,   0.0,  58.0)),
     ("ots_top_button",     False, "OTS_19mm_Flush_Stainless_Button",     "#E2E8F0FF", 0.90, 0.18, (0.0,   0.0, 182.0)),
-    ("ots_wire_harness",   False, "OTS_20AWG_Stick_Conduit_Pair",        "#EF4444FF", 0.10, 0.55, (0.0,   0.0,  48.0)),
+    ("ots_wire_harness",   False, "OTS_20AWG_Stick_Conduit_Pair",        "#EF4444FF", 0.10, 0.55, (0.0,   0.0,  58.0)),
     ("ots_sloop_wires",    False, "OTS_20AWG_Side_Corridor_Flex_Loop",   "#FB7185FF", 0.10, 0.55, (0.0,   0.0,  10.0)),
     ("ots_base_wires",     False, "OTS_20AWG_Raceway_Switch_Trunk",      "#38BDF8FF", 0.10, 0.55, (0.0,   0.0,   0.0)),
-    ("ots_bearings",       False, "OTS_User_608_2RS_Pivot_2x",           "#475569FF", 0.90, 0.20, (0.0,   0.0,  22.0)),
+    ("ots_bearings",       False, "OTS_McMaster_6338K453_Bronze_Bushings","#C88A3BFF", 0.88, 0.24, (0.0,   0.0,  32.0)),
     ("ots_return_springs", False, "OTS_Vertical_Die_Springs_2x",         "#2563EBFF", 0.50, 0.35, (0.0,   0.0,   0.0)),
     ("ots_yoke_bolts",     False, "OTS_1in4_20_Spine_Bolts_2x",          "#334155FF", 0.85, 0.30, (0.0,   0.0,  22.0)),
     ("ots_stop_bolts",     False, "OTS_1in4_20_Steel_HardStop_Bolts_2x", "#F59E0BFF", 0.88, 0.25, (0.0,   0.0,  12.0)),
