@@ -2,6 +2,12 @@
 
 All notable design milestones and releases of the **Sequential Sim Shifter** are documented in this file.
 
+## [v7.0] — 2026-12-02 — Flanged Bronze Bushings, Ground Shoulder Pivot, Flat-Bed Base Tray & Slotted M3 Pinch Collar
+- **Changed (Pivot Axle & Bushings):** Replaced `608-2RS` bearings, `91257A553` hex bolt, and `bearing_sleeve.stl` with **`1x` McMaster `91259A591`** (`5/16"` ground shoulder × `2"` L, `1/4"-20` thread) + **`2x` McMaster `6338K453`** SAE 841 oil-embedded sintered bronze flanged bushings (`5/16"` ID × `7/16"` OD × `3/8"` L, `9/16"` × `1/16"` flange) in bolt-drawn `Ø11.22 mm` seats (zero mechanical press required, `+0.16 mm` running clearance per flange inside the `±17.90 mm` side-plate bosses).
+- **Changed (Flat-Bed Base Tray & Top-Drop Detent Insert):** Eliminated the `91.5 mm` horizontal front cassette tunnel so `base_tray.stl` prints **100% flat on the bed (`Z = 0`, zero supports)** with solid `9.05 mm` compression pads under both die springs. Replaced `detent_cassette.stl` with a swappable `~7 g` top-drop bolt-in **`detent_insert.stl`** (`2x` flush `M3 × 8 mm` SHCS into bottom-entry captive `M3` hex nuts + bottom CA-glue relief grooves in each `#10` Grade-8 washer seat).
+- **Changed (Press-Free Brass-Hex Pinch Collar & Realistic NPT Engagement):** Converted `lever_core.stl`'s lower hex turret into a slotted rear `M3` SHCS pinch collar (`16.85 mm` AF base + `1.80 mm` relief slit + captive `M3` hex nut) for zero-hammering assembly across all brass hex lots, and updated both `1/4" NPT` pipe ends to realistic **`9.00 mm`** wrench-tight tapered engagement (`knob_z0 = 173.0 mm`, top deck `Z = 280.0 mm`).
+- **Hardened (`100%` Captive `M3` Hex Nuts):** Audited all `12` `M3` socket-head cap screws (`4x` case sleeve, `4x` microswitches, `2x` detent insert, `1x` hex pinch collar, `1x` knob lock) to use flush `Ø6.2 mm` SHCS counterbores and captive `M3` hex nuts—zero `M3` screws thread into plastic.
+
 ## [v6.4] — 2026-12-01 — All-Metal Brass Couplings, Steel Spring Pins & Multi-Lot Crush Ribs
 - **Added**: Integrated `2x` McMaster **`50785K92`** (`1/4" NPTF` Brass Hex Straight Couplings, `$2.17` MSRP ea) — `1x` pressed into `lever_core.stl` (wrench-accessible top) and `1x` inside `knob.stl` as a zero-wire-twist axial hex socket locked by a rear `M3` set screw.
 - **Added**: Integrated `2x` McMaster **`91259A617`** (`3/8" x 3/8"` Black-Oxide `140 ksi` Alloy Steel Shoulder Screws) as top-drop hardened spring seats and coil guide posts in `base_tray.stl`.

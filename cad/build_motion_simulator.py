@@ -30,13 +30,13 @@ union() {
 
 BTN_BEZEL_SCAD = """
 union() {
-    translate([0, 0, 250.2]) cylinder(d=18.8, h=21.0);
-    translate([0, 0, 271.2]) cylinder(d1=22.0, d2=21.4, h=1.8);
+    translate([0, 0, 256.2]) cylinder(d=18.8, h=21.0);
+    translate([0, 0, 277.2]) cylinder(d1=22.0, d2=21.4, h=1.8);
 }
 """
 
 BTN_CAP_SCAD = """
-translate([0, 0, 271.4]) cylinder(d=14.8, h=2.0);
+translate([0, 0, 277.4]) cylinder(d=14.8, h=2.0);
 """
 
 BASE_RACEWAY_WIRES_SCAD = """
@@ -51,25 +51,24 @@ MESH_SPECS = [
     ("tnuts",           "Free M8 Drop-In T-Nuts (6x)",       "ots_tnuts();",                   "#EAB308", 1.00, "tnuts",        0.85),
     ("pillars",         "5537T951 Anodized Cheeks (2x)",     "ots_pillars();",                 "#E2E8F0", 0.94, "pillars",      0.20),
 
-    ("base_tray",       "Unified Base + Stop Pedestals",     "part_base_tray();",              "#2563EB", 1.00, "fixed",        0.30),
-    ("detent_cassette", "Curved R=56mm 3-Pocket Cassette",   "part_detent_cassette();",        "#F97316", 1.00, "cassette",     0.78),
+    ("base_tray",       "Unified Flat-Bed Base Tray",        "part_base_tray();",              "#2563EB", 1.00, "fixed",        0.30),
+    ("detent_insert",   "Top-Drop Bolt-In Detent Insert",    "part_detent_insert();",          "#F97316", 1.00, "cassette",     0.78),
     ("detent_washers",  "3x #10 SAE Grade-8 Washers",        "ots_detent_washers();",          "#FACC15", 1.00, "cassette_w",   1.00),
-    ("bearing_sleeve",  "Stepped Pivot Sleeves (2x)",        "part_bearing_sleeve();",         "#14B8A6", 1.00, "fixed",        0.90),
-    ("spring_pins",     "91259A617 3/8\" Steel Spring Pins", "ots_spring_pins();",             "#334155", 1.00, "fixed",        1.00),
+    ("spring_pins",     "Hardened 3/8\" Steel Spring Pins",  "ots_spring_pins();",             "#334155", 1.00, "fixed",        1.00),
     ("stop_bolts",      "2x 1/4\"-20 Steel Hard-Stop Bolts", "ots_stop_bolts();",              "#F59E0B", 1.00, "fixed",        1.00),
-    ("fixed_bolts",     "Free M8x16 Rig & Pivot Bolts",      "ots_bolts();",                   "#334155", 1.00, "fixed",        0.88),
-    ("sw_base",         "7779K62 Omron Roller Switches (2x)","ots_sw_base();",                 "#18181B", 1.00, "fixed",        1.00),
+    ("fixed_bolts",     "Rig, Shoulder Pivot & M3 SHCS",     "ots_bolts();",                   "#334155", 1.00, "fixed",        0.88),
+    ("sw_base",         "Snap-Action Roller Switches (2x)",  "ots_sw_base();",                 "#18181B", 1.00, "fixed",        1.00),
     ("raceway_wires",   "20AWG +X Switch Raceway Trunk",     BASE_RACEWAY_WIRES_SCAD,          "#38BDF8", 1.00, "fixed",        1.00),
     ("pico",            "Raspberry Pi Pico",                 "ots_pico();",                    "#16A34A", 1.00, "fixed",        0.95),
 
-    ("lever_core",      "Rocker Core (Dwell Cam + +X Wire)", "part_lever_core();",             "#06B6D4", 1.00, "lever",        0.44),
-    ("yoke_plates",     "47065T259 7/8\"x4\" Anodized Spine","ots_yoke();",                    "#94A3B8", 0.95, "plate_lever",  0.34),
-    ("plunger_body",    "3408A87 5/8\"-11 Steel/440C Plunger",PLUNGER_BODY_SCAD,               "#CBD5E1", 1.00, "lever",        1.00),
+    ("lever_core",      "Rocker Core (Pinch Collar + Cam)",  "part_lever_core();",             "#06B6D4", 1.00, "lever",        0.44),
+    ("yoke_plates",     "Anodized Aluminum Spine Bar",       "ots_yoke();",                    "#94A3B8", 0.95, "plate_lever",  0.34),
+    ("plunger_body",    "5/8\"-11 Steel/440C Ball Plunger",  PLUNGER_BODY_SCAD,               "#CBD5E1", 1.00, "lever",        1.00),
     ("plunger_ball",    "Ø3/8\" 440C Hardened Ball",         "sphere(d=9.525, $fn=28);",       "#F8FAFC", 1.00, "ball",         1.00),
-    ("couplings",       "50785K92 Brass 1/4\" NPTF Hex (2x)","ots_couplings();",               "#D97706", 1.00, "lever",        0.96),
-    ("stick",           "4830K138 1/4\" NPTx6\" 304SS Shaft","ots_stick();",                   "#E2E8F0", 1.00, "shaft",        0.30),
+    ("couplings",       "Brass 1/4\" NPTF Hex Couplings",    "ots_couplings();",               "#D97706", 1.00, "lever",        0.96),
+    ("stick",           "1/4\" NPTx6\" 304SS Pipe Shaft",    "ots_stick();",                   "#E2E8F0", 1.00, "shaft",        0.30),
     ("wire_harness",    "20AWG Internal Stick Conduit Pair", "ots_wire_harness();",            "#EF4444", 1.00, "wires",        1.00),
-    ("bearings",        "User 608-2RS Bearings (2x)",        "ots_bearings();",                "#64748B", 1.00, "lever",        0.90),
+    ("bearings",        "Flanged Bronze Bushings (2x)",      "ots_bearings();",                "#C88A3B", 1.00, "lever",        0.95),
     ("yoke_bolts",      "1/4\"-20 Spine Clamp Bolts",        "ots_yoke_bolts();",              "#334155", 1.00, "lever",        0.90),
     ("knob",            "Clean Barrel Knob (1/4\" NPT)",     "part_knob();",                   "#EF4444", 1.00, "knob",         0.38),
     ("btn_bezel",       "19mm Flush Stainless Switch",       BTN_BEZEL_SCAD,                   "#CBD5E1", 1.00, "btn_body",     0.92),
