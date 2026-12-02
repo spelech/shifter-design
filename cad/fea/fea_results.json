@@ -1,0 +1,46 @@
+{
+  "side_plate_50lbf_slam": {
+    "elements": 4032,
+    "p99_vm_mpa": 6.06,
+    "max_vm_mpa": 7.98,
+    "max_disp_mm": 0.0099,
+    "safety_factor": 23.91,
+    "rel_residual": 9.493983652043868e-07
+  },
+  "side_plate_torsion_naked": {
+    "elements": 4032,
+    "p99_vm_mpa": 9.82,
+    "max_vm_mpa": 12.53,
+    "max_disp_mm": 0.1221,
+    "safety_factor": 14.76,
+    "rel_residual": 7.442333108360834e-07
+  },
+  "side_plate_torsion_braced": {
+    "elements": 4032,
+    "p99_vm_mpa": 0.92,
+    "max_vm_mpa": 1.52,
+    "max_disp_mm": 0.0008,
+    "safety_factor": 157.16,
+    "rel_residual": 9.516561527140948e-07
+  },
+  "rocker_spine_15lbf": {
+    "elements": 3308,
+    "p99_vm_mpa": 53.39,
+    "max_vm_mpa": 59.25,
+    "max_disp_mm": 0.1889,
+    "safety_factor": 2.72,
+    "rel_residual": 9.273604919541648e-07
+  },
+  "rocker_spine_50lbf_scaled": {
+    "p99_vm_mpa": 177.96,
+    "safety_factor": 0.81
+  },
+  "lever_core_15lbf": {
+    "elements": 4726,
+    "p99_vm_mpa": 9.04,
+    "max_vm_mpa": 14.96,
+    "max_disp_mm": 0.085,
+    "safety_factor": 5.53,
+    "rel_residual": 9.626236048983942e-07
+  }
+}

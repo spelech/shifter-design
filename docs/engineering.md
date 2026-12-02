@@ -56,6 +56,28 @@ Evaluated at both **crisp race shifting (`15 lbf` / `66.7 N` at the knob)** and 
 
 ---
 
+## 3b. 3D Finite Element Analysis (`HEX8` Linear-Elastic FEA)
+
+To validate real 3D stress concentrations around the `Ø9.0 mm` side-plate holes, `Ø6.53 mm` rocker-spine clamp holes, and the slotted CF-PLA hex pinch collar—including **yaw torsion on the inline side-plate holes**—we solved each exported `.stl` solid directly using an 8-node isoparametric hexahedral (`HEX8`) linear-elastic FEA solver ([`cad/fea_solver.py`](https://github.com/spelech/shifter-design/blob/main/cad/fea_solver.py) & [`cad/run_fea_studies.py`](https://github.com/spelech/shifter-design/blob/main/cad/run_fea_studies.py), relative CG residual `< 1e-6`):
+
+| FEA Study | Material (`Sy`) | `HEX8` Elements | `99th-Pct / Peak` von Mises | Max Deflection | Safety Factor | Key Takeaway |
+| --- | --- | --- | --- | --- | --- | --- |
+| **1A · Side Plate (`50 lbf` Panic Slam)** | `6063-T6` (`145 MPa`) | `4,032` | `6.1 / 8.0 MPa` | `0.010 mm` | **`23.9x`** | Negligible deflection (`10 µm`) under full `50 lbf` slam |
+| **1B · Side Plate Yaw Torsion (Naked Frame)** | `6063-T6` (`145 MPa`) | `4,032` | `9.8 / 12.5 MPa` | `0.122 mm` | **`14.8x`** | Stress concentrates around `Z=+20 mm` hole; still `14.8x` below yield |
+| **1B · Side Plate Yaw Torsion (Case-Braced)** | `6063-T6` (`145 MPa`) | `4,032` | `0.9 / 1.5 MPa` | `0.0008 mm` | **`157x`** | `case_sleeve.stl` closes the torsion box (`150x` stiffer!) |
+| **2 · Rocker Spine (`15 lbf` Hard-Stop)** | `6063-T6` (`145 MPa`) | `3,308` | `53.4 / 59.3 MPa` | `0.189 mm` | **`2.72x`** | Real `1.23x` hole `Kt` captured; mechanical fuse sits near `~40 lbf` |
+| **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `4,726` | `9.0 / 15.0 MPa` | `0.085 mm` | **`5.53x`** | Slotted `M3` pinch collar carries `9.8 N·m` cleanly (`1.66x` @ `50 lbf`) |
+
+![FEA Study 1A — Aluminum Side Plate 50 lbf Panic Slam](/fea/fea_01_side_plate_slam.png)
+
+![FEA Study 1B — Aluminum Side Plate Lateral + Yaw Torsion (Naked vs Case-Braced)](/fea/fea_02_side_plate_torsion.png)
+
+![FEA Study 2 — Aluminum Rocker Spine Hard-Stop Impact](/fea/fea_03_rocker_spine_stop.png)
+
+![FEA Study 3 — CF-PLA Lever Core Slotted Hex Collar](/fea/fea_04_lever_core_collar.png)
+
+---
+
 ## 4. Automated CAD-to-GitHub-Pages Verification Pipeline
 
 ```mermaid
