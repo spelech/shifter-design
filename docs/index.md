@@ -53,7 +53,7 @@ features:
     <span>Adjustable Ball-Detent Snap</span>
   </div>
   <div class="stat-pill">
-    <strong>5 + 2</strong>
+    <strong>6 + 2</strong>
     <span>Rigid CF-PLA + Optional TPU STLs</span>
   </div>
   <div class="stat-pill">
