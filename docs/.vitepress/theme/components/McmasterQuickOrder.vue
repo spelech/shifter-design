@@ -14,7 +14,9 @@ const LEAN_KIT = [
   '3408A87 1',
   '4830K138 1',
   '50785K92 2',
-  '91259A617 2'
+  '91259A617 2',
+  '91259A591 1',
+  '6338K453 2'
 ].join('\n')
 
 const FULL_KIT = [
@@ -27,10 +29,11 @@ const FULL_KIT = [
   '4830K138 1',
   '50785K92 2',
   '91259A617 2',
+  '91259A591 1',
+  '6338K453 2',
   '94846A213 1',
   '98023A114 1',
-  '95615A120 1',
-  '91257A553 1'
+  '95615A120 1'
 ].join('\n')
 
 const activeBlock = computed(() => (mode.value === 'lean' ? LEAN_KIT : FULL_KIT))
@@ -59,14 +62,14 @@ async function copyOrderBlock() {
           :class="['qo-tab', { active: mode === 'lean' }]"
           @click="mode = 'lean'"
         >
-          Core Specialty Kit (8 SKUs · $84.88 MSRP)
+          Core Specialty Kit (10 SKUs)
         </button>
         <button
           type="button"
           :class="['qo-tab', { active: mode === 'full' }]"
           @click="mode = 'full'"
         >
-          1-Box All Bulk Packs (13 SKUs · $134.11 MSRP)
+          1-Box All Bulk Packs (14 SKUs)
         </button>
       </div>
     </div>

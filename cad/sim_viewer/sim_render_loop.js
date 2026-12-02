@@ -119,7 +119,7 @@
       for (let i = 0; i < 3; i++) state.camTarget[i] += (state.camGoal.target[i] - state.camTarget[i]) * 0.14;
     }
     state.explodeFactor += ((state.exploded ? 1.0 : 0.0) - state.explodeFactor) * 0.14;
-    state.cassetteSlide += ((state.cassetteOut ? 58.0 : 0.0) - state.cassetteSlide) * 0.14;
+    state.cassetteSlide += ((state.cassetteOut ? 22.0 : 0.0) - state.cassetteSlide) * 0.14;
 
     const dpr = window.devicePixelRatio || 1, cw = glCanvas.clientWidth || 728, ch = glCanvas.clientHeight || 420;
     if (glCanvas.width !== Math.round(cw*dpr) || glCanvas.height !== Math.round(ch*dpr)) {
@@ -199,7 +199,7 @@
       }
       const ev = EXPLODE_VEC[m.id] || [0,0,0];
       let dx = ev[0]*ef, dy = ev[1]*ef, dz = ev[2]*ef;
-      if (m.group === "cassette" || m.group === "cassette_w") dy += state.cassetteSlide;
+      if (m.group === "cassette" || m.group === "cassette_w") dz += state.cassetteSlide;
       const expMat = m4Translate(dx, dy, dz);
       let model = expMat;
       if (["lever", "plate_lever", "shaft", "wires", "knob", "btn_body"].includes(m.group)) {

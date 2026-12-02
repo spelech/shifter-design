@@ -23,11 +23,10 @@ SCAD_FILE = REPO_ROOT / "cad" / "sequential_shifter.scad"
 
 EXPECTED_STLS = [
     "base_tray.stl",
-    "detent_cassette.stl",
+    "detent_insert.stl",
     "lever_core.stl",
     "case_sleeve.stl",
     "knob.stl",
-    "bearing_sleeve.stl",
     "tpu_stop_caps_95a.stl",
     "tpu_spring_shims_85a.stl",
 ]
@@ -77,18 +76,18 @@ def test_colored_glb_assemblies_valid_gltf2_binary(glb_name: str) -> None:
     json_len, json_type = struct.unpack("<II", raw[12:20])
     assert json_type == 0x4E4F534A
     gltf = json.loads(raw[20 : 20 + json_len].decode("utf-8"))
-    assert len(gltf["nodes"]) >= 24
-    assert len(gltf["meshes"]) >= 24
+    assert len(gltf["nodes"]) >= 23
+    assert len(gltf["meshes"]) >= 23
 
 
-def test_simulator_html_payload_decompresses_all_26_articulated_groups() -> None:
+def test_simulator_html_payload_decompresses_all_25_articulated_groups() -> None:
     sim_html = (REPO_ROOT / "cad" / "motion_simulator.html").read_text(encoding="utf-8")
     meta_match = re.search(r"const META = (\[.*?\]);", sim_html)
     b64_match = re.search(r'const GEOM_B64 = "([A-Za-z0-9+/=]+)";', sim_html)
     assert meta_match and b64_match, "Simulator HTML missing META or GEOM_B64 payload"
 
     meta = json.loads(meta_match.group(1))
-    assert len(meta) == 26, f"Expected 26 articulated mesh groups, got {len(meta)}"
+    assert len(meta) == 25, f"Expected 25 articulated mesh groups, got {len(meta)}"
 
     raw_buf = zlib.decompress(base64.b64decode(b64_match.group(1)))
     off = 0
@@ -105,11 +104,13 @@ def test_simulator_html_payload_decompresses_all_26_articulated_groups() -> None
 @pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
 def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
     checks = [
-        ("knob_vs_btn_barrel", "intersection() { part_knob(); translate([0,0,250.20]) cylinder(d=18.80, h=13.90); }", True),
+        ("knob_vs_btn_barrel", "intersection() { part_knob(); translate([0,0,256.20]) cylinder(d=18.80, h=13.90); }", True),
         ("base_vs_91259A617", "intersection() { part_base_tray(); ots_spring_pins(); }", True),
+        ("detent_vs_base", "intersection() { part_detent_insert(); part_base_tray(); }", True),
+        ("lever_vs_bronze_bushings", "intersection() { part_lever_core(); ots_bearings(); }", True),
         (
             "knob_stop_15_88_af",
-            "intersection() { part_knob(); translate([0,0,242.75]) difference() { cylinder(d=18.337, h=2.5, $fn=6); translate([0,0,-0.1]) cylinder(d=13.02, h=2.7); } }",
+            "intersection() { part_knob(); translate([0,0,248.60]) difference() { cylinder(d=18.337, h=2.5, $fn=6); translate([0,0,-0.1]) cylinder(d=13.02, h=2.7); } }",
             False,
         ),
     ]

@@ -49,10 +49,10 @@ test.describe('VitePress Showcase E2E & Layout Stability Audit', () => {
     expect(brokenImages, `Broken assembly images: ${brokenImages.join(', ')}`).toEqual([])
   })
 
-  test('Downloads catalog exposes all 8 printable STLs and GLB/SCAD bundles', async ({ page }) => {
+  test('Downloads catalog exposes all 7 printable STLs and GLB/SCAD bundles', async ({ page }) => {
     await page.goto('/downloads', { waitUntil: 'networkidle' })
     const stlLinks = page.locator('a[download$=".stl"]')
-    await expect(stlLinks).toHaveCount(8)
+    await expect(stlLinks).toHaveCount(7)
     await expect(page.locator('a[download="sequential_shifter_colored.glb"]')).toBeVisible()
     await expect(page.locator('a[download="sequential_shifter.scad"]')).toBeVisible()
   })

@@ -3,17 +3,17 @@
 Every critical load-bearing interface in this shifter uses standard off-the-shelf metal hardware verified against `ISO-10303-21` `.STEP` CAD models in [`cad/vendor/`](cad/vendor/). We list **McMaster-Carr** part numbers below for easy one-stop sourcing and CAD repeatability, though any equivalent standard hardware matching the listed dimensions works identically. All prices shown are **public McMaster-Carr catalog MSRP**.
 
 > [!TIP]
-> **Two Easy Ways to Source Hardware (`$84.88` Specialty Kit vs. `$134.11` 1-Box Kit):**
-> - **Specialty Hardware Only (`$84.88` MSRP + `~$5` local fastener drawer):** Order the `8` specialty mechanical components (`Lines 1–3, 5–9`) from McMaster-Carr, and pick up the `11` individual standard SAE fasteners (`2x 5/8"-11` thin jam nuts, `3x #10` SAE Grade-8 washers, `5x 1/4"-20` nylon locknuts, and `1x 1/4"-20 x 2-3/4"` hex bolt) locally instead of buying bulk packs of `25–100`.
-> - **1-Box Complete Order (`$134.11` MSRP):** Order all `13` lines together (includes both medium and heavy die-spring sets plus full fastener packs).
+> **Two Easy Ways to Source Hardware:**
+> - **Core Specialty Hardware (`10` McMaster SKUs + local fastener drawer):** Order the `10` specialty mechanical components (`Lines 1–3, 5–11`) from McMaster-Carr (includes the precision ground `5/16" × 2"` shoulder pivot screw and `2x` SAE 841 oil-embedded bronze flanged bushings), and pick up the `10` individual standard SAE fasteners (`2x 5/8"-11` thin jam nuts, `3x #10` SAE Grade-8 washers, `5x 1/4"-20` nylon locknuts) locally instead of buying bulk packs of `25–100`.
+> - **1-Box Complete Order (`14` SKUs):** Order all `14` lines together (includes both medium and heavy die-spring sets plus full fastener packs).
 
 ---
 
-## 1. Core Mechanical & Electrical Hardware (`Lines 1–9`)
+## 1. Core Mechanical & Electrical Hardware (`Lines 1–11`)
 
 > [!IMPORTANT]
-> **Spring Guide Shoulder Bolt Length (`3/8"` Diameter x `3/8"` Shoulder Length):**
-> Be sure to select the **`3/8"` shoulder length (`28.58 mm` overall length)** rather than `1/2"` or `3/4"` shoulder bolts. Because the front spring cup bridges directly above the pull-out detent cassette tunnel, the `3/8" x 3/8"` bolt sits at `Z = 37.63 mm`—maintaining **`+2.70 mm` of air clearance** beneath the tilting aluminum rocker bar at full shift throw.
+> **Precision Pivot Hardware (`5/16"` Ground Shoulder Screw + Flanged Sintered Bronze Bushings):**
+> The `5/16" × 2"` alloy-steel shoulder screw (`91259A591`) stops `1.20 mm` inside the `52.00 mm` outer aluminum side-plate span, so tightening the `1/4"-20` locknut clamps the axle rigidly between the side plates without ever pinching the moving rocker. The `2x` oil-embedded bronze flanged sleeve bearings (`6338K453`) seat cleanly into `lever_core.stl` by hand or bolt-draw—**no mechanical press required**.
 
 | Line | Component & Functional Role | Specification | Qty | UOM | McMaster Part # | Unit MSRP | Line MSRP |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,7 +26,8 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | 7 | **Hollow Shift Lever & Internal Wire Conduit** | Standard-Wall `304/304L` Stainless Pipe Nipple, `1/4" NPT` Both Ends x `6"` Long | 1 | Each | **4830K138** | $8.58 | $8.58 |
 | 8 | **All-Metal Shaft & Zero-Twist Knob Couplings** | Machined Brass Hex Straight Coupling, `1/4" NPTF` Female (`5/8"` Hex, `7/8"` Long) | 2 | Each | **50785K92** | $2.17 | $4.34 |
 | 9 | **Hardened Spring Seats & Internal Coil Guides** | Black-Oxide `140 ksi` Alloy-Steel Shoulder Screw, `3/8"` Dia x `3/8"` Shoulder (`5/16"-18` tip) | 2 | Each | **91259A617** | $3.38 | $6.76 |
-| | **Specialty Hardware Subtotal** | *(`8` mandatory SKUs = **$84.88** · `9` SKUs w/ optional heavy springs = **$97.40**)* | | | | | **$84.88** |
+| 10 | **Precision Ground Main Pivot Axle** | Alloy-Steel Socket-Head Shoulder Screw, `5/16"` Dia x `2"` Shoulder (`1/4"-20` thread) | 1 | Each | **91259A591** | See McMaster | See McMaster |
+| 11 | **Oil-Embedded Flanged Pivot Bushings** | SAE 841 Sintered Bronze Flanged Sleeve Bearing, `5/16"` ID x `7/16"` OD x `3/8"` L (`9/16"` x `1/16"` flange) | 2 | Each | **6338K453** | See McMaster | See McMaster |
 
 ---
 
@@ -34,33 +35,33 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 
 | Line | Component & Functional Role | Specification | Pieces Used | McMaster Pack | McMaster Part # | Pack MSRP |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10 | **Detent Plunger Load & Preload Jam Nuts** | Grade-5 Steel Thin Hex Jam Nut, `5/8"-11` (`3/8"` high) | `2` pcs | Pack of 10 | **94846A213** | $4.67 |
-| 11 | **Curved Detent Cassette Pocket Inserts** | `#10` SAE Thru-Hardened Grade-8 Flat Washer (`0.220"` ID x `0.500"` OD) | `3` pcs | Pack of 100 | **98023A114** | $11.26 |
-| 12 | **Pivot, Rocker Clamp & Hard-Stop Locknuts** | Grade-5 Zinc-Plated Nylon-Insert Locknut, `1/4"-20` | `5` pcs | Pack of 100 | **95615A120** | $7.46 |
-| 13 | **Smooth-Shank Main Pivot Axle Bolt** | Grade-8 Partially Threaded Hex Bolt, `1/4"-20 x 2-3/4"` (`2.00"` smooth grip) | `1` pc | Pack of 25 | **91257A553** | $13.32 |
-| | **Complete 13-Line All-McMaster Total** | *(All bulk packs + both spring sets included)* | | | | **$134.11** |
+| 12 | **Detent Plunger Load & Preload Jam Nuts** | Grade-5 Steel Thin Hex Jam Nut, `5/8"-11` (`3/8"` high) | `2` pcs | Pack of 10 | **94846A213** | $4.67 |
+| 13 | **Curved Detent Insert Washer Seats** | `#10` SAE Thru-Hardened Grade-8 Flat Washer (`0.220"` ID x `0.500"` OD) | `3` pcs | Pack of 100 | **98023A114** | $11.26 |
+| 14 | **Pivot, Rocker Clamp & Hard-Stop Locknuts** | Grade-5 Zinc-Plated Nylon-Insert Locknut, `1/4"-20` | `5` pcs | Pack of 100 | **95615A120** | $7.46 |
 
 ---
 
-## 3. Bench-Stock Small Items
+## 3. Bench-Stock Small Items (`100% Captive M3 Hex Nuts`)
 
-- **`2x` `608-2RS` Ball Bearings** (`8 x 22 x 7 mm` standard skate bearings) → main pivot bearings pressed into [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl)
-- **`2x` `1/4"` Flat Washers + `6x` `M8` (`or 5/16"`) Flat Washers** → under main pivot bolt/nut and `40x80` rig mounting screws
-- **`9x` `M3` (`or #4-40`) Screws + Hex Nuts:**
-  - `4x` `M3 x 16 mm` → mounts both roller-lever microswitches
-  - `4x` `M3 x 12 mm` → secures the outer [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) enclosure
-  - `1x` `M3 x 8–10 mm` → rear lock screw securing [`cad/stl/knob.stl`](cad/stl/knob.stl) onto the upper brass hex coupling
+- **`12x` `M3` Socket Head Cap Screws (`SHCS`) + `12x` Captive `M3` Hex Nuts** *(zero M3 screws thread into bare plastic—every M3 joint clamps metal-on-metal into a captive hex nut with flush `Ø6.2 mm` SHCS counterbores)*:
+  - `4x` `M3 x 16 mm` SHCS + `4x` `M3` hex nuts → mounts both roller-lever microswitches
+  - `4x` `M3 x 10 mm` SHCS + `4x` `M3` hex nuts → secures the outer [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) enclosure flush on both sides
+  - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts → bolts the swappable [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) into [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl)
+  - `1x` `M3 x 12 mm` SHCS + `1x` `M3` hex nut → clamps the slotted brass-hex pinch collar on [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl)
+  - `1x` `M3 x 10 mm` SHCS + `1x` `M3` hex nut → rear lock screw securing [`cad/stl/knob.stl`](cad/stl/knob.stl) onto the upper brass hex coupling
+- **`1x` `1/4"` Flat Washer + `6x` `M8` (`or 5/16"`) Flat Washers** → under the main pivot locknut (`X = +26 mm`) and `40x80` rig mounting screws
+- **`4x` `M2 x 6 mm` Self-Tapping Screws** → mounts the Raspberry Pi Pico PCB to the rear cradle standoffs
 - **`1x` `Raspberry Pi Pico` + `20–22 AWG` Stranded Wire + `1x` Momentary Pushbutton** (`19 mm` default, configurable for `12 / 16 / 19 / 22 mm` in OpenSCAD)
+- **Cyanoacrylate (CA) Superglue** → permanently bonds the `3x` `#10` Grade-8 steel washers into the relief-grooved seats of [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl)
 
 ---
 
-## 4. Printable STL Files (`6` Rigid CF-PLA Housings + `2` Optional TPU Dampers)
+## 4. Printable STL Files (`5` Rigid CF-PLA Housings + `2` Optional TPU Dampers)
 
 1. [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) (`1x`) — Flip `180°` upside-down on flat roof (**`0` supports**)
-2. [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) (`1x`) — Upright (die-spring cups, hard-stop pedestals, switch mounts & rear Pi Pico cradle)
-3. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) — Upright (bearing hub, crush-rib brass coupling turret & constant-dwell switch cams)
-4. [`cad/stl/detent_cassette.stl`](cad/stl/detent_cassette.stl) (`1x`) — Upright (front pull-out curved `R = 56 mm` 3-washer detent carrier)
-5. [`cad/stl/bearing_sleeve.stl`](cad/stl/bearing_sleeve.stl) (`1x` = `2` sleeves) — Flat on bed (**`0` supports**, concentric inner-race pivot spacers)
-6. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1x`) — Upright (**`0` supports**, zero-wire-twist axial hex chimney & top thumb-button bezel)
-7. [`cad/stl/tpu_stop_caps_95a.stl`](cad/stl/tpu_stop_caps_95a.stl) *(Optional, Black `95A` TPU)* — Flat on bed (**`0` supports**, damped stop caps)
-8. [`cad/stl/tpu_spring_shims_85a.stl`](cad/stl/tpu_spring_shims_85a.stl) *(Optional, Clear `85A` NinjaFlex)* — Flat on bed (**`0` supports**, anti-ring spring isolators)
+2. [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) (`1x`) — Flat on bed (**`0` supports**, solid spring foundations, hard-stop pedestals, switch mounts & rear Pi Pico cradle)
+3. [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`1x`) — Upright (swappable top-drop bolt-in curved `R = 56 mm` 3-washer detent puck with CA-glue relief grooves)
+4. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) — Upright (bolt-drawn flanged bronze bushing seats, slotted `M3` brass-hex pinch collar & constant-dwell switch cams)
+5. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1x`) — Upright (**`0` supports**, zero-wire-twist axial hex chimney & top thumb-button bezel)
+6. [`cad/stl/tpu_stop_caps_95a.stl`](cad/stl/tpu_stop_caps_95a.stl) *(Optional, Black `95A` TPU)* — Flat on bed (**`0` supports**, damped stop caps)
+7. [`cad/stl/tpu_spring_shims_85a.stl`](cad/stl/tpu_spring_shims_85a.stl) *(Optional, Clear `85A` NinjaFlex)* — Flat on bed (**`0` supports**, anti-ring spring isolators)

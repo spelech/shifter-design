@@ -124,8 +124,8 @@ def main() -> None:
         (
             "step_03_lever_core_cutaway.png",
             "0,0,58,66,0,34,440",
-            "STEP 3 · LEVER CORE + 50785K92 BRASS COUPLING",
-            "Press 2x 608-2RS (±X), press 50785K92 brass hex (top), slide 5/8\"-11 nut (+X), 3408A87 + 4\" bar + 1/4\" NPT pipe",
+            "STEP 3 · LEVER CORE, BRONZE BUSHINGS & PINCH COLLAR",
+            "Seat 2x 6338K453 bronze bushings (±X), drop brass hex into slotted M3 pinch collar, lock 4\" spine + plunger",
             """
             color([0.02, 0.71, 0.83, 0.50]) part_lever_core();
             ots_bearings();
@@ -139,8 +139,8 @@ def main() -> None:
         (
             "step_04_pivot_bolt_stackup.png",
             "0, 0, 52, 65, 0, 32, 480",
-            "STEP 4 · MAIN PIVOT AXLE & STEPPED SLEEVES",
-            "Lower rocker onto die springs; push 2x bearing_sleeve spigots into Ø9mm cheek holes + 91257A553 2.75\" Grade-8 bolt",
+            "STEP 4 · PRECISION 5/16\" SHOULDER-SCREW PIVOT",
+            "Lower rocker onto die springs; slide 91259A591 5/16\" x 2\" ground shoulder screw through bronze bushings + 1/4\"-20 nyloc",
             """
             color([0.15, 0.39, 0.92, 0.45]) part_base_tray();
             ots_return_springs(0);
@@ -148,22 +148,20 @@ def main() -> None:
             color([0.02, 0.71, 0.83, 0.65]) part_lever_core();
             ots_yoke();
             ots_bearings();
-            for (sx=[-1,1]) translate([sx*18, 0, 0])
-                intersection() { color([0.08, 0.72, 0.65]) part_bearing_sleeve(); translate([sx>0?0:-40, -20, 40]) cube([40, 40, 40]); }
             color([0.85, 0.88, 0.92, 0.38]) ots_pillars();
-            translate([-34, 0, pivot_z]) rotate([0,90,0]) color([0.92, 0.72, 0.18]) cylinder(d=6.35, h=70.0, center=true);
+            translate([-36, 0, pivot_z]) rotate([0,90,0]) color([0.92, 0.72, 0.18]) cylinder(d=7.94, h=50.8);
             """,
         ),
         (
             "step_05_cassette_and_preload.png",
-            "0, 18, 22, 63, 0, 40, 490",
-            "STEP 5 · CURVED 3-WASHER CASSETTE & DETENT TUNE",
-            "Snap 3x #10 SAE Grade-8 washers into curved R=56mm cassette, slide into front tunnel, tune 3408A87 + lock jam nut",
+            "0, 8, 22, 63, 0, 40, 490",
+            "STEP 5 · TOP-DROP BOLT-IN DETENT INSERT & TUNE",
+            "CA-glue 3x #10 Grade-8 washers into detent_insert, drop into base_tray, bolt 2x flush M3x8 SHCS + tune plunger",
             """
             ots_simlab();
             color([0.15, 0.39, 0.92, 0.55]) part_base_tray();
-            translate([0, 34, 0]) {
-                color([0.98, 0.45, 0.09]) part_detent_cassette();
+            translate([0, 0, 18]) {
+                color([0.98, 0.45, 0.09]) part_detent_insert();
                 ots_detent_washers();
             }
             color([0.02, 0.71, 0.83, 0.55]) part_lever_core();
@@ -174,7 +172,7 @@ def main() -> None:
             "step_06_case_and_knob.png",
             "0, 0, 108, 64, 0, 38, 760",
             "STEP 6 · CASE SLEEVE, KNOB & TOP BUTTON",
-            "Slide case_sleeve down over stick (4x M3x12 side screws @ Y=±29mm); thread knob onto 1/4\" NPT shaft & connect Pico",
+            "Slide case_sleeve down over stick (4x flush M3x10 SHCS @ Y=±29mm); slide knob onto upper hex & lock M3 SHCS",
             """
             full_assembly(0, 0, true);
             """,
@@ -189,13 +187,13 @@ def main() -> None:
     # Normalized timeline t in [0..17]
     for i in range(18):
         # Stage progression:
-        # 0..3:  608-2RS bearings slide in from ±22 mm -> 0
+        # 0..3:  6338K453 bronze bushings slide in from ±20 mm -> 0
         # 4..6:  5/8"-11 captive nut slides in from X=+28 -> 0
         # 7..9:  3408A87 plunger + jam nut thread up from Z=-22 -> 0
         # 10..12: 47065T259 4" bar slides in from Y=+85 -> 0
         # 13..15: 1/4"-20 nylocs (-X) + screws (from below) seat
         # 16..17: 4830K138 stick + wire harness seat (hold final frame)
-        brg_dx = max(0.0, (3 - i) / 3.0) * 20.0 if i <= 3 else 0.0
+        brg_dx = max(0.0, (3 - i) / 3.0) * 18.0 if i <= 3 else 0.0
         nut_dx = max(0.0, (6 - i) / 3.0) * 26.0 if 4 <= i <= 6 else (40.0 if i < 4 else 0.0)
         pl_dz  = -max(0.0, (9 - i) / 3.0) * 22.0 if 7 <= i <= 9 else (-40.0 if i < 7 else 0.0)
         bar_dy = max(0.0, (12 - i) / 3.0) * 85.0 if 10 <= i <= 12 else (999.0 if i < 10 else 0.0)
@@ -203,19 +201,19 @@ def main() -> None:
         stk_dz = max(0.0, (17 - i) / 2.0) * 28.0 if i >= 16 else 999.0
 
         badge = (
-            "1/6 · PRESS 2x 608-2RS BEARINGS (±X)" if i <= 3 else
+            "1/6 · SEAT 2x BRONZE BUSHINGS (±X)" if i <= 3 else
             "2/6 · SLIDE 5/8\"-11 NUT INTO +X POCKET" if i <= 6 else
-            "3/6 · THREAD 3408A87 PLUNGER + JAM NUT" if i <= 9 else
-            "4/6 · SLIDE 47065T259 4\" BAR THROUGH SLOT" if i <= 12 else
+            "3/6 · THREAD BALL PLUNGER + JAM NUT" if i <= 9 else
+            "4/6 · SLIDE 4\" ALUMINUM SPINE THROUGH SLOT" if i <= 12 else
             "5/6 · LOCK 2x 1/4\"-20 SCREWS & NYLOCS" if i <= 15 else
-            "6/6 · THREAD 1/4\" NPT STICK + FEED WIRE"
+            "6/6 · CLAMP BRASS HEX COLLAR + FEED WIRE"
         )
 
         parts_scad = ['color([0.02, 0.71, 0.83, 0.56]) part_lever_core();']
         parts_scad.append(f"""
-            color([0.35, 0.40, 0.46])
-            for (sx=[-1,1]) translate([sx*(brg_x + {brg_dx:.2f}), 0, pivot_z])
-                rotate([0,90,0]) difference() {{ cylinder(d=22, h=7, center=true); cylinder(d=8, h=7.4, center=true); }}
+            color([0.78, 0.56, 0.24])
+            for (sx=[-1,1]) translate([sx*{brg_dx:.2f}, 0, 0])
+                intersection() {{ ots_bearings(); translate([sx>0?0:-40, -20, 40]) cube([40, 40, 40]); }}
         """)
         if i >= 4:
             parts_scad.append(f'color([0.85, 0.68, 0.22]) translate([{nut_dx:.2f}, 0, 21.5]) cylinder(d=27.2, h=9.53, $fn=6);')
@@ -263,7 +261,7 @@ def main() -> None:
         )
         scad_c = f"""
             color([0.15, 0.39, 0.92, 0.38]) part_base_tray();
-            color([0.98, 0.45, 0.09, 0.78]) part_detent_cassette();
+            color([0.98, 0.45, 0.09, 0.78]) part_detent_insert();
             ots_detent_washers();
             ots_spring_pins();
             installed_tpu_addons_v62();
@@ -293,11 +291,11 @@ def main() -> None:
     gif3_frames = []
     gif3_durs = []
     for i in range(14):
-        # 0..6: cassette slides in from +75 -> 0; case at +115
+        # 0..6: detent insert drops in from Z=+28 -> 0; case at +115
         # 7..13: case drops from +115 -> 0
-        cas_dy = max(0.0, (6 - i) / 6.0) * 72.0 if i <= 6 else 0.0
+        cas_dz = max(0.0, (6 - i) / 6.0) * 28.0 if i <= 6 else 0.0
         slv_dz = max(0.0, (13 - i) / 6.0) * 115.0 if i >= 7 else 115.0
-        lbl = "SLIDE CURVED 3-POCKET CASSETTE INTO FRONT TUNNEL" if i <= 6 else "DROP 1-PC CASE SLEEVE OVER STICK & LOCK 4x M3"
+        lbl = "DROP CURVED 3-WASHER DETENT INSERT & BOLT 2x M3x8" if i <= 6 else "DROP 1-PC CASE SLEEVE OVER STICK & LOCK 4x M3x10"
         scad_c = f"""
             ots_simlab();
             color([0.15, 0.39, 0.92]) part_base_tray();
@@ -306,8 +304,8 @@ def main() -> None:
             ots_stop_bolts();
             ots_return_springs(0);
             moving_lever_group(0, 0, true);
-            translate([0, {cas_dy:.2f}, 0]) {{
-                color([0.98, 0.45, 0.09]) part_detent_cassette();
+            translate([0, 0, {cas_dz:.2f}]) {{
+                color([0.98, 0.45, 0.09]) part_detent_insert();
                 ots_detent_washers();
             }}
             translate([0, 0, {slv_dz:.2f}])
