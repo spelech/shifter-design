@@ -74,7 +74,19 @@ export default withMermaid(
       }
     },
     mermaid: {
-      theme: 'dark'
+      theme: 'dark',
+      htmlLabels: false,
+      flowchart: {
+        htmlLabels: false,
+        padding: 20,
+        nodeSpacing: 44,
+        rankSpacing: 52,
+        useMaxWidth: true
+      },
+      themeVariables: {
+        fontSize: '13px',
+        fontFamily: 'ui-sans-serif, system-ui, -apple-system, sans-serif'
+      }
     }
   })
 )
