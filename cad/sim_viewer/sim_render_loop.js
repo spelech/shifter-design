@@ -237,7 +237,7 @@
     document.getElementById("swRev").classList.toggle("on", swAlt);
     document.getElementById("swAltLabel").textContent = swAlt
       ? (swDown ? "BTN+DN \u2192 REVERSE!" : swUp ? "BTN+UP \u2192 NEUTRAL!" : "TOP BTN ON (Alt Mode)")
-      : "SW_ALT (Top Button)";
+      : "Top Thumb Button";
 
     gearBadge.className = "badge-state";
     if (swAlt && swDown) { gearBadge.textContent = `USB BTN 3: REVERSE (+${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("reverse"); }
@@ -251,8 +251,8 @@
     const fN = Math.abs(kin.knobForceN);
     document.getElementById("statForce").textContent = `${throwMm.toFixed(1)} mm \u00b7 ${(fN*0.224809).toFixed(1)} lbf (${fN.toFixed(0)} N)`;
     document.getElementById("statPlunger").textContent = `Drop ${kin.zDrop.toFixed(2)}mm \u00b7 ${kin.fnLbf.toFixed(0)} lbf`;
-    document.getElementById("statShaft").textContent = `2x Steel Bolts + Dwell Cam`;
-    document.getElementById("statSafety").textContent = `$84.88 MSRP \u00b7 ${kin.safetyFactor.toFixed(1)}x SF`;
+    document.getElementById("statShaft").textContent = `Steel Bolts + Dwell Cam`;
+    document.getElementById("statSafety").textContent = `${kin.safetyFactor.toFixed(1)}x Return SF`;
 
     drawForceChart();
     requestAnimationFrame(frame);

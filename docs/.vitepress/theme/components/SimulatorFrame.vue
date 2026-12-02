@@ -24,7 +24,7 @@ function toggleTheater() {
     <div class="sim-toolbar">
       <div class="sim-badges">
         <span class="sim-dot"></span>
-        <strong>Interactive WebGL Lab (v6.4)</strong>
+        <strong>Interactive WebGL Motion Lab</strong>
         <span class="sim-meta">26 Articulated Meshes · Live Detent &amp; Die-Spring Physics</span>
       </div>
       <div class="sim-actions">
@@ -38,7 +38,7 @@ function toggleTheater() {
     </div>
     <iframe
       :src="simUrl"
-      title="Sequential Sim Shifter v6.4 Interactive 3D Simulator"
+      title="Sequential Sim Shifter Interactive 3D Simulator"
       class="sim-iframe"
       :style="isTheater ? undefined : { height: props.height }"
       loading="lazy"

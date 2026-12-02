@@ -180,8 +180,8 @@ def main() -> None:
     hub_dir.mkdir(parents=True, exist_ok=True)
     hub_hdr = (
         '<div class="hub-hdr">'
-        '<h1>Sequential Sim Shifter v6.4 &mdash; Brass 1/4&quot; NPTF Hex Couplings + 3/8&quot; Steel Spring Pins + All-Metal Stops</h1>'
-        '<span>50785K92 ($2.17 MSRP) Brass Shaft/Knob Couplings &middot; 91259A617 ($3.38 MSRP) 3/8&quot; Ground Shoulder Pins &middot; $84.88 Core Kit MSRP</span>'
+        '<h1>Sequential Sim Shifter &mdash; Interactive 3D Kinematics &amp; Force Explorer</h1>'
+        '<span>All-Metal Load Path &middot; Ball-Plunger Steel Detent &middot; Chrome-Silicon Die-Spring Centering</span>'
         '</div>'
     )
     hub_html = html.replace("</head>", HUB_CSS + "\n</head>").replace('<div class="sim-root">', hub_hdr + '\n<div class="sim-root">', 1)

@@ -102,7 +102,7 @@ const cadBundles = [
   },
   {
     file: 'sequential_shifter.scad',
-    desc: 'Parametric OpenSCAD master source (v6.4 multi-lot crush-rib edition)',
+    desc: 'Parametric OpenSCAD master source (all 6 rigid housings + OTS reference assembly)',
     href: '/downloads/cad/sequential_shifter.scad'
   },
   {
