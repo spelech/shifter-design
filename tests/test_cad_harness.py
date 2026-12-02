@@ -104,13 +104,13 @@ def test_simulator_html_payload_decompresses_all_25_articulated_groups() -> None
 @pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
 def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
     checks = [
-        ("knob_vs_btn_barrel", "intersection() { part_knob(); translate([0,0,256.20]) cylinder(d=18.80, h=13.90); }", True),
+        ("knob_vs_btn_barrel", "intersection() { part_knob(); translate([0,0,260.20]) cylinder(d=18.80, h=13.90); }", True),
         ("base_vs_91259A617", "intersection() { part_base_tray(); ots_spring_pins(); }", True),
         ("detent_vs_base", "intersection() { part_detent_insert(); part_base_tray(); }", True),
         ("lever_vs_bronze_bushings", "intersection() { part_lever_core(); ots_bearings(); }", True),
         (
             "knob_stop_15_88_af",
-            "intersection() { part_knob(); translate([0,0,248.60]) difference() { cylinder(d=18.337, h=2.5, $fn=6); translate([0,0,-0.1]) cylinder(d=13.02, h=2.7); } }",
+            "intersection() { part_knob(); translate([0,0,252.60]) difference() { cylinder(d=18.337, h=2.5, $fn=6); translate([0,0,-0.1]) cylinder(d=13.02, h=2.7); } }",
             False,
         ),
     ]

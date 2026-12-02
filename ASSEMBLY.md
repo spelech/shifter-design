@@ -92,7 +92,7 @@ Follow this exact **6-step press-free bench order** on `lever_core.stl`:
 6. **Clamp the Lower Brass `1/4" NPTF` Hex Coupling, Thread the `6"` Stainless Shaft & Route Button Wires:**
    - Drop **`1x` machined brass `1/4" NPTF` hex coupling** straight down into the slotted top pinch collar by hand (zero hammering—fits both `5/8"` and `16.51 mm` bar-stock lots freely).
    - Drop `1x` captive `M3` hex nut into the `+X` rear pinch ear, insert `1x` `M3 x 12 mm` SHCS from the `-X` flush counterbore, and tighten until the slotted collar locks the brass hex rock-solid.
-   - Feed your twisted `20–22 AWG` thumb-button wire pair down the hollow `6"` stainless pipe shaft, through the brass coupling bore, and out the **`+X` pivot-height wire exit (`Z = 60 mm`)**. Hold the exposed brass hex flats with a `5/8"` (`or 16.5 mm` / adjustable) wrench while threading the stainless pipe wrench-tight (`~9.0 mm` tapered NPT engagement)—transmitting zero wrench torque into the printed housing—then secure the wire loop to the `+X` strain-relief eyelet with a mini zip-tie.
+   - Feed your twisted `20–22 AWG` thumb-button wire pair down the hollow `6"` stainless pipe shaft, through the brass coupling bore, and out the **`+X` pivot-height wire exit (`Z = 60 mm`)**. Hold the exposed brass hex flats with a `5/8"` (`or 16.5 mm` / adjustable) wrench while threading the stainless pipe wrench-tight (`~7.0 mm` measured tapered NPT engagement)—transmitting zero wrench torque into the printed housing—then secure the wire loop to the `+X` strain-relief eyelet with a mini zip-tie.
 
 ---
 
@@ -130,7 +130,7 @@ Follow this exact **6-step press-free bench order** on `lever_core.stl`:
    - **Top Thumb Button** (`+X` flex loop): `Pin 1 -> GP4`, `Pin 2 -> GND`
 2. **Install `case_sleeve.stl`:** Slide the one-piece enclosure straight down over the stainless shaft so its side windows frame the silver anodized aluminum side plates flush (`52.0 mm` overall width), and secure it with **`4x` flush `M3 x 10 mm` SHCS** into the captive `M3` hex nuts at `Y = ±29.0 mm`.
 3. **Install Upper Brass Coupling & Zero-Twist `knob.stl`:**
-   - Thread the **second brass `1/4" NPTF` hex coupling** wrench-tight (`~9.0 mm` tapered NPT engagement) onto the top `1/4" NPT` threads of the stainless shaft *before* attaching the button leads.
+   - Thread the **second brass `1/4" NPTF` hex coupling** wrench-tight (`~7.0 mm` measured tapered NPT engagement) onto the top `1/4" NPT` threads of the stainless shaft *before* attaching the button leads.
    - Drop `1x` captive `M3` hex nut into the rear nut slot of `knob.stl`, connect and thread your momentary thumb button into the top of the knob, slide the knob's internal hex chimney **straight down over the upper brass hex without rotating (`zero wire twist`)**, and snug the flush rear **`M3 x 10 mm` SHCS** against the brass flat.
 
 ---

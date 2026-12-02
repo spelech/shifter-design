@@ -30,13 +30,13 @@ union() {
 
 BTN_BEZEL_SCAD = """
 union() {
-    translate([0, 0, 256.2]) cylinder(d=18.8, h=21.0);
-    translate([0, 0, 277.2]) cylinder(d1=22.0, d2=21.4, h=1.8);
+    translate([0, 0, 260.2]) cylinder(d=18.8, h=21.0);
+    translate([0, 0, 281.2]) cylinder(d1=22.0, d2=21.4, h=1.8);
 }
 """
 
 BTN_CAP_SCAD = """
-translate([0, 0, 277.4]) cylinder(d=14.8, h=2.0);
+translate([0, 0, 281.4]) cylinder(d=14.8, h=2.0);
 """
 
 BASE_RACEWAY_WIRES_SCAD = """
