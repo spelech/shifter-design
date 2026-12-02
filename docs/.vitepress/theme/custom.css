@@ -90,3 +90,22 @@
   overflow-x: auto;
   max-width: 100%;
 }
+
+/* Prevent VitePress .vp-doc 28px paragraph line-height from clipping Mermaid node labels */
+.vp-doc .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.vp-doc .mermaid foreignObject {
+  overflow: visible !important;
+}
+
+.vp-doc .mermaid foreignObject div,
+.vp-doc .mermaid foreignObject p,
+.vp-doc .mermaid .nodeLabel,
+.vp-doc .mermaid .label {
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}

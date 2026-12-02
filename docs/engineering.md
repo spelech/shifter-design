@@ -67,6 +67,9 @@ To validate real 3D stress concentrations around the `Ø9.0 mm` side-plate holes
 | **1B · Side Plate Yaw Torsion (Case-Braced)** | `6063-T6` (`145 MPa`) | `4,032` | `0.9 / 1.5 MPa` | `0.0008 mm` | **`157x`** | `case_sleeve.stl` closes the torsion box (`150x` stiffer!) |
 | **2 · Rocker Spine (`15 lbf` Hard-Stop)** | `6063-T6` (`145 MPa`) | `3,308` | `53.4 / 59.3 MPa` | `0.189 mm` | **`2.72x`** | Real `1.23x` hole `Kt` captured; mechanical fuse sits near `~40 lbf` |
 | **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `4,726` | `9.0 / 15.0 MPa` | `0.085 mm` | **`5.53x`** | Slotted `M3` pinch collar carries `9.8 N·m` cleanly (`1.66x` @ `50 lbf`) |
+| **4 · `base_tray.stl` Flat-Bed Chassis (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,902` | `4.1 / 12.6 MPa` | `0.045 mm` | **`12.2x`** | Solid flat-bed floor carries `915 N` stop + `320 N` spring in compression |
+| **5 · `detent_insert.stl` Puck (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `1,551` | `1.7 / 4.3 MPa` | `0.007 mm` | **`29.3x`** | Extrusion-backed center keel keeps deflection to `7 µm` at max preload |
+| **6 · `case_sleeve.stl` Torsion Box (`2.5 N·m`)** | CF-PLA (`50 MPa`) | `4,250` | `1.8 / 4.9 MPa` | `0.261 mm` | **`27.7x`** | Roof + side saddles brace both aluminum plates cleanly with `27.7x` margin |
 
 ![FEA Study 1A — Aluminum Side Plate 50 lbf Panic Slam](/fea/fea_01_side_plate_slam.png)
 
@@ -75,6 +78,12 @@ To validate real 3D stress concentrations around the `Ø9.0 mm` side-plate holes
 ![FEA Study 2 — Aluminum Rocker Spine Hard-Stop Impact](/fea/fea_03_rocker_spine_stop.png)
 
 ![FEA Study 3 — CF-PLA Lever Core Slotted Hex Collar](/fea/fea_04_lever_core_collar.png)
+
+![FEA Study 4 — CF-PLA Flat-Bed Base Tray 50 lbf Panic Slam](/fea/fea_05_base_tray_slam.png)
+
+![FEA Study 5 — CF-PLA Top-Drop Detent Insert 50 lbf Plunger Load](/fea/fea_06_detent_insert_snap.png)
+
+![FEA Study 6 — CF-PLA Case Sleeve Torsion Box Bracing](/fea/fea_07_case_sleeve_torsion.png)
 
 ---
 

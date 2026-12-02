@@ -42,5 +42,29 @@
     "max_disp_mm": 0.085,
     "safety_factor": 5.53,
     "rel_residual": 9.626236048983942e-07
+  },
+  "base_tray_50lbf_slam": {
+    "elements": 4902,
+    "p99_vm_mpa": 4.1,
+    "max_vm_mpa": 12.59,
+    "max_disp_mm": 0.0454,
+    "safety_factor": 12.21,
+    "rel_residual": 9.93988479417065e-07
+  },
+  "detent_insert_50lbf": {
+    "elements": 1551,
+    "p99_vm_mpa": 1.71,
+    "max_vm_mpa": 4.3,
+    "max_disp_mm": 0.007,
+    "safety_factor": 29.3,
+    "rel_residual": 9.89605320162486e-07
+  },
+  "case_sleeve_torsion": {
+    "elements": 4250,
+    "p99_vm_mpa": 1.8,
+    "max_vm_mpa": 4.85,
+    "max_disp_mm": 0.2611,
+    "safety_factor": 27.73,
+    "rel_residual": 9.996158472956193e-07
   }
 }
