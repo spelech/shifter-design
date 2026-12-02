@@ -41,6 +41,9 @@ REQUIRED_VENDOR_STEPS = [
     "mcmaster_7779K62.step",
     "mcmaster_50785K92.step",
     "mcmaster_91259A617.step",
+    "mcmaster_91259A591.step",
+    "mcmaster_6338K453.step",
+    "mcmaster_7820K11.step",
 ]
 
 

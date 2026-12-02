@@ -26,8 +26,9 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | 7 | **Hollow Shift Lever & Internal Wire Conduit** | Standard-Wall `304/304L` Stainless Pipe Nipple, `1/4" NPT` Both Ends x `6"` Long | 1 | Each | **4830K138** | $8.58 | $8.58 |
 | 8 | **All-Metal Shaft & Zero-Twist Knob Couplings** | Machined Brass Hex Straight Coupling, `1/4" NPTF` Female (`5/8"` Hex, `7/8"` Long) | 2 | Each | **50785K92** | $2.17 | $4.34 |
 | 9 | **Hardened Spring Seats & Internal Coil Guides** | Black-Oxide `140 ksi` Alloy-Steel Shoulder Screw, `3/8"` Dia x `3/8"` Shoulder (`5/16"-18` tip) | 2 | Each | **91259A617** | $3.38 | $6.76 |
-| 10 | **Precision Ground Main Pivot Axle** | Alloy-Steel Socket-Head Shoulder Screw, `5/16"` Dia x `2"` Shoulder (`1/4"-20` thread) | 1 | Each | **91259A591** | See McMaster | See McMaster |
-| 11 | **Oil-Embedded Flanged Pivot Bushings** | SAE 841 Sintered Bronze Flanged Sleeve Bearing, `5/16"` ID x `7/16"` OD x `3/8"` L (`9/16"` x `1/16"` flange) | 2 | Each | **6338K453** | See McMaster | See McMaster |
+| 10 | **Precision Ground Main Pivot Axle** | Alloy-Steel Socket-Head Shoulder Screw, `5/16"` Dia x `2"` Shoulder (`1/4"-20` thread) | 1 | Each | **91259A591** | $3.59 | $3.59 |
+| 11 | **Oil-Embedded Flanged Pivot Bushings** | SAE 841 Sintered Bronze Flanged Sleeve Bearing, `5/16"` ID x `7/16"` OD x `3/8"` L (`9/16"` x `1/16"` flange) | 2 | Each | **6338K453** | $1.66 | $3.32 |
+| | **Specialty Hardware Subtotal** | *(`10` mandatory SKUs = **$91.79** · `11` SKUs w/ optional heavy springs = **$104.31**)* | | | | | **$91.79** |
 
 ---
 
