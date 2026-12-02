@@ -52,17 +52,21 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
   - `1x` `M3 x 10 mm` SHCS + `1x` `M3` hex nut → rear lock screw securing [`cad/stl/knob.stl`](cad/stl/knob.stl) onto the upper brass hex coupling
 - **`1x` `1/4"` Flat Washer + `6x` `M8` (`or 5/16"`) Flat Washers** → under the main pivot locknut (`X = +26 mm`) and `40x80` rig mounting screws
 - **`4x` `M2 x 6 mm` Self-Tapping Screws** → mounts the Raspberry Pi Pico PCB to the rear cradle standoffs
-- **`1x` `Raspberry Pi Pico` + `20–22 AWG` Stranded Wire + `1x` Momentary Pushbutton** (`19 mm` default, configurable for `12 / 16 / 19 / 22 mm` in OpenSCAD)
+- **`1x` `Raspberry Pi Pico` + `22 AWG` Stranded Wire + `1x` Momentary Pushbutton** (`19 mm` M19×1.0 default via `knob.stl`, or `24 mm` M24×2.0 arcade button via `knob_24mm_arcade.stl`)
+- **Optional Plug-and-Play Prototyping Connectors (McMaster-Carr):**
+  - `1` pack of **`7820K11`** (`$12.64` MSRP / pack of 25) — Fully Insulated 90° Flag `.187" × .020"` Female Quick-Disconnects (`22–18 AWG`) for `7779K62` microswitches (clears `case_sleeve.stl` via internal `+X` relief pockets)
+  - `1` pack of **`8904T11`** (`$6.24` MSRP / pack of 10) — 2-Wire Lever-Lock Clamp-On Connectors (`24–12 AWG` solid & stranded) for tool-free temporary wiring & knob swaps
 - **Cyanoacrylate (CA) Superglue** → permanently bonds the `3x` `#10` Grade-8 steel washers into the relief-grooved seats of [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl)
 
 ---
 
-## 4. Printable STL Files (`5` Rigid CF-PLA Housings + `2` Optional TPU Dampers)
+## 4. Printable STL Files (`6` Rigid CF-PLA Housings Incl. Both Knob Variants + `2` Optional TPU Dampers)
 
 1. [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) (`1x`) — Flip `180°` upside-down on flat roof (**`0` supports**)
 2. [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) (`1x`) — Flat on bed (**`0` supports**, solid spring foundations, hard-stop pedestals, switch mounts & rear Pi Pico cradle)
 3. [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`1x`) — Upright (swappable top-drop bolt-in curved `R = 56 mm` 3-washer detent puck with CA-glue relief grooves)
 4. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) — Upright (bolt-drawn flanged bronze bushing seats, slotted `M3` brass-hex pinch collar & constant-dwell switch cams)
-5. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1x`) — Upright (**`0` supports**, zero-wire-twist axial hex chimney & top thumb-button bezel)
-6. [`cad/stl/tpu_stop_caps_95a.stl`](cad/stl/tpu_stop_caps_95a.stl) *(Optional, Black `95A` TPU)* — Flat on bed (**`0` supports**, damped stop caps)
-7. [`cad/stl/tpu_spring_shims_85a.stl`](cad/stl/tpu_spring_shims_85a.stl) *(Optional, Clear `85A` NinjaFlex)* — Flat on bed (**`0` supports**, anti-ring spring isolators)
+5. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1x`, Option A) — Upright (**`0` supports**, `19 mm` M19×1.0 flush stainless thumb button)
+6. [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) (`1x`, Option B) — Upright (**`0` supports**, `24 mm` M24×2.0 coarse-thread arcade pushbutton, `26 mm` deep body + `Ø27.6 mm` bezel)
+7. [`cad/stl/tpu_stop_caps_95a.stl`](cad/stl/tpu_stop_caps_95a.stl) *(Optional, Black `95A` TPU)* — Flat on bed (**`0` supports**, damped stop caps)
+8. [`cad/stl/tpu_spring_shims_85a.stl`](cad/stl/tpu_spring_shims_85a.stl) *(Optional, Clear `85A` NinjaFlex)* — Flat on bed (**`0` supports**, anti-ring spring isolators)

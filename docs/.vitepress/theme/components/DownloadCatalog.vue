@@ -50,12 +50,21 @@ const rigidParts: PartItem[] = [
   },
   {
     file: 'knob.stl',
-    title: 'Zero-Wire-Twist Barrel Knob (Flush M3 SHCS Lock)',
+    title: 'Zero-Wire-Twist Barrel Knob (19 mm M19x1.0 Button)',
     material: 'CF-PLA / Weighted PLA',
     orientation: 'Upright (0 supports · 45° cone)',
     settings: '5 walls · 50%+ gyroid',
     tris: '23,416 tris',
     href: '/downloads/stl/knob.stl'
+  },
+  {
+    file: 'knob_24mm_arcade.stl',
+    title: '24 mm Arcade Button Knob Variant (M24x2.0 · 26 mm Deep)',
+    material: 'CF-PLA / Weighted PLA',
+    orientation: 'Upright (0 supports · coarse M24x2.0)',
+    settings: '5 walls · 50%+ gyroid',
+    tris: '18,424 tris',
+    href: '/downloads/stl/knob_24mm_arcade.stl'
   }
 ]
 
@@ -106,7 +115,7 @@ const cadBundles = [
 
 <template>
   <div>
-    <h2>1. Core Printable Parts (5 Rigid CF-PLA STLs · 0 Non-Manifold Edges)</h2>
+    <h2>1. Core Printable Parts (6 Rigid CF-PLA STLs · Incl. 19 mm &amp; 24 mm Knob Variants)</h2>
     <div class="dl-grid">
       <div v-for="p in rigidParts" :key="p.file" class="dl-card">
         <div class="dl-top">

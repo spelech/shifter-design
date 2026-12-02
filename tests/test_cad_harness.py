@@ -27,6 +27,7 @@ EXPECTED_STLS = [
     "lever_core.stl",
     "case_sleeve.stl",
     "knob.stl",
+    "knob_24mm_arcade.stl",
     "tpu_stop_caps_95a.stl",
     "tpu_spring_shims_85a.stl",
 ]
@@ -108,6 +109,7 @@ def test_simulator_html_payload_decompresses_all_25_articulated_groups() -> None
 def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
     checks = [
         ("knob_vs_btn_barrel", "intersection() { part_knob(); translate([0,0,260.20]) cylinder(d=18.80, h=13.90); }", True),
+        ("knob_24mm_vs_arcade_btn", "intersection() { part_knob_24mm_arcade(); translate([0,0,264.60]) cylinder(d=24.00, h=15.00); }", True),
         ("base_vs_91259A617", "intersection() { part_base_tray(); ots_spring_pins(); }", True),
         ("detent_vs_base", "intersection() { part_detent_insert(); part_base_tray(); }", True),
         ("lever_vs_bronze_bushings", "intersection() { part_lever_core(); ots_bearings(); }", True),
