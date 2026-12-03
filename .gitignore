@@ -6,6 +6,7 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+firmware/build/
 
 # Node / VitePress / Playwright
 node_modules/

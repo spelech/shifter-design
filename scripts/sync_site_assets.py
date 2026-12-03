@@ -32,6 +32,7 @@ def rewrite_common_links(md: str) -> str:
         ("(cad/tpu_addons.scad)", "(/downloads/cad/tpu_addons.scad)"),
         ("(cad/fea_solver.py)", "(https://github.com/spelech/shifter-design/blob/main/cad/fea_solver.py)"),
         ("(cad/run_fea_studies.py)", "(https://github.com/spelech/shifter-design/blob/main/cad/run_fea_studies.py)"),
+        ("(firmware/prebuilt/shifter_pico.uf2)", "(/downloads/firmware/shifter_pico.uf2)"),
     ]
     for old, new in replacements:
         md = md.replace(old, new)
@@ -75,6 +76,14 @@ def sync_public_assets() -> None:
         src = REPO_ROOT / "cad" / fname
         if src.exists():
             shutil.copy2(src, cad_dl / fname)
+
+    fw_dl = PUBLIC_DIR / "downloads" / "firmware"
+    if fw_dl.exists():
+        shutil.rmtree(fw_dl)
+    fw_dl.mkdir(parents=True, exist_ok=True)
+    uf2_src = REPO_ROOT / "firmware" / "prebuilt" / "shifter_pico.uf2"
+    if uf2_src.exists():
+        shutil.copy2(uf2_src, fw_dl / "shifter_pico.uf2")
 
     sim_dst = PUBLIC_DIR / "sim"
     if sim_dst.exists():

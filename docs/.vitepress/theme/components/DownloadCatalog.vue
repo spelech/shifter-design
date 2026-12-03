@@ -14,20 +14,20 @@ interface PartItem {
 const rigidParts: PartItem[] = [
   {
     file: 'case_sleeve.stl',
-    title: '1-Pc Motorsport Case Sleeve (Flush M3 SHCS)',
+    title: '1-Pc Motorsport Case Sleeve + Exposed USB Pico Shelf',
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '2,756 tris',
+    tris: '3,748 tris',
     href: '/downloads/stl/case_sleeve.stl'
   },
   {
     file: 'base_tray.stl',
-    title: 'Flat-Bed Unified Base + Stop Pedestals + Pico Cradle',
+    title: 'Flat-Bed Unified Base + Stop Pedestals + Wago Dock',
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '7,886 tris',
+    tris: '6,944 tris',
     href: '/downloads/stl/base_tray.stl'
   },
   {
@@ -160,6 +160,25 @@ const cadBundles = [
         <p class="dl-desc">{{ c.desc }}</p>
         <a :href="withBase(c.href)" :download="c.file" class="dl-btn dl-btn-alt">
           Download {{ c.file }}
+        </a>
+      </div>
+    </div>
+
+    <h2>4. Raspberry Pi Pico 1000 Hz USB HID Firmware (.UF2)</h2>
+    <div class="dl-grid">
+      <div class="dl-card">
+        <div class="dl-top">
+          <code>shifter_pico.uf2</code>
+          <span class="dl-badge">RP2040 TinyUSB · 1000 Hz HID</span>
+        </div>
+        <h3>Ready-to-Flash Pi Pico Gamepad Firmware</h3>
+        <ul class="dl-specs">
+          <li><strong>Inputs:</strong> GP2 (Up) · GP3 (Down) · GP4 (Top Button) → Common GND</li>
+          <li><strong>Debounce:</strong> 3 ms press · 25 ms paddle release (zero snap-back bounce)</li>
+          <li><strong>LED &amp; Flash:</strong> GP5 PWM ring LED + 5 s Up+Top chord triggers BOOTSEL</li>
+        </ul>
+        <a :href="withBase('/downloads/firmware/shifter_pico.uf2')" download="shifter_pico.uf2" class="dl-btn">
+          Download shifter_pico.uf2
         </a>
       </div>
     </div>
