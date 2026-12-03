@@ -200,36 +200,22 @@ module part_base_tray() {
                     rbox([42.00, 11.0, 29.0], r=1.4);
             }
 
-            // 3. Integrated Rear Raspberry Pi Pico Vertical Backplane & `+X` Strain-Relief Saddle (`Y = -84.2..-70.0`)
-            translate([-16.5, -84.2, 0.00])
-                rbox([33.0, 5.2, 57.5], r=1.8);
-            hull() {
-                translate([12.2, -84.2, 48.0]) rbox([6.8, 5.2, 9.5], r=1.4);
-                translate([12.2, -73.0, 49.5]) rbox([6.8, 5.0, 8.0], r=1.4);
-            }
-            for (sx = [-1, 1], sz = [-1, 1]) {
-                translate([sx * 5.7, -79.2, 29.5 + sz * 23.5])
-                    rotate([-90, 0, 0])
-                    cylinder(d=4.8, h=3.2);
+            // 3. Stepped Rear `8904T11` Wago Harness Cheeks (`Y = -84.2..-66.4 mm`, flanking center `M8` rig well!)
+            //    - Keeps `X = -9.5..+9.5 mm` center alley completely open down to `Z = 6.0 mm` M8 rig bolt & 40x80 extrusion;
+            //    - Moves Pi Pico up into `case_sleeve`'s upper-rear roof bay (`Z = 83.5..87.9 mm`) for exposed rear Micro-USB!
+            for (sx = [-1, 1]) {
+                xc = sx > 0 ? 10.20 : -19.75;
+                translate([xc, -84.20, 11.60])
+                    rbox([9.55, 17.80, 22.40], r=1.4);
             }
         }
 
-        // Pico standoff pilot holes (#2 / M2 self-tap — low-load PCB mounting only)
-        for (sx = [-1, 1], sz = [-1, 1]) {
-            translate([sx * 5.7, -79.5, 29.5 + sz * 23.5])
-                rotate([-90, 0, 0])
-                cylinder(d=1.9, h=4.0);
+        // Dual Side Rear Zip-Tie Anchor Slots for `8904T11` 2-Wire Wago Disconnect Blocks (`Y = -80..-74, Z = 20..28 mm`)
+        for (sx = [-1, 1]) {
+            xz = sx > 0 ? 14.50 : -18.50;
+            translate([xz, -79.20, 20.00])
+                cube([4.00, 4.80, 7.50]);
         }
-
-        // Top `+X` Wire-Saddle Cradle & Zip-Tie Eye on integrated Pico frame
-        translate([13.2, -74.0, 52.5])
-            cube([5.2, 7.0, 6.0]);
-        translate([11.5, -72.0, 50.2])
-            cube([8.5, 2.2, 1.7]);
-
-        // Bottom USB-C / Micro-USB Plug Recess under Pico
-        translate([-6.5, -84.5, -eps])
-            cube([13.0, 14.5, 5.5]);
 
         // A. Keyed Top-Drop Center Pocket for `detent_insert.stl`:
         //    - Center keel through-window (`X = -7.15..+7.15, Y = -20.40..+20.40, Z = 0..15.0`) seats insert flat on extrusion;
@@ -312,8 +298,10 @@ module part_base_tray() {
         }
 
         // G. Rear & Front M8x16 Sim-Lab Top-Slot Rig Mounting Wells (`Y = -69.5 mm` & `Y = +81.5 mm`, 6.0 mm terrace)
-        translate([-9.5, -74.2, 6.00])
-            cube([19.0, 9.4, 28.0]);
+        translate([0, -69.5, 6.00])
+            cylinder(d=16.00, h=28.0);
+        translate([-9.5, -75.0, 6.00])
+            cube([19.0, 10.6, 28.0]);
         translate([0, -69.5, -eps])
             cylinder(d=8.5, h=6.2);
         translate([0, front_bolt_y, -eps])
@@ -586,8 +574,13 @@ module part_case_sleeve() {
         //    Leaves 4x internal 45°-tapered SHCS backing pads (`|X| = 21.20..22.80`) at `Y = ±29.0, Z = 22.0`
         //    so flush M3 SHCS heads (`3.0 mm` tall) sit over a solid `1.70 mm` CF-PLA flange!
         difference() {
-            translate([-in_x, case_y_rear + 3.40, -eps])
-                rbox([in_x * 2, (case_y_front - 3.40) - (case_y_rear + 3.40), gate_z0 + eps], r=1.6);
+            union() {
+                translate([-in_x, case_y_rear + 3.40, -eps])
+                    rbox([in_x * 2, (case_y_front - 3.40) - (case_y_rear + 3.40), gate_z0 + eps], r=1.6);
+                // Upper-rear `3.40 mm` Pi Pico component clearance recess (`Z = 84.50..87.90 mm`, zero supports upside-down!)
+                translate([-11.00, case_y_rear + 3.40, gate_z0 - 0.50])
+                    cube([22.00, 51.40, 3.40]);
+            }
             for (sx = [-1, 1], yc = [-29.0, 29.0]) {
                 xp_in = sx > 0 ? 21.20 : -23.00;
                 hull() {
@@ -595,6 +588,18 @@ module part_case_sleeve() {
                     translate([sx > 0 ? 22.75 : -23.00, yc - 6.8, 15.0]) cube([0.25, 13.6, 14.0]);
                 }
             }
+            // Keep 4x M2 corner mounting standoffs (`47.0 × 11.4 mm` official Pico spacing) + anti-push front PCB shoulder
+            difference() {
+                for (sx = [-1, 1], yp = [-82.25, -35.25]) {
+                    translate([sx * 5.70, yp, gate_z0 - 0.48])
+                        cylinder(d=4.40, h=3.45, $fn=24);
+                }
+                // Carve USB shell clearance corridor between the rear M2 standoffs (`X = -4.30..+4.30`)
+                translate([-4.30, -86.00, 84.30])
+                    cube([8.60, 6.80, 4.00]);
+            }
+            translate([-8.50, -33.10, 82.80])
+                cube([17.00, 2.40, 2.30]);
         }
 
         // B. Precision Side-Cheek Saddle Cutouts for Exposed Brushed Silver `5537T951` Aluminum Pillars!
@@ -629,9 +634,34 @@ module part_case_sleeve() {
         translate([-13.25, case_y_front - 5.0, -eps])
             cube([26.50, 6.0, 6.30]);
 
-        // E. Rear Bottom USB-C / Micro-USB Cable Portal (`X = -7.0..+7.0, Y = -88.8..-82.8, Z = 0..14.0 mm`):
-        translate([-7.00, case_y_rear - 1.0, -eps])
-            cube([14.00, 6.0, 14.00]);
+        // E. Exposed Rear-Upper Micro-USB Bezel (`Y = -88.2..-84.2, Z = 81.4..90.2 mm`) + Horizontal Pico Roof Shelf!
+        //    - Raspberry Pi Pico mounts components-UP at `Z = 83.50..84.50 mm` (`Y = -84.40..-33.40 mm`),
+        //      leaving `5.60 mm` solid CF-PLA roof above (`Z = 87.9..93.5 mm`) & `+18.3 mm` clear air above the rocker spine;
+        //    - Prints 100% upside-down (`Z = 93.50 mm` down) with ZERO supports and fits ANY straight or 90° Micro-USB cable!
+        //   1. Blind `#2 / M2` self-tap pilot bores inside the 4x corner bosses (`Z = 84.5..90.0 mm`)
+        for (sx = [-1, 1], yp = [-82.25, -35.25]) {
+            translate([sx * 5.70, yp, 84.45])
+                cylinder(d=1.90, h=5.55, $fn=20);
+        }
+        //   2. Beveled Micro-USB plug port through rear wall (`X = -7.0..+7.0, Y = -88.2..-84.2, Z = 81.4..90.2 mm`)
+        hull() {
+            translate([-7.00, case_y_rear - 0.50, 82.60])
+                cube([14.00, 4.50, 6.80]);
+            translate([-7.80, case_y_rear - 0.50, 81.40])
+                cube([15.60, 1.40, 8.80]);
+        }
+        //   3. Rear Zip-Tie Strain-Relief Bridge right beneath the Micro-USB port (`Z = 73.5..78.7 mm`)
+        for (sx = [-1, 1]) {
+            translate([sx > 0 ? 4.50 : -7.50, case_y_rear - 0.50, 73.50])
+                cube([3.00, 4.50, 5.20]);
+        }
+        translate([-7.50, case_y_rear + 1.60, 73.50])
+            cube([15.00, 2.40, 5.20]);
+        //   4. Recessed `Ø3.5 mm` Top-Deck `BOOTSEL` Pinhole (`X = +3.50 mm, Y = -72.25 mm`, verified from `Pico-R3.step`!)
+        translate([3.50, -72.25, 87.00])
+            cylinder(d=3.50, h=6.70, $fn=24);
+        translate([3.50, -72.25, z_top - 0.80])
+            cylinder(d1=3.50, d2=5.10, h=1.00, $fn=24);
 
         // E2. STEP-Verified `+X` Internal Relief Pockets for `7820K11.step` 90° Flag Quick-Disconnect Shrouds (`Y = ±58.6 mm`):
         //     - `7820K11` nylon body adds ~1.6 mm clearance depth past `7779K62`'s `X = +20.69 mm` `.187"` tab tips;
@@ -1003,8 +1033,9 @@ module ots_sloop_wires(ang=0) {
         [wire_corridor_x, y_exR, z_exR],
         [wire_corridor_x, -36.0, z_exR * 0.65 + 56.0 * 0.35],
         [wire_corridor_x, -56.0, 56.4],
-        [wire_corridor_x, -72.0, 56.0],
-        [ 7.5,            -76.5, 44.0]
+        [wire_corridor_x, -74.0, 36.0],
+        [13.5,            -76.0, 28.0],
+        [ 9.5,            -74.0, 83.2]
     ], d=2.10);
 
     color([0.20, 0.22, 0.26])
@@ -1012,8 +1043,9 @@ module ots_sloop_wires(ang=0) {
         [wire_corridor_x, y_exB, z_exB],
         [wire_corridor_x, -36.0, (z_exB) * 0.65 + 53.8 * 0.35],
         [wire_corridor_x, -56.0, 54.2],
-        [wire_corridor_x, -72.0, 53.8],
-        [ 9.0,            -76.5, 41.0]
+        [wire_corridor_x, -72.0, 34.0],
+        [15.0,            -76.0, 26.0],
+        [ 9.5,            -77.0, 83.2]
     ], d=2.10);
 }
 
@@ -1023,8 +1055,9 @@ module ots_base_wires() {
         [10.2,  58.6, 18.8],
         [15.0,  57.5, 13.5],
         [15.0,  53.0,  4.2],
-        [15.0, -74.0,  4.2],
-        [ 9.5, -76.5, 18.0]
+        [15.0, -75.0,  4.2],
+        [15.0, -75.0, 28.0],
+        [ 9.5, -79.5, 83.2]
     ], d=2.15);
 
     color([0.20, 0.22, 0.26])
@@ -1032,8 +1065,9 @@ module ots_base_wires() {
         [10.2,  56.2, 14.0],
         [17.3,  55.5, 10.5],
         [17.3,  51.0,  4.2],
-        [17.3, -74.0,  4.2],
-        [ 9.5, -77.0, 14.0]
+        [17.3, -72.0,  4.2],
+        [16.5, -72.0, 26.0],
+        [ 9.5, -81.5, 83.2]
     ], d=2.15);
 
     color([0.18, 0.84, 0.45])
@@ -1041,8 +1075,9 @@ module ots_base_wires() {
         [10.2, -58.6, 18.8],
         [15.0, -59.5, 13.5],
         [15.0, -63.0,  7.2],
-        [15.0, -74.0,  7.2],
-        [ 9.5, -76.5, 26.0]
+        [15.0, -77.5,  7.2],
+        [14.0, -77.5, 29.0],
+        [ 9.5, -76.5, 83.2]
     ], d=2.15);
 
     color([0.25, 0.27, 0.32])
@@ -1050,8 +1085,9 @@ module ots_base_wires() {
         [10.2, -56.2, 14.0],
         [17.3, -57.5, 10.5],
         [17.3, -62.0,  7.2],
-        [17.3, -74.0,  7.2],
-        [ 9.5, -77.0, 22.0]
+        [17.3, -74.5,  7.2],
+        [16.0, -74.5, 25.0],
+        [ 9.5, -77.0, 83.2]
     ], d=2.15);
 }
 
@@ -1202,9 +1238,19 @@ module ots_switches() {
 }
 
 module ots_pico() {
+    // Official `Pico-R3.step` horizontal mount (`51.0 x 21.0 x 1.0 mm`, components UP into `case_sleeve` roof well):
+    //   - PCB: `X = -10.5..+10.5 mm`, `Y = -84.25..-33.25 mm`, `Z = 83.50..84.50 mm`
+    //   - Micro-USB shell: `X = -4.04..+4.04 mm`, `Y = -85.55..-79.95 mm`, `Z = 84.25..87.27 mm`
+    //   - `BOOTSEL` tactile button (`SW1`): `X = +3.50 mm`, `Y = -72.25 mm`, `Z = 84.50..87.00 mm`
     color([0.08, 0.50, 0.24])
-        translate([-10.5, -76.0, 4.0])
-        cube([21.0, 1.6, 51.0]);
+        translate([-10.50, -84.25, 83.50])
+        cube([21.00, 51.00, 1.00]);
+    color([0.78, 0.80, 0.84])
+        translate([-4.04, -85.55, 84.25])
+        cube([8.08, 5.60, 3.02]);
+    color([0.95, 0.95, 0.95])
+        translate([1.90, -74.35, 84.50])
+        cube([3.20, 4.25, 2.50]);
 }
 
 // ============================================================================

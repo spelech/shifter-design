@@ -53,7 +53,7 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
    - Press **`2x` `M3` hex nuts** into the bottom-entry diagonal hex pockets underneath `base_tray`'s center detent pocket (`(+9.3, +17.4)` and `(-9.3, -17.4)`) — once `base_tray` sits on the extrusion, those nuts are permanently trapped.
    - Crimp **`4x` `90°` flag `.187"` female quick-disconnects (`7820K11`)** onto `22 AWG` stranded leads (`COM` + `NO` per switch) and push them sideways onto both switches' `.187"` tabs so the wire turns straight down/back into the `+X` floor raceway *(or solder leads directly onto the tabs + heat-shrink)*. Note that `case_sleeve.stl` has dedicated `+X` internal relief pockets at `Y = ±58.6 mm` to clear the nylon `90°` flag boots cleanly.
    - Drop `4x` `M3` hex nuts into the inner switch nut slots and fasten each switch with `2x` `M3 x 16 mm` SHCS so **both stainless rollers face inward (`-X` side)**.
-   - Drop `4x` `M3` hex nuts into the side case-retaining slots at `Y = ±29.0 mm`, then mount the **Raspberry Pi Pico** onto the rear standoffs (`4x` `M2 x 6 mm` self-tapping screws) with its USB port facing straight down.
+   - Drop `4x` `M3` hex nuts into the side case-retaining slots at `Y = ±29.0 mm`, and route the switch leads cleanly back into the twin rear **`8904T11` Wago harness pockets** (`Y = -84..-67 mm`, keeping the center `X = ±9.5 mm` `M8` rig-bolt alley completely open).
 
 ---
 
@@ -119,46 +119,54 @@ Follow this exact **6-step press-free bench order** on `lever_core.stl`:
 
 ---
 
-### Step 5 — Wire Modular Connections to Pi Pico, Drop On Case Sleeve & Lock Zero-Twist Knob
+### Step 5 — Flash & Mount Pi Pico in `case_sleeve`, Wire `8904T11` Harness & Lock Zero-Twist Knob
 
 ![Animated Serviceability — Detent Insert Drop-In & 1-Pc Case Drop-On](docs/assembly_assets/gif_03_case_and_cassette.gif)
 
 ![Step 6 — Completed Enclosed Sequential Shifter](docs/assembly_assets/step_06_case_and_knob.png)
 
-#### Modular Electrical & Prototyping Harness (`7820K11` Flags + `8904T11` Lever-Locks)
+#### Modular Electrical & Prototyping Harness (`7820K11` Flags + `8904T11` Lever-Locks + `1000 Hz` RP2040 Firmware)
 
 ```mermaid
 flowchart LR
     subgraph Knob["Detachable Knob (Option A 19mm or Option B 24mm Arcade)"]
-        Btn["Momentary Switch (22 AWG) + Optional LED"]
+        Btn["Momentary Switch (22 AWG) + LED+ / LED-"]
     end
     subgraph Shaft["Hollow 1/4 NPT Pipe + Lever Core"]
         Pipe["Ø9.25 mm Conduit -> +X Flex Loop (Z=60)"]
     end
-    subgraph Base["Base Tray Floor Raceways & Switch Pockets"]
+    subgraph Base["Base Tray Raceways + Rear Wago Dock"]
         SwUp["Rear Switch (7779K62) + 7820K11 90° Flag"]
         SwDn["Front Switch (7779K62) + 7820K11 90° Flag"]
-        Lever["8904T11 2-Wire Lever Connectors (Rear Bay)"]
+        Lever["8904T11 2-Wire Lever Connectors (Flanking M8 Well)"]
     end
-    subgraph Pico["Raspberry Pi Pico USB HID"]
-        GP2["GP2 Upshift (NO) + GND"]
-        GP3["GP3 Downshift (NO) + GND"]
-        GP4["GP4 Alt Button + GND / Optional LED"]
+    subgraph Pico["Pi Pico in Case Sleeve Roof (Z=83.5mm)"]
+        GP2["GP2 Pin 4 Upshift + GND Pin 3"]
+        GP3["GP3 Pin 5 Downshift + GND Pin 3"]
+        GP4["GP4 Pin 6 TopBtn + GP5 Pin 7 LED PWM"]
+        USB["Exposed Rear Micro-USB + Zip-Tie Relief -> PC 1000Hz HID"]
     end
     Btn --> Pipe --> Lever --> GP4
     SwUp --> Lever --> GP2
     SwDn --> Lever --> GP3
+    GP2 & GP3 & GP4 --> USB
 ```
 
-[Short Diagram Link](https://da.gd/XkGeT) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqdU2FvmzAQ_SsnPkxEXVZCWBMmbVIoazolTVFI1GnLPhi4FFSwkTFjqOp_75mkkZJKrTR_AOvu3fPzu_OjEYsEjS9gbHPRxCmTCubLDQdaVR3dS1amMOMi-r0xfFSMEFGOXQTM21JlgsMEBm5RgJCwD3hgOxSYyJgl2NsYf3Z8enmKE9ONKJArJlsIm0zFKZi2DZO7aQ_O9hwsh_l3_1CKPDnRFKZsq4jqWuQkHAbnDiyCFQRZiUQyx78o4VJIPDpdZ6lmU1tWMnY_2Z-BZF4KntSZgv43OPsJVzn-g7kQJZi_vl5YvTckeKzSbPoHK8laqhVkwpLF2LC2gg8vtwtE_ICqOpISNuuSipfI5MGE0Wjkzi5s7cJobFuzwQBcS4uNLOJm9ycEvrbySgqu_o-hM4koxq7lrAhp9-8yiQfvOMdYCVmB2Yn0WPuWGUEWC30fVpURSupskHUxWIceXP_wj06eBjZh6QvrskqzrQJzcatFTxenwGEHHIIvGv4O1OmgDkxyBV6tFE1iB4Pzd4aKhhL61P5uePRmZ4HeEd8Oo_v1Kme_5Hz-Kjc0PoJRoCxYltD7ejRUikX30hImH4wnyrJaibDlMQWVrJEidZkwhX7GyNRiH356BoJvEN8=)
+[Short Diagram Link](https://da.gd/ocKRWT) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqdU11v2kAQ_CsrP1QgSmKM-YrUSoATEgGpxYeoUvpw2Ac-Yd9Z56OERvnv3T2aSICUSvWDfd7ZmZsbr1-cSMXcuXHWqdpHCdMGRpOlBLyK3WqjWZ7AUKrVj6UTcMOwY5VyW4HSt9wIJaELtU6WgdLwt9ADz8dCV0cs5uWl8_OoR1fPSFQaq4xLw_QBpnthogRKngfdxaAMFRjdBhW4pkf1ncllfGZpmrC1QaV7laJvqF378BjOIBQ5Jw3-i2voK81PNicUOcud68btzpXXAHTZVzLeCQPVr1D5Dncpf4aRUjmUnr403fIHFnqsIDV6wEyzA0xYxPfsUKCBCWcaFmyjIFDR9sTEdD_PkWY73k7farU6w6ZHx2-1PXdYq0HHJZsrFx2xzZlAQBneaSXN_ynYeFCi3XH9GXZ61YXQ_D01KXlklC6ghEy5FXID4zYseJp-FEcoIoWaobArEBL6lMw05SgLE6XWFGm7ftXIstOZGIQeEvGOTAk-zPMiEWuDRxk8BrZWP-uv2_66xRoY8V7-i-Fbhm-xJsxUjoNI7WHDllo0bxAuxie0-bSHtNvnXBU8Pn7TsYi0qiKA5CeRV2cCz8ZTwdc0QGEfaq7r3v-G-4fgMivas0ptNKW0OCZOK_R27KHxuMC8NyyQF1j9iFF8n-jV3n0Lok3ns5NxnTEROzcvjkl4Rv96zPTWeX39AydnI2Y=)
 
-1. **Connect the Three Inputs via `8904T11` 2-Wire Lever Connectors (Rear Electronics Bay):**
-   - Route both microswitch leads (via `7820K11` `90°` flag spades) and the `22 AWG` shaft conduit wires into the rear bay, and join each conductor to short Raspberry Pi Pico tails using **`8904T11` clamp-on lever connectors** (`24–12 AWG`). Flipping a lever open lets you detach either switch, remove the rocker/shaft assembly, or swap knobs in seconds without cutting or resoldering:
-     - **Upshift Switch** (rear `-Y`, lever pulled back): `NO -> GP2`, `COM -> GND`
-     - **Downshift Switch** (front `+Y`, lever pushed forward): `NO -> GP3`, `COM -> GND`
-     - **Top Button / Alt Mode** (`+X` flex loop): `Switch Pin 1 -> GP4`, `Switch Pin 2 -> GND` *(if using a `24 mm` illuminated arcade pushbutton, connect its LED `−` to `GND` and LED `+` either to `GP5` for alt-mode status feedback or `VBUS`/`3V3`)*
-2. **Install `case_sleeve.stl`:** Slide the one-piece enclosure straight down over the stainless shaft so its side windows frame the silver anodized aluminum side plates flush (`52.0 mm` overall width) and its internal `+X` relief pockets clear the `7820K11` flag boots, then secure it with **`4x` flush `M3 x 10 mm` SHCS** into the captive `M3` hex nuts at `Y = ±29.0 mm`.
-3. **Install Upper Brass Coupling & Zero-Twist Knob (`knob.stl` Option A or `knob_24mm_arcade.stl` Option B):**
+1. **Flash `shifter_pico.uf2` & Mount Pi Pico in `case_sleeve.stl`'s Upper-Rear Roof Shelf:**
+   - Download [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) *(custom `1000 Hz` TinyUSB HID Gamepad with `3 ms` press / `25 ms` release debounce)*, hold `BOOTSEL` while plugging in Micro-USB, and drag the `.uf2` onto `RPI-RP2`.
+   - Direct-solder short (`~90 mm`) `22 AWG` color-coded pigtail leads onto the **`+X` edge GPIO pads (Pins `3–8`)**: `GND` (Pin `3`/`8`), `GP2` (Pin `4`, Shift Up), `GP3` (Pin `5`, Shift Down), `GP4` (Pin `6`, Top Button), and optional `GP5` (Pin `7`, Top LED PWM — use a resistor in series if your switch LED is raw/un-resisted).
+   - Drop the Pico **components-up (`Z = 83.5–84.5 mm`)** into `case_sleeve.stl`'s upper-rear roof pocket (`Y = -84.25..-33.25 mm`, seated against the front stop shoulder so USB insertion pushes into plastic, not screw shear) and fasten **`4x` `M2 x 6 mm` self-tapping screws**.
+   - **Exposed Micro-USB & Strain Relief:** The Pico's Micro-USB jack aligns flush inside the rear upper bezel (`Z = 85.8 mm`, fitting **any standard straight or `90°` Micro-USB cable** with zero adapter dongles and clearing the `40x80` rail completely). Pass a small `2.5–3.6 mm` zip-tie through the **rear strain-relief bridge** (`Z = 73.5–78.7 mm`) right under the port to anchor your USB cable to `case_sleeve`.
+2. **Connect All Inputs via `8904T11` 2-Wire Lever Connectors (Rear Bay):**
+   - Route both microswitch leads (via `7820K11` `90°` flag spades) and the `22 AWG` shaft conduit wires into `base_tray`'s side rear harness docks, and join each conductor to the Pico's pigtail tails using **`8904T11` clamp-on lever connectors** (`24–12 AWG`). Flipping a lever open lets you remove `case_sleeve`, detach switches, or swap knobs in seconds without cutting or resoldering:
+     - **Upshift Switch** (rear `-Y`, lever pulled back): `NO -> GP2 (Pin 4)`, `COM -> GND (Pin 3)`
+     - **Downshift Switch** (front `+Y`, lever pushed forward): `NO -> GP3 (Pin 5)`, `COM -> GND (Pin 3)`
+     - **Top Button / Alt Mode** (`+X` flex loop): `NO -> GP4 (Pin 6)`, `COM -> GND (Pin 8)` *(if using an illuminated `19 mm` / `24 mm` button: `LED- -> GND`, `LED+ -> GP5 (Pin 7)` for `20%` idle glow + `80 ms` shift flash)*
+   - Secure the `8904T11` blocks to `base_tray`'s rear cheeks via the twin zip-tie slots (`Y = -79 mm`).
+3. **Install `case_sleeve.stl`:** Slide the one-piece enclosure straight down over the stainless shaft so its side windows frame the silver anodized aluminum side plates flush (`52.0 mm` overall width) and its internal `+X` relief pockets clear the `7820K11` flag boots, then secure it with **`4x` flush `M3 x 10 mm` SHCS** into the captive `M3` hex nuts at `Y = ±29.0 mm`. *(Future firmware updates: hold **`Shift Up + Top Button` for `5.0 s`** until the LED strobes to enter USB `RPI-RP2` bootloader without removing the cover, or poke a `1.5 mm` hex key through the `Ø3.5 mm` top `BOOTSEL` pinhole at `X = +3.5 mm, Y = -72.25 mm`!)*
+4. **Install Upper Brass Coupling & Zero-Twist Knob (`knob.stl` Option A or `knob_24mm_arcade.stl` Option B):**
    - Thread the **second brass `1/4" NPTF` hex coupling** wrench-tight (`~7.0 mm` measured tapered NPT engagement) onto the top `1/4" NPT` threads of the stainless shaft *before* attaching your button leads.
    - **Solder (`22 AWG`) & leave `~45 mm` service loop inside the upper chamber** so you can pull the button slightly upward if needed—join your upper button leads cleanly *after* feeding them through the brass coupling or make the splice right inside the knob cavity before seating the button:
      - **Option A (`knob.stl` · `19 mm` `M19 × 1.0` switch):** Thread button into the printed `M19 × 1.0` bore flush into the top dish.

@@ -84,3 +84,10 @@ parts:
     step_file: cad/vendor/mcmaster_7820K11.step
     size_bytes: 570036
     sha256: ae6c5ceb4d16114d72ebdb076d80558cfe55170e5d66b2f1a743c1357f0a1e43
+  - sku: SC0915
+    qty: 1
+    list_price_usd: 4.00
+    description: "Raspberry Pi Pico RP2040 Microcontroller Board (51.0 x 21.0 x 1.0 mm PCB, Overhanging Micro-USB, BOOTSEL SW1)"
+    step_file: cad/vendor/raspberry_pi_pico_r3.step
+    size_bytes: 1721174
+    sha256: ea5c693afee3de73e9fcaab1892a5ed44bf789438b9b1e5906e9c4f9859cab8b
