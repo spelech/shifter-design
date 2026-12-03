@@ -45,6 +45,7 @@ REQUIRED_VENDOR_STEPS = [
     "mcmaster_91259A591.step",
     "mcmaster_6338K453.step",
     "mcmaster_7820K11.step",
+    "raspberry_pi_pico_r3.step",
 ]
 
 
@@ -113,6 +114,10 @@ def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
         ("base_vs_91259A617", "intersection() { part_base_tray(); ots_spring_pins(); }", True),
         ("detent_vs_base", "intersection() { part_detent_insert(); part_base_tray(); }", True),
         ("lever_vs_bronze_bushings", "intersection() { part_lever_core(); ots_bearings(); }", True),
+        ("case_vs_pico", "intersection() { part_case_sleeve(); ots_pico(); }", True),
+        ("base_vs_rig_bolts", "intersection() { part_base_tray(); for (ym = [-69.5, front_bolt_y]) { translate([0, ym, -8.4]) cylinder(d=8.0, h=16.0); translate([0, ym, 6.05]) cylinder(d=14.8, h=1.56); translate([0, ym, 7.61]) cylinder(d=13.8, h=3.30); } }", True),
+        ("microusb_plug_clearance", "intersection() { part_case_sleeve(); translate([-6.2, -98.0, 82.8]) cube([12.4, 13.0, 6.4]); }", True),
+        ("bootsel_pin_sightline", "intersection() { part_case_sleeve(); translate([3.50, -72.25, 87.30]) cylinder(d=3.0, h=8.0); }", True),
         (
             "knob_stop_15_88_af",
             "intersection() { part_knob(); translate([0,0,252.60]) difference() { cylinder(d=18.337, h=2.5, $fn=6); translate([0,0,-0.1]) cylinder(d=13.02, h=2.7); } }",
@@ -132,3 +137,29 @@ def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
             combined = res.stdout + res.stderr
             is_empty = ("Current top level object is empty" in combined) or (not stl.exists()) or (stl.stat().st_size <= 84)
             assert is_empty == expect_empty, f"CSG check {name} failed (is_empty={is_empty}, expected={expect_empty})"
+
+
+def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
+    uf2_path = REPO_ROOT / "firmware" / "prebuilt" / "shifter_pico.uf2"
+    assert uf2_path.exists(), f"Missing prebuilt firmware UF2: {uf2_path}"
+    data = uf2_path.read_bytes()
+    assert len(data) >= 512 and len(data) % 512 == 0
+    magic0, magic1, flags, _target_addr, _payload_sz, _blk_no, _num_blks, family_id = struct.unpack_from("<8I", data, 0)
+    magic_end = struct.unpack_from("<I", data, 508)[0]
+    assert (magic0, magic1, magic_end) == (0x0A324655, 0x9E5D5157, 0x0AB16F30)
+    assert flags & 0x2000 and family_id == 0xE48BFF56, "UF2 must target RP2040 family ID 0xE48BFF56"
+
+    if shutil.which("gcc"):
+        with tempfile.TemporaryDirectory() as td:
+            exe = Path(td) / "test_shifter_logic"
+            subprocess.run(
+                [
+                    "gcc", "-std=c11", "-Wall", "-Wextra", "-Werror",
+                    str(REPO_ROOT / "firmware" / "shifter_logic.c"),
+                    str(REPO_ROOT / "firmware" / "tests" / "test_shifter_logic.c"),
+                    "-o", str(exe),
+                ],
+                check=True,
+            )
+            res = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
+            assert "All shifter_logic C tests passed." in res.stdout

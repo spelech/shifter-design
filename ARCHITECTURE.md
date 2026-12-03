@@ -43,7 +43,8 @@ flowchart LR
 | :--- | :--- | :--- |
 | [`cad/sequential_shifter.scad`](cad/sequential_shifter.scad) | Parametric OpenSCAD source for the `6` rigid CF-PLA housings (incl. `19 mm` & `24 mm` knobs) and `18` off-the-shelf hardware solids | `52 mm` enclosed width, `±13.40°` throw, `Ø11.35 mm` bronze bushing seats, slotted `M3` hex pinch collar |
 | [`cad/tpu_addons.scad`](cad/tpu_addons.scad) | Optional `95A` hard-stop cushion caps and `85A` NinjaFlex spring isolator shims | `0` supports, drop-in fit |
-| [`cad/vendor/`](cad/vendor/) | Archived `ISO-10303-21` `.STEP` B-Rep reference models (`12` verified parts incl. `91259A591`, `6338K453`, `7820K11`) | Exact dimensional & hole-pattern ground truth |
+| [`cad/vendor/`](cad/vendor/) | Archived `ISO-10303-21` `.STEP` B-Rep reference models (`13` verified parts incl. `91259A591`, `6338K453`, `7820K11`, and official `Pico-R3`) | Exact dimensional & hole-pattern ground truth |
+| [`firmware/`](firmware/) | Pico SDK + TinyUSB `1000 Hz` USB HID Gamepad firmware, asymmetric debounce logic, host C tests & prebuilt `shifter_pico.uf2` | `3 ms` press / `25 ms` release, `5 s` chord `BOOTSEL`, `GP5` LED PWM |
 | [`cad/fea_solver.py`](cad/fea_solver.py) & [`cad/run_fea_studies.py`](cad/run_fea_studies.py) | Vectorized 3D `HEX8` linear-elastic FEA solver & stress heatmap generator | Relative CG residual `< 1e-6`, validated against Euler-Bernoulli cantilever theory |
 | [`cad/build_motion_simulator.py`](cad/build_motion_simulator.py) & [`cad/sim_viewer/`](cad/sim_viewer/) | Modular (`≤ 500 LOC`) OpenSCAD mesh compressor and WebGL kinematic/force engine | Packs `25` articulated mesh groups into a `~307 KB` zlib bundle |
 | [`scripts/sync_site_assets.py`](scripts/sync_site_assets.py) | Stages root `BOM.md`, `ASSEMBLY.md`, `CHANGELOG.md`, STLs, GLBs, FEA heatmaps, renders, and simulator into VitePress | Zero committed binary or Markdown duplication |

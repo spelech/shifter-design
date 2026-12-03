@@ -67,9 +67,9 @@ To validate real 3D stress concentrations around the `Ø9.0 mm` side-plate holes
 | **1B · Side Plate Yaw Torsion (Case-Braced)** | `6063-T6` (`145 MPa`) | `4,032` | `0.9 / 1.5 MPa` | `0.0008 mm` | **`157x`** | `case_sleeve.stl` closes the torsion box (`150x` stiffer!) |
 | **2 · Rocker Spine (`15 lbf` Hard-Stop)** | `6063-T6` (`145 MPa`) | `3,308` | `53.4 / 59.3 MPa` | `0.189 mm` | **`2.72x`** | Real `1.23x` hole `Kt` captured; mechanical fuse sits near `~40 lbf` |
 | **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `4,726` | `9.0 / 15.0 MPa` | `0.085 mm` | **`5.53x`** | Slotted `M3` pinch collar carries `9.8 N·m` cleanly (`1.66x` @ `50 lbf`) |
-| **4 · `base_tray.stl` Flat-Bed Chassis (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,902` | `4.1 / 12.6 MPa` | `0.045 mm` | **`12.2x`** | Solid flat-bed floor carries `915 N` stop + `320 N` spring in compression |
+| **4 · `base_tray.stl` Flat-Bed Chassis (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,825` | `4.1 / 12.6 MPa` | `0.045 mm` | **`12.2x`** | Solid flat-bed floor carries `915 N` stop + `320 N` spring in compression |
 | **5 · `detent_insert.stl` Puck (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `1,551` | `1.7 / 4.3 MPa` | `0.007 mm` | **`29.3x`** | Extrusion-backed center keel keeps deflection to `7 µm` at max preload |
-| **6 · `case_sleeve.stl` Torsion Box (`2.5 N·m`)** | CF-PLA (`50 MPa`) | `4,250` | `1.8 / 4.9 MPa` | `0.261 mm` | **`27.7x`** | Roof + side saddles brace both aluminum plates cleanly with `27.7x` margin |
+| **6 · `case_sleeve.stl` Torsion Box (`2.5 N·m`)** | CF-PLA (`50 MPa`) | `4,249` | `1.8 / 4.9 MPa` | `0.261 mm` | **`27.7x`** | Roof + side saddles brace both aluminum plates cleanly with `27.7x` margin |
 
 ![FEA Study 1A — Aluminum Side Plate 50 lbf Panic Slam](/fea/fea_01_side_plate_slam.png)
 
@@ -121,7 +121,8 @@ flowchart LR
 Every commit runs `pytest` (`tests/test_cad_harness.py`, `tests/test_fea_solver.py`, & `tests/test_repo_guardrails.py`) verifying:
 - **`0` non-manifold directed half-edges** across all `8` `.stl` meshes (`6` rigid incl. `19 mm` & `24 mm` knob variants + `2` optional TPU)
 - Valid `glTF 2.0` binary headers & node graphs on both `.glb` assemblies
-- Valid `ISO-10303-21` B-Rep solids across all `12` archived reference `.step` models (including `91259A591`, `6338K453`, & `7820K11`)
+- Valid `ISO-10303-21` B-Rep solids across all `13` archived reference `.step` models (including `91259A591`, `6338K453`, `7820K11`, & official `Pico-R3`)
 - Zlib decompression integrity across all `25` articulated simulator mesh groups
 - 3D `HEX8` FEA analytical cantilever convergence and structural safety factor bounds across all `6` metal + plastic studies
-- OpenSCAD Boolean clearances (`0` button-barrel clash on `knob.stl` & `knob_24mm_arcade.stl`, `0` shoulder-pin clash, `0` detent-insert vs. base-tray clash, `0` bronze-bushing clash, and positive axial stop on both `15.88 mm` and `16.51 mm` brass hex lots)
+- OpenSCAD Boolean clearances (`0` button-barrel clash on `knob.stl` & `knob_24mm_arcade.stl`, `0` shoulder-pin clash, `0` detent-insert vs. base-tray clash, `0` bronze-bushing clash, `0` Pi Pico / Micro-USB / `BOOTSEL` / rear `M8` rig-bolt clash, and positive axial stop on both `15.88 mm` and `16.51 mm` brass hex lots)
+- Compiled RP2040 TinyUSB HID `.uf2` validation (`firmware/prebuilt/shifter_pico.uf2`) + host C unit tests (`shifter_logic.c`)
