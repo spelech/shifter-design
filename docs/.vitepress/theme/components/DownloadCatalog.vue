@@ -14,12 +14,21 @@ interface PartItem {
 const rigidParts: PartItem[] = [
   {
     file: 'case_sleeve.stl',
-    title: '1-Pc Motorsport Case Sleeve + Exposed USB Pico Shelf',
+    title: '1-Pc Motorsport Case Sleeve + Exposed USB Pico Shelf (M2 / #2 Screws)',
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
     tris: '3,748 tris',
     href: '/downloads/stl/case_sleeve.stl'
+  },
+  {
+    file: 'case_sleeve_snap.stl',
+    title: '1-Pc Motorsport Case Sleeve (Screwless Snap-In Pico Retention)',
+    material: 'CF-PLA / Matte PLA / PETG',
+    orientation: 'Flip 180° on flat roof (0 supports)',
+    settings: '4 walls · 35% gyroid',
+    tris: '3,300 tris',
+    href: '/downloads/stl/case_sleeve_snap.stl'
   },
   {
     file: 'base_tray.stl',
@@ -115,7 +124,7 @@ const cadBundles = [
 
 <template>
   <div>
-    <h2>1. Core Printable Parts (6 Rigid CF-PLA STLs · Incl. 19 mm &amp; 24 mm Knob Variants)</h2>
+    <h2>1. Core Printable Parts (7 Rigid CF-PLA STLs · Incl. Snap-Pico &amp; 24 mm Knob Variants)</h2>
     <div class="dl-grid">
       <div v-for="p in rigidParts" :key="p.file" class="dl-card">
         <div class="dl-top">
@@ -179,6 +188,52 @@ const cadBundles = [
         </ul>
         <a :href="withBase('/downloads/firmware/shifter_pico.uf2')" download="shifter_pico.uf2" class="dl-btn">
           Download shifter_pico.uf2
+        </a>
+      </div>
+    </div>
+
+    <h2>5. Prusa MK3.5S (0.4 mm Hardened) Slicer Profiles &amp; Filament Presets</h2>
+    <div class="dl-grid">
+      <div class="dl-card">
+        <div class="dl-top">
+          <code>shifter_mk35s_bundle.ini</code>
+          <span class="dl-badge">PrusaSlicer Config Bundle</span>
+        </div>
+        <h3>Complete MK3.5S Print &amp; Filament Bundle</h3>
+        <ul class="dl-specs">
+          <li><strong>Print Presets:</strong> Base Tray (4W 30% Cubic) · Lever/Detent (5W 50% Cubic) · Case Sleeve (4W 35% Gyroid) · Knob (0.15 mm)</li>
+          <li><strong>Filaments:</strong> CF-PLA (228°C / 55°C), Inland PETG+ (240°C / 80°C), Weighted Steel-PLA (230°C)</li>
+        </ul>
+        <a :href="withBase('/downloads/slicer/mk35s/shifter_mk35s_bundle.ini')" download="shifter_mk35s_bundle.ini" class="dl-btn">
+          Download shifter_mk35s_bundle.ini
+        </a>
+      </div>
+      <div class="dl-card">
+        <div class="dl-top">
+          <code>Shifter CF-PLA @MK3.5.ini</code>
+          <span class="dl-badge">228°C · 55°C Bed</span>
+        </div>
+        <h3>CF-PLA Hardened Nozzle Filament Preset</h3>
+        <ul class="dl-specs">
+          <li><strong>Flow &amp; Cooling:</strong> 12 mm³/s MVS · 100% fan · 0.4 mm hardened nozzle</li>
+          <li><strong>Compatible:</strong> Polymaker PLA-CF, Proto-pasta CF-HTPLA</li>
+        </ul>
+        <a :href="withBase('/downloads/slicer/mk35s/filament/Shifter CF-PLA (228C 55C Bed) @MK3.5.ini')" download="Shifter CF-PLA (228C 55C Bed) @MK3.5.ini" class="dl-btn dl-btn-alt">
+          Download CF-PLA Preset
+        </a>
+      </div>
+      <div class="dl-card">
+        <div class="dl-top">
+          <code>Shifter Inland PETG+ @MK3.5.ini</code>
+          <span class="dl-badge">240°C · 80°C Bed</span>
+        </div>
+        <h3>Inland PETG+ &amp; Weighted Steel-PLA Presets</h3>
+        <ul class="dl-specs">
+          <li><strong>PETG+ (Case Sleeve):</strong> 240°C nozzle · 80°C textured/satin sheet</li>
+          <li><strong>Steel-PLA (Knob):</strong> 230°C nozzle · 55°C bed for weighted feel</li>
+        </ul>
+        <a :href="withBase('/downloads/slicer/mk35s/filament/Shifter Inland PETG+ (240C) @MK3.5.ini')" download="Shifter Inland PETG+ (240C) @MK3.5.ini" class="dl-btn dl-btn-alt">
+          Download PETG+ Preset
         </a>
       </div>
     </div>

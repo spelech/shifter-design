@@ -22,7 +22,7 @@ Mandatory architectural guidelines, mechanical verification rules, and workflow 
 ## 2. Anti-Test Theatre & Mechanical Verification
 
 Every CAD or simulator change must pass real geometry and browser verification (never mock OpenSCAD or Three.js payloads):
-1. **Zero Non-Manifold Half-Edges**: All `8` printable `.stl` files in [`cad/stl/`](cad/stl/) (`6` rigid CF-PLA + `2` optional TPU) must exhibit **`0` unpaired directed half-edges**.
+1. **Zero Non-Manifold Half-Edges**: All `9` printable `.stl` files in [`cad/stl/`](cad/stl/) (`7` rigid CF-PLA + `2` optional TPU) must exhibit **`0` unpaired directed half-edges**.
 2. **Multi-Lot Vendor B-Rep Tolerance**: Hex sockets and counterbores must accommodate both catalog-nominal (`5/8" = 15.88 mm` AF) and measured `.STEP` (`16.51 mm` AF) vendor bar-stock tolerances using narrow sacrifice crush ribs.
 3. **UI & Layout Verification**: Any VitePress or simulator UI Pull Request must build cleanly (`npm run docs:build`), pass automated Playwright layout checks (zero horizontal overflow, mobile fit), and include visual screenshots in the PR description.
 
