@@ -17,17 +17,18 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 
 ---
 
-## 2. 3D Printed Parts Checklist (`6` Rigid CF-PLA STLs Incl. Both Knob Options + `2` Optional TPU Dampers)
+## 2. 3D Printed Parts Checklist (`7` Rigid CF-PLA STLs Incl. Both Case & Knob Options + `2` Optional TPU Dampers)
 
 > [!TIP]
-> **Test the Bare Mechanism First:** You only need the **first `3` rigid parts** (`base_tray`, `detent_insert`, `lever_core`) to bolt the complete shifting mechanism onto your rig and dial in your detent feel—`case_sleeve` and your chosen knob (`knob.stl` **or** `knob_24mm_arcade.stl`) drop right on afterward.
+> **Test the Bare Mechanism First & Use Pre-Tuned Prusa MK3.5S Profiles:** You only need the **first `3` rigid parts** (`base_tray`, `detent_insert`, `lever_core`) to bolt the complete shifting mechanism onto your rig and dial in your detent feel—`case_sleeve` (or `case_sleeve_snap`) and your chosen knob (`knob.stl` **or** `knob_24mm_arcade.stl`) drop right on afterward. Ready-to-import PrusaSlicer `0.4 mm` hardened nozzle print & filament profiles are included in [`cad/slicer/mk35s/`](cad/slicer/mk35s/README.md).
 
 | Part File | Material | Orientation & Supports | Walls / Infill |
 | --- | --- | --- | --- |
 | [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) | CF-PLA / PETG | Flat on bed (**`0` supports** — solid bottom under both spring cups) | `4` walls, `40%` gyroid |
 | [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) | CF-PLA / PA-CF | Upright (`build-plate support` under outer bolt ears only) | `5` walls, `80%` gyroid |
 | [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) | CF-PLA / PA-CF | Upright (`build-plate support` under bushing cheeks & `-X` switch cams) | `5` walls, `80%` gyroid |
-| [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat top roof (**`0` supports**, includes internal `+X` relief pockets for `90°` flag spades) | `4` walls, `35%` gyroid |
+| [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) *(Option A · Screws)* | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat top roof (**`0` supports**, `M2 / #2` Pico standoffs + `+X` flag pockets) | `4` walls, `35%` gyroid |
+| [`cad/stl/case_sleeve_snap.stl`](cad/stl/case_sleeve_snap.stl) *(Option B · Screwless)* | CF-PLA / PETG | **Flip `180°` upside-down** on flat top roof (**`0` supports**, `4x` tool-free `47°` snap-clips for Pi Pico) | `4` walls, `35%` gyroid |
 | [`cad/stl/knob.stl`](cad/stl/knob.stl) *(Option A · 19 mm)* | CF-PLA / Weighted PLA | Upright (**`0` supports**), `0.16–0.20 mm` layer height | `5` walls, `50%+` gyroid |
 | [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(Option B · 24 mm Arcade)* | CF-PLA / Weighted PLA | Upright (**`0` supports**, coarse `M24 × 2.0` threads for `26 mm` deep arcade button) | `5` walls, `50%+` gyroid |
 | [`cad/stl/tpu_stop_caps_95a.stl`](cad/stl/tpu_stop_caps_95a.stl) *(Optional)* | **Black `95A` TPU** | Flat impact face on bed (**`0` supports**) | `100%` concentric |
@@ -154,10 +155,12 @@ flowchart LR
 
 [Short Diagram Link](https://da.gd/ocKRWT) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqdU11v2kAQ_CsrP1QgSmKM-YrUSoATEgGpxYeoUvpw2Ac-Yd9Z56OERvnv3T2aSICUSvWDfd7ZmZsbr1-cSMXcuXHWqdpHCdMGRpOlBLyK3WqjWZ7AUKrVj6UTcMOwY5VyW4HSt9wIJaELtU6WgdLwt9ADz8dCV0cs5uWl8_OoR1fPSFQaq4xLw_QBpnthogRKngfdxaAMFRjdBhW4pkf1ncllfGZpmrC1QaV7laJvqF378BjOIBQ5Jw3-i2voK81PNicUOcud68btzpXXAHTZVzLeCQPVr1D5Dncpf4aRUjmUnr403fIHFnqsIDV6wEyzA0xYxPfsUKCBCWcaFmyjIFDR9sTEdD_PkWY73k7farU6w6ZHx2-1PXdYq0HHJZsrFx2xzZlAQBneaSXN_ynYeFCi3XH9GXZ61YXQ_D01KXlklC6ghEy5FXID4zYseJp-FEcoIoWaobArEBL6lMw05SgLE6XWFGm7ftXIstOZGIQeEvGOTAk-zPMiEWuDRxk8BrZWP-uv2_66xRoY8V7-i-Fbhm-xJsxUjoNI7WHDllo0bxAuxie0-bSHtNvnXBU8Pn7TsYi0qiKA5CeRV2cCz8ZTwdc0QGEfaq7r3v-G-4fgMivas0ptNKW0OCZOK_R27KHxuMC8NyyQF1j9iFF8n-jV3n0Lok3ns5NxnTEROzcvjkl4Rv96zPTWeX39AydnI2Y=)
 
-1. **Flash `shifter_pico.uf2` & Mount Pi Pico in `case_sleeve.stl`'s Upper-Rear Roof Shelf:**
+1. **Flash `shifter_pico.uf2` & Mount Pi Pico in `case_sleeve.stl` (Option A: Screws) or `case_sleeve_snap.stl` (Option B: Tool-Free Snap Clips):**
    - Download [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) *(custom `1000 Hz` TinyUSB HID Gamepad with `3 ms` press / `25 ms` release debounce)*, hold `BOOTSEL` while plugging in Micro-USB, and drag the `.uf2` onto `RPI-RP2`.
    - Direct-solder short (`~90 mm`) `22 AWG` color-coded pigtail leads onto the **`+X` edge GPIO pads (Pins `3–8`)**: `GND` (Pin `3`/`8`), `GP2` (Pin `4`, Shift Up), `GP3` (Pin `5`, Shift Down), `GP4` (Pin `6`, Top Button), and optional `GP5` (Pin `7`, Top LED PWM — use a resistor in series if your switch LED is raw/un-resisted).
-   - Drop the Pico **components-up (`Z = 83.5–84.5 mm`)** into `case_sleeve.stl`'s upper-rear roof pocket (`Y = -84.25..-33.25 mm`, seated against the front stop shoulder so USB insertion pushes into plastic, not screw shear) and fasten **`4x` `M2 x 6 mm` self-tapping screws**.
+   - Drop the Pico **components-up (`Z = 83.5–84.5 mm`)** into the upper-rear roof pocket (`Y = -84.25..-33.25 mm`, seated against the front stop shoulder so USB insertion pushes into plastic, not screw shear):
+     - **Option A (`case_sleeve.stl`):** Fasten **`4x` `M2 x 6 mm` (or `#2 x 1/4"`) self-tapping screws**.
+     - **Option B (`case_sleeve_snap.stl`):** Press the Pico straight down past the **`4x` compliant `45°` side snap-clips** until they click cleanly over the PCB edges (`0` screws required).
    - **Exposed Micro-USB & Strain Relief:** The Pico's Micro-USB jack aligns flush inside the rear upper bezel (`Z = 85.8 mm`, fitting **any standard straight or `90°` Micro-USB cable** with zero adapter dongles and clearing the `40x80` rail completely). Pass a small `2.5–3.6 mm` zip-tie through the **rear strain-relief bridge** (`Z = 73.5–78.7 mm`) right under the port to anchor your USB cable to `case_sleeve`.
 2. **Connect All Inputs via `8904T11` 2-Wire Lever Connectors (Rear Bay):**
    - Route both microswitch leads (via `7820K11` `90°` flag spades) and the `22 AWG` shaft conduit wires into `base_tray`'s side rear harness docks, and join each conductor to the Pico's pigtail tails using **`8904T11` clamp-on lever connectors** (`24–12 AWG`). Flipping a lever open lets you remove `case_sleeve`, detach switches, or swap knobs in seconds without cutting or resoldering:
