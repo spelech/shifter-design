@@ -549,7 +549,7 @@ module part_lever_core() {
 // ============================================================================
 // PART 4: 1-Piece Motorsport Protective Case & Shaft-Stop Gate Sleeve (0 Supports!)
 // ============================================================================
-module part_case_sleeve() {
+module part_case_sleeve(pico_snap=false) {
     // Print Orientation: Flip 180° onto flat Z = 93.50 mm top deck — ZERO supports anywhere!
     //   - Flush 52.00 mm outer width (`X = -26.00..+26.00 mm`) matches `McMaster 5537T951` anodized
     //     aluminum pillars (`Y = -18.12..+18.12 mm, Z = 0..78.08 mm`) for a billet-cheek motorsport look!
@@ -580,6 +580,13 @@ module part_case_sleeve() {
                 // Upper-rear `3.40 mm` Pi Pico component clearance recess (`Z = 84.50..87.90 mm`, zero supports upside-down!)
                 translate([-11.00, case_y_rear + 3.40, gate_z0 - 0.50])
                     cube([22.00, 51.40, 3.40]);
+                if (pico_snap) {
+                    // Flex relief bays behind the 4x ±X cantilever snap-clips (`|X| = 10.75..13.80`, Z up to 92.30 for L=9.42mm low-strain flex)
+                    for (yc = [-66.00, -44.00]) {
+                        translate([-13.80, yc - 4.75, gate_z0 - 0.50])
+                            cube([27.60, 9.50, 7.80]);
+                    }
+                }
             }
             for (sx = [-1, 1], yc = [-29.0, 29.0]) {
                 xp_in = sx > 0 ? 21.20 : -23.00;
@@ -600,6 +607,24 @@ module part_case_sleeve() {
             }
             translate([-8.50, -33.10, 82.80])
                 cube([17.00, 2.40, 2.30]);
+            if (pico_snap) {
+                // 4x ±X compliant 47° snap-in retention clips (t=1.20mm, L=9.42mm, y=0.40mm -> 0.81% strain; 0 overhangs upside-down)
+                for (sx = [-1, 1], yc = [-66.00, -44.00]) {
+                    scale([sx, 1, 1])
+                        translate([0, yc, 0])
+                            rotate([90, 0, 0])
+                                linear_extrude(height=7.50, center=true)
+                                    polygon([
+                                        [10.75, 92.32],
+                                        [11.95, 92.32],
+                                        [11.95, 82.65],
+                                        [10.75, 81.95],
+                                        [10.10, 82.65],
+                                        [10.10, 82.88],
+                                        [10.75, 83.58]
+                                    ]);
+                }
+            }
         }
 
         // B. Precision Side-Cheek Saddle Cutouts for Exposed Brushed Silver `5537T951` Aluminum Pillars!
@@ -639,9 +664,11 @@ module part_case_sleeve() {
         //      leaving `5.60 mm` solid CF-PLA roof above (`Z = 87.9..93.5 mm`) & `+18.3 mm` clear air above the rocker spine;
         //    - Prints 100% upside-down (`Z = 93.50 mm` down) with ZERO supports and fits ANY straight or 90° Micro-USB cable!
         //   1. Blind `#2 / M2` self-tap pilot bores inside the 4x corner bosses (`Z = 84.5..90.0 mm`)
-        for (sx = [-1, 1], yp = [-82.25, -35.25]) {
-            translate([sx * 5.70, yp, 84.45])
-                cylinder(d=1.90, h=5.55, $fn=20);
+        if (!pico_snap) {
+            for (sx = [-1, 1], yp = [-82.25, -35.25]) {
+                translate([sx * 5.70, yp, 84.45])
+                    cylinder(d=1.90, h=5.55, $fn=20);
+            }
         }
         //   2. Beveled Micro-USB plug port through rear wall (`X = -7.0..+7.0, Y = -88.2..-84.2, Z = 81.4..90.2 mm`)
         hull() {
@@ -701,6 +728,10 @@ module part_case_sleeve() {
                 cube([1.0, 2.4, 44.0]);
         }
     }
+}
+
+module part_case_sleeve_snap() {
+    part_case_sleeve(pico_snap=true);
 }
 
 // ============================================================================
@@ -1379,6 +1410,7 @@ else if (part_select == "base_tray")             part_base_tray();
 else if (part_select == "detent_insert")         part_detent_insert();
 else if (part_select == "lever_core")            part_lever_core();
 else if (part_select == "case_sleeve")           part_case_sleeve();
+else if (part_select == "case_sleeve_snap")      part_case_sleeve_snap();
 else if (part_select == "knob")                  part_knob();
 else if (part_select == "knob_24mm_arcade")      part_knob_24mm_arcade();
 else if (part_select == "ots_simlab")            ots_simlab();

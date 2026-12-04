@@ -18,11 +18,12 @@ STL_DIR = CAD_DIR / "stl"
 OTS_DIR = CAD_DIR / "ots_stl"
 
 EXPORT_TARGETS = [
-    # 6 Rigid Printable STL files (base_tray, detent_insert, lever_core, case_sleeve + 19mm & 24mm arcade knob variants!)
+    # 7 Rigid Printable STL files (base_tray, detent_insert, lever_core, case_sleeve + snap variant, 19mm & 24mm arcade knob variants!)
     ("base_tray", True),
     ("detent_insert", True),
     ("lever_core", True),
     ("case_sleeve", True),
+    ("case_sleeve_snap", True),
     ("knob", True),
     ("knob_24mm_arcade", True),
     # 17 OTS Hardware & Wire Harness STLs for GLB assembly
