@@ -41,19 +41,19 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 
 ![Step 1 — Base Tray, Spring Guide Pins, Hard-Stop Bolts & Switches](docs/assembly_assets/step_01_base_and_stops.png)
 
-1. **Install the Two Adjustable Steel Hard-Stop Pedestals (`Y = ±46.2 mm`):**
-   - Press **`2x` `1/4"-20` nylon-insert locknuts** (`nylon collar facing UP`) into the top hex wells at `Y = ±46.2 mm`.
+1. **Install the Two Adjustable Steel Hard-Stop Pedestals (`X = -4.10, Y = ±46.12 mm`):**
+   - Press **`2x` `1/4"-20` nylon-insert locknuts** (`nylon collar facing UP`) into the top hex wells at `Y = ±46.12 mm`.
    - Thread **`2x` `1/4"-20 x 1/2"` steel flanged button-head screws** (included with the `4"` aluminum rocker bracket) down through those locknuts using a **`5/32"` Allen key**:
-     - **Bare steel stops:** set the screw head crown **`5.05 mm`** above the flat pedestal top (`Z = 36.85 mm`).
+     - **Bare steel stops:** set the screw head crown **`5.05 mm`** above the flat pedestal top (`Z = 36.88 mm`).
      - **With `95A` TPU Cushion Caps (`tpu_stop_caps_95a.stl`):** snap the black `95A` caps over both screw heads and turn each screw **`1.0 full turn` deeper** (your `5/32"` hex key passes straight through the `Ø4.8 mm` center hole in the cap).
 2. **Drop in the `3/8"` Steel Spring Guide Pins + Optional TPU Isolator Shims:**
-   - Drop **`2x` `3/8" x 3/8"` alloy-steel shoulder screws (`head facing DOWN`)** into the counterbores at the bottom of both `Y = ±29.0 mm` spring cups. Their hardened `Ø14.3 mm` heads act as steel spring seats while the ground `3/8"` shoulders guide the spring coils.
+   - Drop **`2x` `3/8" x 3/8"` alloy-steel shoulder screws (`head facing DOWN`)** into the `283°` C-pocket counterbores at the bottom of both `Y = ±29.0 mm` spring cups. Their hardened `Ø14.3 mm` heads act as steel spring seats while the ground `3/8"` shoulders guide the spring coils.
    - If using the optional **`85A` NinjaFlex anti-ring shims** (`tpu_spring_shims_85a.stl`), slip one shim over each `3/8"` steel shoulder until seated against the bolt head.
 3. **Mount & Pre-Wire Both Roller-Lever Microswitches (`Y = ±58.6 mm`) & Captive `M3` Hex Nuts:**
-   - Press **`2x` `M3` hex nuts** into the bottom-entry diagonal hex pockets underneath `base_tray`'s center detent pocket (`(+9.3, +17.4)` and `(-9.3, -17.4)`) — once `base_tray` sits on the extrusion, those nuts are permanently trapped.
-   - Crimp **`4x` `90°` flag `.187"` female quick-disconnects (`7820K11`)** onto `22 AWG` stranded leads (`COM` + `NO` per switch) and push them sideways onto both switches' `.187"` tabs so the wire turns straight down/back into the `+X` floor raceway *(or solder leads directly onto the tabs + heat-shrink)*. Note that `case_sleeve.stl` has dedicated `+X` internal relief pockets at `Y = ±58.6 mm` to clear the nylon `90°` flag boots cleanly.
+   - Press **`2x` `M3` hex nuts** into the 6-sided bottom-entry diagonal hex bosses underneath `base_tray`'s center detent pocket (`(+10.20, +16.80)` and `(-10.20, -16.80)`) and punch through the `0.20 mm` sacrificial 1-layer print bridge from above with an `M3` screw or pick — once `base_tray` sits on the extrusion, those nuts are permanently trapped.
+   - Crimp **`4x` `90°` flag `.187"` female quick-disconnects (`7820K11`)** onto `22 AWG` stranded leads (`COM` + `NO` per switch) and push them sideways onto both switches' `.187"` tabs *(or solder leads directly onto the tabs + heat-shrink)*. Feed the **front switch's** `22 AWG` pair straight down the front `+X` funnel (`Y = +53..+57.5 mm`) through the **enclosed `+X` floor tunnel** (`Z = 1.85..4.90 mm`, completely below the moving lever and side pillars) and up the rear riser into the **`8.7 mm` rear `8904T11` Wago cradles** (`Y = -82.2..-64.0 mm`). Note that `case_sleeve.stl` has dedicated `+X` internal relief pockets at `Y = ±58.6 mm` to clear the nylon `90°` flag boots cleanly.
    - Drop `4x` `M3` hex nuts into the inner switch nut slots and fasten each switch with `2x` `M3 x 16 mm` SHCS so **both stainless rollers face inward (`-X` side)**.
-   - Drop `4x` `M3` hex nuts into the side case-retaining slots at `Y = ±29.0 mm`, and route the switch leads cleanly back into the twin rear **`8904T11` Wago harness pockets** (`Y = -84..-67 mm`, keeping the center `X = ±9.5 mm` `M8` rig-bolt alley completely open).
+   - Drop `4x` `M3` hex nuts into the side case-retaining slots at `Y = ±29.0 mm`, and zip-tie the `8904T11` Wago inline connectors into the twin rear cradles through the horizontal outer zip-tie windows (keeping the center `X = ±9.5 mm` `M8` rig-bolt alley completely open).
 
 ---
 
@@ -62,7 +62,7 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 ![Step 2 — 40x80 T-Nuts and 6 mm Anodized Aluminum Side Plates](docs/assembly_assets/step_02_rig_and_cheeks.png)
 
 1. Slide **`6x` drop-in `M8` T-nuts** (included with the `6-1/8"` aluminum side plates) into your `40x80` profile slots:
-   - **`2x` in the TOP slot** (`1` rear under `Y = -69.5 mm`, `1` front under `Y = +81.5 mm` for the solid front mounting ear of `base_tray`).
+   - **`2x` in the TOP slot** (`1` rear under `Y = -74.5 mm`, `1` front under `Y = +81.5 mm` for the solid front mounting ear of `base_tray`).
    - **`2x` in each SIDE slot** (`upper & lower` slots on left and right).
 2. Set `base_tray` onto the top face of the `40x80` arm and loosely start `2x` `M8 x 16 mm` button-head screws (+ flat washers) in the rear (`Y = -69.5 mm`) and front (`Y = +81.5 mm`) mounting wells.
 3. Position both **`6-1/8"` silver anodized aluminum side plates** against the left and right faces of the `40x80` profile (their rear `Slot-8` alignment tabs index directly into the extrusion slots, and `base_tray`'s `Y = ±18.08 mm` shoulders straddle both plates for automatic alignment). Tighten all `6x` `M8` rig bolts snug.
