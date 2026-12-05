@@ -51,9 +51,9 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
    - If using the optional **`85A` NinjaFlex anti-ring shims** (`tpu_spring_shims_85a.stl`), slip one shim over each `3/8"` steel shoulder until seated against the bolt head.
 3. **Mount & Pre-Wire Both Roller-Lever Microswitches (`Y = ±58.6 mm`) & Captive `M3` Hex Nuts:**
    - Press **`2x` `M3` hex nuts** into the 6-sided bottom-entry diagonal hex bosses underneath `base_tray`'s center detent pocket (`(+10.20, +16.80)` and `(-10.20, -16.80)`) — once `base_tray` sits on the extrusion, those nuts are permanently trapped.
-   - Crimp **`4x` `90°` flag `.187"` female quick-disconnects (`7820K11`)** onto `22 AWG` stranded leads (`COM` + `NO` per switch) and push them sideways onto both switches' `.187"` tabs *(or solder leads directly onto the tabs + heat-shrink)*. Feed the **front switch's** `22 AWG` pair straight down the front `+X` funnel (`Y = +53..+57.5 mm`) through the **enclosed `+X` floor tunnel** (`Z = 1.85..4.90 mm`, completely below the moving lever and side pillars) and up the rear riser into the **`8.7 mm` rear `8904T11` Wago cradles** (`Y = -82.2..-64.0 mm`). Note that `case_sleeve.stl` has dedicated `+X` internal relief pockets at `Y = ±58.6 mm` to clear the nylon `90°` flag boots cleanly.
+   - Crimp **`4x` `90°` flag `.187"` female quick-disconnects (`7820K11`)** onto `22 AWG` stranded leads (`COM` + `NO` per switch) and push them sideways onto both switches' `.187"` tabs *(or solder leads directly onto the tabs + heat-shrink)*. Feed the **front switch's** `22 AWG` pair straight down the front `+X` funnel (`Y = +53..+57.5 mm`) through the **enclosed `+X` floor tunnel** (`Z = 1.85..4.90 mm`, completely below the moving lever and side pillars) and up the rear riser and through the `+X` rear cradle chase (`Y = -82.2..-64.0 mm`) to the Pico (see Step 5 — the switch leads are soldered straight to the Pico). Note that `case_sleeve.stl` has dedicated `+X` internal relief pockets at `Y = ±58.6 mm` to clear the nylon `90°` flag boots cleanly.
    - Drop `4x` `M3` hex nuts into the inner switch nut slots and fasten each switch with `2x` `M3 x 16 mm` SHCS so **both stainless rollers face inward (`-X` side)**.
-   - Drop `4x` `M3` hex nuts into the side case-retaining slots at `Y = ±29.0 mm`, and zip-tie the `8904T11` Wago inline connectors into the twin rear cradles through the horizontal outer zip-tie windows (keeping the center `X = ±9.5 mm` `M8` rig-bolt alley completely open).
+   - Drop `4x` `M3` hex nuts into the side case-retaining slots at `Y = ±29.0 mm`, and route the rear switch leads back through its flag bay into the `+X` rear cradle chase (keeping the center `X = ±9.5 mm` `M8` rig-bolt alley completely open).
 
 ---
 
@@ -93,7 +93,7 @@ Follow this exact **6-step press-free bench order** on `lever_core.stl`:
 6. **Clamp the Lower Brass `1/4" NPTF` Hex Coupling, Thread the `6"` Stainless Shaft & Route Button Wires:**
    - Press **`1x` machined brass `1/4" NPTF` hex coupling** straight down into the slotted top pinch collar by hand (`6x` internal axial grip ribs hold `5/8"` couplings snug with zero slop while yielding cleanly for `16.51 mm` bar-stock lots).
    - Drop `1x` captive `M3` hex nut into the `+X` rear pinch ear pocket, insert `1x` `M3 x 12 mm` SHCS from the `-X` counterbore, and snug until the slotted collar locks the brass hex rock-solid.
-   - Feed your twisted `20–22 AWG` thumb-button wire pair down the hollow `6"` stainless pipe shaft, through the brass coupling bore, and out the **`+X` pivot-height wire exit (`Z = 60 mm`)**. Hold the exposed brass hex flats with a `5/8"` (`or 16.5 mm` / adjustable) wrench while threading the stainless pipe wrench-tight (`~7.0 mm` measured tapered NPT engagement)—transmitting zero wrench torque into the printed housing—then secure the wire loop to the `+X` strain-relief eyelet with a mini zip-tie.
+   - Feed the `4x` `22 AWG` lighted-button wires (`NO`, `COM`, `LED+`, `LED-`) down the hollow `6"` stainless pipe shaft, through the brass coupling bore, and out the **`-Y` hub-face wire exit (`X = +13.5, Z = 60 mm`)**. Hold the exposed brass hex flats with a `5/8"` (`or 16.5 mm` / adjustable) wrench while threading the stainless pipe wrench-tight (`~7.0 mm` measured tapered NPT engagement)—transmitting zero wrench torque into the printed housing—and leave a `~25 mm` service loop between the `-Y` hub exit and the Wago gang so the harness flexes freely across the full `±13.4°` throw.
 
 ---
 
@@ -125,48 +125,43 @@ Follow this exact **6-step press-free bench order** on `lever_core.stl`:
 
 ![Step 6 — Completed Enclosed Sequential Shifter](docs/assembly_assets/step_06_case_and_knob.png)
 
-#### Modular Electrical & Prototyping Harness (`7820K11` Flags + `8904T11` Lever-Locks + `1000 Hz` RP2040 Firmware)
+#### Electrical Harness (`7820K11` Switch Flags Soldered to Pico + `3x` `8904T11` Button Wagos + `1000 Hz` RP2040 Firmware)
 
 ```mermaid
 flowchart LR
-    subgraph Knob["Detachable Knob (Option A 19mm or Option B 24mm Arcade)"]
-        Btn["Momentary Switch (22 AWG) + LED+ / LED-"]
+    subgraph Knob["Knob (19 mm or 24 mm lighted button)"]
+        Btn["Button NO / COM + LED+ / LED- (4x 22 AWG)"]
     end
     subgraph Shaft["Hollow 1/4 NPT Pipe + Lever Core"]
-        Pipe["Ø9.25 mm Conduit -> +X Flex Loop (Z=60)"]
+        Pipe["Ø9.25 mm pipe -> lever conduit -> -Y hub exit"]
     end
-    subgraph Base["Base Tray Raceways + Rear Wago Dock"]
-        SwUp["Rear Switch (7779K62) + 7820K11 90° Flag"]
-        SwDn["Front Switch (7779K62) + 7820K11 90° Flag"]
-        Lever["8904T11 2-Wire Lever Connectors (Flanking M8 Well)"]
+    subgraph Sleeve["Case Sleeve"]
+        Wago["3x 8904T11 inline Wagos: GP4, GP5, GND"]
+        Pico["Pi Pico (Z = 83.5 mm)"]
     end
-    subgraph Pico["Pi Pico in Case Sleeve Roof (Z=83.5mm)"]
-        GP2["GP2 Pin 4 Upshift + GND Pin 3"]
-        GP3["GP3 Pin 5 Downshift + GND Pin 3"]
-        GP4["GP4 Pin 6 TopBtn + GP5 Pin 7 LED PWM"]
-        USB["Exposed Rear Micro-USB + Zip-Tie Relief -> PC 1000Hz HID"]
+    subgraph Base["Base Tray"]
+        SwUp["Rear switch 7779K62 + 7820K11 flags"]
+        SwDn["Front switch 7779K62 + 7820K11 flags"]
     end
-    Btn --> Pipe --> Lever --> GP4
-    SwUp --> Lever --> GP2
-    SwDn --> Lever --> GP3
-    GP2 & GP3 & GP4 --> USB
+    Btn --> Pipe -->|"COM + LED- spliced to GND"| Wago -->|"Pins 6, 7, 8"| Pico
+    SwUp -->|"NO Pin 4, COM Pin 3 (soldered)"| Pico
+    SwDn -->|"Floor tunnel: NO Pin 5, COM Pin 13 (soldered)"| Pico
+    Pico -->|"90-degree Micro-USB"| PC["PC 1000 Hz HID"]
 ```
 
-[Short Diagram Link](https://da.gd/ocKRWT) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqdU11v2kAQ_CsrP1QgSmKM-YrUSoATEgGpxYeoUvpw2Ac-Yd9Z56OERvnv3T2aSICUSvWDfd7ZmZsbr1-cSMXcuXHWqdpHCdMGRpOlBLyK3WqjWZ7AUKrVj6UTcMOwY5VyW4HSt9wIJaELtU6WgdLwt9ADz8dCV0cs5uWl8_OoR1fPSFQaq4xLw_QBpnthogRKngfdxaAMFRjdBhW4pkf1ncllfGZpmrC1QaV7laJvqF378BjOIBQ5Jw3-i2voK81PNicUOcud68btzpXXAHTZVzLeCQPVr1D5Dncpf4aRUjmUnr403fIHFnqsIDV6wEyzA0xYxPfsUKCBCWcaFmyjIFDR9sTEdD_PkWY73k7farU6w6ZHx2-1PXdYq0HHJZsrFx2xzZlAQBneaSXN_ynYeFCi3XH9GXZ61YXQ_D01KXlklC6ghEy5FXID4zYseJp-FEcoIoWaobArEBL6lMw05SgLE6XWFGm7ftXIstOZGIQeEvGOTAk-zPMiEWuDRxk8BrZWP-uv2_66xRoY8V7-i-Fbhm-xJsxUjoNI7WHDllo0bxAuxie0-bSHtNvnXBU8Pn7TsYi0qiKA5CeRV2cCz8ZTwdc0QGEfaq7r3v-G-4fgMivas0ptNKW0OCZOK_R27KHxuMC8NyyQF1j9iFF8n-jV3n0Lok3ns5NxnTEROzcvjkl4Rv96zPTWeX39AydnI2Y=)
+[Short Diagram Link](https://da.gd/2V5FC) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqNU11v2jAU_StHeaIqaZNAy4e0SQPWMtFSVKiqbdmDSQyx5NiR4wy6tv9914GtAmnV_OCve8_xybk3z16iU-714a2k3iQZMxY397ECjbJarg0rMkyUXn6PPbegEfaQ59AGUdttpFhnlqdYVtZqdRJ7P3ZgNwZWEWxQRzC9wzmGd7c4xc3n0SkdaPHRaG8RRfj0eP2G5So9UjDP2MoS11hLkonwvI3pbIGZKLjj4z-5wVAbfvC8ixImroIg7fbOogunt3AQ_yNkjUm0Sith3YX_FVm1BN8K-54QyQlIrENW8v3p4NFHttYUbm3R7QXtRRhCKCkUrwNlH9ezdpOmC5qmoyO5iUPORL1D4xs-oNs6c6rfs2ZAQpzLTs_CsKcDzvnmoaDgPWcG5UbYJEOn0-lNLiOyrdONggkJXEm2Lo9gI1e5K6OV_V_cX2VUdfhkaF0c2ryQWX_K7qMspEioX6zeGfBSG7PPmwlV4rKJThNdF3JG7Ejdh-yTqJEoD2Sjo3XbFhqllik3PD05ho3UHnYlNTWtrZTiso89ycUbSfhvlroeO5Ze4Kd8bTjHrUiM9h_mgzp36Co3RBgEAca_MP6yq63XhJdzkzORun_sOfZsxnPqmD5iL-UrVknqtleXxiqr508qoZA1FaebqkiZ5SPBqND5_vr1N120FU8)
 
 1. **Flash `shifter_pico.uf2` & Mount Pi Pico in `case_sleeve.stl` (Option A: Screws) or `case_sleeve_snap.stl` (Option B: Tool-Free Snap Clips):**
    - Download [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) *(custom `1000 Hz` TinyUSB HID Gamepad with `3 ms` press / `25 ms` release debounce)*, hold `BOOTSEL` while plugging in Micro-USB, and drag the `.uf2` onto `RPI-RP2`.
-   - Direct-solder short (`~90 mm`) `22 AWG` color-coded pigtail leads onto the **`+X` edge GPIO pads (Pins `3–8`)**: `GND` (Pin `3`/`8`), `GP2` (Pin `4`, Shift Up), `GP3` (Pin `5`, Shift Down), `GP4` (Pin `6`, Top Button), and optional `GP5` (Pin `7`, Top LED PWM — use a resistor in series if your switch LED is raw/un-resisted).
+   - Solder `3x` short (`~90 mm`) `22 AWG` pigtails for the button harness onto the **`+X` edge pads**: `GP4` (Pin `6`, button `NO`), `GP5` (Pin `7`, button `LED+`), and `GND` (Pin `8`, button `COM` + `LED-`).
+   - Solder the `4x` microswitch leads straight onto the Pico (no Wagos): **rear/upshift** `NO -> GP2 (Pin 4)`, `COM -> GND (Pin 3)`; **front/downshift** `NO -> GP3 (Pin 5)`, `COM -> GND (Pin 13)`. Thread these bare leads through the base-tray floor tunnel *before* crimping the `7820K11` flags — the flags will not pass the `3.5 mm` tunnel. Leave a service loop: the sleeve stays tethered to the base by these leads, so pull the flags off the switch tabs to lift it clear.
    - Drop the Pico **components-up (`Z = 83.5–84.5 mm`)** into the upper-rear roof pocket (`Y = -84.25..-33.25 mm`, seated against the front stop shoulder so USB insertion pushes into plastic, not screw shear):
      - **Option A (`case_sleeve.stl`):** Fasten **`4x` `M2 x 6 mm` (or `#2 x 1/4"`) self-tapping screws**.
      - **Option B (`case_sleeve_snap.stl`):** Press the Pico straight down past the **`4x` compliant `45°` side snap-clips** until they click cleanly over the PCB edges (`0` screws required).
-   - **Exposed Micro-USB & Strain Relief:** The Pico's Micro-USB jack aligns flush inside the rear upper bezel (`Z = 85.8 mm`, fitting **any standard straight or `90°` Micro-USB cable** with zero adapter dongles and clearing the `40x80` rail completely). Pass a small `2.5–3.6 mm` zip-tie through the **rear strain-relief bridge** (`Z = 73.5–78.7 mm`) right under the port to anchor your USB cable to `case_sleeve`.
-2. **Connect All Inputs via `8904T11` 2-Wire Lever Connectors (Rear Bay):**
-   - Route both microswitch leads (via `7820K11` `90°` flag spades) and the `22 AWG` shaft conduit wires into `base_tray`'s side rear harness docks, and join each conductor to the Pico's pigtail tails using **`8904T11` clamp-on lever connectors** (`24–12 AWG`). Flipping a lever open lets you remove `case_sleeve`, detach switches, or swap knobs in seconds without cutting or resoldering:
-     - **Upshift Switch** (rear `-Y`, lever pulled back): `NO -> GP2 (Pin 4)`, `COM -> GND (Pin 3)`
-     - **Downshift Switch** (front `+Y`, lever pushed forward): `NO -> GP3 (Pin 5)`, `COM -> GND (Pin 3)`
-     - **Top Button / Alt Mode** (`+X` flex loop): `NO -> GP4 (Pin 6)`, `COM -> GND (Pin 8)` *(if using an illuminated `19 mm` / `24 mm` button: `LED- -> GND`, `LED+ -> GP5 (Pin 7)` for `20%` idle glow + `80 ms` shift flash)*
-   - Secure the `8904T11` blocks to `base_tray`'s rear cheeks via the twin zip-tie slots (`Y = -79 mm`).
+   - **Exposed Micro-USB & Strain Relief:** The Pico's Micro-USB jack sits flush inside the rear upper bezel (`Z = 85.8 mm`). Use a **`90°` down-angle Micro-USB plug** so the cable drops straight down the rear face and can be zip-tied through the **rear strain-relief bridge** (`Z = 73.5–78.7 mm`). A straight plug works electrically but sticks out `~16 mm` and cannot use the bridge.
+2. **Join the Lighted-Button Harness with `3x` `8904T11` Inline Wagos (in the sleeve):**
+   - Splice the button `COM` and `LED-` wires together under heat-shrink, then land the three conductors (`NO`, `LED+`, spliced `GND`) in **`3x` `8904T11` (Wago `221-2411`) inline connectors** and connect their other ends to the Pico pigtails (`GP4`, `GP5`, `GND`).
+   - Stack the three Wagos levers-up along the sleeve's `+X` rear corridor (`X = 13–21 mm`, `Y = -70.5..-35 mm`, `Z = 56.5–83.4 mm`) and bundle them with one zip-tie at `Y ≈ -52 mm`. Opening the levers lets you swap knobs or remove the lever without cutting wires. *(The base-tray rear cradles now serve only as the switch-lead chase; their side zip-tie windows can't be used once the sleeve is on — there's only `0.55 mm` between the cheek and the sleeve wall.)*
 3. **Install `case_sleeve.stl`:** Slide the one-piece enclosure straight down over the stainless shaft so its side windows frame the silver anodized aluminum side plates flush (`52.0 mm` overall width) and its internal `+X` relief pockets clear the `7820K11` flag boots, then secure it with **`4x` flush `M3 x 10 mm` SHCS** into the captive `M3` hex nuts at `Y = ±29.0 mm`. *(Future firmware updates: hold **`Shift Up + Top Button` for `5.0 s`** until the LED strobes to enter USB `RPI-RP2` bootloader without removing the cover, or poke a `1.5 mm` hex key through the `Ø3.5 mm` top `BOOTSEL` pinhole at `X = +3.5 mm, Y = -72.25 mm`!)*
 4. **Install Upper Brass Coupling & Zero-Twist Knob (`knob.stl` Option A or `knob_24mm_arcade.stl` Option B):**
    - Thread the **second brass `1/4" NPTF` hex coupling** wrench-tight (`~7.0 mm` measured tapered NPT engagement) onto the top `1/4" NPT` threads of the stainless shaft *before* attaching your button leads.

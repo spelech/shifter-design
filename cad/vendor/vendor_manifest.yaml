@@ -18,9 +18,10 @@ parts:
     qty: 1
     list_price_usd: 9.96
     description: "Steel Body / 440C Ø3/8in Ball Plunger, 5/8-11, 7-50 lbf, Without Threadlocker"
-    step_file: cad/vendor/mcmaster_3408A87.step
-    size_bytes: 654443
-    sha256: 8a478558d41627b80650a37552823f01b6a1a80700790818a6376278b41d6cd5
+    step_file: null   # The file previously saved as mcmaster_3408A87.step is actually PRODUCT '3408A125' (wrong part).
+    measured_dims: pending   # Use physical measurements of the purchased 3408A87 until a correct STEP is downloaded.
+    mislabeled_step: cad/vendor/mcmaster_3408A125.step
+    mislabeled_sha256: 8a478558d41627b80650a37552823f01b6a1a80700790818a6376278b41d6cd5
   - sku: 4830K138
     qty: 1
     list_price_usd: 8.58

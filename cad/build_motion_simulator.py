@@ -39,13 +39,6 @@ BTN_CAP_SCAD = """
 translate([0, 0, 281.4]) cylinder(d=14.8, h=2.0);
 """
 
-BASE_RACEWAY_WIRES_SCAD = """
-union() {
-    wire_polyline([[10.2, 58.6, 18.8],[15.0, 57.5, 13.5],[15.0, 53.0, 4.2],[15.0,-74.0, 4.2],[ 9.5,-76.5, 18.0]], d=2.15);
-    wire_polyline([[10.2,-58.6, 18.8],[15.0,-59.5, 13.5],[15.0,-63.0, 7.2],[15.0,-74.0, 7.2],[ 9.5,-76.5, 26.0]], d=2.15);
-}
-"""
-
 MESH_SPECS = [
     ("simlab",          "Sim-Lab 40x80 Slot-8 Arm",          "ots_simlab();",                  "#475569", 0.38, "rig",          0.16),
     ("tnuts",           "Free M8 Drop-In T-Nuts (6x)",       "ots_tnuts();",                   "#EAB308", 1.00, "tnuts",        0.85),
@@ -58,7 +51,12 @@ MESH_SPECS = [
     ("stop_bolts",      "2x 1/4\"-20 Steel Hard-Stop Bolts", "ots_stop_bolts();",              "#F59E0B", 1.00, "fixed",        1.00),
     ("fixed_bolts",     "Rig, Shoulder Pivot & M3 SHCS",     "ots_bolts();",                   "#334155", 1.00, "fixed",        0.88),
     ("sw_base",         "Snap-Action Roller Switches (2x)",  "ots_sw_base();",                 "#18181B", 1.00, "fixed",        1.00),
-    ("raceway_wires",   "20AWG +X Switch Raceway Trunk",     BASE_RACEWAY_WIRES_SCAD,          "#38BDF8", 1.00, "fixed",        1.00),
+    ("raceway_wires",   "22AWG Switch Leads to Pico",        "ots_base_wires();",              "#38BDF8", 1.00, "fixed",        1.00),
+    ("wagos",           "3x 8904T11 Inline Wagos",           "ots_wagos();",                   "#F97316", 1.00, "fixed",        0.95),
+    ("pico_pigtails",   "22AWG Pico Pigtails",               "ots_pico_pigtails();",           "#FACC15", 1.00, "fixed",        1.00),
+    ("pico_screws",     "4x M2x6 Pico Screws",               "ots_pico_screws();",             "#334155", 1.00, "fixed",        1.00),
+    ("usb_cable",       "90-deg Micro-USB Cable",            "ots_usb_cable();",               "#18181B", 1.00, "fixed",        1.00),
+    ("zip_ties",        "Nylon Zip Ties",                    "ots_zip_ties();",                "#27272A", 1.00, "fixed",        1.00),
     ("pico",            "Raspberry Pi Pico",                 "ots_pico();",                    "#16A34A", 1.00, "fixed",        0.95),
 
     ("lever_core",      "Rocker Core (Pinch Collar + Cam)",  "part_lever_core();",             "#06B6D4", 1.00, "lever",        0.44),

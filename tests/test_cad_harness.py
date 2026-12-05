@@ -36,7 +36,6 @@ EXPECTED_STLS = [
 REQUIRED_VENDOR_STEPS = [
     "mcmaster_5537T951.step",
     "mcmaster_47065T259.step",
-    "mcmaster_3408A87.step",
     "mcmaster_4830K138.step",
     "mcmaster_9573K32.step",
     "mcmaster_9584K32.step",
@@ -86,14 +85,16 @@ def test_colored_glb_assemblies_valid_gltf2_binary(glb_name: str) -> None:
     assert len(gltf["meshes"]) >= 23
 
 
-def test_simulator_html_payload_decompresses_all_25_articulated_groups() -> None:
+def test_simulator_html_payload_decompresses_all_articulated_groups() -> None:
+    from cad.build_motion_simulator import MESH_SPECS
+
     sim_html = (REPO_ROOT / "cad" / "motion_simulator.html").read_text(encoding="utf-8")
     meta_match = re.search(r"const META = (\[.*?\]);", sim_html)
     b64_match = re.search(r'const GEOM_B64 = "([A-Za-z0-9+/=]+)";', sim_html)
     assert meta_match and b64_match, "Simulator HTML missing META or GEOM_B64 payload"
 
     meta = json.loads(meta_match.group(1))
-    assert len(meta) == 25, f"Expected 25 articulated mesh groups, got {len(meta)}"
+    assert len(meta) == len(MESH_SPECS) == 30, f"Expected 30 articulated mesh groups, got {len(meta)}"
 
     raw_buf = zlib.decompress(base64.b64decode(b64_match.group(1)))
     off = 0
@@ -221,6 +222,7 @@ def test_full_assembly_range_of_motion_sweep() -> None:
         union() {
             part_base_tray(); part_detent_insert(); part_case_sleeve_snap();
             ots_pillars(); ots_spring_pins(); ots_pico(); ots_bolts(); ots_base_wires(); ots_wagos();
+            ots_pico_pigtails(); ots_usb_cable(); ots_zip_ties();
             for (sy = [-1, 1]) translate([sw_x_off - sw_len/2, sy * sw_y - sw_w/2, sw_z_bot]) cube([sw_len, sw_w, sw_h]);
             if (inc_stops) ots_stop_bolts();
         }

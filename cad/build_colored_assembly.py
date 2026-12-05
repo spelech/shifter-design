@@ -48,6 +48,10 @@ EXPORT_TARGETS = [
     ("ots_switches", False),
     ("ots_wagos", False),
     ("ots_pico", False),
+    ("ots_pico_pigtails", False),
+    ("ots_pico_screws", False),
+    ("ots_usb_cable", False),
+    ("ots_zip_ties", False),
 ]
 
 GLB_NODES = [
@@ -80,6 +84,10 @@ GLB_NODES = [
     ("ots_switches",       False, "OTS_V156_Roller_Switches_2x",         "#18181BFF", 0.10, 0.65, (0.0,   0.0,   0.0)),
     ("ots_wagos",          False, "OTS_McMaster_8904T11_Wagos_2x",       "#F97316FF", 0.15, 0.45, (0.0,   0.0,  16.0)),
     ("ots_pico",           False, "OTS_Raspberry_Pi_Pico",               "#15803DFF", 0.15, 0.50, (0.0,   0.0,  74.0)),
+    ("ots_pico_pigtails",  False, "OTS_22AWG_Pico_Pigtails_3x",          "#FACC15FF", 0.10, 0.55, (0.0,   0.0,  74.0)),
+    ("ots_pico_screws",    False, "OTS_M2x6_Pico_Screws_4x",             "#334155FF", 0.85, 0.30, (0.0,   0.0,  74.0)),
+    ("ots_usb_cable",      False, "OTS_Micro_USB_90deg_Cable",           "#18181BFF", 0.10, 0.60, (0.0, -12.0,  74.0)),
+    ("ots_zip_ties",       False, "OTS_Nylon_Zip_Ties",                  "#27272AFF", 0.05, 0.70, (0.0,   0.0,  74.0)),
 ]
 
 

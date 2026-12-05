@@ -1081,6 +1081,26 @@ module ots_stick() {
     }
 }
 
+// ============================================================================
+// LIGHTED-BUTTON HARNESS (4x 22 AWG: NO, LED+, COM, LED-) -> 3x inline 8904T11 Wagos -> Pico pigtails
+// Switch leads (7779K62 COM/NO) solder straight to Pico pads; only the button harness has Wago disconnects.
+// ============================================================================
+awg22_d      = 1.65;                                   // 22 AWG stranded PVC hookup wire OD
+btn_term_r   = 3.80;                                   // lighted 19 mm button: 4x .110" solder lugs on Ø7.6 mm circle
+btn_term_ang = [45, 225, 315, 135];                    // NO, LED+, COM, LED-
+btn_wire_off = [[0.6, 0.6, 0.6], [-0.6, -0.6, 0.6], [0.6, -0.6, -0.6], [-0.6, 0.6, -0.6]];
+btn_exit_off = [[0.85, 0.85], [-0.85, 0.85], [0.85, -0.85], [-0.85, -0.85]];   // (X, Z) at hub exit
+btn_exit     = [13.5, -27.6, 60.0];                    // lever_core conduit exit, just outside the -Y hub face
+btn_wire_col = [[0.95, 0.22, 0.22], [0.98, 0.80, 0.15], [0.20, 0.22, 0.26], [0.45, 0.45, 0.50]];
+wago_l = 35.5; wago_w = 8.1; wago_h = 8.9;             // McMaster 8904T11 = Wago 221-2411
+wago_x0 = 13.0; wago_y0 = -70.5;
+wago_z0 = [56.5, 65.5, 74.5];                          // stacked gang in sleeve: [GND, GP4, GP5]
+pico_pad_x = 8.89;                                     // Pico pins 1-20 run along the +X edge (USB toward -Y)
+function pico_pin_y(n) = -84.25 + 1.37 + (n - 1) * 2.54;
+function lever_pt(p, ang) = [p[0], p[1] * cos(ang) + (p[2] - pivot_z) * sin(ang),
+                             pivot_z - p[1] * sin(ang) + (p[2] - pivot_z) * cos(ang)];
+function btn_body_bot() = knob_z0 + knob_h - 2.8 - 21.0;
+
 module ots_top_button(btn_mm=0) {
     bz = knob_z0 + knob_h - 2.8;
     color([0.76, 0.80, 0.85]) {
@@ -1098,107 +1118,153 @@ module ots_top_button(btn_mm=0) {
     color([0.90, 0.93, 0.97])
         translate([0, 0, bz + 0.2 - btn_mm])
         cylinder(d=btn_mount_d - 4.2, h=2.0);
+    // 4x solder lugs (switch NO/COM + LED +/-) under the lighted button body
+    color([0.85, 0.72, 0.30])
+    for (a = btn_term_ang)
+        rotate([0, 0, a])
+            translate([btn_term_r - 0.25, -1.40, bz - 21.0 - 6.2])
+            cube([0.50, 2.80, 6.2]);
 }
 
 module ots_wire_harness() {
-    color([0.95, 0.22, 0.22])
-    wire_polyline([
-        [-2.8,   0.0, 258.0],
-        [-1.1,   0.0, 252.0],
-        [-1.1,   0.0,  69.2],
-        [ 5.5,  -6.5,  68.8],
-        [14.2, -14.5,  66.0],
-        [wire_corridor_x, -18.5, 61.1]
-    ], d=2.10);
-
-    color([0.20, 0.22, 0.26])
-    wire_polyline([
-        [ 2.8,   0.0, 258.0],
-        [ 1.1,   0.0, 252.0],
-        [ 1.1,   0.0,  69.2],
-        [ 5.5,  -6.5,  67.0],
-        [14.2, -14.5,  64.2],
-        [wire_corridor_x, -18.5, 58.9]
-    ], d=2.10);
+    // Lever frame: lugs -> down the 4830K138 pipe -> lever_core conduit -> -Y hub exit
+    for (i = [0 : 3]) {
+        o = btn_wire_off[i];
+        e = btn_exit_off[i];
+        a = btn_term_ang[i];
+        color(btn_wire_col[i])
+        wire_polyline([
+            [btn_term_r * cos(a), btn_term_r * sin(a), btn_body_bot() - 7.1],
+            [o[0], o[1], 249.0],
+            [o[0], o[1], 68.2 + o[2]],
+            [4.8 + o[0], -6.5 + o[1], 67.8 + o[2]],
+            [11.4 + o[0], -14.5 + o[1], 64.5 + o[2]],
+            [12.8 + o[0], -18.5 + o[1], 60.0 + o[2]],
+            [btn_exit[0] + e[0], -23.0, btn_exit[2] + e[1]],
+            [btn_exit[0] + e[0], btn_exit[1], btn_exit[2] + e[1]]
+        ], d=awg22_d);
+    }
 }
 
 module ots_sloop_wires(ang=0) {
-    // Fully enclosed inside `part_case_sleeve` (`X = +16.00 mm` inside `±22.80 mm` shell — +5.75 mm wall margin!)
-    y_exR = -18.5 * cos(ang) + 1.1 * sin(ang);
-    z_exR = pivot_z + 18.5 * sin(ang) + 1.1 * cos(ang);
-    y_exB = -18.5 * cos(ang) - 1.1 * sin(ang);
-    z_exB = pivot_z + 18.5 * sin(ang) - 1.1 * cos(ang);
-
-    color([0.95, 0.22, 0.22])
-    wire_polyline([
-        [wire_corridor_x, y_exR, z_exR],
-        [wire_corridor_x, -36.0, z_exR * 0.65 + 56.0 * 0.35],
-        [wire_corridor_x, -56.0, 56.4],
-        [wire_corridor_x, -74.0, 36.0],
-        [13.5,            -76.0, 28.0],
-        [ 9.5,            -74.0, 83.2]
-    ], d=2.10);
-
+    // Flex loop from the moving hub exit to the front ports of the inline Wago gang.
+    // NO -> GP4 Wago (middle), LED+ -> GP5 Wago (top), COM + LED- -> heat-shrink splice -> GND Wago (bottom)
+    tgt = [1, 2, 0, 0];
+    wcx = wago_x0 + wago_w / 2;
+    wfy = wago_y0 + wago_l;                      // front port face (Y = -35.0)
+    zg  = wago_z0[0] + wago_h / 2;
+    for (i = [0 : 3]) {
+        e  = btn_exit_off[i];
+        s0 = lever_pt([btn_exit[0] + e[0], btn_exit[1], btn_exit[2] + e[1]], ang);
+        s1 = lever_pt([btn_exit[0] + e[0], btn_exit[1] - 1.6, btn_exit[2] + e[1]], ang);
+        zc = wago_z0[tgt[i]] + wago_h / 2;
+        tail = tgt[i] == 0 ? [wcx + e[0] * 0.9, wfy + 3.3, zg + e[1] * 0.4]
+                           : [wcx, wfy + 0.9, zc];
+        color(btn_wire_col[i])
+        wire_polyline([s0, s1, [wcx + e[0], wfy + 4.6, (s1[2] + zc) / 2 - 2.0], tail], d=awg22_d);
+    }
+    // Heat-shrink sleeve over the COM + LED- splice, then the single GND lead into the bottom Wago
+    color([0.10, 0.10, 0.12])
+        translate([wcx, wfy + 1.4, zg]) rotate([-90, 0, 0]) cylinder(d=3.6, h=3.4);
     color([0.20, 0.22, 0.26])
-    wire_polyline([
-        [wire_corridor_x, y_exB, z_exB],
-        [wire_corridor_x, -36.0, (z_exB) * 0.65 + 53.8 * 0.35],
-        [wire_corridor_x, -56.0, 54.2],
-        [wire_corridor_x, -72.0, 34.0],
-        [15.0,            -76.0, 26.0],
-        [ 9.5,            -77.0, 83.2]
-    ], d=2.10);
+        wire_polyline([[wcx, wfy + 1.6, zg], [wcx, wfy + 0.9, zg]], d=awg22_d);
 }
 
 module ots_wagos() {
-    // 2x McMaster 8904T11 (Wago 221-2411 2-conductor inline lever-lock connectors: 8.1 x 8.9 x 35.5 mm)
-    // Seated vertically in rear +X and -X base_tray cradles (`Z = 14.2..49.7 mm`, +33.8 mm below Pico!)
-    color([0.96, 0.45, 0.12, 0.90]) {
-        translate([12.00, -81.60, 14.20])
-            cube([8.10, 8.90, 35.50]);
-        translate([-20.10, -81.60, 14.20])
-            cube([8.10, 8.90, 35.50]);
+    // 3x McMaster 8904T11 (Wago 221-2411 1-conductor inline lever connectors, 8.1 x 8.9 x 35.5 mm),
+    // lying along Y in the sleeve's +X rear corridor, levers up, ports at both ends: [GND, GP4, GP5]
+    color([0.96, 0.45, 0.12, 0.90])
+    for (z0 = wago_z0)
+        translate([wago_x0, wago_y0, z0]) cube([wago_w, wago_l, wago_h - 0.1]);
+}
+
+module ots_pico_pigtails() {
+    // Rear Wago ports -> Pico pads: GND pin 8, GP4 pin 6, GP5 pin 7
+    pins = [8, 6, 7];
+    cols = [[0.20, 0.22, 0.26], [0.95, 0.22, 0.22], [0.98, 0.80, 0.15]];
+    wcx = wago_x0 + wago_w / 2;
+    for (k = [0 : 2]) {
+        zc = wago_z0[k] + wago_h / 2;
+        py = pico_pin_y(pins[k]);
+        color(cols[k])
+        wire_polyline([
+            [wcx, wago_y0 - 0.9, zc],
+            [12.0, wago_y0 - 1.1, min(zc + 2.0, 79.0)],
+            [pico_pad_x, py, 80.2],
+            [pico_pad_x, py, 82.6]
+        ], d=awg22_d);
     }
 }
 
 module ots_base_wires() {
-    color([0.22, 0.62, 0.98])
-    wire_polyline([
-        [10.2,  58.6, 18.8],
-        [15.8,  55.5, 11.5],
-        [15.8,  55.0,  2.8],
-        [15.8, -73.5,  2.8],
-        [15.8, -73.5, 28.0],
-        [ 9.5, -79.5, 83.2]
-    ], d=1.65);
+    // 7779K62 COM/NO leads soldered straight to the Pico (no Wagos):
+    //   front (downshift): NO -> GP3 pin 5, COM -> GND pin 13 (floor tunnel -> rear riser)
+    //   rear  (upshift):   NO -> GP2 pin 4, COM -> GND pin 3
+    // Start points sit at the 7820K11 flag wire exits (to be re-seated after physical tab measurement).
+    front = [[15.62, pico_pin_y(5)], [17.38, pico_pin_y(13)]];
+    for (k = [0 : 1]) {
+        x = front[k][0];
+        py = front[k][1];
+        color(k == 0 ? [0.22, 0.62, 0.98] : [0.20, 0.22, 0.26])
+        wire_polyline(concat([
+            [10.2, 58.6 - k * 2.4, 18.8 - k * 4.8],
+            [x, 55.5, 11.5],
+            [x, 55.0, 2.70],
+            [x, -75.6, 2.70],
+            [x, -75.6, 72.0]],
+            k == 0 ? [[11.6, py, 79.0]] : [[11.4, -75.6, 79.0], [11.4, py, 80.0]],
+            [[pico_pad_x, py, 80.2], [pico_pad_x, py, 82.6]]
+        ), d=awg22_d);
+    }
+    rear = [[15.62, pico_pin_y(4)], [17.38, pico_pin_y(3)]];
+    for (k = [0 : 1]) {
+        x = rear[k][0];
+        py = rear[k][1];
+        color(k == 0 ? [0.18, 0.84, 0.45] : [0.25, 0.27, 0.32])
+        wire_polyline([
+            [10.2, -58.6 + k * 2.4, 18.8 - k * 4.8],
+            [x, -61.0, 16.5],
+            [x, -73.7, 16.5],
+            [x, -73.7, 72.0],
+            [11.6, py, 79.0],
+            [pico_pad_x, py, 80.2],
+            [pico_pad_x, py, 82.6]
+        ], d=awg22_d);
+    }
+}
 
-    color([0.20, 0.22, 0.26])
-    wire_polyline([
-        [10.2,  56.2, 14.0],
-        [17.3,  55.0, 11.0],
-        [17.3,  54.5,  2.8],
-        [17.3, -75.0,  2.8],
-        [17.0, -75.0, 26.0],
-        [ 9.5, -81.5, 83.2]
-    ], d=1.65);
+module ots_pico_screws() {
+    // 4x M2 x 6 mm pan-head self-tapping screws (screw-mount case_sleeve only), inserted from below the PCB
+    color([0.25, 0.27, 0.30])
+    for (sx = [-1, 1], yp = [-82.25, -35.25]) {
+        translate([sx * 5.70, yp, 82.15]) cylinder(d=3.80, h=1.30, $fn=20);
+        translate([sx * 5.70, yp, 83.45]) cylinder(d=1.60, h=6.00, $fn=16);
+    }
+}
 
-    color([0.18, 0.84, 0.45])
-    wire_polyline([
-        [10.2, -58.6, 18.8],
-        [14.6, -61.0, 16.5],
-        [14.6, -77.5, 16.5],
-        [14.0, -77.5, 29.0],
-        [ 9.5, -76.5, 83.2]
-    ], d=1.65);
+module ots_usb_cable() {
+    // Typical 90-degree DOWN-angle Micro-USB B plug (required to use the rear zip-tie strain-relief bridge)
+    cz = 85.76;
+    color([0.78, 0.80, 0.84]) translate([-3.43, -85.55, cz - 0.90]) cube([6.86, 4.20, 1.80]);
+    color([0.12, 0.12, 0.14]) {
+        translate([-5.25, -95.00, cz - 3.50]) cube([10.50, 8.90, 7.00]);
+        translate([-5.25, -95.00, 66.00]) cube([10.50, 6.20, cz + 3.50 - 66.00]);
+        translate([0, -91.90, 58.00]) cylinder(d=5.00, h=8.00);
+        wire_polyline([[0, -91.90, 58.5], [0, -92.50, -10.0], [0, -100.0, -60.0]], d=3.50);
+    }
+}
 
-    color([0.25, 0.27, 0.32])
-    wire_polyline([
-        [10.2, -56.2, 14.0],
-        [16.8, -59.5, 15.5],
-        [16.8, -74.5, 15.5],
-        [16.0, -74.5, 25.0],
-        [ 9.5, -77.0, 83.2]
-    ], d=1.65);
+module ots_zip_ties() {
+    color([0.12, 0.12, 0.13]) {
+        // 1. USB strain relief: through both bridge slots, around the plug's down-leg
+        wire_polyline([[-6.0, -85.0, 76.2], [6.0, -85.0, 76.2], [6.0, -96.3, 76.2],
+                       [-6.0, -96.3, 76.2], [-6.0, -85.0, 76.2]], d=1.20);
+        translate([-2.0, -98.9, 74.4]) cube([4.0, 2.6, 3.6]);
+        // 2. Wago gang bundle (between the snap-clip stations, under the 85.0 mm roof)
+        wire_polyline([[wago_x0 - 0.7, -52.0, wago_z0[0] - 0.7], [wago_x0 + wago_w + 0.7, -52.0, wago_z0[0] - 0.7],
+                       [wago_x0 + wago_w + 0.7, -52.0, wago_z0[2] + wago_h + 0.6], [wago_x0 - 0.7, -52.0, wago_z0[2] + wago_h + 0.6],
+                       [wago_x0 - 0.7, -52.0, wago_z0[0] - 0.7]], d=1.20);
+    }
 }
 
 module ots_bearings() {
@@ -1387,11 +1453,16 @@ module ots_pico() {
     //   - Micro-USB shell: `X = -4.04..+4.04 mm`, `Y = -85.55..-79.95 mm`, `Z = 84.25..87.27 mm`
     //   - `BOOTSEL` tactile button (`SW1`): `X = +3.50 mm`, `Y = -72.25 mm`, `Z = 84.50..87.00 mm`
     color([0.08, 0.50, 0.24])
-        translate([-10.50, -84.25, 83.50])
-        cube([21.00, 51.00, 1.00]);
+        difference() {
+            translate([-10.50, -84.25, 83.50]) cube([21.00, 51.00, 1.00]);
+            for (sx = [-1, 1], yp = [-82.25, -35.25])
+                translate([sx * 5.70, yp, 83.0]) cylinder(d=2.10, h=2.0, $fn=16);
+        }
     color([0.78, 0.80, 0.84])
-        translate([-4.04, -85.55, 84.25])
-        cube([8.08, 5.60, 3.02]);
+        difference() {
+            translate([-4.04, -85.55, 84.25]) cube([8.08, 5.60, 3.02]);
+            translate([-3.55, -85.60, 84.80]) cube([7.10, 4.40, 1.95]);   // receptacle cavity for the plug tongue
+        }
     color([0.95, 0.95, 0.95])
         translate([1.90, -74.35, 84.50])
         cube([3.20, 4.25, 2.50]);
@@ -1439,7 +1510,11 @@ module full_assembly(ang=preview_angle, btn_mm=preview_btn_mm, inc_case=show_cas
         ots_sloop_wires(ang);
         ots_base_wires();
         ots_wagos();
+        ots_pico_pigtails();
         ots_pico();
+        ots_pico_screws();
+        ots_usb_cable();
+        ots_zip_ties();
     }
 
     if (inc_case) {
@@ -1460,6 +1535,11 @@ module xray_wires_assembly(ang=preview_angle) {
     }
     ots_sloop_wires(ang);
     ots_base_wires();
+    ots_wagos();
+    ots_pico_pigtails();
+    ots_pico_screws();
+    ots_usb_cable();
+    ots_zip_ties();
     color([0.24, 0.27, 0.32, 0.22]) ots_simlab();
     color([0.82, 0.85, 0.90, 0.28]) ots_pillars();
     color([0.98, 0.45, 0.09, 0.70]) part_detent_insert();
@@ -1511,8 +1591,8 @@ module exploded_assembly() {
         ots_sw_base();
         ots_sloop_wires(0);
         ots_base_wires();
-        ots_wagos();
-        ots_pico();
+        translate([0, 0, 96]) { ots_wagos(); ots_pico_pigtails(); ots_pico(); ots_pico_screws(); ots_zip_ties(); }
+        ots_usb_cable();
     }
 }
 
@@ -1548,10 +1628,15 @@ else if (part_select == "ots_stop_bolts")        ots_stop_bolts();
 else if (part_select == "ots_bolts")             ots_bolts();
 else if (part_select == "ots_switches")          ots_switches();
 else if (part_select == "ots_wagos")             ots_wagos();
+else if (part_select == "ots_pico_pigtails")     ots_pico_pigtails();
+else if (part_select == "ots_pico_screws")       ots_pico_screws();
+else if (part_select == "ots_usb_cable")         ots_usb_cable();
+else if (part_select == "ots_zip_ties")          ots_zip_ties();
 else if (part_select == "ots_pico")              ots_pico();
 else if (part_select == "hardware") {
     ots_simlab(); ots_tnuts(); ots_pillars(); ots_detent_washers();
     ots_yoke(); ots_ball_plunger(0); ots_couplings(); ots_spring_pins(); ots_stick(); ots_top_button(0);
     ots_wire_harness(); ots_sloop_wires(0); ots_base_wires(); ots_bearings();
     ots_return_springs(0); ots_yoke_bolts(); ots_stop_bolts(); ots_bolts(); ots_switches(); ots_wagos(); ots_pico();
+    ots_pico_pigtails(); ots_pico_screws(); ots_usb_cable(); ots_zip_ties();
 }
