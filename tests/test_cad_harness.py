@@ -118,7 +118,10 @@ def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
         ("case_vs_pico", "intersection() { part_case_sleeve(); ots_pico(); }", True),
         ("case_snap_vs_pico", "intersection() { part_case_sleeve_snap(); ots_pico(); }", True),
         ("case_snap_hooks_present", "intersection() { part_case_sleeve_snap(); for (sx = [-1, 1], yc = [-66.0, -44.0]) translate([sx * 10.25, yc, 82.75]) cube([0.3, 4.0, 0.2], center=true); }", False),
-        ("base_vs_rig_bolts", "intersection() { part_base_tray(); for (ym = [-69.5, front_bolt_y]) { translate([0, ym, -8.4]) cylinder(d=8.0, h=16.0); translate([0, ym, 6.05]) cylinder(d=14.8, h=1.56); translate([0, ym, 7.61]) cylinder(d=13.8, h=3.30); } }", True),
+        ("base_vs_rig_bolts", "intersection() { part_base_tray(); for (ym = [rear_bolt_y, front_bolt_y]) { translate([0, ym, -8.4]) cylinder(d=8.0, h=16.0); translate([0, ym, 6.05]) cylinder(d=14.8, h=1.56); translate([0, ym, 7.61]) cylinder(d=13.8, h=3.30); } }", True),
+        ("lever_vs_spring_pins_at_max_throw", "intersection() { translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); ots_spring_pins(); }", True),
+        ("lever_vs_pillars_at_max_throw", "intersection() { translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); ots_pillars(); }", True),
+        ("lever_collar_ribs_grip_5_8_hex", "intersection() { part_lever_core(); translate([0,0,cpl_bot_z0+1.0]) cylinder(d=15.92/cos(30), h=10.0, $fn=6); }", False),
         ("microusb_plug_clearance", "intersection() { part_case_sleeve(); translate([-6.2, -98.0, 82.8]) cube([12.4, 13.0, 6.4]); }", True),
         ("case_snap_microusb_plug_clearance", "intersection() { part_case_sleeve_snap(); translate([-6.2, -98.0, 82.8]) cube([12.4, 13.0, 6.4]); }", True),
         ("bootsel_pin_sightline", "intersection() { part_case_sleeve(); translate([3.50, -72.25, 87.30]) cylinder(d=3.0, h=8.0); }", True),
@@ -168,3 +171,51 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
             )
             res = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
             assert "All shifter_logic C tests passed." in res.stdout
+
+
+def test_dfam_structural_wall_thickness_guardrails() -> None:
+    from scripts.verify_sliced_gcode_fit import assert_mesh_min_structural_walls
+
+    # Intentional thin features:
+    # - base_tray Z=[2.4, 2.9]: 0.20 mm sacrificial 1-layer bridge diaphragm over bottom M3 hex nuts
+    # - case_sleeve / case_sleeve_snap: Z=[81.5, 92.0] 1.20 mm compliant snap arms & Z=[0, 32] 1.60 mm 7820K11 flag relief wall
+    assert_mesh_min_structural_walls(STL_DIR / "base_tray.stl", min_wall_mm=1.65, allow_zones=[(2.3, 3.0)])
+    assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50)
+    assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
+    assert_mesh_min_structural_walls(STL_DIR / "case_sleeve.stl", min_wall_mm=1.55)
+    assert_mesh_min_structural_walls(STL_DIR / "case_sleeve_snap.stl", min_wall_mm=1.55, allow_zones=[(81.5, 92.0)])
+
+
+@pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
+def test_full_assembly_range_of_motion_sweep() -> None:
+    rom_scad = """
+    module moving_group(ang) {
+        translate([0, 0, pivot_z]) rotate([-ang, 0, 0]) translate([0, 0, -pivot_z]) union() {
+            part_lever_core(); ots_yoke(); ots_yoke_bolts(); ots_couplings(); ots_stick();
+            translate([0, 0, 8.5]) cylinder(d=15.88, h=26.2);
+            translate([0, 0, 25.00]) cylinder(d=27.2, h=9.53, $fn=6);
+            translate([0, 0, 11.82]) cylinder(d=27.2, h=9.53, $fn=6);
+        }
+    }
+    module fixed_group(inc_stops) {
+        union() {
+            part_base_tray(); part_detent_insert(); part_case_sleeve_snap();
+            ots_pillars(); ots_spring_pins(); ots_pico(); ots_bolts(); ots_base_wires(); ots_wagos();
+            for (sy = [-1, 1]) translate([sw_x_off - sw_len/2, sy * sw_y - sw_w/2, sw_z_bot]) cube([sw_len, sw_w, sw_h]);
+            if (inc_stops) ots_stop_bolts();
+        }
+    }
+    """
+    with tempfile.TemporaryDirectory() as td:
+        for ang, inc_stops in [(-13.40, "false"), (-13.15, "true"), (0.0, "true"), (13.15, "true"), (13.40, "false")]:
+            src = Path(td) / f"rom_{ang}.scad"
+            stl = Path(td) / f"rom_{ang}.stl"
+            src.write_text(f"include <{SCAD_FILE}>\n{rom_scad}\nintersection() {{ moving_group({ang}); fixed_group({inc_stops}); }}\n")
+            res = subprocess.run(
+                ["openscad", "--export-format", "binstl", "-D", "$fn=24", "-D", 'part_select="none"', "-o", str(stl), str(src)],
+                capture_output=True,
+                text=True,
+            )
+            comb = res.stdout + res.stderr
+            is_empty = ("Current top level object is empty" in comb) or (not stl.exists()) or (stl.stat().st_size <= 84)
+            assert is_empty, f"Full-assembly ROM collision detected at {ang:+.2f}°!"
