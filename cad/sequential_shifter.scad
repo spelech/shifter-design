@@ -143,23 +143,25 @@ module rbox(size, r=2, center=false) {
     }
 }
 
-module teardrop_x(d, h, center=true) {
+module teardrop_x(d, h, center=true, up=1) {
+    // rotate([0, 90, 0]) maps (x, y, z) -> (z, y, -x), so x = -up*r*1.35 puts the 45° peak at Z = +up*r*1.35!
     r = d / 2;
     rotate([0, 90, 0])
     linear_extrude(height=h, center=center)
     hull() {
         circle(r=r);
-        polygon([[0, 0], [-r * 0.707, r * 0.707], [0, r * 1.35], [r * 0.707, r * 0.707]]);
+        polygon([[0, 0], [-up * r * 0.707, -r * 0.707], [-up * r * 1.35, 0], [-up * r * 0.707, r * 0.707]]);
     }
 }
 
-module teardrop_y(d, h, center=true) {
+module teardrop_y(d, h, center=true, up=1) {
+    // rotate([90, 0, 0]) maps (x, y, z) -> (x, -z, +y), so y = +up*r*1.35 puts the 45° peak at Z = +up*r*1.35!
     r = d / 2;
-    rotate([-90, 0, 0])
+    rotate([90, 0, 0])
     linear_extrude(height=h, center=center)
     hull() {
         circle(r=r);
-        polygon([[0, 0], [-r * 0.707, r * 0.707], [0, r * 1.35], [r * 0.707, r * 0.707]]);
+        polygon([[0, 0], [-r * 0.707, up * r * 0.707], [0, up * r * 1.35], [r * 0.707, up * r * 0.707]]);
     }
 }
 
@@ -247,12 +249,12 @@ module part_base_tray() {
         for (s = [-1, 1]) {
             translate([s * det_bolt_x, s * det_bolt_y, 5.20])
                 cylinder(d=8.10, h=4.0, $fn=36);
-            // Bottom-entry captive M3 hex nut (`Z = 0..2.55 mm`) + 0.20 mm sacrificial bridge (`Z = 2.55..2.75 mm`) + Ø3.40 bore (`Z = 2.75..5.50`)
+            // Bottom-entry captive M3 hex nut (`Z = 0..2.56 mm`) + clean full through-bore (`Ø3.40 mm`, `Z = 0..5.75 mm`)
             translate([s * det_bolt_x, s * det_bolt_y, -eps])
                 rotate([0, 0, 30])
                 cylinder(d=6.55, h=2.56, $fn=6);
-            translate([s * det_bolt_x, s * det_bolt_y, 2.75])
-                cylinder(d=3.40, h=3.00);
+            translate([s * det_bolt_x, s * det_bolt_y, -eps])
+                cylinder(d=3.40, h=5.80);
         }
 
         // C. Side clearance reliefs for 5537T951.step aluminum pillars + `Z = +20.0 mm` backside Slot-8 bosses!
@@ -373,10 +375,10 @@ module part_detent_insert() {
             translate([-13.25, -20.20, 5.25])
                 rbox([26.50, 40.40, 2.30], r=1.6);
 
-            // 2x Diagonal Flush-Counterbored M3x8 SHCS Mounting Bosses @ `(±10.20, ±16.80)` (`Z = 5.25..8.30 mm` clears jam nut swing!)
+            // 2x Diagonal Flush-Counterbored M3x8 SHCS Mounting Bosses @ `(±10.20, ±16.80)` (`Z = 5.25..11.20 mm`, +3.30 mm clear of jam nut!)
             for (s = [-1, 1]) {
                 translate([s * det_bolt_x, s * det_bolt_y, 5.25])
-                    cylinder(d=7.80, h=3.05, $fn=36);
+                    cylinder(d=7.80, h=5.95, $fn=36);
             }
         }
 
@@ -396,11 +398,11 @@ module part_detent_insert() {
                 }
         }
 
-        // 2x Diagonal M3x8 SHCS Clearance Bores (`Ø3.4 mm`) + Low-Profile Flush SHCS Counterbores (`Z = 5.25..8.35 mm`)
+        // 2x Diagonal M3x8 SHCS Through-Bores (`Ø3.4 mm`) + Flush SHCS Counterbores (`Z = 8.15..11.45 mm` -> `2.90 mm` solid clamp floor!)
         for (s = [-1, 1]) {
-            translate([s * det_bolt_x, s * det_bolt_y, 2.50])
-                cylinder(d=3.40, h=6.50, $fn=28);
-            translate([s * det_bolt_x, s * det_bolt_y, 5.25])
+            translate([s * det_bolt_x, s * det_bolt_y, 4.80])
+                cylinder(d=3.40, h=6.80, $fn=28);
+            translate([s * det_bolt_x, s * det_bolt_y, 8.15])
                 cylinder(d=6.20, h=3.30, $fn=32);
         }
     }
@@ -511,12 +513,12 @@ module part_lever_core() {
                 translate([0, yc + sy * 8.0, 14.0])
                     cylinder(d=14.40, h=34.42);
             }
-            // `+X` open-top captive `1/4"-20` nyloc chute (`Z = 53.25..61.75 mm`, >=2.87mm wall to bushing & >=3.15mm to hub end!)
+            // `+X` open-top captive `1/4"-20` nyloc chute (`Z = 53.25..62.25 mm`, >=2.87mm wall to bushing & >=3.15mm to hub end!)
             hull() {
                 translate([0, yc, 53.25])
-                    cylinder(d=13.05, h=8.50, $fn=6);
+                    cylinder(d=13.05, h=9.00, $fn=6);
                 translate([22.0, yc + sy * 1.5, 53.25])
-                    cylinder(d=13.05, h=8.50, $fn=6);
+                    cylinder(d=13.05, h=9.00, $fn=6);
             }
         }
 
@@ -559,16 +561,16 @@ module part_lever_core() {
         // Deepened Rear `-Y` vertical pinch relief slit (`Z = 67.50..83.50` so M3 bolt closes collar smoothly!)
         translate([-0.90, -21.50, 67.50])
             cube([1.80, 14.50, 16.00]);
-        // Horizontal M3x12 SHCS clamp bore (`Y = -15.00, Z = 74.50`), `-X` SHCS counterbore, `+X` open-top captive M3 hex nut pocket!
+        // Horizontal M3x12 SHCS clamp bore (`Y = -15.00, Z = 74.50`), `-X` SHCS counterbore (`X = -3.80`), `+X` captive M3 hex nut (`X = 4.50..7.70`)!
         translate([0, -15.00, 74.50])
             rotate([0, 90, 0])
             cylinder(d=3.40, h=20.00, center=true, $fn=28);
-        translate([-7.20, -15.00, 74.50])
+        translate([-5.50, -15.00, 74.50])
             rotate([0, 90, 0])
             cylinder(d=6.20, h=3.40, center=true, $fn=32);
-        // `+X` open-top captive M3 hex nut pocket (`5.85 mm` generous flat width + outer chamfer, `2.65 mm` rear wall!)
+        // `+X` open-top captive M3 hex nut pocket (`5.85 mm` generous flat width + outer chamfer, `100%` M3x12 thread engagement!)
         hull() {
-            translate([6.00, -15.00, 74.50])
+            translate([4.50, -15.00, 74.50])
                 rotate([0, 90, 0])
                 rotate([0, 0, 30])
                 cylinder(d=6.75, h=3.20, $fn=6);
@@ -770,13 +772,13 @@ module part_case_sleeve(pico_snap=false) {
         }
 
         // F. 4x Flush Side Counterbored M3 SHCS Retaining Screw Holes @ `(Y = ±29.0 mm, Z = 22.0 mm)`:
-        //    `Ø6.2 mm x 3.10 mm` deep counterbore sits 100% flush with `M3` SHCS head (`3.0 mm` tall)!
+        //    `up=-1` so the 45° teardrop peak points UP when `case_sleeve` is flipped 180° onto its flat roof!
         for (sx = [-1, 1], yc = [-29.0, 29.0]) {
             translate([sx * 23.0, yc, 22.0])
-                teardrop_x(d=3.4, h=8.0);
+                teardrop_x(d=3.4, h=8.0, up=-1);
             xc_cb = sx > 0 ? (outer_w - 1.55) : -(outer_w - 1.55);
             translate([xc_cb, yc, 22.0])
-                teardrop_x(d=6.2, h=3.20);
+                teardrop_x(d=6.2, h=3.20, up=-1);
         }
 
         // G. Subtle Motorsport Exterior Accent Grooves & Recessed `-` / `+` Shift Indicators on Top Deck:
@@ -860,8 +862,8 @@ module part_knob() {
             teardrop_y(d=3.4, h=14.0);
         translate([0, -16.8, 241.40])
             teardrop_y(d=6.2, h=4.4);
-        translate([-2.85, -13.2, 238.40])
-            cube([5.70, 2.60, 9.0]);
+        translate([-2.85, -13.2, 238.00])
+            cube([5.70, 2.60, 9.40]);
     }
 }
 
@@ -924,8 +926,8 @@ module part_knob_24mm_arcade() {
             teardrop_y(d=3.4, h=14.0);
         translate([0, -16.8, 241.40])
             teardrop_y(d=6.2, h=4.4);
-        translate([-2.85, -13.2, 238.40])
-            cube([5.70, 2.60, 9.0]);
+        translate([-2.85, -13.2, 238.00])
+            cube([5.70, 2.60, 9.40]);
     }
 }
 
@@ -1238,12 +1240,27 @@ module ots_return_springs(ang=0) {
 }
 
 module ots_yoke_bolts() {
-    // Uses 2x of the FREE `1/4"-20 x 1/2"` (12.7 mm) flanged button-head screws included with `47065T259` @ `Y = ±12.70 mm`!
-    color([0.22, 0.25, 0.30])
-    for (yc = [-12.70, 12.70]) {
-        translate([0, yc, 48.4]) cylinder(d=6.35, h=12.7);
-        translate([0, yc, 45.2]) cylinder(d=13.5, h=3.2);
-        translate([0, yc, 54.05]) cylinder(d=12.7, h=7.95, $fn=6);
+    // 1. 2x FREE `1/4"-20 x 1/2"` (12.7 mm) flanged button-head screws + 2x `95615A120` nylocs @ `Y = ±12.70 mm`!
+    color([0.22, 0.25, 0.30]) {
+        for (yc = [-12.70, 12.70]) {
+            translate([0, yc, 48.4]) cylinder(d=6.35, h=12.7);
+            translate([0, yc, 45.2]) cylinder(d=13.5, h=3.2);
+            translate([0, yc, 54.05]) cylinder(d=12.7, h=7.95, $fn=6);
+        }
+        // 2. 1x `M3 x 12 mm` SHCS + 1x Captive M3 Hex Nut (`lever_core` slotted brass-hex pinch collar @ `Y = -15.0, Z = 74.5`)
+        translate([-3.80, -15.00, 74.50])
+            rotate([0, 90, 0]) cylinder(d=3.0, h=12.0);
+        translate([-6.80, -15.00, 74.50])
+            rotate([0, 90, 0]) cylinder(d=5.5, h=3.0);
+        translate([4.60, -15.00, 74.50])
+            rotate([0, 90, 0]) rotate([0, 0, 30]) cylinder(d=6.35, h=2.40, $fn=6);
+        // 3. 1x `M3 x 10 mm` SHCS + 1x Captive M3 Hex Nut (`knob` rear axial lock @ `X = 0, Z = 241.40 mm`)
+        translate([0, -14.60, 241.40])
+            rotate([-90, 0, 0]) cylinder(d=3.0, h=6.20);
+        translate([0, -17.60, 241.40])
+            rotate([-90, 0, 0]) cylinder(d=5.5, h=3.0);
+        translate([0, -11.90, 241.40])
+            rotate([90, 0, 0]) rotate([0, 0, 30]) cylinder(d=6.35, h=2.40, center=true, $fn=6);
     }
 }
 
@@ -1276,11 +1293,11 @@ module ots_bolts() {
             translate([sx * 29.2, 0, zz])
                 rotate([0, 90, 0]) cylinder(d=13.8, h=3.3, center=true);
         }
-        // 2x Free M8x16 top-slot rig bolts (rear & front base_tray ears)
+        // 2x Free M8x16 top-slot rig bolts (rear & front base_tray ears, +0.05 mm above Z=6.00 terrace to avoid coplanar CSG touch)
         for (ym = [rear_bolt_y, front_bolt_y]) {
             translate([0, ym, -8.40]) cylinder(d=8.0, h=16.0);
-            translate([0, ym,  6.00]) cylinder(d=14.8, h=1.56);
-            translate([0, ym,  7.56]) cylinder(d=13.8, h=3.30);
+            translate([0, ym,  6.05]) cylinder(d=14.8, h=1.56);
+            translate([0, ym,  7.61]) cylinder(d=13.8, h=3.30);
         }
         // Precision Ground Alloy-Steel Socket Head Shoulder Screw (`McMaster 91259A591`, 5/16" x 2" shoulder, 1/4"-20 thread)
         //   - Head (`Ø11.11 x 5.56 mm`) flush against left plate (`X = -26.00 mm`);
@@ -1297,19 +1314,34 @@ module ots_bolts() {
         translate([27.60, 0, pivot_z])
             rotate([0, 90, 0]) cylinder(d=12.7, h=7.95, $fn=6);
 
-        // 4x Side Flush M3x10 SHCS Case-Sleeve Retaining Screws @ Y = ±29.0 mm
+        // 4x Side Flush M3x10 SHCS + 4x Captive M3 Hex Nuts (Case-Sleeve Retaining Screws @ Y = ±29.0 mm)
         for (sx = [-1, 1], yc = [-29.0, 29.0]) {
             translate([sx * 17.85, yc, 22.0])
                 rotate([0, 90, 0]) cylinder(d=3.0, h=10.0, center=true);
             translate([sx * 24.45, yc, 22.0])
                 rotate([0, 90, 0]) cylinder(d=5.5, h=3.0, center=true);
+            translate([sx * 16.90, yc, 22.0])
+                rotate([0, 90, 0]) cylinder(d=6.35, h=2.40, center=true, $fn=6);
         }
-        // 2x Diagonal Flush M3x8 SHCS Detent-Insert Retaining Screws @ `(±det_bolt_x, ±det_bolt_y)` (`Z = 0.25..8.25 mm`)
+        // 2x Diagonal Flush M3x8 SHCS + 2x Captive M3 Hex Nuts (Detent-Insert Screws @ `(±det_bolt_x, ±det_bolt_y)`)
         for (s = [-1, 1]) {
-            translate([s * det_bolt_x, s * det_bolt_y, 0.25])
-                cylinder(d=3.0, h=5.00);
-            translate([s * det_bolt_x, s * det_bolt_y, 5.25])
+            translate([s * det_bolt_x, s * det_bolt_y, 0.15])
+                cylinder(d=3.0, h=8.00);
+            translate([s * det_bolt_x, s * det_bolt_y, 8.15])
                 cylinder(d=5.5, h=3.00);
+            translate([s * det_bolt_x, s * det_bolt_y, 0.05])
+                rotate([0, 0, 30]) cylinder(d=6.35, h=2.40, $fn=6);
+        }
+        // 4x Microswitch M3x16 SHCS + 4x Captive M3 Hex Nuts (`7779K62` @ `Y = ±58.60 mm`)
+        for (sy = [-1, 1]) {
+            for (mh = [[sw_x_off - 11.10, sw_z_bot + 2.80], [sw_x_off + 11.10, sw_z_bot + 13.10]]) {
+                translate([mh[0], sy * (sw_y - 1.80), mh[1]])
+                    rotate([90, 0, 0]) cylinder(d=3.0, h=16.0, center=true);
+                translate([mh[0], sy * (sw_y + 7.70), mh[1]])
+                    rotate([90, 0, 0]) cylinder(d=5.5, h=3.0, center=true);
+                translate([mh[0], sy * (sw_y - 8.68), mh[1]])
+                    rotate([90, 0, 0]) rotate([0, 0, 30]) cylinder(d=6.35, h=2.40, center=true, $fn=6);
+            }
         }
     }
 }
@@ -1336,6 +1368,11 @@ module ots_sw_base() {
         color([0.85, 0.72, 0.30]) {
             translate([sw_x_off + sw_len/2, sy * sw_y - 0.4, sw_z_bot + 6.8]) cube([11.79, 0.8, 4.75]);
             translate([sw_x_off + sw_len/2, sy * sw_y - 2.5, sw_z_bot + 1.3]) cube([11.79, 0.8, 4.75]);
+        }
+        // 2x `7820K11` 90° Insulated Nylon Flag Female Quick-Disconnect Boots (`11.2 x 4.6 x 7.2 mm` per tab)
+        color([0.18, 0.46, 0.88, 0.85]) {
+            translate([sw_x_off + sw_len/2 + 0.8, sy * sw_y - 2.3, sw_z_bot + 5.6]) cube([10.5, 4.6, 7.0]);
+            translate([sw_x_off + sw_len/2 + 0.8, sy * sw_y - 4.4, sw_z_bot + 0.2]) cube([10.5, 4.6, 6.8]);
         }
     }
 }
@@ -1401,6 +1438,7 @@ module full_assembly(ang=preview_angle, btn_mm=preview_btn_mm, inc_case=show_cas
         ots_switches();
         ots_sloop_wires(ang);
         ots_base_wires();
+        ots_wagos();
         ots_pico();
     }
 
@@ -1473,6 +1511,7 @@ module exploded_assembly() {
         ots_sw_base();
         ots_sloop_wires(0);
         ots_base_wires();
+        ots_wagos();
         ots_pico();
     }
 }
@@ -1508,10 +1547,11 @@ else if (part_select == "ots_yoke_bolts")        ots_yoke_bolts();
 else if (part_select == "ots_stop_bolts")        ots_stop_bolts();
 else if (part_select == "ots_bolts")             ots_bolts();
 else if (part_select == "ots_switches")          ots_switches();
+else if (part_select == "ots_wagos")             ots_wagos();
 else if (part_select == "ots_pico")              ots_pico();
 else if (part_select == "hardware") {
     ots_simlab(); ots_tnuts(); ots_pillars(); ots_detent_washers();
     ots_yoke(); ots_ball_plunger(0); ots_couplings(); ots_spring_pins(); ots_stick(); ots_top_button(0);
     ots_wire_harness(); ots_sloop_wires(0); ots_base_wires(); ots_bearings();
-    ots_return_springs(0); ots_yoke_bolts(); ots_stop_bolts(); ots_bolts(); ots_switches(); ots_pico();
+    ots_return_springs(0); ots_yoke_bolts(); ots_stop_bolts(); ots_bolts(); ots_switches(); ots_wagos(); ots_pico();
 }

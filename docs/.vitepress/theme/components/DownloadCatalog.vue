@@ -36,7 +36,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '7,262 tris',
+    tris: '7,270 tris',
     href: '/downloads/stl/base_tray.stl'
   },
   {
@@ -45,7 +45,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PA-CF',
     orientation: 'Upright (CA-glue relief grooves)',
     settings: '5 walls · 80% gyroid',
-    tris: '1,732 tris',
+    tris: '1,884 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {
@@ -54,7 +54,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay -X cheek flat on bed (--rotate-y -90)',
     settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '7,264 tris',
+    tris: '7,326 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {

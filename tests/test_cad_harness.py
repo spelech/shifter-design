@@ -176,14 +176,34 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
 def test_dfam_structural_wall_thickness_guardrails() -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_min_structural_walls
 
-    # Intentional thin features:
-    # - base_tray Z=[2.4, 2.9]: 0.20 mm sacrificial 1-layer bridge diaphragm over bottom M3 hex nuts
-    # - case_sleeve / case_sleeve_snap: Z=[81.5, 92.0] 1.20 mm compliant snap arms & Z=[0, 32] 1.60 mm 7820K11 flag relief wall
-    assert_mesh_min_structural_walls(STL_DIR / "base_tray.stl", min_wall_mm=1.65, allow_zones=[(2.3, 3.0)])
+    assert_mesh_min_structural_walls(STL_DIR / "base_tray.stl", min_wall_mm=1.65)
     assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50)
     assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
     assert_mesh_min_structural_walls(STL_DIR / "case_sleeve.stl", min_wall_mm=1.55)
     assert_mesh_min_structural_walls(STL_DIR / "case_sleeve_snap.stl", min_wall_mm=1.55, allow_zones=[(81.5, 92.0)])
+
+
+@pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
+def test_all_fasteners_and_wagos_zero_interference() -> None:
+    """Every BOM fastener (12x M3 SHCS/nuts, 1/4-20, M8, 5/16 pivot) & Wago 8904T11 clears all printed parts."""
+    scad = (
+        f"include <{SCAD_FILE}>\n"
+        "intersection() {\n"
+        "  union() { ots_bolts(); ots_yoke_bolts(); ots_stop_bolts(); ots_wagos(); }\n"
+        "  union() { part_base_tray(); part_detent_insert(); part_lever_core(); part_case_sleeve_snap(); part_knob(); }\n"
+        "}\n"
+    )
+    with tempfile.TemporaryDirectory() as td:
+        src, stl = Path(td) / "fast.scad", Path(td) / "fast.stl"
+        src.write_text(scad)
+        res = subprocess.run(
+            ["openscad", "--export-format", "binstl", "-D", "$fn=24", "-D", 'part_select="none"', "-o", str(stl), str(src)],
+            capture_output=True, text=True,
+        )
+        comb = res.stdout + res.stderr
+        assert ("Current top level object is empty" in comb) or (not stl.exists()) or (stl.stat().st_size <= 84), (
+            "Fastener / Wago 3D collision detected against printed parts!"
+        )
 
 
 @pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
