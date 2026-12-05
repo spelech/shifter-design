@@ -194,6 +194,8 @@ def verify_base_tray_sliced(gcode_path: Path) -> dict[str, float | int]:
         "bottom_detent_m3_nuts": np.vstack([
             sample_cylinder_z(10.20, 16.80, 5.50 / 2 - 0.15, 0.35, 2.20),
             sample_cylinder_z(-10.20, -16.80, 5.50 / 2 - 0.15, 0.35, 2.20),
+            sample_cylinder_z(10.20, 16.80, 3.00 / 2 - 0.15, 0.35, 5.10),
+            sample_cylinder_z(-10.20, -16.80, 3.00 / 2 - 0.15, 0.35, 5.10),
         ]),
         "pillars_5537T951": np.vstack([
             sample_box(20.10, 25.90, -17.90, 17.90, 0.40, 33.00),
@@ -220,7 +222,6 @@ def verify_base_tray_sliced(gcode_path: Path) -> dict[str, float | int]:
         "switch_nut_to_cavity_y": (-17.5, -14.5, 51.35, 53.20, 18.0, 18.5),
         "rear_switch_to_m8_y": (-4.0, 4.0, -66.40, -64.00, 16.0, 16.5),
         "bottom_detent_nut_inner_x": (5.00, 7.25, 16.0, 17.6, 1.0, 1.5),
-        "sacrificial_bridge_z265": (8.80, 11.60, 15.6, 18.0, 2.52, 2.82),
     }
     for wname, box in wall_probes.items():
         cnt = em.count_tracks_in_box(*box)
@@ -263,8 +264,8 @@ def verify_lever_core_sliced_flat_x(gcode_path: Path) -> dict[str, float | int]:
         "jam_nut_front_wall_yz": (12.15, 14.20, 27.0, 32.0, 10.2, 10.7),
         "jam_nut_rear_wall_yz": (-14.20, -12.15, 27.0, 32.0, 10.2, 10.7),
         "jam_nut_bottom_lip_yz": (-6.0, 6.0, 21.50, 24.80, 10.5, 11.0),
-        "collar_m3_nut_rear_wall": (-20.50, -18.00, 73.5, 75.5, 6.8, 7.3),
-        "wire_boss_outer_x": (-19.0, -15.0, 58.0, 62.0, 16.0, 18.4),
+        "collar_m3_nut_rear_wall": (-20.50, -18.00, 73.5, 75.5, 5.5, 6.0),
+        "wire_boss_outer_x": (-21.5, -17.5, 62.5, 65.5, 16.0, 18.4),
     }
     for wname, box in wall_probes.items():
         cnt = em.count_tracks_in_box(*box)
