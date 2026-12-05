@@ -600,16 +600,16 @@ module part_lever_core() {
             translate([13.5, -23.0, 60.0]) sphere(d=7.0, $fn=24);
         }
 
-        // `3408A87` (`5/8"-11`, 31.62mm STEP L) Clearance Bore + `+X` Open-Top Captive `94846A213` Jam-Nut Chute (`Z = 24.90..35.00 mm`)!
+        // `3408A87` (`5/8"-11`, 27.5 mm measured OAL, 22.8 mm thread) Clearance Bore + `+X` Open-Top Captive `94846A213` Jam-Nut Chute (`Z = 23.15..33.25 mm`)!
         translate([0, 0, 20.8])
-            cylinder(d=16.35, h=20.0);
+            cylinder(d=16.35, h=18.0);
         hull() {
-            translate([5.50, -3.20, 20.8]) cube([1.00, 6.40, 20.0]);
-            translate([9.10, -0.40, 20.8]) cube([0.40, 0.80, 20.0]);
+            translate([5.50, -3.20, 20.8]) cube([1.00, 6.40, 18.0]);
+            translate([9.10, -0.40, 20.8]) cube([0.40, 0.80, 18.0]);
         }
-        translate([0, 0, 29.95])
+        translate([0, 0, 28.20])
             cylinder(d=27.90, h=10.1, center=true, $fn=6);
-        translate([0, -12.08, 24.90])
+        translate([0, -12.08, 23.15])
             cube([18.0, 24.16, 10.1]);
     }
 }
@@ -629,12 +629,23 @@ module part_case_sleeve(pico_snap=false) {
     z_top = gate_z0 + gate_h;   // 93.50 mm
 
     difference() {
-        // 1. Sculpted 52.0 mm wide motorsport body with 3.0 mm beveled top roofline (`chamfered hull`)
-        hull() {
-            translate([-outer_w, case_y_rear, z_bot])
-                rbox([outer_w * 2, case_y_front - case_y_rear, z_top - z_bot - 2.8], r=2.8);
-            translate([-(outer_w - 2.4), case_y_rear + 2.4, z_bot])
-                rbox([(outer_w - 2.4) * 2, (case_y_front - case_y_rear) - 4.8, z_top - z_bot], r=2.4);
+        union() {
+            // 1. Sculpted 52.0 mm wide motorsport body with 3.0 mm beveled top roofline (`chamfered hull`)
+            hull() {
+                translate([-outer_w, case_y_rear, z_bot])
+                    rbox([outer_w * 2, case_y_front - case_y_rear, z_top - z_bot - 2.8], r=2.8);
+                translate([-(outer_w - 2.4), case_y_rear + 2.4, z_bot])
+                    rbox([(outer_w - 2.4) * 2, (case_y_front - case_y_rear) - 4.8, z_top - z_bot], r=2.4);
+            }
+            // 1b. Local `+X` 45°-chamfered bump-outs at both switch bays (`Y = ±58.6 mm`, `X = 26.00..29.60 mm`) for `45.8 mm` switch+flag span!
+            for (sy = [-1, 1]) {
+                hull() {
+                    translate([outer_w - 2.0, sy * sw_y - 10.50, z_bot])
+                        cube([5.60, 21.00, 32.00]);
+                    translate([outer_w - 2.0, sy * sw_y - 10.50, z_bot])
+                        cube([2.00, 21.00, 35.60]);
+                }
+            }
         }
 
         // A. Main Internal Mechanism & Rear Pi Pico Hollow Cavity:
@@ -759,15 +770,14 @@ module part_case_sleeve(pico_snap=false) {
         translate([3.50, -72.25, z_top - 0.80])
             cylinder(d1=3.50, d2=5.10, h=1.00, $fn=24);
 
-        // E2. STEP-Verified `+X` Internal Relief Pockets for `7820K11.step` 90° Flag Quick-Disconnect Shrouds (`Y = ±58.6 mm`):
-        //     - `7820K11` nylon body adds ~1.6 mm clearance depth past `7779K62`'s `X = +20.69 mm` `.187"` tab tips;
-        //     - `45°` upper chamfer prints upside-down with 0 supports and leaves a solid `1.60 mm` exterior wall!
+        // E2. Measured `+X` Internal Relief Pockets for `7820K11` 90° Flag Quick-Disconnect Shrouds (`Y = ±58.6 mm`, `45.8 mm` total span -> `X = +26.90 mm`):
+        //     - `45°` upper chamfer prints upside-down with 0 supports and leaves a solid `1.80 mm` exterior bump-out wall (`X = +27.80..+29.60 mm`)!
         for (sy = [-1, 1]) {
             hull() {
                 translate([in_x - 0.10, sy * sw_y - 8.50, -eps])
-                    cube([1.70, 17.00, 30.00]);
+                    cube([5.10, 17.00, 30.00]);
                 translate([in_x - 0.10, sy * sw_y - 8.50, -eps])
-                    cube([0.15, 17.00, 31.80]);
+                    cube([0.15, 17.00, 34.95]);
             }
         }
 
@@ -1031,13 +1041,17 @@ module ots_yoke() {
 }
 
 module ots_ball_plunger(ang=0) {
-    // Exact `mcmaster_3408A87.step` (31.62 mm OAL) + 2x `94846A213` 3/8" (9.53 mm) thin 5/8"-11 jam nuts!
+    // Bench-measured `3408A87` (`27.5 mm` OAL relaxed, `22.8 mm` `5/8"-11` thread, slotted drive) + 2x `94846A213` 3/8" (`9.53 mm`) thin jam nuts!
     zb = ball_local_z(ang);
     color([0.28, 0.30, 0.35])
-        translate([0, 0, 5.50])
-        cylinder(d=15.88, h=29.20);
+        difference() {
+            translate([0, 0, 6.50])
+                cylinder(d=15.88, h=25.00);
+            translate([-9.0, -0.80, 29.80])
+                cube([18.0, 1.60, 2.00]);
+        }
     color([0.85, 0.68, 0.22]) {
-        translate([0, 0, 25.00]) cylinder(d=27.2, h=9.53, $fn=6);
+        translate([0, 0, 23.25]) cylinder(d=27.2, h=9.53, $fn=6);
         translate([0, 0, 11.82]) cylinder(d=27.2, h=9.53, $fn=6);
     }
     color([0.96, 0.98, 1.00])
@@ -1435,10 +1449,10 @@ module ots_sw_base() {
             translate([sw_x_off + sw_len/2, sy * sw_y - 0.4, sw_z_bot + 6.8]) cube([11.79, 0.8, 4.75]);
             translate([sw_x_off + sw_len/2, sy * sw_y - 2.5, sw_z_bot + 1.3]) cube([11.79, 0.8, 4.75]);
         }
-        // 2x `7820K11` 90° Insulated Nylon Flag Female Quick-Disconnect Boots (`11.2 x 4.6 x 7.2 mm` per tab)
+        // 2x `7820K11` 90° Insulated Nylon Flag Female Quick-Disconnect Boots (`45.8 mm` total span from switch -X face -> `X = +26.90 mm`)
         color([0.18, 0.46, 0.88, 0.85]) {
-            translate([sw_x_off + sw_len/2 + 0.8, sy * sw_y - 2.3, sw_z_bot + 5.6]) cube([10.5, 4.6, 7.0]);
-            translate([sw_x_off + sw_len/2 + 0.8, sy * sw_y - 4.4, sw_z_bot + 0.2]) cube([10.5, 4.6, 6.8]);
+            translate([sw_x_off + sw_len/2 + 2.0, sy * sw_y - 2.3, sw_z_bot + 5.6]) cube([16.0, 4.6, 7.0]);
+            translate([sw_x_off + sw_len/2 + 2.0, sy * sw_y - 4.4, sw_z_bot + 0.2]) cube([16.0, 4.6, 6.8]);
         }
     }
 }

@@ -249,8 +249,8 @@ def verify_lever_core_sliced_flat_x(gcode_path: Path) -> dict[str, float | int]:
                 60.0 + np.tile((11.18 / 2 - 0.12) * np.sin(np.linspace(0, 2 * math.pi, 16, endpoint=False)), 4),
             ])
         ),
-        "plunger_body_3408A87": to_uvx(sample_cylinder_z(0.0, 0.0, 15.88 / 2 - 0.15, 21.8, 39.5)),
-        "jam_nut_94846A213": to_uvx(sample_box(-8.0, 12.0, -11.75, 11.75, 25.25, 34.65, n=5)),
+        "plunger_body_3408A87": to_uvx(sample_cylinder_z(0.0, 0.0, 15.88 / 2 - 0.15, 21.8, 37.5)),
+        "jam_nut_94846A213": to_uvx(sample_box(-8.0, 12.0, -11.75, 11.75, 23.50, 32.90, n=5)),
         "brass_hex_5_8_15_88af": to_uvx(sample_cylinder_z(0.0, 0.0, 15.60 / 2, 70.2, 81.0)),
     }
     report: dict[str, float | int] = {}
@@ -263,7 +263,7 @@ def verify_lever_core_sliced_flat_x(gcode_path: Path) -> dict[str, float | int]:
     wall_probes = {
         "jam_nut_front_wall_yz": (12.15, 14.20, 27.0, 32.0, 10.2, 10.7),
         "jam_nut_rear_wall_yz": (-14.20, -12.15, 27.0, 32.0, 10.2, 10.7),
-        "jam_nut_bottom_lip_yz": (-6.0, 6.0, 21.50, 24.80, 10.5, 11.0),
+        "jam_nut_bottom_lip_yz": (-6.0, 6.0, 21.50, 23.10, 10.5, 11.0),
         "collar_m3_nut_rear_wall": (-20.50, -18.00, 73.5, 75.5, 5.5, 6.0),
         "wire_boss_outer_x": (-21.5, -17.5, 62.5, 65.5, 16.0, 18.4),
     }

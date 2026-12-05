@@ -190,7 +190,7 @@ def test_all_fasteners_and_wagos_zero_interference() -> None:
     scad = (
         f"include <{SCAD_FILE}>\n"
         "intersection() {\n"
-        "  union() { ots_bolts(); ots_yoke_bolts(); ots_stop_bolts(); ots_wagos(); }\n"
+        "  union() { ots_bolts(); ots_yoke_bolts(); ots_stop_bolts(); ots_wagos(); ots_switches(); }\n"
         "  union() { part_base_tray(); part_detent_insert(); part_lever_core(); part_case_sleeve_snap(); part_knob(); }\n"
         "}\n"
     )

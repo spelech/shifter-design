@@ -18,7 +18,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '3,748 tris',
+    tris: '3,796 tris',
     href: '/downloads/stl/case_sleeve.stl'
   },
   {
@@ -27,7 +27,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Matte PLA / PETG',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '3,652 tris',
+    tris: '3,700 tris',
     href: '/downloads/stl/case_sleeve_snap.stl'
   },
   {
@@ -54,7 +54,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay -X cheek flat on bed (--rotate-y -90)',
     settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '7,326 tris',
+    tris: '7,330 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
