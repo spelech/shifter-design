@@ -111,7 +111,7 @@ module installed_tpu_addons_v62() {
     // 2x 95A Stop Caps @ (X=0, Y=±46.20, top impact face Z=36.85 mm)
     color([0.14, 0.15, 0.18])
     for (sy = [-1, 1]) {
-        translate([0, sy * 46.20, 36.85])
+        translate([-4.10, sy * 46.12, 36.88])
             rotate([180, 0, 0])
             single_stop_cap_printable();
     }

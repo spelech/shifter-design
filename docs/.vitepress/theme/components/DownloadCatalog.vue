@@ -27,7 +27,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Matte PLA / PETG',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '3,300 tris',
+    tris: '3,652 tris',
     href: '/downloads/stl/case_sleeve_snap.stl'
   },
   {
@@ -36,7 +36,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '6,944 tris',
+    tris: '7,262 tris',
     href: '/downloads/stl/base_tray.stl'
   },
   {
@@ -45,16 +45,16 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PA-CF',
     orientation: 'Upright (CA-glue relief grooves)',
     settings: '5 walls · 80% gyroid',
-    tris: '2,100 tris',
+    tris: '1,732 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {
     file: 'lever_core.stl',
     title: 'Bronze Bushing Rocker + Slotted M3 Hex Pinch Collar',
     material: 'CF-PLA / PA-CF',
-    orientation: 'Upright (build-plate support)',
-    settings: '5 walls · 80% gyroid',
-    tris: '7,842 tris',
+    orientation: 'Lay -X cheek flat on bed (--rotate-y -90)',
+    settings: '5 walls · 50-80% cubic/gyroid',
+    tris: '7,264 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {

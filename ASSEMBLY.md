@@ -12,7 +12,6 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 | --- | --- | --- |
 | **Hex / Allen Keys** | **`5/32"`**, **`6 mm`**, **`5/32"` (shoulder screw)**, and **`2.5 mm`** | `1/4"-20` rocker-bar & hard-stop screws (`5/32"`), `5/16"` pivot shoulder screw (`5/32"`), `M8` rig bolts (`6 mm`), and all `12x` `M3` SHCS screws (`2.5 mm`) |
 | **Open-End Wrenches** | **`7/16"`**, **`5/8"`** (`or 16.5 mm`), and **`15/16"`** | `1/4"-20` pivot locknut (`7/16"`), brass `1/4" NPTF` hex couplings (`5/8"` / adjustable), and `5/8"-11` plunger jam nut (`15/16"`) |
-| **Flathead Screwdriver** | Medium (`5–7 mm` tip) | Turning the rear slot of the `5/8"-11` ball-nose spring plunger during initial setup |
 | **Adhesive & Grease** | **CA Superglue** + **PTFE Grease** (`Super Lube`) | Permanently bond the `3x` `#10` Grade-8 washers into `detent_insert.stl`, then apply a light film of PTFE grease to the washers and `Ø3/8"` ball |
 
 ---
@@ -26,7 +25,7 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 | --- | --- | --- | --- |
 | [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) | CF-PLA / PETG | Flat on bed (**`0` supports** — solid bottom under both spring cups) | `4` walls, `40%` gyroid |
 | [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) | CF-PLA / PA-CF | Upright (`build-plate support` under outer bolt ears only) | `5` walls, `80%` gyroid |
-| [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) | CF-PLA / PA-CF | Upright (`build-plate support` under bushing cheeks & `-X` switch cams) | `5` walls, `80%` gyroid |
+| [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) | CF-PLA / PA-CF | **Lay `-X` cheek flat on bed (`--rotate-y -90`)** — aligns continuous XY carbon-fiber loops with plunger & shift loads and opens all `+X` nut chutes straight UP | `5` walls, `50–80%` cubic/gyroid |
 | [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) *(Option A · Screws)* | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat top roof (**`0` supports**, `M2 / #2` Pico standoffs + `+X` flag pockets) | `4` walls, `35%` gyroid |
 | [`cad/stl/case_sleeve_snap.stl`](cad/stl/case_sleeve_snap.stl) *(Option B · Screwless)* | CF-PLA / PETG | **Flip `180°` upside-down** on flat top roof (**`0` supports**, `4x` tool-free `47°` snap-clips for Pi Pico) | `4` walls, `35%` gyroid |
 | [`cad/stl/knob.stl`](cad/stl/knob.stl) *(Option A · 19 mm)* | CF-PLA / Weighted PLA | Upright (**`0` supports**), `0.16–0.20 mm` layer height | `5` walls, `50%+` gyroid |
@@ -42,19 +41,19 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 
 ![Step 1 — Base Tray, Spring Guide Pins, Hard-Stop Bolts & Switches](docs/assembly_assets/step_01_base_and_stops.png)
 
-1. **Install the Two Adjustable Steel Hard-Stop Pedestals (`Y = ±46.2 mm`):**
-   - Press **`2x` `1/4"-20` nylon-insert locknuts** (`nylon collar facing UP`) into the top hex wells at `Y = ±46.2 mm`.
+1. **Install the Two Adjustable Steel Hard-Stop Pedestals (`X = -4.10, Y = ±46.12 mm`):**
+   - Press **`2x` `1/4"-20` nylon-insert locknuts** (`nylon collar facing UP`) into the top hex wells at `Y = ±46.12 mm`.
    - Thread **`2x` `1/4"-20 x 1/2"` steel flanged button-head screws** (included with the `4"` aluminum rocker bracket) down through those locknuts using a **`5/32"` Allen key**:
-     - **Bare steel stops:** set the screw head crown **`5.05 mm`** above the flat pedestal top (`Z = 36.85 mm`).
+     - **Bare steel stops:** set the screw head crown **`5.05 mm`** above the flat pedestal top (`Z = 36.88 mm`).
      - **With `95A` TPU Cushion Caps (`tpu_stop_caps_95a.stl`):** snap the black `95A` caps over both screw heads and turn each screw **`1.0 full turn` deeper** (your `5/32"` hex key passes straight through the `Ø4.8 mm` center hole in the cap).
 2. **Drop in the `3/8"` Steel Spring Guide Pins + Optional TPU Isolator Shims:**
-   - Drop **`2x` `3/8" x 3/8"` alloy-steel shoulder screws (`head facing DOWN`)** into the counterbores at the bottom of both `Y = ±29.0 mm` spring cups. Their hardened `Ø14.3 mm` heads act as steel spring seats while the ground `3/8"` shoulders guide the spring coils.
+   - Drop **`2x` `3/8" x 3/8"` alloy-steel shoulder screws (`head facing DOWN`)** into the `283°` C-pocket counterbores at the bottom of both `Y = ±29.0 mm` spring cups. Their hardened `Ø14.3 mm` heads act as steel spring seats while the ground `3/8"` shoulders guide the spring coils.
    - If using the optional **`85A` NinjaFlex anti-ring shims** (`tpu_spring_shims_85a.stl`), slip one shim over each `3/8"` steel shoulder until seated against the bolt head.
 3. **Mount & Pre-Wire Both Roller-Lever Microswitches (`Y = ±58.6 mm`) & Captive `M3` Hex Nuts:**
-   - Press **`2x` `M3` hex nuts** into the bottom-entry diagonal hex pockets underneath `base_tray`'s center detent pocket (`(+9.3, +17.4)` and `(-9.3, -17.4)`) — once `base_tray` sits on the extrusion, those nuts are permanently trapped.
-   - Crimp **`4x` `90°` flag `.187"` female quick-disconnects (`7820K11`)** onto `22 AWG` stranded leads (`COM` + `NO` per switch) and push them sideways onto both switches' `.187"` tabs so the wire turns straight down/back into the `+X` floor raceway *(or solder leads directly onto the tabs + heat-shrink)*. Note that `case_sleeve.stl` has dedicated `+X` internal relief pockets at `Y = ±58.6 mm` to clear the nylon `90°` flag boots cleanly.
+   - Press **`2x` `M3` hex nuts** into the 6-sided bottom-entry diagonal hex bosses underneath `base_tray`'s center detent pocket (`(+10.20, +16.80)` and `(-10.20, -16.80)`) and punch through the `0.20 mm` sacrificial 1-layer print bridge from above with an `M3` screw or pick — once `base_tray` sits on the extrusion, those nuts are permanently trapped.
+   - Crimp **`4x` `90°` flag `.187"` female quick-disconnects (`7820K11`)** onto `22 AWG` stranded leads (`COM` + `NO` per switch) and push them sideways onto both switches' `.187"` tabs *(or solder leads directly onto the tabs + heat-shrink)*. Feed the **front switch's** `22 AWG` pair straight down the front `+X` funnel (`Y = +53..+57.5 mm`) through the **enclosed `+X` floor tunnel** (`Z = 1.85..4.90 mm`, completely below the moving lever and side pillars) and up the rear riser into the **`8.7 mm` rear `8904T11` Wago cradles** (`Y = -82.2..-64.0 mm`). Note that `case_sleeve.stl` has dedicated `+X` internal relief pockets at `Y = ±58.6 mm` to clear the nylon `90°` flag boots cleanly.
    - Drop `4x` `M3` hex nuts into the inner switch nut slots and fasten each switch with `2x` `M3 x 16 mm` SHCS so **both stainless rollers face inward (`-X` side)**.
-   - Drop `4x` `M3` hex nuts into the side case-retaining slots at `Y = ±29.0 mm`, and route the switch leads cleanly back into the twin rear **`8904T11` Wago harness pockets** (`Y = -84..-67 mm`, keeping the center `X = ±9.5 mm` `M8` rig-bolt alley completely open).
+   - Drop `4x` `M3` hex nuts into the side case-retaining slots at `Y = ±29.0 mm`, and zip-tie the `8904T11` Wago inline connectors into the twin rear cradles through the horizontal outer zip-tie windows (keeping the center `X = ±9.5 mm` `M8` rig-bolt alley completely open).
 
 ---
 
@@ -63,7 +62,7 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 ![Step 2 — 40x80 T-Nuts and 6 mm Anodized Aluminum Side Plates](docs/assembly_assets/step_02_rig_and_cheeks.png)
 
 1. Slide **`6x` drop-in `M8` T-nuts** (included with the `6-1/8"` aluminum side plates) into your `40x80` profile slots:
-   - **`2x` in the TOP slot** (`1` rear under `Y = -69.5 mm`, `1` front under `Y = +81.5 mm` for the solid front mounting ear of `base_tray`).
+   - **`2x` in the TOP slot** (`1` rear under `Y = -74.5 mm`, `1` front under `Y = +81.5 mm` for the solid front mounting ear of `base_tray`).
    - **`2x` in each SIDE slot** (`upper & lower` slots on left and right).
 2. Set `base_tray` onto the top face of the `40x80` arm and loosely start `2x` `M8 x 16 mm` button-head screws (+ flat washers) in the rear (`Y = -69.5 mm`) and front (`Y = +81.5 mm`) mounting wells.
 3. Position both **`6-1/8"` silver anodized aluminum side plates** against the left and right faces of the `40x80` profile (their rear `Slot-8` alignment tabs index directly into the extrusion slots, and `base_tray`'s `Y = ±18.08 mm` shoulders straddle both plates for automatic alignment). Tighten all `6x` `M8` rig bolts snug.
@@ -86,14 +85,14 @@ Follow this exact **6-step press-free bench order** on `lever_core.stl`:
 2. **Slide Captive `5/8"-11` Thin Nut #1 into the `+X` Chute:** Orient one **`5/8"-11` thin hex nut** with parallel flats facing front/rear (`±Y`) and push it fully into the lower `+X` side chute until coaxial with the bottom plunger bore.
 3. **Thread in the `5/8"-11` Ball-Nose Spring Plunger + Jam Nut #2 (Before Installing the Rocker Bar):**
    - Spin the **second `5/8"-11` thin jam nut** halfway onto the ball-plunger body (`ball pointing DOWN`).
-   - Thread the plunger up from the bottom into captive Nut #1 until roughly `7–8 mm` of body protrudes below `lever_core`. *(With the rocker bar still out, a flathead screwdriver also reaches straight down the `Ø8.5 mm` top access hole into the plunger's rear slot.)*
+   - Thread the plunger up from the bottom by hand into captive Nut #1 until roughly `7–8 mm` of body protrudes below `lever_core`.
 4. **Slide the `4"` Anodized Aluminum Rocker Bar Through the `Y` Window:** Push the `7/8" x 4" x 3/16"` aluminum bar horizontally through `lever_core` until its inner mounting holes (`Y = ±12.70 mm`) align with the vertical clamp bores.
-5. **Clamp the Rocker Bar with `2x` `1/4"-20 x 1/2"` Screws + Locknuts:**
-   - Slide **`2x` `1/4"-20` nylon-insert locknuts** (`nylon collar UP`) into the upper `-X` diagonal nut slots.
+5. **Clamp the Rocker Bar Metal-on-Metal with `2x` `1/4"-20 x 1/2"` Screws + Locknuts:**
+   - Slide **`2x` `1/4"-20` nylon-insert locknuts** (`nylon collar UP`) into the upper **`+X` side-entry nut chutes** so they rest directly on top of the aluminum bar.
    - Insert the remaining **`2x` `1/4"-20 x 1/2"` flanged button-head screws** upward through the bottom access wells at `Y = ±12.70 mm` and tighten snugly with a `5/32"` Allen key.
 6. **Clamp the Lower Brass `1/4" NPTF` Hex Coupling, Thread the `6"` Stainless Shaft & Route Button Wires:**
-   - Drop **`1x` machined brass `1/4" NPTF` hex coupling** straight down into the slotted top pinch collar by hand (zero hammering—fits both `5/8"` and `16.51 mm` bar-stock lots freely).
-   - Drop `1x` captive `M3` hex nut into the `+X` rear pinch ear, insert `1x` `M3 x 12 mm` SHCS from the `-X` flush counterbore, and tighten until the slotted collar locks the brass hex rock-solid.
+   - Press **`1x` machined brass `1/4" NPTF` hex coupling** straight down into the slotted top pinch collar by hand (`6x` internal axial grip ribs hold `5/8"` couplings snug with zero slop while yielding cleanly for `16.51 mm` bar-stock lots).
+   - Drop `1x` captive `M3` hex nut into the `+X` rear pinch ear pocket, insert `1x` `M3 x 12 mm` SHCS from the `-X` counterbore, and snug until the slotted collar locks the brass hex rock-solid.
    - Feed your twisted `20–22 AWG` thumb-button wire pair down the hollow `6"` stainless pipe shaft, through the brass coupling bore, and out the **`+X` pivot-height wire exit (`Z = 60 mm`)**. Hold the exposed brass hex flats with a `5/8"` (`or 16.5 mm` / adjustable) wrench while threading the stainless pipe wrench-tight (`~7.0 mm` measured tapered NPT engagement)—transmitting zero wrench torque into the printed housing—then secure the wire loop to the `+X` strain-relief eyelet with a mini zip-tie.
 
 ---
@@ -106,7 +105,7 @@ Follow this exact **6-step press-free bench order** on `lever_core.stl`:
 
 1. **Bond & Bolt `detent_insert.stl` (Before Dropping in the Rocker):**
    - Apply a thin drop of **CA superglue** into the bottom relief cross-grooves of each `R = 56 mm` washer pocket (`-12.94°`, `0°`, `+12.94°`) in `detent_insert.stl` and press **`3x` hardened `#10` SAE Grade-8 steel flat washers** dead-flat into their seats. Let cure for `2` minutes and apply a light film of PTFE grease across the washers.
-   - Drop `detent_insert.stl` straight down into `base_tray`'s keyed center pocket and fasten it with **`2x` flush `M3 x 8 mm` SHCS** into the captive `M3` hex nuts at diagonal corners `(+9.3, +17.4)` and `(-9.3, -17.4)`.
+   - Press **`2x` captive `M3` hex nuts** into the bottom diagonal pockets of `base_tray.stl` (`(±10.2, ±16.8)`), drop `detent_insert.stl` straight down into `base_tray`'s keyed center pocket, and fasten it with **`2x` flush `M3 x 8 mm` SHCS** (poking cleanly through the `0.20 mm` 1-layer sacrificial flat-bridge diaphragms above the nuts).
 2. **Install Centering Die Springs & Rocker:**
    - Place your chosen `3/4"` Chrome-Silicon compression die springs over the `3/8"` steel guide pins in `base_tray` (**Medium GT3 `2x Blue`**, **Heavy Rally `2x Red`**, or **Blended `1 Blue + 1 Red`**).
    - Lower the `lever_core` assembly between the aluminum side plates so the ends of the `4"` aluminum rocker bar rest squarely on top of both die springs.

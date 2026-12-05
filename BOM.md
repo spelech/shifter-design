@@ -70,9 +70,9 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 ## 4. Printable STL Files (`6` Rigid CF-PLA Housings Incl. Both Knob Variants + `2` Optional TPU Dampers)
 
 1. [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) (`1x`) — Flip `180°` upside-down on flat roof (**`0` supports**, upper-rear Pi Pico tray with exposed rear Micro-USB port, zip-tie strain-relief bridge & `Ø3.5 mm` `BOOTSEL` pinhole)
-2. [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) (`1x`) — Flat on bed (**`0` supports**, solid spring foundations, hard-stop pedestals, switch mounts & rear `8904T11` Wago harness cheeks clearing `M8` rig bolt)
-3. [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`1x`) — Upright (swappable top-drop bolt-in curved `R = 56 mm` 3-washer detent puck with CA-glue relief grooves)
-4. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) — Upright (bolt-drawn flanged bronze bushing seats, slotted `M3` brass-hex pinch collar & constant-dwell switch cams)
+2. [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) (`1x`) — Flat on bed (**`0` supports**, solid spring foundations, hard-stop pedestals, enclosed `+X` floor wire tunnel, switch mounts & `8.7 mm` rear `8904T11` Wago cradles clearing `M8` rig bolt)
+3. [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`1x`) — Upright (swappable top-drop bolt-in curved `R = 56 mm` 3-washer detent puck with flushed `Z = 8.3 mm` ROM bosses & CA-glue relief grooves)
+4. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) — **Lay `-X` cheek flat on bed (`--rotate-y -90`, `snug` build-plate supports)** so continuous perimeter loops wrap the `5/8"-11` jam-nut chute & slotted `M3` brass-hex pinch collar
 5. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1x`, Option A) — Upright (**`0` supports**, `19 mm` M19×1.0 flush stainless thumb button)
 6. [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) (`1x`, Option B) — Upright (**`0` supports**, `24 mm` M24×2.0 coarse-thread arcade pushbutton, `26 mm` deep body + `Ø27.6 mm` bezel)
 7. [`cad/stl/tpu_stop_caps_95a.stl`](cad/stl/tpu_stop_caps_95a.stl) *(Optional, Black `95A` TPU)* — Flat on bed (**`0` supports**, damped stop caps)
