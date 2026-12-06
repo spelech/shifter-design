@@ -202,7 +202,7 @@ def verify_base_tray_sliced(gcode_path: Path) -> dict[str, float | int]:
             sample_box(-25.90, -20.10, -17.90, 17.90, 0.40, 33.00),
         ]),
         "plus_x_wire_tunnel": sample_box(15.15, 17.85, -70.0, 52.0, 2.20, 3.05, n=8),
-        "wagos_8904T11": np.vstack([
+        "rear_cradle_switch_lead_chase": np.vstack([
             sample_box(12.05, 20.05, -81.55, -72.75, 14.50, 33.50, n=6),
             sample_box(-20.05, -12.05, -81.55, -72.75, 14.50, 33.50, n=6),
         ]),

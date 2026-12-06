@@ -118,7 +118,7 @@ def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
         ("lever_vs_bronze_bushings", "intersection() { part_lever_core(); ots_bearings(); }", True),
         ("case_vs_pico", "intersection() { part_case_sleeve(); ots_pico(); }", True),
         ("case_snap_vs_pico", "intersection() { part_case_sleeve_snap(); ots_pico(); }", True),
-        ("case_snap_hooks_present", "intersection() { part_case_sleeve_snap(); for (sx = [-1, 1], yc = [-66.0, -44.0]) translate([sx * 10.25, yc, 82.75]) cube([0.3, 4.0, 0.2], center=true); }", False),
+        ("case_snap_hooks_present", "intersection() { part_case_sleeve_snap(); for (sx = [-1, 1], yc = [-58.7, -44.0]) translate([sx * 10.25, yc, 82.75]) cube([0.3, 4.0, 0.2], center=true); }", False),
         ("base_vs_rig_bolts", "intersection() { part_base_tray(); for (ym = [rear_bolt_y, front_bolt_y]) { translate([0, ym, -8.4]) cylinder(d=8.0, h=16.0); translate([0, ym, 6.05]) cylinder(d=14.8, h=1.56); translate([0, ym, 7.61]) cylinder(d=13.8, h=3.30); } }", True),
         ("lever_vs_spring_pins_at_max_throw", "intersection() { translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); ots_spring_pins(); }", True),
         ("lever_vs_pillars_at_max_throw", "intersection() { translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); ots_pillars(); }", True),

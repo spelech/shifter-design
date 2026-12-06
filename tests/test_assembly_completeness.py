@@ -1,8 +1,10 @@
 """Reality checks: vendor STEP identity, BOM-to-assembly completeness, and wire/cable routing clearance."""
 from __future__ import annotations
 
+import math
 import re
 import shutil
+import struct
 import subprocess
 import tempfile
 from pathlib import Path
@@ -122,3 +124,94 @@ def test_fixed_wiring_cables_and_pico_screws_clear_all_fixed_parts() -> None:
         "}"
     )
     assert empty, f"Wires / USB cable / zip ties / Pico screws collide with fixed hardware!\n{log}"
+
+
+def _read_stl_triangles(path: Path) -> list[tuple[tuple[float, float, float], ...]]:
+    data = path.read_bytes()
+    if data[:5] == b"solid" and b"facet normal" in data[:500]:
+        verts = []
+        for line in data.decode("utf-8", errors="ignore").splitlines():
+            s = line.strip()
+            if s.startswith("vertex "):
+                _, x, y, z = s.split()
+                verts.append((float(x), float(y), float(z)))
+        return [tuple(verts[i : i + 3]) for i in range(0, len(verts), 3)]
+    n = struct.unpack("<I", data[80:84])[0]
+    tris = []
+    off = 84
+    for _ in range(n):
+        v = struct.unpack("<12fH", data[off : off + 50])
+        tris.append(((v[3], v[4], v[5]), (v[6], v[7], v[8]), (v[9], v[10], v[11])))
+        off += 50
+    return tris
+
+
+def _min_z_at_xy(tris: list[tuple[tuple[float, float, float], ...]], px: float, py: float, z_max: float = 55.0) -> float | None:
+    """Exact vertical ray intersection: lowest mesh Z directly above/at (px, py) below z_max."""
+    best: float | None = None
+    for (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) in tris:
+        if min(z0, z1, z2) > z_max:
+            continue
+        if px < min(x0, x1, x2) - 1e-6 or px > max(x0, x1, x2) + 1e-6:
+            continue
+        if py < min(y0, y1, y2) - 1e-6 or py > max(y0, y1, y2) + 1e-6:
+            continue
+        denom = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+        if abs(denom) < 1e-9:
+            continue
+        a = ((y1 - y2) * (px - x2) + (x2 - x1) * (py - y2)) / denom
+        b = ((y2 - y0) * (px - x2) + (x0 - x2) * (py - y2)) / denom
+        c = 1.0 - a - b
+        if a >= -1e-6 and b >= -1e-6 and c >= -1e-6:
+            z = a * z0 + b * z1 + c * z2
+            if z < z_max and (best is None or z < best):
+                best = z
+    return best
+
+
+def test_lever_striker_pads_engage_switch_rollers_symmetrically() -> None:
+    """Flat lever_core striker pads press straight down across both Omron V-15G5-1C25-K rollers at +-13.4 deg."""
+    stl = REPO_ROOT / "cad" / "stl" / "lever_core.stl"
+    assert stl.exists(), f"Missing {stl}"
+    tris = _read_stl_triangles(stl)
+    pivot_z = 60.0
+    sw_roller_x, sw_y, sw_roller_z_top = -13.51, 58.60, 37.17
+
+    def rot_x(deg: float) -> list[tuple[tuple[float, float, float], ...]]:
+        rad = math.radians(deg)
+        c, s = math.cos(rad), math.sin(rad)
+        return [
+            tuple((x, y * c - (z - pivot_z) * s, pivot_z + y * s + (z - pivot_z) * c) for x, y, z in tri)
+            for tri in tris
+        ]
+
+    # 1. Neutral (0 deg): striker pads stay well above both free rollers
+    tris0 = rot_x(0.0)
+    for sy in (-1, 1):
+        yc = sy * sw_y
+        for dy in (-2.0, 0.0, 2.0):
+            z = _min_z_at_xy(tris0, sw_roller_x, yc + dy)
+            assert z is None or z > sw_roller_z_top + 0.8, f"Lever touches sy={sy} roller at neutral (Z={z:.2f})"
+
+    # 2. Hard stop (+-13.4 deg): full-face vertical depression inside Omron PT<=1.6 / OT>=0.76 window (1.60..2.30 mm)
+    deps: dict[int, float] = {}
+    for sy, angle in ((1, -13.4), (-1, 13.4)):
+        rtris = rot_x(angle)
+        yc = sy * sw_y
+        sample_deps = []
+        for dy in (-2.0, -1.0, 0.0, 1.0, 2.0):
+            z = _min_z_at_xy(rtris, sw_roller_x, yc + dy)
+            assert z is not None, f"Striker pad misses sy={sy} roller at dy={dy:+.1f} mm ({angle} deg)"
+            dep = sw_roller_z_top - z
+            assert 1.60 <= dep <= 2.30, f"sy={sy} roller depression {dep:.2f} mm at dy={dy:+.1f} outside 1.60..2.30 mm"
+            sample_deps.append(dep)
+        assert max(sample_deps) - min(sample_deps) <= 0.15, f"sy={sy} striker pad tilted across roller: {sample_deps}"
+        deps[sy] = sum(sample_deps) / len(sample_deps)
+
+        # Opposite switch must remain completely clear
+        opp_yc = -sy * sw_y
+        for dy in (-2.0, 0.0, 2.0):
+            opp_z = _min_z_at_xy(rtris, sw_roller_x, opp_yc + dy)
+            assert opp_z is None or opp_z > sw_roller_z_top + 1.0, f"Opposite roller touched at {angle} deg"
+
+    assert abs(deps[1] - deps[-1]) <= 0.15, f"Asymmetric striker depression: +Y={deps[1]:.2f} vs -Y={deps[-1]:.2f}"

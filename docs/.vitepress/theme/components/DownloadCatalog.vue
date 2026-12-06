@@ -36,7 +36,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '7,270 tris',
+    tris: '7,318 tris',
     href: '/downloads/stl/base_tray.stl'
   },
   {
@@ -54,7 +54,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay -X cheek flat on bed (--rotate-y -90)',
     settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '7,330 tris',
+    tris: '7,046 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
