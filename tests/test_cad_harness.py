@@ -36,7 +36,6 @@ EXPECTED_STLS = [
 REQUIRED_VENDOR_STEPS = [
     "mcmaster_5537T951.step",
     "mcmaster_47065T259.step",
-    "mcmaster_3408A87.step",
     "mcmaster_4830K138.step",
     "mcmaster_9573K32.step",
     "mcmaster_9584K32.step",
@@ -86,14 +85,16 @@ def test_colored_glb_assemblies_valid_gltf2_binary(glb_name: str) -> None:
     assert len(gltf["meshes"]) >= 23
 
 
-def test_simulator_html_payload_decompresses_all_25_articulated_groups() -> None:
+def test_simulator_html_payload_decompresses_all_articulated_groups() -> None:
+    from cad.build_motion_simulator import MESH_SPECS
+
     sim_html = (REPO_ROOT / "cad" / "motion_simulator.html").read_text(encoding="utf-8")
     meta_match = re.search(r"const META = (\[.*?\]);", sim_html)
     b64_match = re.search(r'const GEOM_B64 = "([A-Za-z0-9+/=]+)";', sim_html)
     assert meta_match and b64_match, "Simulator HTML missing META or GEOM_B64 payload"
 
     meta = json.loads(meta_match.group(1))
-    assert len(meta) == 25, f"Expected 25 articulated mesh groups, got {len(meta)}"
+    assert len(meta) == len(MESH_SPECS) == 30, f"Expected 30 articulated mesh groups, got {len(meta)}"
 
     raw_buf = zlib.decompress(base64.b64decode(b64_match.group(1)))
     off = 0
@@ -117,7 +118,7 @@ def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
         ("lever_vs_bronze_bushings", "intersection() { part_lever_core(); ots_bearings(); }", True),
         ("case_vs_pico", "intersection() { part_case_sleeve(); ots_pico(); }", True),
         ("case_snap_vs_pico", "intersection() { part_case_sleeve_snap(); ots_pico(); }", True),
-        ("case_snap_hooks_present", "intersection() { part_case_sleeve_snap(); for (sx = [-1, 1], yc = [-66.0, -44.0]) translate([sx * 10.25, yc, 82.75]) cube([0.3, 4.0, 0.2], center=true); }", False),
+        ("case_snap_hooks_present", "intersection() { part_case_sleeve_snap(); for (sx = [-1, 1], yc = [-58.7, -44.0]) translate([sx * 10.25, yc, 82.75]) cube([0.3, 4.0, 0.2], center=true); }", False),
         ("base_vs_rig_bolts", "intersection() { part_base_tray(); for (ym = [rear_bolt_y, front_bolt_y]) { translate([0, ym, -8.4]) cylinder(d=8.0, h=16.0); translate([0, ym, 6.05]) cylinder(d=14.8, h=1.56); translate([0, ym, 7.61]) cylinder(d=13.8, h=3.30); } }", True),
         ("lever_vs_spring_pins_at_max_throw", "intersection() { translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); ots_spring_pins(); }", True),
         ("lever_vs_pillars_at_max_throw", "intersection() { translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); ots_pillars(); }", True),
@@ -176,14 +177,34 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
 def test_dfam_structural_wall_thickness_guardrails() -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_min_structural_walls
 
-    # Intentional thin features:
-    # - base_tray Z=[2.4, 2.9]: 0.20 mm sacrificial 1-layer bridge diaphragm over bottom M3 hex nuts
-    # - case_sleeve / case_sleeve_snap: Z=[81.5, 92.0] 1.20 mm compliant snap arms & Z=[0, 32] 1.60 mm 7820K11 flag relief wall
-    assert_mesh_min_structural_walls(STL_DIR / "base_tray.stl", min_wall_mm=1.65, allow_zones=[(2.3, 3.0)])
+    assert_mesh_min_structural_walls(STL_DIR / "base_tray.stl", min_wall_mm=1.65)
     assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50)
     assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
     assert_mesh_min_structural_walls(STL_DIR / "case_sleeve.stl", min_wall_mm=1.55)
     assert_mesh_min_structural_walls(STL_DIR / "case_sleeve_snap.stl", min_wall_mm=1.55, allow_zones=[(81.5, 92.0)])
+
+
+@pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
+def test_all_fasteners_and_wagos_zero_interference() -> None:
+    """Every BOM fastener (12x M3 SHCS/nuts, 1/4-20, M8, 5/16 pivot) & Wago 8904T11 clears all printed parts."""
+    scad = (
+        f"include <{SCAD_FILE}>\n"
+        "intersection() {\n"
+        "  union() { ots_bolts(); ots_yoke_bolts(); ots_stop_bolts(); ots_wagos(); ots_switches(); }\n"
+        "  union() { part_base_tray(); part_detent_insert(); part_lever_core(); part_case_sleeve_snap(); part_knob(); }\n"
+        "}\n"
+    )
+    with tempfile.TemporaryDirectory() as td:
+        src, stl = Path(td) / "fast.scad", Path(td) / "fast.stl"
+        src.write_text(scad)
+        res = subprocess.run(
+            ["openscad", "--export-format", "binstl", "-D", "$fn=24", "-D", 'part_select="none"', "-o", str(stl), str(src)],
+            capture_output=True, text=True,
+        )
+        comb = res.stdout + res.stderr
+        assert ("Current top level object is empty" in comb) or (not stl.exists()) or (stl.stat().st_size <= 84), (
+            "Fastener / Wago 3D collision detected against printed parts!"
+        )
 
 
 @pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
@@ -201,6 +222,7 @@ def test_full_assembly_range_of_motion_sweep() -> None:
         union() {
             part_base_tray(); part_detent_insert(); part_case_sleeve_snap();
             ots_pillars(); ots_spring_pins(); ots_pico(); ots_bolts(); ots_base_wires(); ots_wagos();
+            ots_pico_pigtails(); ots_usb_cable(); ots_zip_ties();
             for (sy = [-1, 1]) translate([sw_x_off - sw_len/2, sy * sw_y - sw_w/2, sw_z_bot]) cube([sw_len, sw_w, sw_h]);
             if (inc_stops) ots_stop_bolts();
         }

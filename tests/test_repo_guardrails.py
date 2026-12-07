@@ -71,3 +71,14 @@ def test_no_private_or_discounted_pricing_leaks() -> None:
         if m:
             leaks.append(f"{path.relative_to(REPO_ROOT)}: matched {m.group(0)!r}")
     assert not leaks, "Private/discounted pricing leak detected:\n" + "\n".join(leaks)
+
+
+def test_slicer_bundle_and_presets_pin_explicit_layer_heights() -> None:
+    slicer_dir = REPO_ROOT / "cad" / "slicer" / "mk35s"
+    for ini in sorted((slicer_dir / "print").glob("*.ini")):
+        txt = ini.read_text(encoding="utf-8")
+        assert "layer_height =" in txt and "first_layer_height =" in txt, (
+            f"{ini.name} must explicitly pin layer_height and first_layer_height (not rely on inherits!)"
+        )
+    bundle = (slicer_dir / "shifter_mk35s_bundle.ini").read_text(encoding="utf-8")
+    assert bundle.count("layer_height =") >= 4 and bundle.count("first_layer_height =") >= 4
