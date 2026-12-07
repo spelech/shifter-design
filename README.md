@@ -37,7 +37,7 @@ Explore the build guide, engineering analysis, and browser-based WebGL simulator
 | **[Illustrated Assembly Manual](https://spelech.github.io/shifter-design/assembly)** | Follow the press-free bench-to-rig build sequence with cutaway renders and animated assembly GIFs. |
 | **[Bill of Materials & Quick-Order](https://spelech.github.io/shifter-design/bom)** | Browse full hardware specifications, public MSRP pricing, and a 1-click McMaster-Carr bulk paste block. |
 | **[Mechanical Design & Verification](https://spelech.github.io/shifter-design/engineering)** | Inspect the all-metal load path, slotted M3 hex pinch collar, captive M3 hex-nut joints, and 3D `HEX8` Finite Element Analysis heatmaps. |
-| **[Printable STLs & CAD Downloads](https://spelech.github.io/shifter-design/downloads)** | Download all `8` watertight `.stl` files (`6` rigid CF-PLA incl. `19 mm` & `24 mm` arcade knobs + `2` optional TPU), color `.glb` assemblies, and `.scad` sources. |
+| **[Printable STLs & CAD Downloads](https://spelech.github.io/shifter-design/downloads)** | Download all `9` watertight `.stl` files (`7` rigid CF-PLA incl. screw-mount & snap-in Pico `case_sleeve` variants and `19 mm` / `24 mm` arcade knobs + `2` optional TPU), color `.glb` assemblies, and `.scad` sources. |
 
 ---
 
@@ -58,8 +58,8 @@ Explore the build guide, engineering analysis, and browser-based WebGL simulator
 | **Enclosure Width & Rig Mount** | `52.0 mm` flush width between `6 mm` anodized aluminum side plates · Direct bolt-on for `40x80` / `40x120` Slot-8 aluminum sim rigs |
 | **Shift Throw & Actuation Angles** | `±12.94°` detent pocket clack · `±11.4°` microswitch click · `±13.40°` adjustable steel hard stop |
 | **Electronics & Inputs** | `2x` roller microswitches (`7820K11` 90° flag QC) + `1x` top button (`19 mm` M19×1.0 or `24 mm` M24×2.0 arcade via `knob_24mm_arcade.stl`) → `8904T11` lever-locks → Raspberry Pi Pico (`case_sleeve` exposed-USB roof mount + [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) `1000 Hz` HID) |
-| **3D Printed Housings** | `6` rigid CF-PLA / PETG parts (incl. both `19 mm` & `24 mm` knob variants, `0` non-manifold edges) + `2` optional drop-in `95A` / `85A` TPU acoustic damping parts |
-| **Fastening Strategy** | `12x` flush `M3` SHCS into `12x` captive `M3` hex nuts (zero `M3` threads in plastic) · `4x` `M2` self-tap standoffs inside `case_sleeve` roof for Raspberry Pi Pico PCB |
+| **3D Printed Housings** | `7` rigid CF-PLA / PETG parts (incl. screw-mount & snap-in Pico `case_sleeve` variants + `19 mm` & `24 mm` knob variants, `0` non-manifold edges) + `2` optional drop-in `95A` / `85A` TPU acoustic damping parts |
+| **Fastening Strategy** | `12x` flush `M3` SHCS into `12x` captive `M3` hex nuts (zero `M3` threads in plastic) · `4x` `M2 / #2` self-tap standoffs (`case_sleeve.stl`) or tool-free `45°` snap-clips (`case_sleeve_snap.stl`) for Raspberry Pi Pico PCB |
 | **3D `HEX8` FEA Safety Factors** | `23.9x` side plate (`50 lbf` slam), `14.8x` naked / `157x` case-braced yaw torsion, `2.72x` rocker spine (`15 lbf`), `5.53x` slotted hex collar (`15 lbf`), `12.2x` base tray (`50 lbf`), `29.3x` detent insert (`50 lbf`) |
 
 ---

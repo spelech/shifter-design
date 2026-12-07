@@ -47,7 +47,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | Line | Component & Functional Role | Specification | Qty | UOM | McMaster Part # | Unit MSRP | Line MSRP |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 15 | **Right-Angle Switch Disconnects (`7779K62`)** | Fully Insulated Nylon `90°` Flag Female Quick-Disconnect (`22–18 AWG`, `0.187" × 0.020"` tab) | 1 | Pack of 25 | **7820K11** | $12.64 | $12.64 |
-| 16 | **Tool-Free Modular Wire Connectors** | 2-Wire Lever-Lock Inline Clamp Connector (`24–12 AWG` solid & stranded, clear/orange) | 1 | Pack of 10 | **8904T11** | $6.24 | $6.24 |
+| 16 | **Tool-Free Modular Wire Connectors** | 2-Wire Lever-Lock Clamp Connector (`Wago 221-412`, `18.3 × 13.1 × 8.1 mm`, `24–12 AWG`, clear/orange) | 1 | Pack of 10 | **8904T11** | $6.24 | $6.24 |
 | | **Complete 16-Line 1-Box Order MSRP** | *(Mechanical kit `$127.70` + `2` optional electrical packs `$18.88`)* | | | | | **$146.58** |
 
 ---
@@ -61,8 +61,10 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
   - `1x` `M3 x 12 mm` SHCS + `1x` `M3` hex nut → clamps the slotted brass-hex pinch collar on [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl)
   - `1x` `M3 x 10 mm` SHCS + `1x` `M3` hex nut → rear lock screw securing [`cad/stl/knob.stl`](cad/stl/knob.stl) onto the upper brass hex coupling
 - **`1x` `1/4"` Flat Washer + `6x` `M8` (`or 5/16"`) Flat Washers** → under the main pivot locknut (`X = +26 mm`) and `40x80` rig mounting screws
-- **`4x` `M2 x 6 mm` Self-Tapping Screws** → mounts the Raspberry Pi Pico PCB inside [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl)'s upper-rear roof shelf (with Micro-USB flush out the exposed rear bezel)
-- **`1x` `Raspberry Pi Pico` + `22 AWG` Stranded Wire + `1x` Momentary Pushbutton** (`19 mm` M19×1.0 default via `knob.stl`, or `24 mm` M24×2.0 arcade button via `knob_24mm_arcade.stl`) + **prebuilt [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2)** (`1000 Hz` USB HID Gamepad)
+- **`3x` `8904T11` (`Wago 221-412`) lever-lock connectors (from the `16`-line pack of `10`)** → lighted-button harness disconnects stacked on-side in the sleeve (`GP4`, `GP5`, shared `GND`); the `4x` switch leads solder straight to the Pico.
+- **`1x` `90°` down-angle Micro-USB cable + `2x` small (`2.5–3.6 mm`) zip-ties + `1x` `3.2 mm` heat-shrink** → USB strain relief through the rear bridge, Wago gang bundle, and the button `COM`/`LED-` splice.
+- **`4x` `M2 x 6 mm` (or `#2 x 1/4"`) Self-Tapping Screws *(Optional with `case_sleeve_snap.stl`)*:** mounts the Raspberry Pi Pico PCB inside [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl)'s upper-rear roof shelf (with Micro-USB flush out the exposed rear bezel). Prefer a screwless build? Print [`cad/stl/case_sleeve_snap.stl`](cad/stl/case_sleeve_snap.stl) instead for tool-free `45°` compliant snap-clip retention.
+- **`1x` `Raspberry Pi Pico` + `22 AWG` Stranded Wire (`~1.5 m`) + `1x` Lighted Momentary Pushbutton (`4` lugs: `NO`, `COM`, `LED+`, `LED-`)** (`19 mm` M19×1.0 default via `knob.stl`, or `24 mm` M24×2.0 arcade button via `knob_24mm_arcade.stl`) + **prebuilt [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2)** (`1000 Hz` USB HID Gamepad)
 - **Cyanoacrylate (CA) Superglue** → permanently bonds the `3x` `#10` Grade-8 steel washers into the relief-grooved seats of [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl)
 
 ---
@@ -70,9 +72,9 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 ## 4. Printable STL Files (`6` Rigid CF-PLA Housings Incl. Both Knob Variants + `2` Optional TPU Dampers)
 
 1. [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) (`1x`) — Flip `180°` upside-down on flat roof (**`0` supports**, upper-rear Pi Pico tray with exposed rear Micro-USB port, zip-tie strain-relief bridge & `Ø3.5 mm` `BOOTSEL` pinhole)
-2. [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) (`1x`) — Flat on bed (**`0` supports**, solid spring foundations, hard-stop pedestals, switch mounts & rear `8904T11` Wago harness cheeks clearing `M8` rig bolt)
-3. [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`1x`) — Upright (swappable top-drop bolt-in curved `R = 56 mm` 3-washer detent puck with CA-glue relief grooves)
-4. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) — Upright (bolt-drawn flanged bronze bushing seats, slotted `M3` brass-hex pinch collar & constant-dwell switch cams)
+2. [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) (`1x`) — Flat on bed (**`0` supports**, solid spring foundations, hard-stop pedestals, enclosed `+X` floor wire tunnel, switch mounts & `+X` rear switch-lead chase clearing `M8` rig bolt)
+3. [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`1x`) — Upright (swappable top-drop bolt-in curved `R = 56 mm` 3-washer detent puck with flushed `Z = 8.3 mm` ROM bosses & CA-glue relief grooves)
+4. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) — **Lay `-X` cheek flat on bed (`--rotate-y -90`, `snug` build-plate supports)** so continuous perimeter loops wrap the `5/8"-11` jam-nut chute & slotted `M3` brass-hex pinch collar
 5. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1x`, Option A) — Upright (**`0` supports**, `19 mm` M19×1.0 flush stainless thumb button)
 6. [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) (`1x`, Option B) — Upright (**`0` supports**, `24 mm` M24×2.0 coarse-thread arcade pushbutton, `26 mm` deep body + `Ø27.6 mm` bezel)
 7. [`cad/stl/tpu_stop_caps_95a.stl`](cad/stl/tpu_stop_caps_95a.stl) *(Optional, Black `95A` TPU)* — Flat on bed (**`0` supports**, damped stop caps)
