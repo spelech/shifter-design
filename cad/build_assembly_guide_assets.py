@@ -96,9 +96,11 @@ def main() -> None:
             ots_spring_pins();
             installed_tpu_addons_v62();
             ots_stop_bolts();
-            ots_switches();
-            ots_base_wires();
-            ots_pico();
+            for (sy = [-1, 1]) {
+                yc = sy * sw_y;
+                color([0.12, 0.12, 0.14]) translate([sw_x_off - sw_len/2, yc - sw_w/2, sw_z_bot]) cube([sw_len, sw_w, sw_h]);
+                color([0.75, 0.78, 0.82]) translate([sw_roller_x, yc, sw_roller_z]) rotate([90, 0, 0]) cylinder(d=sw_roller_d, h=4.4, center=true);
+            }
             translate([0, 0, 26]) ots_return_springs(0);
             """,
         ),
@@ -113,8 +115,6 @@ def main() -> None:
             color([0.15, 0.39, 0.92]) part_base_tray();
             installed_tpu_addons_v62();
             ots_stop_bolts();
-            ots_switches();
-            ots_pico();
             for (sx=[-1,1]) translate([sx*22, 0, 0]) ots_pillars_single(sx);
             module ots_pillars_single(sx) {
                 intersection() { ots_pillars(); translate([sx>0?0:-50, -60, -90]) cube([50, 120, 200]); }
@@ -255,7 +255,7 @@ def main() -> None:
         state_lbl = (
             f"HARD STOP ({ang:+.1f}°) · Spine on Steel Bolt + 95A Cap" if abs(ang) >= 13.3 else
             f"DETENT CLACK ({ang:+.2f}°) · #10 Washer + 7779K62 ON" if abs(ang) >= 12.8 else
-            f"OP CLICK ({ang:+.1f}°) · R=61.65mm Constant-Dwell Cam" if abs(ang) >= 11.4 else
+            f"OP CLICK ({ang:+.1f}°) · Flat Horizontal Striker Pad" if abs(ang) >= 11.4 else
             "CENTER LOCKED (0.0°) · Zero Switch Contact" if abs(ang) < 0.2 else
             f"CURVED R=56mm BRIDGE ({ang:+.1f}°)"
         )

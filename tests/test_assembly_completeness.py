@@ -72,6 +72,37 @@ def test_vendor_step_product_matches_filename(step_path: Path) -> None:
     )
 
 
+def test_1_to_1_bom_step_inventory_and_manifest_checksums() -> None:
+    """Every McMaster SKU in BOM.md must have a verified STEP in vendor_manifest.yaml, and zero orphan STEPs may remain."""
+    import hashlib
+
+    bom_skus = set(re.findall(r"\|\s*\*\*([0-9]{3,5}[A-Z][0-9]{1,4})\*\*\s*\|", BOM_FILE.read_text()))
+    manifest_txt = (VENDOR_DIR / "vendor_manifest.yaml").read_text(encoding="utf-8")
+    manifest_skus = set(re.findall(r"^\s*-\s*sku:\s*([A-Z0-9]+)\s*$", manifest_txt, re.M))
+    missing_from_manifest = bom_skus - manifest_skus
+    assert not missing_from_manifest, f"BOM SKUs missing from vendor_manifest.yaml: {sorted(missing_from_manifest)}"
+
+    step_entries = re.findall(
+        r"step_file:\s*(cad/vendor/[A-Za-z0-9_.-]+\.step)\s*\n\s*size_bytes:\s*(\d+)\s*\n\s*sha256:\s*([0-9a-f]{64})",
+        manifest_txt,
+    )
+    assert len(step_entries) == 17, f"Expected 17 STEP entries (16 McMaster + 1 Pico), found {len(step_entries)}"
+
+    registered_files = set()
+    for rel_path, sz_str, expected_sha in step_entries:
+        p = REPO_ROOT / rel_path
+        assert p.exists(), f"Manifest STEP file missing on disk: {rel_path}"
+        raw = p.read_bytes()
+        assert len(raw) == int(sz_str), f"Size mismatch on {rel_path}: {len(raw)} != {sz_str}"
+        actual_sha = hashlib.sha256(raw).hexdigest()
+        assert actual_sha == expected_sha, f"SHA-256 mismatch on {rel_path}: {actual_sha} != {expected_sha}"
+        registered_files.add(p.name)
+
+    actual_files = {p.name for p in VENDOR_DIR.glob("*.step")}
+    orphans = actual_files - registered_files
+    assert not orphans, f"Unregistered orphan .step files in cad/vendor/: {sorted(orphans)}"
+
+
 def test_every_bom_part_is_modeled_in_full_assembly() -> None:
     bom = BOM_FILE.read_text()
     skus = set(re.findall(r"\|\s*\*\*([0-9]{3,5}[A-Z][0-9]{1,4})\*\*\s*\|", bom))
@@ -170,12 +201,12 @@ def _min_z_at_xy(tris: list[tuple[tuple[float, float, float], ...]], px: float, 
 
 
 def test_lever_striker_pads_engage_switch_rollers_symmetrically() -> None:
-    """Flat lever_core striker pads press straight down across both Omron V-15G5-1C25-K rollers at +-13.4 deg."""
+    """Flat lever_core striker pads press straight down across both STEP-verified Omron 7779K62 rollers at +-13.4 deg."""
     stl = REPO_ROOT / "cad" / "stl" / "lever_core.stl"
     assert stl.exists(), f"Missing {stl}"
     tris = _read_stl_triangles(stl)
     pivot_z = 60.0
-    sw_roller_x, sw_y, sw_roller_z_top = -13.51, 58.60, 37.17
+    sw_roller_x, sw_y, sw_roller_z_top = -13.478, 58.60, 37.30
 
     def rot_x(deg: float) -> list[tuple[tuple[float, float, float], ...]]:
         rad = math.radians(deg)

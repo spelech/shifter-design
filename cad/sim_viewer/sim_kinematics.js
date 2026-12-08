@@ -3,7 +3,7 @@ const PIVOT_Z = 60.0;
 const WASHER_TOP_Z = 4.00;
 const R_DET = PIVOT_Z - WASHER_TOP_Z;
 const BALL_R = 4.7625;
-const HOLE_A = 2.778;
+const HOLE_A = 2.794;
 const WASHER_R_OUT = 6.35;
 const POCKET_DEG = 2 * Math.atan(WASHER_R_OUT / R_DET) * 180 / Math.PI;
 const MAX_THROW_DEG = 13.40;
@@ -28,8 +28,15 @@ const EXPLODE_VEC = {
   stop_bolts: [0, 0, 10],
   fixed_bolts: [0, 0, 0],
   sw_base: [0, 0, 0],
-  raceway_wires: [0, 0, 0],
-  pico: [0, 0, 0],
+  sw_roller_f: [0, 0, 0],
+  sw_roller_r: [0, 0, 0],
+  raceway_wires: [0, 0, 96],
+  wagos: [0, 0, 96],
+  pico_pigtails: [0, 0, 96],
+  pico_screws: [0, 0, 96],
+  usb_cable: [0, -18, 96],
+  zip_ties: [0, 0, 96],
+  pico: [0, 0, 96],
   lever_core: [0, 0, 22],
   yoke_plates: [0, 0, 22],
   plunger_body: [0, 0, 22],
@@ -119,6 +126,10 @@ function m4RotX(deg) {
   const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
   return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
 }
+function m4RotY(deg) {
+  const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
+}
 function m4Perspective(fovy, aspect, near, far) {
   const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
   return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,(2*far*near)*nf,0]);
@@ -196,9 +207,13 @@ function getKinematics(angDeg) {
   const retAtShiftLbf = (state.retRate * (state.retPreload + SPR_Y * Math.sin(pRad)) / 4.44822) * (SPR_Y * Math.cos(pRad) / KNOB_ARM_MM);
   const safetyFactor = holdKnobLbf > 0.05 ? (retAtShiftLbf / holdKnobLbf) : 9.9;
 
+  const swDepMm = uDeg <= 10.55 ? 0.0 : Math.min(2.00, ((uDeg - 10.55) / (MAX_THROW_DEG - 10.55)) * 2.00);
+  const swRollerForceN = swDepMm <= 0.0 ? 0.0 : (0.55 + 0.85 * Math.min(1.0, swDepMm / 1.40) + 0.35 * swDepMm);
+  const swKnobN = sgn * swRollerForceN * (58.60 / KNOB_ARM_MM);
+
   return {
-    zDrop, fnLbf, fLen, rLen, activeComp, retKnobN, detKnobN,
-    knobForceN: retKnobN + detKnobN,
+    zDrop, fnLbf, fLen, rLen, activeComp, retKnobN, detKnobN, swDepMm,
+    knobForceN: retKnobN + detKnobN + swKnobN,
     safetyFactor,
     zBallLocal: WASHER_TOP_Z + BALL_R - zDrop - secLocal,
   };

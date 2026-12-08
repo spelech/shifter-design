@@ -149,37 +149,43 @@
     const leverRot = m4Mul(m4Translate(0, 0, PIVOT_Z), m4Mul(m4RotX(-state.angle), m4Translate(0, 0, -PIVOT_Z)));
 
     const ar = state.angle * Math.PI / 180, ca = Math.cos(ar), sa = Math.sin(ar);
-    function rotExit(yL, dzL) {
+    function rotHubExit(dxL, yL, dzL) {
       return [
-        WIRE_CORRIDOR_X,
+        13.5 + dxL,
         yL * ca + dzL * sa,
-        PIVOT_Z - yL * sa + dzL * ca + 48 * ef,
+        PIVOT_Z - yL * sa + dzL * ca + 22 * ef,
       ];
     }
-    const p0R = rotExit(-18.5,  1.1), p1R = rotExit(-31.0,  1.1);
-    const p0B = rotExit(-18.5, -1.1), p1B = rotExit(-31.0, -1.1);
-
-    const wRed = buildBezierWireMesh(
-      p0R, p1R,
-      [WIRE_CORRIDOR_X, -56.0, 56.0],
-      [WIRE_CORRIDOR_X, -72.0, 56.0],
-      [7.5, -76.5, 44.0],
-      1.05
+    const wagoPortX = 20.95 - 3.5, wagoYf = -40.35;
+    const wagoPortZ = [39.65 + 9.8, 52.85 + 9.8, 66.05 + 9.8].map(z => z + 96 * ef);
+    const splicePos = [16.0, wagoYf + 6.0, wagoPortZ[0] + 3.6];
+    const wireSpecs = [
+      { e: [ 0.85,  0.85], laneX: 17.7, endPt: [wagoPortX, wagoYf + 0.9, wagoPortZ[1]], r: 0.82 },
+      { e: [-0.85,  0.85], laneX: 19.4, endPt: [wagoPortX, wagoYf + 0.9, wagoPortZ[2]], r: 0.82 },
+      { e: [ 0.85, -0.85], laneX: 16.8, endPt: splicePos, r: 0.82 },
+      { e: [-0.85, -0.85], laneX: 15.2, endPt: splicePos, r: 0.82 },
+    ];
+    wireSpecs.forEach((ws, idx) => {
+      const p0 = rotHubExit(ws.e[0], -27.6, ws.e[1]);
+      const p1 = rotHubExit(ws.e[0], -32.5, ws.e[1]);
+      const p2 = [ws.laneX, wagoYf + 6.5, 0.5 * (p1[2] + ws.endPt[2])];
+      const p3 = [ws.laneX, wagoYf + 4.2, ws.endPt[2]];
+      const wm = buildBezierWireMesh(p0, p1, p2, p3, ws.endPt, ws.r, 16, 6);
+      gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].pos); gl.bufferData(gl.ARRAY_BUFFER, wm.pos, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].nrm); gl.bufferData(gl.ARRAY_BUFFER, wm.nrm, gl.DYNAMIC_DRAW);
+      flexWireBufs[idx].count = wm.count;
+    });
+    const gndTail = buildBezierWireMesh(
+      [16.0, wagoYf + 6.0, wagoPortZ[0] + 5.2],
+      [16.0, wagoYf + 6.0, wagoPortZ[0] + 2.5],
+      [16.0, wagoYf + 5.0, wagoPortZ[0]],
+      [wagoPortX, wagoYf + 3.2, wagoPortZ[0]],
+      [wagoPortX, wagoYf + 0.9, wagoPortZ[0]],
+      1.15, 10, 6
     );
-    gl.bindBuffer(gl.ARRAY_BUFFER, flexWireRedBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, wRed.pos, gl.DYNAMIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, flexWireRedBuf.nrm); gl.bufferData(gl.ARRAY_BUFFER, wRed.nrm, gl.DYNAMIC_DRAW);
-    flexWireRedBuf.count = wRed.count;
-
-    const wBlk = buildBezierWireMesh(
-      p0B, p1B,
-      [WIRE_CORRIDOR_X, -56.0, 53.8],
-      [WIRE_CORRIDOR_X, -72.0, 53.8],
-      [9.0, -76.5, 41.0],
-      1.05
-    );
-    gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBlkBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, wBlk.pos, gl.DYNAMIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBlkBuf.nrm); gl.bufferData(gl.ARRAY_BUFFER, wBlk.nrm, gl.DYNAMIC_DRAW);
-    flexWireBlkBuf.count = wBlk.count;
+    gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[4].pos); gl.bufferData(gl.ARRAY_BUFFER, gndTail.pos, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[4].nrm); gl.bufferData(gl.ARRAY_BUFFER, gndTail.nrm, gl.DYNAMIC_DRAW);
+    flexWireBufs[4].count = gndTail.count;
 
     const sFront = buildSpringMeshZ(kin.fLen, 19.2, 3.1, 6.5, 12);
     gl.bindBuffer(gl.ARRAY_BUFFER, frontSpringBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, sFront.pos, gl.DYNAMIC_DRAW);
@@ -208,6 +214,12 @@
         model = m4Mul(leverRot, m4Mul(expMat, m4Translate(0, 0, kin.zBallLocal)));
       } else if (m.group === "btn_cap") {
         model = m4Mul(leverRot, m4Mul(expMat, m4Translate(0, 0, -state.btnMm)));
+      } else if (m.group === "sw_roller_f" || m.group === "sw_roller_r") {
+        const active = (m.group === "sw_roller_f" && state.angle > 10.55) || (m.group === "sw_roller_r" && state.angle < -10.55);
+        const dep = active ? kin.swDepMm : 0.0;
+        const hingeDeg = -(Math.atan2(dep, 8.48) * 180 / Math.PI);
+        const hingeRot = m4Mul(m4Translate(-5.00, 0, 28.10), m4Mul(m4RotY(hingeDeg), m4Translate(5.00, 0, -28.10)));
+        model = m4Mul(expMat, hingeRot);
       }
       const rgb = (m.group === "btn_cap" && state.btnMm >= 1.1) ? [0.96, 0.25, 0.25] : m.rgb;
       let alpha = state.xray ? m.alphaXray : m.alpha;
@@ -220,8 +232,7 @@
     const items = meshes.map(m => ({ m, ...getModelAndAlpha(m) })).filter(it => it.alpha > 0.01);
     gl.disable(gl.BLEND); gl.depthMask(true);
     for (const it of items) if (it.alpha >= 0.99) drawBuffer(it.m.posBuf, it.m.nrmBuf, it.m.count, it.model, it.rgb, 1.0);
-    drawBuffer(flexWireRedBuf.pos, flexWireRedBuf.nrm, flexWireRedBuf.count, m4Identity(), [0.96, 0.24, 0.24], 1.0);
-    drawBuffer(flexWireBlkBuf.pos, flexWireBlkBuf.nrm, flexWireBlkBuf.count, m4Identity(), [0.22, 0.25, 0.30], 1.0);
+    for (const wb of flexWireBufs) drawBuffer(wb.pos, wb.nrm, wb.count, m4Identity(), wb.rgb, 1.0);
     drawBuffer(frontSpringBuf.pos, frontSpringBuf.nrm, frontSpringBuf.count, m4Translate(0, SPR_Y + 14*ef, SPR_SEAT_Z), sprRgb, 1.0);
     drawBuffer(rearSpringBuf.pos,  rearSpringBuf.nrm,  rearSpringBuf.count,  m4Translate(0, -SPR_Y - 14*ef, SPR_SEAT_Z), sprRgb, 1.0);
     gl.enable(gl.BLEND); gl.depthMask(false);
@@ -251,7 +262,7 @@
     const fN = Math.abs(kin.knobForceN);
     document.getElementById("statForce").textContent = `${throwMm.toFixed(1)} mm \u00b7 ${(fN*0.224809).toFixed(1)} lbf (${fN.toFixed(0)} N)`;
     document.getElementById("statPlunger").textContent = `Drop ${kin.zDrop.toFixed(2)}mm \u00b7 ${kin.fnLbf.toFixed(0)} lbf`;
-    document.getElementById("statShaft").textContent = `Steel Bolts + Dwell Cam`;
+    document.getElementById("statShaft").textContent = `Steel Bolts + Flat Strikers`;
     document.getElementById("statSafety").textContent = `${kin.safetyFactor.toFixed(1)}x Return SF`;
 
     drawForceChart();
