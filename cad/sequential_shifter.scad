@@ -489,11 +489,13 @@ module part_lever_core() {
             translate([0, yc, 46.0])
                 cylinder(d=6.60, h=17.0);
             // Bottom screw-head & Allen-key access counterbore up to `Z = 48.40 mm`
+            //   - Floor at `Z = 32.00 mm` gives `16.40 mm` straight-up clearance for the `15.9 mm` `1/4"-20 x 1/2"` bolt
+            //     and `15.8°` ball-end `5/32"` hex access while keeping `±Y` jam-nut walls solid & continuous (`Z = 21.4..32.0`)!
             hull() {
-                translate([0, yc, 14.0])
-                    cylinder(d=14.40, h=34.42);
-                translate([0, yc + sy * 8.0, 14.0])
-                    cylinder(d=14.40, h=34.42);
+                translate([0, yc, 32.0])
+                    cylinder(d=14.40, h=16.42);
+                translate([0, yc + sy * 8.0, 32.0])
+                    cylinder(d=14.40, h=16.42);
             }
             // `+X` open-top captive `1/4"-20` nyloc chute (`Z = 53.25..62.25 mm`, >=2.87mm wall to bushing & >=3.15mm to hub end!)
             hull() {

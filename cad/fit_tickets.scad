@@ -81,8 +81,8 @@ else if (ticket_select == "ticket_b_lever_core_hub")    ticket_b_lever_core_hub(
 else if (ticket_select == "ticket_c_knob_24mm_arcade")  ticket_c_knob_24mm_arcade();
 else if (ticket_select == "ticket_d_switch_flag_bay")   ticket_d_switch_flag_bay();
 else if (ticket_select == "all_plate") {
-    translate([-46.0, -34.0, 0]) ticket_a_pico_wago_sleeve();
-    translate([ 48.0, -36.0, 0]) ticket_b_lever_core_hub();
-    translate([-44.0,  36.0, 0]) ticket_c_knob_24mm_arcade();
-    translate([ 38.0,  36.0, 0]) ticket_d_switch_flag_bay();
+    translate([ 58.0,  -34.0, 0]) ticket_b_lever_core_hub();
+    translate([ 20.0, -148.0, 0]) ticket_a_pico_wago_sleeve();
+    translate([-48.0,   32.0, 0]) ticket_c_knob_24mm_arcade();
+    translate([ 54.0,   32.0, 0]) ticket_d_switch_flag_bay();
 }
