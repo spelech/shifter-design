@@ -29,10 +29,10 @@ TICKETS = [
 HIGH_RISK_PLATE_SPECS = [
     (
         "ticket_a_pico_wago_sleeve",
-        (75.0, 105.0),
+        (92.0, 105.0),
         {
             "perimeters": "4",
-            "fill_density": "35%",
+            "fill_density": "15%",
             "fill_pattern": "gyroid",
             "support_material": "0",
             "brim_width": "0",
@@ -40,10 +40,10 @@ HIGH_RISK_PLATE_SPECS = [
     ),
     (
         "ticket_d_switch_flag_bay",
-        (168.0, 105.0),
+        (158.0, 105.0),
         {
             "perimeters": "4",
-            "fill_density": "30%",
+            "fill_density": "15%",
             "fill_pattern": "cubic",
             "support_material": "0",
             "brim_width": "0",

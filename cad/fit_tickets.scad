@@ -7,21 +7,17 @@ include <sequential_shifter.scad>
 part_select = "none";
 ticket_select = "all_plate"; // [all_plate, ticket_a_pico_wago_sleeve, ticket_b_lever_core_hub, ticket_c_knob_24mm_arcade, ticket_d_switch_flag_bay]
 
-// Ticket A: `case_sleeve_snap` Rear Pico Snap-Clips + Micro-USB Bezel + `+X` Wago Holster
-// Print Orientation: Already flipped 180 deg onto flat roof (Z = 0, ZERO supports!)
+// Ticket A: `case_sleeve_snap` Rear Pico Snap-Clips + Micro-USB Bezel + Zip-Tie Bridge + Top of Wago Holster
+// Print Orientation: Already flipped 180 deg onto flat roof (Z = 0, 21.0 mm tall, ZERO supports!)
 module ticket_a_pico_wago_sleeve() {
     translate([0, 59.0, gate_z0 + gate_h])
         rotate([180, 0, 0])
         intersection() {
             part_case_sleeve_snap();
-            union() {
-                // Full rear Pico roof shelf, 4x 47-deg snap-clips, BOOTSEL hole & Micro-USB + zip-tie bridge
-                translate([-15.0, -88.5, 72.5])
-                    cube([41.5, 58.0, 21.5]);
-                // Full `+X` 3-high Wago 221-412 C-holster & integral zip-tie wall strap (`Z = 39.0..93.5`)
-                translate([10.0, -62.5, 39.0])
-                    cube([16.5, 23.0, 55.0]);
-            }
+            // Full rear Pico roof shelf, 4x 47-deg snap-clips, BOOTSEL hole, Micro-USB + zip-tie bridge,
+            // and the upper mouth of the `+X` Wago C-holster & zip-tie wall tunnel (`Z = 72.5..93.5`)
+            translate([-15.0, -88.5, 72.5])
+                cube([41.5, 58.0, 21.5]);
         }
 }
 
@@ -57,22 +53,22 @@ module ticket_c_knob_24mm_arcade() {
 }
 
 // Ticket D: Omron `7779K62` Switch Pocket (w/ Bent NC-Tab Relief) + `case_sleeve` `+X` `7820K11` Flag Bump-Out Arch
-// Print Orientation: Both slices sit flat on Z = 0 (ZERO supports!)
+// Print Orientation: Both slices sit flat on Z = 0 (21.0 mm tall, 8 mm gap, ZERO supports!)
 module ticket_d_switch_flag_bay() {
-    // Slice D1: Front switch block from `base_tray` (`Y = 47.0..67.0, Z = 8.5..31.8 mm`)
-    translate([-24.0, -57.0, -8.5])
+    // Slice D1: Front switch block from `base_tray` (`Y = 47.0..67.0, Z = 10.8..31.8 mm`)
+    translate([-10.0, -57.0, -10.8])
         intersection() {
             part_base_tray();
-            translate([-23.0, 47.0, 8.5])
-                cube([45.0, 20.5, 24.0]);
+            translate([-23.0, 47.0, 10.8])
+                cube([45.0, 20.5, 21.5]);
         }
-    // Slice D2: Matching `+X` flag bump-out ring from `case_sleeve` (`Y = 45.0..73.5, Z = 8.5..35.8 mm`, flipped flat)
-    translate([26.0, 59.0, 35.8])
+    // Slice D2: Matching `+X` flag bump-out arch from `case_sleeve` (`Y = 45.0..73.5, Z = 14.8..35.8 mm`, flipped flat)
+    translate([3.0, 59.0, 35.8])
         rotate([180, 0, 0])
         intersection() {
             part_case_sleeve();
-            translate([16.0, 45.0, 8.5])
-                cube([14.5, 29.0, 27.3]);
+            translate([16.0, 45.0, 14.8])
+                cube([14.5, 29.0, 21.0]);
         }
 }
 
