@@ -14,47 +14,47 @@ interface PartItem {
 const rigidParts: PartItem[] = [
   {
     file: 'case_sleeve.stl',
-    title: '1-Pc Motorsport Case Sleeve + Exposed USB Pico Shelf (M2 / #2 Screws)',
+    title: '1-Pc Motorsport Case Sleeve + Pico Roof, Wago Holster & Ceiling Wire Clips (M2 Screws)',
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '3,796 tris',
+    tris: '3,984 tris',
     href: '/downloads/stl/case_sleeve.stl'
   },
   {
     file: 'case_sleeve_snap.stl',
-    title: '1-Pc Motorsport Case Sleeve (Screwless Snap-In Pico Retention)',
+    title: '1-Pc Motorsport Case Sleeve (Screwless Snap-In Pico + Wago Holster & Ceiling Clips)',
     material: 'CF-PLA / Matte PLA / PETG',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '3,700 tris',
+    tris: '3,888 tris',
     href: '/downloads/stl/case_sleeve_snap.stl'
   },
   {
     file: 'base_tray.stl',
-    title: 'Flat-Bed Unified Base + Stop Pedestals + Wago Dock',
+    title: 'Flat-Bed Unified Base + Steel-Stop Pedestals (Zero Wire Tunnels)',
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '7,318 tris',
+    tris: '6,702 tris',
     href: '/downloads/stl/base_tray.stl'
   },
   {
     file: 'detent_insert.stl',
     title: 'Top-Drop Bolt-In Curved R=56 mm Detent Insert',
     material: 'CF-PLA / PA-CF',
-    orientation: 'Upright (CA-glue relief grooves)',
+    orientation: 'Upright (0.15 mm layers · CA-glue relief grooves)',
     settings: '5 walls · 80% gyroid',
     tris: '1,884 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {
     file: 'lever_core.stl',
-    title: 'Bronze Bushing Rocker + Slotted M3 Hex Pinch Collar',
+    title: 'Bronze Bushing Rocker + Flat Striker Pads & Slotted M3 Hex Pinch Collar',
     material: 'CF-PLA / PA-CF',
-    orientation: 'Lay -X cheek flat on bed (--rotate-y -90)',
+    orientation: 'Lay coplanar -X cheek flat on bed (--rotate-y -90 · organic supports)',
     settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '7,046 tris',
+    tris: '7,002 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
@@ -118,6 +118,16 @@ const cadBundles = [
     file: 'tpu_addons.scad',
     desc: 'Parametric OpenSCAD source for optional 95A & 85A TPU upgrades',
     href: '/downloads/cad/tpu_addons.scad'
+  },
+  {
+    file: 'all_plate.stl',
+    desc: '4-in-1 Pre-Flight Fit Tickets (~18 g: Snap-Pico/Wago sleeve, lever_core hub, M24x2.0 arcade knob rings & switch/flag bay)',
+    href: '/downloads/stl/fit_tickets/all_plate.stl'
+  },
+  {
+    file: 'fit_tickets.scad',
+    desc: 'Parametric OpenSCAD fit-ticket coupons inheriting live geometry from sequential_shifter.scad',
+    href: '/downloads/cad/fit_tickets.scad'
   }
 ]
 </script>

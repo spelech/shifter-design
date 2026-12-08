@@ -19,13 +19,13 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 ## 2. 3D Printed Parts Checklist (`7` Rigid CF-PLA STLs Incl. Both Case & Knob Options + `2` Optional TPU Dampers)
 
 > [!TIP]
-> **Test the Bare Mechanism First & Use Pre-Tuned Prusa MK3.5S Profiles:** You only need the **first `3` rigid parts** (`base_tray`, `detent_insert`, `lever_core`) to bolt the complete shifting mechanism onto your rig and dial in your detent feel—`case_sleeve` (or `case_sleeve_snap`) and your chosen knob (`knob.stl` **or** `knob_24mm_arcade.stl`) drop right on afterward. Ready-to-import PrusaSlicer `0.4 mm` hardened nozzle print & filament profiles are included in [`cad/slicer/mk35s/`](cad/slicer/mk35s/README.md).
+> **Optional Pre-Flight Fit Tickets (`~18 g`, `< 40 min`) & Bare-Mechanism Test:** Want to verify your specific `90°` Micro-USB plug, Pico snap-clips, Wago `221-412` C-holster, bronze-bushing / brass-hex pinch collar, and `M24 × 2.0` arcade button threads before running full plates? Print the quick cross-section coupons in [`cad/stl/fit_tickets/`](cad/fit_tickets.scad) (`ticket_a_pico_wago_sleeve.stl`, `ticket_b_lever_core_hub.stl`, `ticket_c_knob_24mm_arcade.stl`, `ticket_d_switch_flag_bay.stl`, or `all_plate.stl`). For the main build, you only need the **first `3` rigid parts** (`base_tray`, `detent_insert`, `lever_core`) to bolt the complete shifting mechanism onto your rig and dial in your detent feel—`case_sleeve` (or `case_sleeve_snap`) and your chosen knob drop right on afterward. Ready-to-import PrusaSlicer `0.4 mm` hardened nozzle print & filament profiles are included in [`cad/slicer/mk35s/`](cad/slicer/mk35s/README.md).
 
 | Part File | Material | Orientation & Supports | Walls / Infill |
 | --- | --- | --- | --- |
 | [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) | CF-PLA / PETG | Flat on bed (**`0` supports** — solid bottom under both spring cups) | `4` walls, `40%` gyroid |
 | [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) | CF-PLA / PA-CF | Upright (`build-plate support` under outer bolt ears only) | `5` walls, `80%` gyroid |
-| [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) | CF-PLA / PA-CF | **Lay `-X` cheek flat on bed (`--rotate-y -90`)** — aligns continuous XY carbon-fiber loops with plunger & shift loads and opens all `+X` nut chutes straight UP | `5` walls, `50–80%` cubic/gyroid |
+| [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) | CF-PLA / PA-CF | **Lay `-X` cheek flat on bed (`--rotate-y -90`, `organic` build-plate supports, `dont_support_bridges = 1`)** — seats the coplanar `-16.15 mm` cheek, plunger housing & striker pads flat on the PEI plate while aligning continuous XY carbon-fiber loops with plunger & shift loads | `5` walls, `50–80%` cubic/gyroid |
 | [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) *(Option A · Screws)* | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat top roof (**`0` supports**, `M2 / #2` Pico standoffs + `+X` flag pockets) | `4` walls, `35%` gyroid |
 | [`cad/stl/case_sleeve_snap.stl`](cad/stl/case_sleeve_snap.stl) *(Option B · Screwless)* | CF-PLA / PETG | **Flip `180°` upside-down** on flat top roof (**`0` supports**, `4x` tool-free `47°` snap-clips for Pi Pico) | `4` walls, `35%` gyroid |
 | [`cad/stl/knob.stl`](cad/stl/knob.stl) *(Option A · 19 mm)* | CF-PLA / Weighted PLA | Upright (**`0` supports**), `0.16–0.20 mm` layer height | `5` walls, `50%+` gyroid |
@@ -49,11 +49,10 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 2. **Drop in the `3/8"` Steel Spring Guide Pins + Optional TPU Isolator Shims:**
    - Drop **`2x` `3/8" x 3/8"` alloy-steel shoulder screws (`head facing DOWN`)** into the `283°` C-pocket counterbores at the bottom of both `Y = ±29.0 mm` spring cups. Their hardened `Ø14.3 mm` heads act as steel spring seats while the ground `3/8"` shoulders guide the spring coils.
    - If using the optional **`85A` NinjaFlex anti-ring shims** (`tpu_spring_shims_85a.stl`), slip one shim over each `3/8"` steel shoulder until seated against the bolt head.
-3. **Mount & Pre-Wire Both Roller-Lever Microswitches (`Y = ±58.6 mm`) & Captive `M3` Hex Nuts:**
+3. **Mount Both Roller-Lever Microswitches (`Y = ±58.6 mm`) & Captive `M3` Hex Nuts (Zero Wires in `base_tray`!):**
    - Press **`2x` `M3` hex nuts** into the 6-sided bottom-entry diagonal hex bosses underneath `base_tray`'s center detent pocket (`(+10.20, +16.80)` and `(-10.20, -16.80)`) — once `base_tray` sits on the extrusion, those nuts are permanently trapped.
-   - Crimp **`4x` `90°` flag `.187"` female quick-disconnects (`7820K11`)** onto `22 AWG` stranded leads (`COM` + `NO` per switch) and push them sideways onto both switches' `.187"` tabs *(or solder leads directly onto the tabs + heat-shrink)*. Feed the **front switch's** `22 AWG` pair straight down the front `+X` funnel (`Y = +53..+57.5 mm`) through the **enclosed `+X` floor tunnel** (`Z = 1.85..4.90 mm`, completely below the moving lever and side pillars) and up the rear riser and through the `+X` rear cradle chase (`Y = -82.2..-64.0 mm`) to the Pico (see Step 5 — the switch leads are soldered straight to the Pico). Note that `case_sleeve.stl` has dedicated `+X` internal relief pockets at `Y = ±58.6 mm` to clear the nylon `90°` flag boots cleanly.
-   - Drop `4x` `M3` hex nuts into the inner switch nut slots and fasten each switch with `2x` `M3 x 16 mm` SHCS so **both stainless rollers face inward (`-X` side)**.
-   - Drop `4x` `M3` hex nuts into the side case-retaining slots at `Y = ±29.0 mm`, and route the rear switch leads back through its flag bay into the `+X` rear cradle chase (keeping the center `X = ±9.5 mm` `M8` rig-bolt alley completely open).
+   - Drop `4x` `M3` hex nuts into the inner switch nut slots and fasten each Omron roller microswitch (`7779K62`) with `2x` `M3 x 16 mm` SHCS so **both stainless rollers face inward (`-X` side)** and each switch's bent bottom `NC` tab drops into its relief pocket. *(Leave the `.187"` tabs bare for now—the entire `7820K11` flag harness pre-builds cleanly on the open bench with `case_sleeve` in Step 5 so `base_tray` has zero trapped wires!)*
+   - Drop `4x` `M3` hex nuts into the side case-retaining slots at `Y = ±29.0 mm`.
 
 ---
 
@@ -105,7 +104,7 @@ Follow this exact **6-step press-free bench order** on `lever_core.stl`:
 
 1. **Bond & Bolt `detent_insert.stl` (Before Dropping in the Rocker):**
    - Apply a thin drop of **CA superglue** into the bottom relief cross-grooves of each `R = 56 mm` washer pocket (`-12.94°`, `0°`, `+12.94°`) in `detent_insert.stl` and press **`3x` hardened `#10` SAE Grade-8 steel flat washers** dead-flat into their seats. Let cure for `2` minutes and apply a light film of PTFE grease across the washers.
-   - Press **`2x` captive `M3` hex nuts** into the bottom diagonal pockets of `base_tray.stl` (`(±10.2, ±16.8)`), drop `detent_insert.stl` straight down into `base_tray`'s keyed center pocket, and fasten it with **`2x` flush `M3 x 8 mm` SHCS** (poking cleanly through the `0.20 mm` 1-layer sacrificial flat-bridge diaphragms above the nuts).
+   - Press **`2x` captive `M3` hex nuts** into the bottom diagonal pockets of `base_tray.stl` (`(±10.2, ±16.8)`), drop `detent_insert.stl` straight down into `base_tray`'s keyed center pocket, and fasten it with **`2x` flush `M3 x 8 mm` SHCS** through the stepped bridge bores.
 2. **Install Centering Die Springs & Rocker:**
    - Place your chosen `3/4"` Chrome-Silicon compression die springs over the `3/8"` steel guide pins in `base_tray` (**Medium GT3 `2x Blue`**, **Heavy Rally `2x Red`**, or **Blended `1 Blue + 1 Red`**).
    - Lower the `lever_core` assembly between the aluminum side plates so the ends of the `4"` aluminum rocker bar rest squarely on top of both die springs.
@@ -135,33 +134,35 @@ flowchart LR
     subgraph Shaft["Hollow 1/4 NPT Pipe + Lever Core"]
         Pipe["Ø9.25 mm pipe -> lever conduit -> -Y hub exit"]
     end
-    subgraph Sleeve["Case Sleeve"]
-        Wago["3x 8904T11 inline Wagos: GP4, GP5, GND"]
+    subgraph Sleeve["Case Sleeve (100% Untethered Lift-Off Unit)"]
+        Wago["3x 8904T11 Wago C-Holster: GP4, GP5, GND"]
+        Clips["3x +X Ceiling Wire Clips (Z = 78.8..85 mm)"]
         Pico["Pi Pico (Z = 83.5 mm)"]
     end
-    subgraph Base["Base Tray"]
+    subgraph Base["Base Tray (Zero Wire Tunnels)"]
         SwUp["Rear switch 7779K62 + 7820K11 flags"]
         SwDn["Front switch 7779K62 + 7820K11 flags"]
     end
     Btn --> Pipe -->|"COM + LED- spliced to GND"| Wago -->|"Pins 6, 7, 8"| Pico
     SwUp -->|"NO Pin 4, COM Pin 3 (soldered)"| Pico
-    SwDn -->|"Floor tunnel: NO Pin 5, COM Pin 13 (soldered)"| Pico
+    SwDn -->|"+X front corner"| Clips -->|"NO Pin 5, COM Pin 13 (soldered)"| Pico
     Pico -->|"90-degree Micro-USB"| PC["PC 1000 Hz HID"]
 ```
 
-[Short Diagram Link](https://da.gd/2V5FC) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqNU11v2jAU_StHeaIqaZNAy4e0SQPWMtFSVKiqbdmDSQyx5NiR4wy6tv9914GtAmnV_OCve8_xybk3z16iU-714a2k3iQZMxY397ECjbJarg0rMkyUXn6PPbegEfaQ59AGUdttpFhnlqdYVtZqdRJ7P3ZgNwZWEWxQRzC9wzmGd7c4xc3n0SkdaPHRaG8RRfj0eP2G5So9UjDP2MoS11hLkonwvI3pbIGZKLjj4z-5wVAbfvC8ixImroIg7fbOogunt3AQ_yNkjUm0Sith3YX_FVm1BN8K-54QyQlIrENW8v3p4NFHttYUbm3R7QXtRRhCKCkUrwNlH9ezdpOmC5qmoyO5iUPORL1D4xs-oNs6c6rfs2ZAQpzLTs_CsKcDzvnmoaDgPWcG5UbYJEOn0-lNLiOyrdONggkJXEm2Lo9gI1e5K6OV_V_cX2VUdfhkaF0c2ryQWX_K7qMspEioX6zeGfBSG7PPmwlV4rKJThNdF3JG7Ejdh-yTqJEoD2Sjo3XbFhqllik3PD05ho3UHnYlNTWtrZTiso89ycUbSfhvlroeO5Ze4Kd8bTjHrUiM9h_mgzp36Co3RBgEAca_MP6yq63XhJdzkzORun_sOfZsxnPqmD5iL-UrVknqtleXxiqr508qoZA1FaebqkiZ5SPBqND5_vr1N120FU8)
+[Interactive Mermaid Studio](https://preview.wileyriley.com/m-shifter-harness/) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqNU-9P2zAQ_VdOkSYV0ZS0tDRF2qQ13QABbUWL2I_ug5tcEkuuHTnOgAH_--6SbqidNi0fEtv3vnu3suTF5sEvVPwUmXu41xYB1c3Kw30lNU6s6LI4VKb9deVxx9odUew2YCx0OvzQsksd5jAunLO6IOV960h8zN2mmjjOgLTGRxBNLuGQ7j6MDmkDX18aPUfoNeD93dnr1zUyV4Fi1ykjnKdG0VlQveoD9P5EuayQM6H39FCZCzuXM9R4qyqIEjCUac34HoLpvjvQNWc2Oikko4P_M-QV2vAB-n-VYhCIlLWSJS43dFMguAN3GqHLkdLw7iSqfNnaUpn0u3O5E5khujHDxCOgv6y261PIPKptdKhPYWzeb9NrwG9ppMdbqRkUTbkw08QoVRSZ3AnLTYhaH2BtzAMO2GnE3K3B3vziPnquaxXDTg87uwC_2x5TJ2yjNzw0opHIqI1zbXLSmtU5e49i_vbggg3KCyU99LFOQyHw9HlSY-0Goa94JK6TpXIyj3ahO3y0Rrt_pf3u1qyGvikYu0IWjyTQr-85kNZKBmTLs40M31uht7g5lKXcNKGYRtCDvFwmqTcyBZE7iUckDKclpfH0CqNSljvg33aRG9pJFNa9xMbq9EyrlFqJ-vgNWv372lr0RreKPATzCwiXMvYGv92Ma6xEcsbAdkxgPMfcH7B_vHa4G3QboRM-D9_Wnnk0g39Kqew8hJMRaXI8S8ME5Uzi0cdU8jZCunEmirLaZsKVfK-KhLhcCIFeWOzhb38BFc7QWM)
 
-1. **Flash `shifter_pico.uf2` & Mount Pi Pico in `case_sleeve.stl` (Option A: Screws) or `case_sleeve_snap.stl` (Option B: Tool-Free Snap Clips):**
+1. **Bench-Build the Self-Contained `case_sleeve` + Pi Pico + `7820K11` Switch Harness (`100%` Open-Bench Soldering & Crimping!):**
    - Download [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) *(custom `1000 Hz` TinyUSB HID Gamepad with `3 ms` press / `25 ms` release debounce)*, hold `BOOTSEL` while plugging in Micro-USB, and drag the `.uf2` onto `RPI-RP2`.
-   - Solder `3x` short (`~90 mm`) `22 AWG` pigtails for the button harness onto the **`+X` edge pads**: `GP4` (Pin `6`, button `NO`), `GP5` (Pin `7`, button `LED+`), and `GND` (Pin `8`, button `COM` + `LED-`).
-   - Solder the `4x` microswitch leads straight onto the Pico (no Wagos): **rear/upshift** `NO -> GP2 (Pin 4)`, `COM -> GND (Pin 3)`; **front/downshift** `NO -> GP3 (Pin 5)`, `COM -> GND (Pin 13)`. Thread these bare leads through the base-tray floor tunnel *before* crimping the `7820K11` flags — the flags will not pass the `3.5 mm` tunnel. Leave a service loop: the sleeve stays tethered to the base by these leads, so pull the flags off the switch tabs to lift it clear.
-   - Drop the Pico **components-up (`Z = 83.5–84.5 mm`)** into the upper-rear roof pocket (`Y = -84.25..-33.25 mm`, seated against the front stop shoulder so USB insertion pushes into plastic, not screw shear):
+   - On the open bench, solder `3x` short (`~90 mm`) `22 AWG` pigtails for the button Wagos onto the Pico's **`+X` edge pads**: `GP4` (Pin `6`, button `NO`), `GP5` (Pin `7`, button `LED+`), and `GND` (Pin `8`, button `COM` + `LED-`).
+   - Still on the open bench, solder the `4x` microswitch leads straight onto the Pico (**rear/upshift** `~120 mm`: `NO -> GP2 [Pin 4]`, `COM -> GND [Pin 3]`; **front/downshift** `~220 mm`: `NO -> GP3 [Pin 5]`, `COM -> GND [Pin 13]`) and **crimp all `4x` `7820K11` `90°` flag quick-disconnects onto the switch ends right on the bench**—zero wire-fishing through `base_tray`!
+   - Drop the Pico **components-up (`Z = 83.5–84.5 mm`)** into the upper-rear roof pocket (`Y = -84.25..-33.25 mm`, seated against the front stop shoulder):
      - **Option A (`case_sleeve.stl`):** Fasten **`4x` `M2 x 6 mm` (or `#2 x 1/4"`) self-tapping screws**.
-     - **Option B (`case_sleeve_snap.stl`):** Press the Pico straight down past the **`4x` compliant `45°` side snap-clips** until they click cleanly over the PCB edges (`0` screws required).
-   - **Exposed Micro-USB & Strain Relief:** The Pico's Micro-USB jack sits flush inside the rear upper bezel (`Z = 85.8 mm`). Use a **`90°` down-angle Micro-USB plug** so the cable drops straight down the rear face and can be zip-tied through the **rear strain-relief bridge** (`Z = 73.5–78.7 mm`). A straight plug works electrically but sticks out `~16 mm` and cannot use the bridge.
-2. **Join the Lighted-Button Harness with `3x` `8904T11` (`Wago 221-412`) Connectors (in the sleeve):**
-   - Splice the button `COM` and `LED-` wires together under heat-shrink, then land the three conductors (`NO`, `LED+`, spliced `GND`) in **`3x` `8904T11` (`Wago 221-412`, `18.3 × 13.1 × 8.1 mm`) 2-port lever connectors** alongside their matching Pico pigtails (`GP4`, `GP5`, `GND`).
-   - Stack the three Wagos **on their sides** (ports facing `+Y`, levers toward `-X`) along the sleeve's `+X` rear corridor (`X = 13.0–21.1 mm`, `Y = -58.3..-40.0 mm`, `Z = 42.0–81.7 mm`) and bundle them with one zip-tie at `Y ≈ -49 mm`. Opening the levers lets you swap knobs or remove the lever without cutting wires. *(The base-tray rear cradles now serve only as the switch-lead chase; their side zip-tie windows can't be used once the sleeve is on — there's only `0.55 mm` between the cheek and the sleeve wall.)*
+     - **Option B (`case_sleeve_snap.stl`):** Press the Pico straight down past the **`4x` compliant `47°` side snap-clips** until they click cleanly over the PCB edges (`0` screws required).
+   - Press the **front switch's** `22 AWG` pair up into the **`3x` `+X` ceiling wire clips** (`Y = -25, 0, +32 mm`, `Z = 78.8–85.0 mm`, completely above the `Z = 78.0 mm` aluminum side plates) leaving `~45 mm` drop-tails at the front and rear switch bays.
+   - **Exposed Micro-USB & Strain Relief:** Use a **`90°` down-angle Micro-USB plug** so the cable drops straight down the rear face (`Z = 85.8 mm`) and zip-ties cleanly through the **rear strain-relief bridge** (`Z = 73.5–78.7 mm`).
+2. **Anchor the `3x` `8904T11` (`Wago 221-412`) Connectors in `case_sleeve`'s `+X` C-Holster:**
+   - Feed one `2.5–3.6 mm` zip-tie through the enclosed vertical strap tunnel inside `case_sleeve`'s `+X` rear wall (`Y = -54.5 mm, Z = 41.2–79.8 mm`), seat the **`3x` `8904T11` (`Wago 221-412`, STEP-verified `18.6 × 13.1 × 8.3 mm`)** connectors on their sides (`ports facing +Y`, `levers toward -X`) into the `+X` C-holster (`X = 12.65–20.95 mm, Y = -58.95..-40.35 mm, Z = 39.65–79.15 mm`), land the `3` Pico pigtails (`GND, GP4, GP5`), and cinch the zip-tie snug around the stack so the Wagos are permanently locked away from the moving lever.
+   - Splice the lever's button `COM` and `LED-` leads together under heat-shrink (`GND`). Hold `case_sleeve` just above `base_tray`, push the `4x` `7820K11` flags sideways onto the front and rear switch `.187"` tabs, and click the `3` lever conductors (`NO`, `LED+`, spliced `GND`) into the Wagos. *(To remove `case_sleeve` later: lift `~35 mm`, pop the `4` flags off the switches + flip the `3` Wago levers, and walk the entire sleeve + Pico + harness away `100%` untethered!)*
 3. **Install `case_sleeve.stl`:** Slide the one-piece enclosure straight down over the stainless shaft so its side windows frame the silver anodized aluminum side plates flush (`52.0 mm` overall width) and its internal `+X` relief pockets clear the `7820K11` flag boots, then secure it with **`4x` flush `M3 x 10 mm` SHCS** into the captive `M3` hex nuts at `Y = ±29.0 mm`. *(Future firmware updates: hold **`Shift Up + Top Button` for `5.0 s`** until the LED strobes to enter USB `RPI-RP2` bootloader without removing the cover, or poke a `1.5 mm` hex key through the `Ø3.5 mm` top `BOOTSEL` pinhole at `X = +3.5 mm, Y = -72.25 mm`!)*
 4. **Install Upper Brass Coupling & Zero-Twist Knob (`knob.stl` Option A or `knob_24mm_arcade.stl` Option B):**
    - Thread the **second brass `1/4" NPTF` hex coupling** wrench-tight (`~7.0 mm` measured tapered NPT engagement) onto the top `1/4" NPT` threads of the stainless shaft *before* attaching your button leads.
