@@ -22,9 +22,12 @@ OUT_HTML = CAD_DIR / "motion_simulator.html"
 
 PLUNGER_BODY_SCAD = """
 union() {
-    translate([0, 0, 4.85]) cylinder(d=15.88, h=25.0);
-    translate([0, 0, 21.5]) cylinder(d=27.2, h=9.53, $fn=6);
-    translate([0, 0,  9.5]) cylinder(d=27.2, h=6.8, $fn=6);
+    difference() {
+        translate([0, 0, 6.50]) cylinder(d=15.875, h=25.00);
+        translate([-9.0, -0.80, 29.80]) cube([18.0, 1.60, 2.00]);
+    }
+    translate([0, 0, 23.28]) cylinder(d=27.51, h=9.83, $fn=6);
+    translate([0, 0, 11.60]) cylinder(d=27.51, h=9.83, $fn=6);
 }
 """
 
@@ -32,12 +35,37 @@ BTN_BEZEL_SCAD = """
 union() {
     translate([0, 0, 260.2]) cylinder(d=18.8, h=21.0);
     translate([0, 0, 281.2]) cylinder(d1=22.0, d2=21.4, h=1.8);
+    for (a = btn_term_ang)
+        rotate([0, 0, a]) translate([btn_term_r - 0.25, -1.40, 254.0]) cube([0.50, 2.80, 6.2]);
 }
 """
 
 BTN_CAP_SCAD = """
 translate([0, 0, 281.4]) cylinder(d=14.8, h=2.0);
 """
+
+SW_BODY_ONLY_SCAD = """
+for (sy = [-1, 1]) {
+    yc = sy * sw_y;
+    translate([sw_x_off - sw_len/2, yc - sw_w/2, sw_z_bot]) cube([sw_len, sw_w, sw_h]);
+    for (tz = sw_tab_z) {
+        translate([sw_tab_x0, yc - 2.375, tz - 0.38]) cube([10.00, 4.75, 0.76]);
+        translate([0, yc, tz]) flag_7820K11(sy);
+    }
+    translate([-2.35, yc - 3.86, sw_z_bot - 2.64]) cube([0.76, 7.72, 2.64]);
+    translate([-2.35, yc - 2.375, sw_z_bot - 2.64]) cube([10.00, 4.75, 0.76]);
+}
+"""
+
+def _sw_roller_scad(sy: int) -> str:
+    return f"""
+    yc = ({sy}) * sw_y;
+    hull() {{
+        translate([sw_x_off - 0.60, yc - 3.04, sw_z_bot + sw_h]) cube([3.40, 6.08, 0.80]);
+        translate([sw_roller_x - 0.60, yc - 3.04, sw_roller_z - 0.40]) cube([1.20, 6.08, 0.80]);
+    }}
+    translate([sw_roller_x, yc, sw_roller_z]) rotate([90, 0, 0]) cylinder(d=sw_roller_d, h=4.80, center=true);
+    """
 
 MESH_SPECS = [
     ("simlab",          "Sim-Lab 40x80 Slot-8 Arm",          "ots_simlab();",                  "#475569", 0.38, "rig",          0.16),
@@ -50,9 +78,11 @@ MESH_SPECS = [
     ("spring_pins",     "Hardened 3/8\" Steel Spring Pins",  "ots_spring_pins();",             "#334155", 1.00, "fixed",        1.00),
     ("stop_bolts",      "2x 1/4\"-20 Steel Hard-Stop Bolts", "ots_stop_bolts();",              "#F59E0B", 1.00, "fixed",        1.00),
     ("fixed_bolts",     "Rig, Shoulder Pivot & M3 SHCS",     "ots_bolts();",                   "#334155", 1.00, "fixed",        0.88),
-    ("sw_base",         "Snap-Action Roller Switches (2x)",  "ots_sw_base();",                 "#18181B", 1.00, "fixed",        1.00),
-    ("raceway_wires",   "22AWG Switch Leads to Pico",        "ots_base_wires();",              "#38BDF8", 1.00, "fixed",        1.00),
-    ("wagos",           "3x 8904T11 Inline Wagos",           "ots_wagos();",                   "#F97316", 1.00, "fixed",        0.95),
+    ("sw_base",         "Omron V-15G5 Switch Bodies & Flags",SW_BODY_ONLY_SCAD,                "#18181B", 1.00, "fixed",        1.00),
+    ("sw_roller_f",     "Front Switch Hinged Roller Lever",  _sw_roller_scad(1),               "#CBD5E1", 1.00, "sw_roller_f",  1.00),
+    ("sw_roller_r",     "Rear Switch Hinged Roller Lever",   _sw_roller_scad(-1),              "#CBD5E1", 1.00, "sw_roller_r",  1.00),
+    ("raceway_wires",   "22AWG Ceiling Switch Leads",        "ots_base_wires();",              "#38BDF8", 1.00, "fixed",        1.00),
+    ("wagos",           "3x 8904T11 Sleeve Wagos",           "ots_wagos();",                   "#F97316", 1.00, "fixed",        0.95),
     ("pico_pigtails",   "22AWG Pico Pigtails",               "ots_pico_pigtails();",           "#FACC15", 1.00, "fixed",        1.00),
     ("pico_screws",     "4x M2x6 Pico Screws",               "ots_pico_screws();",             "#334155", 1.00, "fixed",        1.00),
     ("usb_cable",       "90-deg Micro-USB Cable",            "ots_usb_cable();",               "#18181B", 1.00, "fixed",        1.00),

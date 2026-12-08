@@ -34,6 +34,7 @@ EXPECTED_STLS = [
 ]
 
 REQUIRED_VENDOR_STEPS = [
+    "mcmaster_3408A125.step",
     "mcmaster_5537T951.step",
     "mcmaster_47065T259.step",
     "mcmaster_4830K138.step",
@@ -45,7 +46,19 @@ REQUIRED_VENDOR_STEPS = [
     "mcmaster_91259A591.step",
     "mcmaster_6338K453.step",
     "mcmaster_7820K11.step",
+    "mcmaster_8904T11.step",
+    "mcmaster_94846A213.step",
+    "mcmaster_98023A114.step",
+    "mcmaster_95615A120.step",
     "raspberry_pi_pico_r3.step",
+]
+
+EXPECTED_FIT_TICKETS = [
+    "ticket_a_pico_wago_sleeve.stl",
+    "ticket_b_lever_core_hub.stl",
+    "ticket_c_knob_24mm_arcade.stl",
+    "ticket_d_switch_flag_bay.stl",
+    "all_plate.stl",
 ]
 
 
@@ -56,6 +69,15 @@ def test_printable_stl_is_watertight_manifold(stl_name: str) -> None:
     tri_count, non_manifold_edges = check_manifold(stl_path)
     assert tri_count >= 500, f"Unexpectedly small mesh in {stl_name}: {tri_count} tris"
     assert non_manifold_edges == 0, f"{stl_name} has {non_manifold_edges} non-manifold directed edges"
+
+
+@pytest.mark.parametrize("ticket_name", EXPECTED_FIT_TICKETS)
+def test_fit_ticket_stl_is_watertight_manifold(ticket_name: str) -> None:
+    stl_path = STL_DIR / "fit_tickets" / ticket_name
+    assert stl_path.exists(), f"Missing fit-ticket STL: {stl_path}"
+    tri_count, non_manifold_edges = check_manifold(stl_path)
+    assert tri_count >= 500, f"Unexpectedly small mesh in {ticket_name}: {tri_count} tris"
+    assert non_manifold_edges == 0, f"{ticket_name} has {non_manifold_edges} non-manifold directed edges"
 
 
 @pytest.mark.parametrize("step_name", REQUIRED_VENDOR_STEPS)
@@ -94,7 +116,7 @@ def test_simulator_html_payload_decompresses_all_articulated_groups() -> None:
     assert meta_match and b64_match, "Simulator HTML missing META or GEOM_B64 payload"
 
     meta = json.loads(meta_match.group(1))
-    assert len(meta) == len(MESH_SPECS) == 30, f"Expected 30 articulated mesh groups, got {len(meta)}"
+    assert len(meta) == len(MESH_SPECS) == 32, f"Expected 32 articulated mesh groups, got {len(meta)}"
 
     raw_buf = zlib.decompress(base64.b64decode(b64_match.group(1)))
     off = 0
@@ -214,8 +236,8 @@ def test_full_assembly_range_of_motion_sweep() -> None:
         translate([0, 0, pivot_z]) rotate([-ang, 0, 0]) translate([0, 0, -pivot_z]) union() {
             part_lever_core(); ots_yoke(); ots_yoke_bolts(); ots_couplings(); ots_stick();
             translate([0, 0, 8.5]) cylinder(d=15.88, h=26.2);
-            translate([0, 0, 25.00]) cylinder(d=27.2, h=9.53, $fn=6);
-            translate([0, 0, 11.82]) cylinder(d=27.2, h=9.53, $fn=6);
+            translate([0, 0, 23.28]) cylinder(d=27.51, h=9.83, $fn=6);
+            translate([0, 0, 11.60]) cylinder(d=27.51, h=9.83, $fn=6);
         }
     }
     module fixed_group(inc_stops) {
@@ -241,3 +263,19 @@ def test_full_assembly_range_of_motion_sweep() -> None:
             comb = res.stdout + res.stderr
             is_empty = ("Current top level object is empty" in comb) or (not stl.exists()) or (stl.stat().st_size <= 84)
             assert is_empty, f"Full-assembly ROM collision detected at {ang:+.2f}°!"
+
+            # Sweep flexing 4-wire button loop across all angles against both moving lever & fixed sleeve/Wagos!
+            loop_src = Path(td) / f"loop_{ang}.scad"
+            loop_stl = Path(td) / f"loop_{ang}.stl"
+            loop_src.write_text(
+                f"include <{SCAD_FILE}>\n{rom_scad}\n"
+                f"intersection() {{ ots_sloop_wires({ang}); union() {{ moving_group({ang}); fixed_group({inc_stops}); }} }}\n"
+            )
+            lres = subprocess.run(
+                ["openscad", "--export-format", "binstl", "-D", "$fn=20", "-D", 'part_select="none"', "-o", str(loop_stl), str(loop_src)],
+                capture_output=True,
+                text=True,
+            )
+            lcomb = lres.stdout + lres.stderr
+            loop_empty = ("Current top level object is empty" in lcomb) or (not loop_stl.exists()) or (loop_stl.stat().st_size <= 84)
+            assert loop_empty, f"Flexing button wire loop collision detected at {ang:+.2f}°!"

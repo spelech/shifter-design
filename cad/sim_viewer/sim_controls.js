@@ -49,8 +49,13 @@ async function init() {
 
   const frontSpringBuf = { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0 };
   const rearSpringBuf  = { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0 };
-  const flexWireRedBuf = { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0 };
-  const flexWireBlkBuf = { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0 };
+  const flexWireBufs = [
+    { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.95, 0.22, 0.22] },
+    { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.98, 0.80, 0.15] },
+    { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.20, 0.22, 0.26] },
+    { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.45, 0.45, 0.50] },
+    { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.16, 0.18, 0.22] },
+  ];
 
   const gridVerts = [];
   for (let i = -120; i <= 120; i += 20) gridVerts.push(-100, i, -80,  100, i, -80);

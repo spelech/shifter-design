@@ -29,7 +29,10 @@ def rewrite_common_links(md: str) -> str:
         ("[`cad/vendor/`](cad/vendor/)", "[`cad/vendor/`](https://github.com/spelech/shifter-design/tree/main/cad/vendor)"),
         ("(BOM.md)", "(./bom)"),
         ("(ASSEMBLY.md)", "(./assembly)"),
+        ("(ARCHITECTURE.md)", "(https://github.com/spelech/shifter-design/blob/main/ARCHITECTURE.md)"),
+        ("(cad/vendor/vendor_manifest.yaml)", "(https://github.com/spelech/shifter-design/blob/main/cad/vendor/vendor_manifest.yaml)"),
         ("(cad/tpu_addons.scad)", "(/downloads/cad/tpu_addons.scad)"),
+        ("(cad/fit_tickets.scad)", "(/downloads/cad/fit_tickets.scad)"),
         ("(cad/fea_solver.py)", "(https://github.com/spelech/shifter-design/blob/main/cad/fea_solver.py)"),
         ("(cad/run_fea_studies.py)", "(https://github.com/spelech/shifter-design/blob/main/cad/run_fea_studies.py)"),
         ("(firmware/prebuilt/shifter_pico.uf2)", "(/downloads/firmware/shifter_pico.uf2)"),
@@ -63,6 +66,9 @@ def sync_public_assets() -> None:
         shutil.copy2(icon_src, PUBLIC_DIR / "icon.svg")
 
     n_stl = copy_tree_clean(REPO_ROOT / "cad" / "stl", PUBLIC_DIR / "downloads" / "stl", "*.stl")
+    fit_dir = REPO_ROOT / "cad" / "stl" / "fit_tickets"
+    if fit_dir.exists():
+        copy_tree_clean(fit_dir, PUBLIC_DIR / "downloads" / "stl" / "fit_tickets", "*.stl")
 
     cad_dl = PUBLIC_DIR / "downloads" / "cad"
     if cad_dl.exists():
@@ -71,6 +77,7 @@ def sync_public_assets() -> None:
     for fname in (
         "sequential_shifter.scad",
         "tpu_addons.scad",
+        "fit_tickets.scad",
         "sequential_shifter_colored.glb",
         "sequential_shifter_colored_exploded.glb",
     ):

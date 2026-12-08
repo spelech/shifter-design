@@ -201,11 +201,6 @@ def verify_base_tray_sliced(gcode_path: Path) -> dict[str, float | int]:
             sample_box(20.10, 25.90, -17.90, 17.90, 0.40, 33.00),
             sample_box(-25.90, -20.10, -17.90, 17.90, 0.40, 33.00),
         ]),
-        "plus_x_wire_tunnel": sample_box(15.15, 17.85, -70.0, 52.0, 2.20, 3.05, n=8),
-        "rear_cradle_switch_lead_chase": np.vstack([
-            sample_box(12.05, 20.05, -81.55, -72.75, 14.50, 33.50, n=6),
-            sample_box(-20.05, -12.05, -81.55, -72.75, 14.50, 33.50, n=6),
-        ]),
     }
     report: dict[str, float | int] = {}
     for name, pts in hw_checks.items():
@@ -233,8 +228,8 @@ def verify_base_tray_sliced(gcode_path: Path) -> dict[str, float | int]:
 
 def verify_lever_core_sliced_flat_x(gcode_path: Path) -> dict[str, float | int]:
     """Verify 3D sliced extrusions of lever_core (-X flat on bed) against OTS hardware & multi-wall backing."""
-    # CAD bbox of redesigned lever_core: X[-16.80..18.80], Y[-63.00..63.00], Z[21.40..82.60]
-    em = parse_gcode_to_cad(gcode_path, (-16.80, -63.00, 21.40), (18.80, 63.00, 82.60), "rot_y_neg90")
+    # CAD bbox of redesigned lever_core: X[-16.15..18.80], Y[-63.00..63.00], Z[21.40..82.60]
+    em = parse_gcode_to_cad(gcode_path, (-16.15, -63.00, 21.40), (18.80, 63.00, 82.60), "rot_y_neg90")
 
     # Hardware clearance points mapped to (u=Y_cad, v=Z_cad, w_layer=X_cad)
     def to_uvx(pts_xyz: np.ndarray) -> np.ndarray:
