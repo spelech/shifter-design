@@ -86,7 +86,7 @@ GLB_NODES = [
     ("ots_pico",           False, "OTS_Raspberry_Pi_Pico",               "#15803DFF", 0.15, 0.50, (0.0,   0.0,  74.0)),
     ("ots_pico_pigtails",  False, "OTS_22AWG_Pico_Pigtails_3x",          "#FACC15FF", 0.10, 0.55, (0.0,   0.0,  74.0)),
     ("ots_pico_screws",    False, "OTS_M2x6_Pico_Screws_4x",             "#334155FF", 0.85, 0.30, (0.0,   0.0,  74.0)),
-    ("ots_usb_cable",      False, "OTS_Micro_USB_90deg_Cable",           "#18181BFF", 0.10, 0.60, (0.0, -12.0,  74.0)),
+    ("ots_usb_cable",      False, "OTS_Micro_USB_90deg_Cable",           "#18181BFF", 0.10, 0.60, (0.0,  12.0,  74.0)),
     ("ots_zip_ties",       False, "OTS_Nylon_Zip_Ties",                  "#27272AFF", 0.05, 0.70, (0.0,   0.0,  74.0)),
 ]
 

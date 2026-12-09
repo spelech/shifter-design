@@ -34,7 +34,7 @@ const EXPLODE_VEC = {
   wagos: [0, 0, 96],
   pico_pigtails: [0, 0, 96],
   pico_screws: [0, 0, 96],
-  usb_cable: [0, -18, 96],
+  usb_cable: [0, 18, 96],
   zip_ties: [0, 0, 96],
   pico: [0, 0, 96],
   lever_core: [0, 0, 22],

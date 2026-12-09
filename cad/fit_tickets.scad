@@ -7,16 +7,16 @@ include <sequential_shifter.scad>
 part_select = "none";
 ticket_select = "all_plate"; // [all_plate, ticket_a_pico_wago_sleeve, ticket_b_lever_core_hub, ticket_c_knob_24mm_arcade, ticket_d_switch_flag_bay]
 
-// Ticket A: `case_sleeve_snap` Rear Pico Snap-Clips + Micro-USB Bezel + Zip-Tie Bridge + Top of Wago Holster
+// Ticket A: `case_sleeve_snap` Front Pico Snap-Clips + Micro-USB Bezel + Zip-Tie Bridge + Top of Wago Holster
 // Print Orientation: Already flipped 180 deg onto flat roof (Z = 0, 21.0 mm tall, ZERO supports!)
 module ticket_a_pico_wago_sleeve() {
     translate([0, 59.0, gate_z0 + gate_h])
         rotate([180, 0, 0])
         intersection() {
             part_case_sleeve_snap();
-            // Full rear Pico roof shelf, 4x 47-deg snap-clips, BOOTSEL hole, Micro-USB + zip-tie bridge,
-            // and the upper mouth of the widened `+X` Wago C-holster & zip-tie wall tunnel (`Z = 72.5..93.5`)
-            translate([-15.0, -88.5, 72.5])
+            // Full front Pico roof shelf, 4x 47-deg snap-clips, BOOTSEL hole, Micro-USB + zip-tie bridge,
+            // and the upper mouth of the front `+X` Wago C-holster & zip-tie wall tunnel (`Z = 72.5..93.5`)
+            translate([-15.0, 30.5, 72.5])
                 cube([55.0, 58.0, 21.5]);
         }
 }
@@ -78,7 +78,7 @@ else if (ticket_select == "ticket_c_knob_24mm_arcade")  ticket_c_knob_24mm_arcad
 else if (ticket_select == "ticket_d_switch_flag_bay")   ticket_d_switch_flag_bay();
 else if (ticket_select == "all_plate") {
     translate([ 58.0,  -34.0, 0]) ticket_b_lever_core_hub();
-    translate([ 20.0, -148.0, 0]) ticket_a_pico_wago_sleeve();
+    translate([ 22.0,  -36.0, 0]) ticket_a_pico_wago_sleeve();
     translate([-48.0,   32.0, 0]) ticket_c_knob_24mm_arcade();
     translate([ 54.0,   32.0, 0]) ticket_d_switch_flag_bay();
 }

@@ -93,7 +93,8 @@ stop_head_z    = 36.88;         // Exact Z where tilted `47065T259` bottom face 
 
 det_bolt_x     = 10.20;         // Diagonal M3x8 detent_insert bolt X (gives >=2.35 mm wall around bottom M3 hex nuts)
 det_bolt_y     = 16.80;         // Diagonal M3x8 detent_insert bolt Y
-rear_bolt_y    = -74.50;        // Rear M8x16 top-slot rig bolt (gives 2.60 mm solid rear wall behind rear switch pocket!)
+rear_bolt_y    = -81.50;        // Rear M8 top-slot rig mounting bolt on solid base_tray ear (+0.9 mm clear of rear case wall!)
+front_bolt_y   = 74.50;         // Front M8x16 top-slot rig bolt inside front Pico bay (`2.60 mm` solid wall to front switch pocket!)
 
 sw_y           = 58.60;         // Outward of steel stop pedestals; actuated by flat horizontal striker pads on `lever_core`!
 sw_z_bot       = 12.20;         // Roller top free = 37.17 mm, OP = 35.57 mm, full-throw pad = 35.17 mm (2.00 mm vertical depression!)
@@ -109,9 +110,8 @@ case_x_extra_neg = 3.50;        // Driver (-X) flush over -26.00 mm cheek (`-29.
 case_x_extra   = 13.50;         // Far (+X) electronics/flag bay (`+39.50 mm` outer / `+36.30 mm` inner -> 69.0 mm body, centerline shifted +5.0 mm right!)
 case_x_neg     = outer_w + case_x_extra_neg; // 29.50 mm driver-side magnitude (-29.50 mm)
 case_x_pos     = outer_w + case_x_extra;     // 39.50 mm far-side (+39.50 mm)
-case_y_front   = 73.20;         // Inner front wall @ Y = 69.80 mm (+3.40 mm clearance for front M3 SHCS microswitch heads!)
-case_y_rear    = -87.80;        // Rear face flush inside `Y = -88.0 mm` Sim-Lab 40x80 arm!
-front_bolt_y   = 81.50;         // Front M8 top-slot rig mounting bolt on solid base_tray ear (+0.9 mm clear of case!)
+case_y_front   = 87.80;         // Front Pico/USB face flush inside `Y = +88.0 mm` Sim-Lab 40x80 arm (USB points toward wheelbase/PC!)
+case_y_rear    = -73.20;        // Compact driver-side rear wall (`-69.80 mm` inner, +3.40 mm clearance for rear M3 switch heads!)
 
 knob_z0        = 177.00;        // Zero-wire-twist axial hex socket slides over upper 50785K92 (`Z = 230.25..252.60 mm`)
 knob_h         = 107.00;        // Top deck at Z = 284.00 mm (clears 21 mm button barrel above 45° hourglass stop-cone!)
@@ -183,8 +183,8 @@ module part_base_tray() {
     //   - 2x solid vertical compression pedestals @ `(X = -3.15, Y = ±46.60 mm)` with captive `1/4"-20` nylocs for steel hard stops;
     //   - Shallow top `+X` wire groove (replaces deep T-slot canyons so all captive M3 nut bosses have 2.0-4.8 mm solid walls!).
     tray_x = 20.90;
-    y_rear = -84.2;
-    y_front = 66.8;
+    y_rear = -66.8;
+    y_front = 84.2;
 
     difference() {
         union() {
@@ -192,8 +192,8 @@ module part_base_tray() {
             translate([-tray_x, y_rear, 0.00])
                 rbox([tray_x * 2, y_front - y_rear, 11.80], r=1.8);
 
-            // 1b. Solid Front M8 Top-Slot Rig Mounting Ear (`Y = +64.8..+86.5 mm, Z = 0..6.0 mm`, hole @ `Y = +81.5 mm`)
-            translate([-13.00, y_front - 2.0, 0.00])
+            // 1b. Solid Rear M8 Top-Slot Rig Mounting Ear (`Y = -86.5..-64.8 mm, Z = 0..6.0 mm`, hole @ `Y = -81.5 mm`)
+            translate([-13.00, y_rear - 19.70, 0.00])
                 rbox([26.00, 21.70, 6.00], r=2.0);
 
             // 2. Front & Rear Spring Cups (`Y = ±29.0 mm`) + Steel-Stop Pedestals (`Y = ±46.12 mm`) + Switch Blocks (`Y = ±58.6 mm`)
@@ -310,10 +310,10 @@ module part_base_tray() {
             }
         }
 
-        // G. Rear (`Y = -74.5 mm`) & Front (`Y = +81.5 mm`) M8x16 Sim-Lab Top-Slot Rig Mounting Wells (`2.60 mm` rear switch wall!)
-        translate([0, rear_bolt_y, 6.00])
+        // G. Front (`Y = +74.5 mm`) & Rear (`Y = -81.5 mm`) M8x16 Sim-Lab Top-Slot Rig Mounting Wells (`2.60 mm` front switch wall!)
+        translate([0, front_bolt_y, 6.00])
             cylinder(d=16.00, h=29.0);
-        translate([-9.5, rear_bolt_y - 6.5, 6.00])
+        translate([-9.5, front_bolt_y - 4.5, 6.00])
             cube([19.0, 11.0, 29.0]);
         translate([0, rear_bolt_y, -eps])
             cylinder(d=8.5, h=6.2);
@@ -447,10 +447,10 @@ module part_lever_core() {
                 }
             }
 
-            // Reinforced `+X` Protected Wire Shoulder (`>= 2.2 mm` walls around conduit, clears `5537T951` `|Y| <= 18.08` @ `X = 19.95`!)
+            // Reinforced `+X` Protected Front Wire Shoulder (`+Y` side -> shortest path to front Wagos & separated from `-Y` M3 pinch nut!)
             hull() {
-                translate([3.5, -15.5, 62.0]) rbox([12.6, 12.5, 11.0], r=1.6);
-                translate([9.8, -22.2, 54.0]) rbox([9.0, 13.0, 11.5], r=1.6);
+                translate([3.5, 3.0, 62.0]) rbox([12.6, 12.5, 11.0], r=1.6);
+                translate([9.8, 9.2, 54.0]) rbox([9.0, 13.0, 11.5], r=1.6);
             }
 
             // Heavy Slotted M3 SHCS Brass-Hex Pinch Collar (`Z = 69.50..82.60 mm`) with axial crush ribs + reinforced rear ears!
@@ -572,24 +572,24 @@ module part_lever_core() {
                 cylinder(d=7.20, h=0.50, $fn=6);
         }
 
-        // Smooth `+X` Internal Wire Conduit (`shifted inward into solid hub meat -> >= 2.5 mm walls everywhere!`)
+        // Smooth `+X` Internal Front Wire Conduit (`+Y` exit -> shortest path to front Wagos & Pico, >= 2.5 mm walls everywhere!)
         translate([0, 0, 68.4])
             cylinder(d1=7.0, d2=11.00, h=1.25);
         hull() {
-            translate([ 0.0,   0.0, 68.6]) sphere(d=6.6, $fn=24);
-            translate([ 4.8,  -6.5, 67.8]) sphere(d=5.8, $fn=24);
+            translate([ 0.0,  0.0, 68.6]) sphere(d=6.6, $fn=24);
+            translate([ 4.8,  6.5, 67.8]) sphere(d=5.8, $fn=24);
         }
         hull() {
-            translate([ 4.8,  -6.5, 67.8]) sphere(d=5.8, $fn=24);
-            translate([11.4, -14.5, 64.5]) sphere(d=5.6, $fn=24);
+            translate([ 4.8,  6.5, 67.8]) sphere(d=5.8, $fn=24);
+            translate([11.4, 14.5, 64.5]) sphere(d=5.6, $fn=24);
         }
         hull() {
-            translate([11.4, -14.5, 64.5]) sphere(d=5.6, $fn=24);
-            translate([12.8, -18.5, 60.0]) sphere(d=5.8, $fn=24);
+            translate([11.4, 14.5, 64.5]) sphere(d=5.6, $fn=24);
+            translate([12.8, 18.5, 60.0]) sphere(d=5.8, $fn=24);
         }
         hull() {
-            translate([12.8, -18.5, 60.0]) sphere(d=5.8, $fn=24);
-            translate([13.5, -23.0, 60.0]) sphere(d=7.0, $fn=24);
+            translate([12.8, 18.5, 60.0]) sphere(d=5.8, $fn=24);
+            translate([13.5, 23.0, 60.0]) sphere(d=7.0, $fn=24);
         }
 
         // `3408A87` (`5/8"-11`, 27.5 mm measured OAL, 22.8 mm thread) Clearance Bore + `+X` Open-Top Captive `94846A213` Jam-Nut Chute (`Z = 23.15..33.25 mm`)!
@@ -652,12 +652,12 @@ module part_case_sleeve(pico_snap=false) {
                     translate([-26.30, -6.00, -eps])
                         cube([0.30, 12.00, 71.90]);
                 }
-                // Upper-rear `3.40 mm` Pi Pico component clearance recess (`Z = 84.50..87.90 mm`, zero supports upside-down!)
-                translate([-11.00, case_y_rear + 3.40, gate_z0 - 0.50])
+                // Upper-front `3.40 mm` Pi Pico component clearance recess (`Y = +33.00..+84.40, Z = 84.50..87.90 mm`, zero supports upside-down!)
+                translate([-11.00, case_y_front - 3.40 - 51.40, gate_z0 - 0.50])
                     cube([22.00, 51.40, 3.40]);
                 if (pico_snap) {
                     // Split ±X flex relief bays (`|X| = 10.75..13.85, Z = 84.50..91.50` -> keeps full 5.6-8.5 mm center roof & >=2.0 mm bay roof!)
-                    for (sx = [-1, 1], yc = [-58.70, -44.00]) {   // rear clips clear Pico pads 3-8 (GND/GP2-GP5 pigtails)
+                    for (sx = [-1, 1], yc = [44.00, 58.70]) {      // front clips clear Pico pads 3-8 (`Y = +65.1..+77.8 mm`)!
                         xbay = sx > 0 ? 10.75 : -13.85;
                         translate([xbay, yc - 4.75, gate_z0 - 0.50])
                             cube([3.10, 9.50, 7.00]);
@@ -671,21 +671,21 @@ module part_case_sleeve(pico_snap=false) {
                     translate([sx > 0 ? (in_x_pos - 0.05) : -(in_x_neg + 0.20), yc - 6.8, 15.0]) cube([0.25, 13.6, 14.0]);
                 }
             }
-            // Keep 4x M2 corner mounting standoffs (`47.0 × 11.4 mm` official Pico spacing) + anti-push front PCB shoulder
+            // Keep 4x M2 corner mounting standoffs (`47.0 × 11.4 mm` official Pico spacing) + anti-push rear PCB shoulder
             difference() {
-                for (sx = [-1, 1], yp = [-82.25, -35.25]) {
+                for (sx = [-1, 1], yp = [35.25, 82.25]) {
                     translate([sx * 5.70, yp, gate_z0 - 0.48])
                         cylinder(d=4.40, h=3.45, $fn=24);
                 }
-                // Carve USB shell clearance corridor between the rear M2 standoffs (`X = -4.30..+4.30`)
-                translate([-4.30, -86.00, 84.30])
+                // Carve USB shell clearance corridor between the front M2 standoffs (`X = -4.30..+4.30, Y = +79.20..+86.00`)
+                translate([-4.30, 79.20, 84.30])
                     cube([8.60, 6.80, 4.00]);
             }
-            translate([-8.50, -33.10, 82.80])
+            translate([-8.50, 30.70, 82.80])
                 cube([17.00, 2.40, 2.30]);
             if (pico_snap) {
                 // 4x ±X compliant 47° snap-in retention clips (t=1.20mm, L=8.62mm, y=0.38mm -> 0.92% strain; >=2.0mm roof above bay)
-                for (sx = [-1, 1], yc = [-58.70, -44.00]) {   // rear clips clear Pico pads 3-8 (GND/GP2-GP5 pigtails)
+                for (sx = [-1, 1], yc = [44.00, 58.70]) {
                     scale([sx, 1, 1])
                         translate([0, yc, 0])
                             rotate([90, 0, 0])
@@ -701,24 +701,23 @@ module part_case_sleeve(pico_snap=false) {
                                     ]);
                 }
             }
-            // Support-Free `+X` Wago 221-412 (`8904T11`) 3-High Stack Holster (`Z = 39.50..85.02 mm`, shifted +case_x_extra -> +8.2 mm clear of Pico!):
-            //   - 45°-arched rear stop wall (`Y = -61.00..-59.10`, leaves `Z = 80.2..85.0` open above Wagos for Pico pigtails!),
-            //   - 45°-gusseted inboard keeper (`X = 18.70..20.55, Y = -61.00..-56.50`),
-            //   - Integral `+X` zip-tie strap (`X = 29.05..30.85, Y = -57.20..-51.80, Z = 42.40..78.60`) over a `1.40 mm` wall tunnel (`X = 30.75..32.15`).
-            hull() {
-                translate([14.10 + case_x_extra, -61.00, 39.50]) cube([8.80, 1.90, 40.30]);
-                translate([21.05 + case_x_extra, -61.00, 39.50]) cube([1.85, 1.90, 45.52]);
+            // Support-Free Front `+X` Wago 221-412 (`8904T11`) 3-High Stack Holster (`Y = +40.35..+61.00, Z = 39.50..85.02 mm`, mirrored to +Y!):
+            scale([1, -1, 1]) {
+                hull() {
+                    translate([14.10 + case_x_extra, -61.00, 39.50]) cube([8.80, 1.90, 40.30]);
+                    translate([21.05 + case_x_extra, -61.00, 39.50]) cube([1.85, 1.90, 45.52]);
+                }
+                hull() {
+                    translate([10.70 + case_x_extra, -61.00, 39.50]) cube([1.85, 1.90, 39.80]);
+                    translate([10.70 + case_x_extra, -61.00, 39.50]) cube([1.85, 4.60, 37.10]);
+                }
+                translate([21.05 + case_x_extra, -61.00, 39.50]) cube([1.85, 3.80, 40.30]);
+                translate([21.05 + case_x_extra, -46.00, 39.50]) cube([1.85, 5.60, 40.30]);
+                translate([21.05 + case_x_extra, -57.20, 42.40]) cube([1.75, 5.40, 36.20]);
             }
-            hull() {
-                translate([10.70 + case_x_extra, -61.00, 39.50]) cube([1.85, 1.90, 39.80]);
-                translate([10.70 + case_x_extra, -61.00, 39.50]) cube([1.85, 4.60, 37.10]);
-            }
-            translate([21.05 + case_x_extra, -61.00, 39.50]) cube([1.85, 3.80, 40.30]);
-            translate([21.05 + case_x_extra, -46.00, 39.50]) cube([1.85, 5.60, 40.30]);
-            translate([21.05 + case_x_extra, -57.20, 42.40]) cube([1.75, 5.40, 36.20]);
 
-            // 3x Support-Free `+X` Ceiling Wire Clips (`Y = -25.0, 0.0, +32.0 mm`, `Z = 78.75..85.02 mm`) for front microswitch 22 AWG leads!
-            for (yc_clip = [-25.0, 0.0, 32.0]) {
+            // 3x Support-Free `+X` Ceiling Wire Clips (`Y = -32.0, 0.0, +25.0 mm`, `Z = 78.75..85.02 mm`) for rear microswitch 22 AWG leads!
+            for (yc_clip = [-32.0, 0.0, 25.0]) {
                 translate([case_x_extra, yc_clip, 0])
                     rotate([90, 0, 0])
                         linear_extrude(height=6.00, center=true)
@@ -733,16 +732,18 @@ module part_case_sleeve(pico_snap=false) {
                             ]);
             }
         }
-        // Enclosed vertical zip-tie tunnel behind the `1.70 mm` `+X` Wago strap (`X = 30.75..32.15`, `1.85 mm` outer skin, 45° self-supporting top/bottom mouths!)
-        translate([22.75 + case_x_extra, -57.20, 41.20])
-            cube([1.40, 5.40, 38.60]);
-        hull() {
-            translate([22.75 + case_x_extra, -57.20, 79.70]) cube([1.40, 5.40, 0.10]);
-            translate([21.00 + case_x_extra, -57.20, 81.45]) cube([1.80, 5.40, 0.20]);
-        }
-        hull() {
-            translate([22.75 + case_x_extra, -57.20, 41.20]) cube([1.40, 5.40, 0.10]);
-            translate([21.00 + case_x_extra, -57.20, 39.45]) cube([1.80, 5.40, 0.20]);
+        // Enclosed vertical zip-tie tunnel behind the `1.70 mm` front `+X` Wago strap (`Y = +51.80..+57.20`, 45° self-supporting mouths!)
+        scale([1, -1, 1]) {
+            translate([22.75 + case_x_extra, -57.20, 41.20])
+                cube([1.40, 5.40, 38.60]);
+            hull() {
+                translate([22.75 + case_x_extra, -57.20, 79.70]) cube([1.40, 5.40, 0.10]);
+                translate([21.00 + case_x_extra, -57.20, 81.45]) cube([1.80, 5.40, 0.20]);
+            }
+            hull() {
+                translate([22.75 + case_x_extra, -57.20, 41.20]) cube([1.40, 5.40, 0.10]);
+                translate([21.00 + case_x_extra, -57.20, 39.45]) cube([1.80, 5.40, 0.20]);
+            }
         }
 
         // B. Both `5537T951` aluminum pillars (`±26.0`), `-X` shoulder-screw head (`-31.56`), and `+X` pivot locknut (`+35.27`)
@@ -766,40 +767,37 @@ module part_case_sleeve(pico_snap=false) {
             }
         }
 
-        // D. Front M8 Rig-Mounting Ear Relief Arch (`X = -13.25..+13.25, Z = 0..6.30 mm`):
-        //    Straddles `base_tray`'s solid front M8 mounting ear cleanly with zero front tunnel!
-        translate([-13.25, case_y_front - 5.0, -eps])
+        // D. Rear M8 Rig-Mounting Ear Relief Arch (`X = -13.25..+13.25, Z = 0..6.30 mm`):
+        //    Straddles `base_tray`'s solid rear M8 mounting ear cleanly!
+        translate([-13.25, case_y_rear - 1.0, -eps])
             cube([26.50, 6.0, 6.30]);
 
-        // E. Exposed Rear-Upper Micro-USB Bezel (`Y = -88.2..-84.2, Z = 81.4..90.2 mm`) + Horizontal Pico Roof Shelf!
-        //    - Raspberry Pi Pico mounts components-UP at `Z = 83.50..84.50 mm` (`Y = -84.40..-33.40 mm`),
-        //      leaving `5.60 mm` solid CF-PLA roof above (`Z = 87.9..93.5 mm`) & `+18.3 mm` clear air above the rocker spine;
-        //    - Prints 100% upside-down (`Z = 93.50 mm` down) with ZERO supports and fits ANY straight or 90° Micro-USB cable!
+        // E. Exposed Front-Upper Micro-USB Bezel (`Y = +84.2..+88.2, Z = 81.4..90.2 mm`, faces wheelbase/PC!) + Horizontal Pico Roof Shelf!
         //   1. Blind `#2 / M2` self-tap pilot bores inside the 4x corner bosses (`Z = 84.5..90.0 mm`)
         if (!pico_snap) {
-            for (sx = [-1, 1], yp = [-82.25, -35.25]) {
+            for (sx = [-1, 1], yp = [35.25, 82.25]) {
                 translate([sx * 5.70, yp, 84.45])
                     cylinder(d=1.90, h=5.55, $fn=20);
             }
         }
-        //   2. Beveled Micro-USB plug port through rear wall (`X = -7.0..+7.0, Y = -88.2..-84.2, Z = 81.4..90.2 mm`)
+        //   2. Beveled Micro-USB plug port through front wall (`X = -7.0..+7.0, Y = +84.2..+88.3, Z = 81.4..90.2 mm`)
         hull() {
-            translate([-7.00, case_y_rear - 0.50, 82.60])
+            translate([-7.00, case_y_front - 4.00, 82.60])
                 cube([14.00, 4.50, 6.80]);
-            translate([-7.80, case_y_rear - 0.50, 81.40])
+            translate([-7.80, case_y_front - 0.90, 81.40])
                 cube([15.60, 1.40, 8.80]);
         }
-        //   3. Rear Zip-Tie Strain-Relief Bridge right beneath the Micro-USB port (`Z = 73.5..78.7 mm`)
+        //   3. Front Zip-Tie Strain-Relief Bridge right beneath the Micro-USB port (`Z = 73.5..78.7 mm`)
         for (sx = [-1, 1]) {
-            translate([sx > 0 ? 4.50 : -7.50, case_y_rear - 0.50, 73.50])
+            translate([sx > 0 ? 4.50 : -7.50, case_y_front - 4.00, 73.50])
                 cube([3.00, 4.50, 5.20]);
         }
-        translate([-7.50, case_y_rear + 1.60, 73.50])
+        translate([-7.50, case_y_front - 4.00, 73.50])
             cube([15.00, 2.40, 5.20]);
-        //   4. Recessed `Ø3.5 mm` Top-Deck `BOOTSEL` Pinhole (`X = +3.50 mm, Y = -72.25 mm`, verified from `Pico-R3.step`!)
-        translate([3.50, -72.25, 87.00])
+        //   4. Recessed `Ø3.5 mm` Top-Deck `BOOTSEL` Pinhole (`X = -3.50 mm, Y = +72.25 mm`, verified from 180°-rotated `Pico-R3.step`!)
+        translate([-3.50, 72.25, 87.00])
             cylinder(d=3.50, h=6.70, $fn=24);
-        translate([3.50, -72.25, z_top - 0.80])
+        translate([-3.50, 72.25, z_top - 0.80])
             cylinder(d1=3.50, d2=5.10, h=1.00, $fn=24);
 
         // F. 4x Flush Side Counterbored M3 SHCS Retaining Screw Holes @ `(Y = ±29.0 mm, Z = 22.0 mm)`:
@@ -823,7 +821,7 @@ module part_case_sleeve(pico_snap=false) {
             cube([2.2, 9.0, 0.8]);
 
         // Subtle side grip flutes on front/rear flanks (`0.7 mm` shallow vertical accent lines — 0° overhang!)
-        for (sx = [-1, 1], yf = [-68.0, -58.0, 34.0, 42.0]) {
+        for (sx = [-1, 1], yf = [-42.0, -34.0, 58.0, 68.0]) {
             xf = sx > 0 ? (case_x_pos - 0.7) : -(case_x_neg + 0.3);
             translate([xf, yf - 1.2, 34.0])
                 cube([1.0, 2.4, 44.0]);
@@ -1126,17 +1124,17 @@ btn_term_r   = 3.80;                                   // lighted 19 mm button: 
 btn_term_ang = [45, 225, 315, 135];                    // NO, LED+, COM, LED-
 btn_wire_off = [[0.6, 0.6, 0.6], [-0.6, -0.6, 0.6], [0.6, -0.6, -0.6], [-0.6, 0.6, -0.6]];
 btn_exit_off = [[0.85, 0.85], [-0.85, 0.85], [0.85, -0.85], [-0.85, -0.85]];   // (X, Z) at hub exit
-btn_exit     = [13.5, -27.6, 60.0];                    // lever_core conduit exit, just outside the -Y hub face
+btn_exit     = [13.5, 27.6, 60.0];                     // lever_core conduit exit, just outside the +Y hub face
 btn_wire_col = [[0.95, 0.22, 0.22], [0.98, 0.80, 0.15], [0.20, 0.22, 0.26], [0.45, 0.45, 0.50]];
 // McMaster 8904T11 = Wago 221-412 2-conductor lever nut (STEP-verified mcmaster_8904T11.step: 18.60 L x 13.10 W x 8.30 H mm)
 wago_l = 18.60; wago_w = 13.10; wago_h = 8.30;
 wago_port_x = [3.3, 9.8];                              // port centers across the width; [pigtail, harness]
 wago_port_z = 3.5;                                     // port center height above the Wago base
-wago_xo = 20.95 + case_x_extra; wago_yf = -40.35;      // seated in widened case_sleeve +X C-holster (X = 20.65..28.95, Y = -58.95..-40.35)
+wago_xo = 20.95 + case_x_extra; wago_yf = 40.35;       // seated in front case_sleeve +X C-holster (X = 26.15..34.45, Y = +40.35..+58.95)
 wago_z0 = [39.65, 52.85, 66.05];                       // 3-high on-side stack [GND, GP4, GP5] (Z = 39.65..79.15 mm)
 function wago_port(k, j) = [wago_xo - wago_port_z, wago_yf, wago_z0[k] + wago_port_x[j]];   // j: 0 = pigtail, 1 = harness
-pico_pad_x = 8.89;                                     // Pico pins 1-20 run along the +X edge (USB toward -Y)
-function pico_pin_y(n) = -84.25 + 1.37 + (n - 1) * 2.54;
+pico_pad_x = -8.89;                                    // Pico pins 1-20 run along the -X edge when rotated 180° (USB toward +Y)
+function pico_pin_y(n) = 84.25 - 1.37 - (n - 1) * 2.54;
 function lever_pt(p, ang) = [p[0], p[1] * cos(ang) + (p[2] - pivot_z) * sin(ang),
                              pivot_z - p[1] * sin(ang) + (p[2] - pivot_z) * cos(ang)];
 function btn_body_bot() = knob_z0 + knob_h - 2.8 - 21.0;
@@ -1167,7 +1165,7 @@ module ots_top_button(btn_mm=0) {
 }
 
 module ots_wire_harness() {
-    // Lever frame: lugs -> down the 4830K138 pipe -> lever_core conduit -> -Y hub exit
+    // Lever frame: lugs -> down the 4830K138 pipe -> lever_core conduit -> +Y hub exit
     for (i = [0 : 3]) {
         o = btn_wire_off[i];
         e = btn_exit_off[i];
@@ -1177,42 +1175,41 @@ module ots_wire_harness() {
             [btn_term_r * cos(a), btn_term_r * sin(a), btn_body_bot() - 7.1],
             [o[0], o[1], 249.0],
             [o[0], o[1], 68.2 + o[2]],
-            [4.8 + o[0], -6.5 + o[1], 67.8 + o[2]],
-            [11.4 + o[0], -14.5 + o[1], 64.5 + o[2]],
-            [12.8 + o[0], -18.5 + o[1], 60.0 + o[2]],
-            [btn_exit[0] + e[0], -23.0, btn_exit[2] + e[1]],
+            [4.8 + o[0], 6.5 + o[1], 67.8 + o[2]],
+            [11.4 + o[0], 14.5 + o[1], 64.5 + o[2]],
+            [12.8 + o[0], 18.5 + o[1], 60.0 + o[2]],
+            [btn_exit[0] + e[0], 23.0, btn_exit[2] + e[1]],
             [btn_exit[0] + e[0], btn_exit[1], btn_exit[2] + e[1]]
         ], d=awg22_d);
     }
 }
 
 module ots_sloop_wires(ang=0) {
-    // Flex loop: moving hub exit -> vertical lanes in front of the Wago entry face (Y = yf + 6) -> harness ports.
-    // NO -> GP4 Wago, LED+ -> GP5 Wago, COM + LED- -> heat-shrink splice -> GND Wago. Each lead reaches its own port
-    // height before turning in, so it never crosses the pigtails (which run in the Y = yf + 2.6 plane).
+    // Flex loop: moving +Y hub exit -> vertical lanes in front of the Wago entry face (Y = yf - 6) -> harness ports.
+    // NO -> GP4 Wago, LED+ -> GP5 Wago, COM + LED- -> heat-shrink splice -> GND Wago.
     tgt  = [1, 2, 0, 0];
     lane = [16.0 + case_x_extra, 17.7 + case_x_extra, 19.4 + case_x_extra]; // X lane per target Wago [GND, GP4, GP5]
-    ly   = wago_yf + 6.0;
+    ly   = wago_yf - 6.0;
     for (i = [0 : 3]) {
         e  = btn_exit_off[i];
         s0 = lever_pt([btn_exit[0] + e[0], btn_exit[1], btn_exit[2] + e[1]], ang);
-        s1 = lever_pt([btn_exit[0] + e[0], btn_exit[1] - 1.6, btn_exit[2] + e[1]], ang);
+        s1 = lever_pt([btn_exit[0] + e[0], btn_exit[1] + 1.6, btn_exit[2] + e[1]], ang);
         k  = tgt[i];
         h  = wago_port(k, 1);
         lx = lane[k] + (k == 0 ? e[0] : 0);
         path = k == 0
             ? [s0, s1, [lx, ly, (s1[2] + h[2]) / 2 + 2.0], [lx, ly, h[2] + 6.2]]          // into the splice sleeve
-            : [s0, s1, [lx, ly, (s1[2] + h[2]) / 2], [lx, ly, h[2]], [h[0], wago_yf + 4.0, h[2]], [h[0], wago_yf + 0.9, h[2]]];
+            : [s0, s1, [lx, ly, (s1[2] + h[2]) / 2], [lx, ly, h[2]], [h[0], wago_yf - 4.0, h[2]], [h[0], wago_yf - 0.9, h[2]]];
         color(btn_wire_col[i]) wire_polyline(path, d=awg22_d);
     }
     g = wago_port(0, 1);
     color([0.10, 0.10, 0.12]) translate([lane[0], ly, g[2] + 2.4]) cylinder(d=3.6, h=3.4);   // COM + LED- splice
     color([0.20, 0.22, 0.26])
-        wire_polyline([[lane[0], ly, g[2] + 2.6], [lane[0], ly, g[2]], [g[0], wago_yf + 4.0, g[2]], [g[0], wago_yf + 0.9, g[2]]], d=awg22_d);
+        wire_polyline([[lane[0], ly, g[2] + 2.6], [lane[0], ly, g[2]], [g[0], wago_yf - 4.0, g[2]], [g[0], wago_yf - 0.9, g[2]]], d=awg22_d);
 }
 
 module wago_221_412() {
-    // Local frame: X = width (13.1), Y = length (entry face at Y = 0, body toward +Y), Z = height (8.1)
+    // Local frame: X = width (13.1), Y = length (entry face at Y = 0, body toward +Y), Z = height (8.3)
     difference() {
         color([0.90, 0.93, 0.96, 0.55]) rbox([wago_w, wago_l, wago_h], r=0.9);
         for (px = wago_port_x)
@@ -1226,90 +1223,105 @@ module wago_221_412() {
 }
 
 module ots_wagos() {
-    // 3x McMaster 8904T11 (Wago 221-412) on their sides, levers facing -X, entry face toward +Y: [GND, GP4, GP5]
-    // local (x = width, y = length, z = height) -> world (Z = z0 + x, Y = yf - y, X = xo - z)
+    // 3x McMaster 8904T11 (Wago 221-412) on their sides, levers facing -X, entry face toward -Y: [GND, GP4, GP5]
+    // local (x = width, y = length, z = height) -> world (Z = z0 + x, Y = yf + y, X = xo - z)
     for (z0 = wago_z0)
-        multmatrix([[0, 0, -1, wago_xo], [0, -1, 0, wago_yf], [1, 0, 0, z0], [0, 0, 0, 1]])
+        multmatrix([[0, 0, -1, wago_xo], [0, 1, 0, wago_yf], [1, 0, 0, z0], [0, 0, 0, 1]])
             wago_221_412();
 }
 
 module ots_pico_pigtails() {
-    // Pico pads -> over the Wago stack and its zip tie (Z 83.9, under the 85.0 roof) -> down X lanes at Y = yf + 2.6 -> across at port height -> pigtail port
-    pins = [8, 6, 7];                                           // GND, GP4, GP5
-    cols = [[0.20, 0.22, 0.26], [0.95, 0.22, 0.22], [0.98, 0.80, 0.15]];
+    // Pico -X pads (Pins 8, 6, 7 = Y +65.10, +70.18, +67.64) -> under PCB at Z 82.2 -> nested +X lanes -> drop to pigtail ports
+    pins  = [8, 6, 7];                                          // GND, GP4, GP5
+    xlane = [13.6, 17.2, 15.4];                                 // monotonic with pin Y (+65.10, +70.18, +67.64) -> zero XY crossing!
+    ydrop = [wago_yf - 1.9, wago_yf - 2.7, wago_yf - 3.5];      // staggered Y drop planes -> zero Z-drop crossing!
+    cols  = [[0.20, 0.22, 0.26], [0.95, 0.22, 0.22], [0.98, 0.80, 0.15]];
     for (k = [0 : 2]) {
         q  = wago_port(k, 0);
         py = pico_pin_y(pins[k]);
-        xl = 12.7 + case_x_extra + k * 1.3;                     // outboard of the snap clips & clear of harness in widened +X bay!
+        xl = xlane[k];
+        yd = ydrop[k];
         color(cols[k])
         wire_polyline([
-            [pico_pad_x, py, 82.6],
-            [11.3, py + 0.5, 82.4],
-            [xl, py + 1.0, 83.9],
-            [xl, wago_yf + 2.6, 83.9],
-            [xl, wago_yf + 2.6, q[2]],
-            [q[0], wago_yf + 2.6, q[2]],
-            [q[0], wago_yf + 0.9, q[2]]
+            [pico_pad_x, py, 82.20],
+            [xl, py, 82.20],
+            [xl, yd, 82.20],
+            [xl, yd, q[2]],
+            [q[0], yd, q[2]],
+            [q[0], wago_yf - 0.9, q[2]]
         ], d=awg22_d);
     }
 }
 
 module ots_base_wires() {
-    // 7779K62 COM (bottom bent tab) & NO (lower +X tab) leads soldered straight to the Pico inside case_sleeve:
-    //   front (downshift): NO -> GP3 pin 5, COM -> GND pin 13 (up +X front flag chimney Y=45..48 & through 3x +X ceiling wire clips!)
-    //   rear  (upshift):   NO -> GP2 pin 4, COM -> GND pin 3  (up rear flag chimney to Z=35.2 & back to Pico!)
+    // 7779K62 COM (bottom bent tab) & NO (lower +X tab) leads soldered straight to the front Pico inside case_sleeve:
+    //   rear  (upshift):   NO -> GP2 pin 4, COM -> GND pin 3  (up rear +X chimney & forward through 3x +X ceiling wire clips!)
+    //   front (downshift): NO -> GP3 pin 5, COM -> GND pin 13 (under Wago holster to wide-open front +X corner & up to Pico!)
     fx_no  = sw_flag_mouth + 7.62 + 5.19;
     fx_com = sw_com_flag_mouth + 7.62 + 5.19;
-    // Front switch NO -> GP3 (Pin 5, py = -72.72)
+
+    // Rear switch NO -> GP2 (Pin 4, py = +75.26)
+    py4 = pico_pin_y(4);
+    color([0.18, 0.84, 0.45])
+        wire_polyline([
+            [fx_no, -(sw_y - 9.97), sw_tab_z[0]],
+            [33.70, -45.00, 18.50],
+            [33.70, -45.00, 81.80],
+            [33.70,  31.50, 81.80],
+            [20.80,  35.50, 82.20],
+            [20.80,  py4,   82.20],
+            [pico_pad_x, py4, 82.20]
+        ], d=awg22_d);
+
+    // Rear switch COM (bottom tab) -> GND (Pin 3, py = +77.80)
+    py3 = pico_pin_y(3);
+    color([0.25, 0.27, 0.32])
+        wire_polyline([
+            [fx_com, -(sw_y - 9.97), sw_com_z],
+            [15.00, -45.20, 11.50],
+            [33.70, -45.20, 18.50],
+            [33.70, -45.20, 83.65],
+            [33.70,  31.50, 83.65],
+            [22.60,  35.50, 83.65],
+            [22.60,  py3,   83.65],
+            [12.50,  py3,   82.20],
+            [pico_pad_x, py3, 82.20]
+        ], d=awg22_d);
+
+    // Front switch NO -> GP3 (Pin 5, py = +72.72)
     py5 = pico_pin_y(5);
     color([0.22, 0.62, 0.98])
         wire_polyline([
             [fx_no, sw_y - 9.97, sw_tab_z[0]],
-            [33.70, 45.00, 18.50],
-            [33.70, 45.00, 81.80],
-            [33.70, -38.00, 81.80],
-            [16.60, -45.00, 83.60],
-            [16.60, -68.50, 83.60],
-            [12.20, py5, 81.90],
-            [pico_pad_x, py5, 82.50]
+            [32.50, 45.50, 18.50],
+            [32.50, 45.50, 35.20],
+            [30.50, 64.50, 35.20],
+            [30.50, 64.50, 79.50],
+            [19.00, py5,   79.50],
+            [14.00, py5,   82.20],
+            [pico_pad_x, py5, 82.20]
         ], d=awg22_d);
-    // Front switch COM (bottom tab) -> GND (Pin 13, py = -52.40, passes cleanly between the Y = -44.0 & -58.7 snap clips!)
+
+    // Front switch COM (bottom tab) -> GND (Pin 13, py = +52.40, passes cleanly between Y = +44.0 & +58.7 snap clips!)
     py13 = pico_pin_y(13);
     color([0.20, 0.22, 0.26])
         wire_polyline([
             [fx_com, sw_y - 9.97, sw_com_z],
             [15.00, 45.20, 11.50],
-            [33.70, 45.20, 18.50],
-            [33.70, 45.20, 83.65],
-            [33.70, -38.00, 83.65],
-            [18.20, py13, 83.65],
-            [12.20, py13, 82.10],
-            [pico_pad_x, py13, 82.50]
+            [33.10, 45.20, 18.50],
+            [33.10, 45.20, 33.20],
+            [32.50, 66.80, 33.20],
+            [32.50, 66.80, 77.50],
+            [22.50, 64.00, 79.20],
+            [12.20, py13,  79.20],
+            [12.20, py13,  82.20],
+            [pico_pad_x, py13, 82.20]
         ], d=awg22_d);
-
-    // Rear switch NO -> GP2 (Pin 4) & COM (bottom tab) -> GND (Pin 3): up rear +X chimney to Z=35.2 (above base_tray, below Wagos) & back!
-    rear_pins = [4, 3];
-    for (k = [0 : 1]) {
-        xr = 16.50 + k * 2.20;
-        py = pico_pin_y(rear_pins[k]);
-        fx0 = k == 0 ? fx_no : fx_com;
-        z0  = k == 0 ? sw_tab_z[0] : sw_com_z;
-        color(k == 0 ? [0.18, 0.84, 0.45] : [0.25, 0.27, 0.32])
-        wire_polyline([
-            [fx0, -(sw_y - 9.97), z0],
-            [k == 0 ? 32.50 : 15.00, -45.50, k == 0 ? 18.50 : 11.50],
-            [32.50 + k * 0.60, -45.50, 35.20],
-            [xr, -52.00, 35.20],
-            [xr, -70.50 - k * 2.40, 35.20],
-            [xr, -70.50 - k * 2.40, 79.00],
-            [12.20, py, 81.60],
-            [pico_pad_x, py, 82.50]
-        ], d=awg22_d);
-    }
 }
 
 module ots_pico_screws() {
-    // 4x M2 x 6 mm pan-head self-tapping screws (screw-mount case_sleeve only), inserted from below the PCB
+    // 4x M2 x 6 mm pan-head self-tapping screws (screw-mount case_sleeve only), inserted from below the 180°-rotated PCB
+    rotate([0, 0, 180])
     color([0.25, 0.27, 0.30])
     for (sx = [-1, 1], yp = [-82.25, -35.25]) {
         translate([sx * 5.70, yp, 82.15]) cylinder(d=3.80, h=1.30, $fn=20);
@@ -1318,27 +1330,31 @@ module ots_pico_screws() {
 }
 
 module ots_usb_cable() {
-    // Typical 90-degree DOWN-angle Micro-USB B plug (required to use the rear zip-tie strain-relief bridge)
-    cz = 85.76;
-    color([0.78, 0.80, 0.84]) translate([-3.43, -85.55, cz - 0.90]) cube([6.86, 4.20, 1.80]);
-    color([0.12, 0.12, 0.14]) {
-        translate([-5.25, -95.00, cz - 3.50]) cube([10.50, 8.90, 7.00]);
-        translate([-5.25, -95.00, 66.00]) cube([10.50, 6.20, cz + 3.50 - 66.00]);
-        translate([0, -91.90, 58.00]) cylinder(d=5.00, h=8.00);
-        wire_polyline([[0, -91.90, 58.5], [0, -92.50, -10.0], [0, -100.0, -60.0]], d=3.50);
+    // Typical 90-degree DOWN-angle Micro-USB B plug exiting front (+Y) toward wheelbase/PC
+    rotate([0, 0, 180]) {
+        cz = 85.76;
+        color([0.78, 0.80, 0.84]) translate([-3.43, -85.55, cz - 0.90]) cube([6.86, 4.20, 1.80]);
+        color([0.12, 0.12, 0.14]) {
+            translate([-5.25, -95.00, cz - 3.50]) cube([10.50, 8.90, 7.00]);
+            translate([-5.25, -95.00, 66.00]) cube([10.50, 6.20, cz + 3.50 - 66.00]);
+            translate([0, -91.90, 58.00]) cylinder(d=5.00, h=8.00);
+            wire_polyline([[0, -91.90, 58.5], [0, -92.50, -10.0], [0, -100.0, -60.0]], d=3.50);
+        }
     }
 }
 
 module ots_zip_ties() {
     color([0.12, 0.12, 0.13]) {
-        // 1. USB strain relief: through both bridge slots, around the plug's down-leg
-        wire_polyline([[-6.0, -85.0, 76.2], [6.0, -85.0, 76.2], [6.0, -96.3, 76.2],
-                       [-6.0, -96.3, 76.2], [-6.0, -85.0, 76.2]], d=1.20);
-        translate([-2.0, -98.9, 74.4]) cube([4.0, 2.6, 3.6]);
-        // 2. Wago gang bundle anchored through case_sleeve's integral +X zip-tie strap tunnel (X = 31.45, Y = -54.5, Z = 41.2..79.8)!
-        wire_polyline([[wago_xo - wago_h - 0.70, -54.5, 38.80], [21.80 + case_x_extra, -54.5, 38.80], [21.80 + case_x_extra, -54.5, 39.85], [23.45 + case_x_extra, -54.5, 41.80],
-                       [23.45 + case_x_extra, -54.5, 79.20], [21.80 + case_x_extra, -54.5, 81.10], [21.80 + case_x_extra, -54.5, 80.10], [wago_xo - wago_h - 0.70, -54.5, 80.10],
-                       [wago_xo - wago_h - 0.70, -54.5, 38.80]], d=1.10);
+        // 1. Front USB strain relief: through both front bridge slots, around the plug's down-leg
+        rotate([0, 0, 180]) {
+            wire_polyline([[-6.0, -85.0, 76.2], [6.0, -85.0, 76.2], [6.0, -96.3, 76.2],
+                           [-6.0, -96.3, 76.2], [-6.0, -85.0, 76.2]], d=1.20);
+            translate([-2.0, -98.9, 74.4]) cube([4.0, 2.6, 3.6]);
+        }
+        // 2. Front Wago gang bundle anchored through case_sleeve's integral +X zip-tie strap tunnel (Y = +54.5, Z = 41.2..79.8)!
+        wire_polyline([[wago_xo - wago_h - 0.70, 54.5, 38.80], [21.80 + case_x_extra, 54.5, 38.80], [21.80 + case_x_extra, 54.5, 39.85], [23.45 + case_x_extra, 54.5, 41.80],
+                       [23.45 + case_x_extra, 54.5, 79.20], [21.80 + case_x_extra, 54.5, 81.10], [21.80 + case_x_extra, 54.5, 80.10], [wago_xo - wago_h - 0.70, 54.5, 80.10],
+                       [wago_xo - wago_h - 0.70, 54.5, 38.80]], d=1.10);
     }
 }
 
@@ -1535,24 +1551,26 @@ module ots_switches() {
 }
 
 module ots_pico() {
-    // Official `Pico-R3.step` horizontal mount (`51.0 x 21.0 x 1.0 mm`, components UP into `case_sleeve` roof well):
-    //   - PCB: `X = -10.5..+10.5 mm`, `Y = -84.25..-33.25 mm`, `Z = 83.50..84.50 mm`
-    //   - Micro-USB shell: `X = -4.04..+4.04 mm`, `Y = -85.55..-79.95 mm`, `Z = 84.25..87.27 mm`
-    //   - `BOOTSEL` tactile button (`SW1`): `X = +3.50 mm`, `Y = -72.25 mm`, `Z = 84.50..87.00 mm`
-    color([0.08, 0.50, 0.24])
-        difference() {
-            translate([-10.50, -84.25, 83.50]) cube([21.00, 51.00, 1.00]);
-            for (sx = [-1, 1], yp = [-82.25, -35.25])
-                translate([sx * 5.70, yp, 83.0]) cylinder(d=2.10, h=2.0, $fn=16);
-        }
-    color([0.78, 0.80, 0.84])
-        difference() {
-            translate([-4.04, -85.55, 84.25]) cube([8.08, 5.60, 3.02]);
-            translate([-3.55, -85.60, 84.80]) cube([7.10, 4.40, 1.95]);   // receptacle cavity for the plug tongue
-        }
-    color([0.95, 0.95, 0.95])
-        translate([1.90, -74.35, 84.50])
-        cube([3.20, 4.25, 2.50]);
+    // Official `Pico-R3.step` horizontal front mount (`51.0 x 21.0 x 1.0 mm`, components UP into `case_sleeve` roof well, USB facing `+Y`!):
+    //   - PCB: `X = -10.5..+10.5 mm`, `Y = +33.25..+84.25 mm`, `Z = 83.50..84.50 mm`
+    //   - Micro-USB shell: `X = -4.04..+4.04 mm`, `Y = +79.95..+85.55 mm`, `Z = 84.25..87.27 mm`
+    //   - `BOOTSEL` tactile button (`SW1`): `X = -3.50 mm`, `Y = +72.25 mm`, `Z = 84.50..87.00 mm`
+    rotate([0, 0, 180]) {
+        color([0.08, 0.50, 0.24])
+            difference() {
+                translate([-10.50, -84.25, 83.50]) cube([21.00, 51.00, 1.00]);
+                for (sx = [-1, 1], yp = [-82.25, -35.25])
+                    translate([sx * 5.70, yp, 83.0]) cylinder(d=2.10, h=2.0, $fn=16);
+            }
+        color([0.78, 0.80, 0.84])
+            difference() {
+                translate([-4.04, -85.55, 84.25]) cube([8.08, 5.60, 3.02]);
+                translate([-3.55, -85.60, 84.80]) cube([7.10, 4.40, 1.95]);   // receptacle cavity for the plug tongue
+            }
+        color([0.95, 0.95, 0.95])
+            translate([1.90, -74.35, 84.50])
+            cube([3.20, 4.25, 2.50]);
+    }
 }
 
 // ============================================================================

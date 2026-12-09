@@ -156,31 +156,31 @@
         PIVOT_Z - yL * sa + dzL * ca + 22 * ef,
       ];
     }
-    const wagoPortX = 34.45 - 3.5, wagoYf = -40.35;
+    const wagoPortX = 34.45 - 3.5, wagoYf = 40.35;
     const wagoPortZ = [39.65 + 9.8, 52.85 + 9.8, 66.05 + 9.8].map(z => z + 96 * ef);
-    const splicePos = [29.5, wagoYf + 6.0, wagoPortZ[0] + 3.6];
+    const splicePos = [29.5, wagoYf - 6.0, wagoPortZ[0] + 3.6];
     const wireSpecs = [
-      { e: [ 0.85,  0.85], laneX: 31.2, endPt: [wagoPortX, wagoYf + 0.9, wagoPortZ[1]], r: 0.82 },
-      { e: [-0.85,  0.85], laneX: 32.9, endPt: [wagoPortX, wagoYf + 0.9, wagoPortZ[2]], r: 0.82 },
+      { e: [ 0.85,  0.85], laneX: 31.2, endPt: [wagoPortX, wagoYf - 0.9, wagoPortZ[1]], r: 0.82 },
+      { e: [-0.85,  0.85], laneX: 32.9, endPt: [wagoPortX, wagoYf - 0.9, wagoPortZ[2]], r: 0.82 },
       { e: [ 0.85, -0.85], laneX: 30.3, endPt: splicePos, r: 0.82 },
       { e: [-0.85, -0.85], laneX: 28.7, endPt: splicePos, r: 0.82 },
     ];
     wireSpecs.forEach((ws, idx) => {
-      const p0 = rotHubExit(ws.e[0], -27.6, ws.e[1]);
-      const p1 = rotHubExit(ws.e[0], -32.5, ws.e[1]);
-      const p2 = [ws.laneX, wagoYf + 6.5, 0.5 * (p1[2] + ws.endPt[2])];
-      const p3 = [ws.laneX, wagoYf + 4.2, ws.endPt[2]];
+      const p0 = rotHubExit(ws.e[0], 27.6, ws.e[1]);
+      const p1 = rotHubExit(ws.e[0], 32.5, ws.e[1]);
+      const p2 = [ws.laneX, wagoYf - 6.5, 0.5 * (p1[2] + ws.endPt[2])];
+      const p3 = [ws.laneX, wagoYf - 4.2, ws.endPt[2]];
       const wm = buildBezierWireMesh(p0, p1, p2, p3, ws.endPt, ws.r, 16, 6);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].pos); gl.bufferData(gl.ARRAY_BUFFER, wm.pos, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].nrm); gl.bufferData(gl.ARRAY_BUFFER, wm.nrm, gl.DYNAMIC_DRAW);
       flexWireBufs[idx].count = wm.count;
     });
     const gndTail = buildBezierWireMesh(
-      [29.5, wagoYf + 6.0, wagoPortZ[0] + 5.2],
-      [29.5, wagoYf + 6.0, wagoPortZ[0] + 2.5],
-      [29.5, wagoYf + 5.0, wagoPortZ[0]],
-      [wagoPortX, wagoYf + 3.2, wagoPortZ[0]],
-      [wagoPortX, wagoYf + 0.9, wagoPortZ[0]],
+      [29.5, wagoYf - 6.0, wagoPortZ[0] + 5.2],
+      [29.5, wagoYf - 6.0, wagoPortZ[0] + 2.5],
+      [29.5, wagoYf - 5.0, wagoPortZ[0]],
+      [wagoPortX, wagoYf - 3.2, wagoPortZ[0]],
+      [wagoPortX, wagoYf - 0.9, wagoPortZ[0]],
       1.15, 10, 6
     );
     gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[4].pos); gl.bufferData(gl.ARRAY_BUFFER, gndTail.pos, gl.DYNAMIC_DRAW);

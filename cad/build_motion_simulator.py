@@ -48,12 +48,12 @@ SW_BODY_ONLY_SCAD = """
 for (sy = [-1, 1]) {
     yc = sy * sw_y;
     translate([sw_x_off - sw_len/2, yc - sw_w/2, sw_z_bot]) cube([sw_len, sw_w, sw_h]);
-    for (tz = sw_tab_z) {
+    for (tz = sw_tab_z)
         translate([sw_tab_x0, yc - 2.375, tz - 0.38]) cube([10.00, 4.75, 0.76]);
-        translate([0, yc, tz]) flag_7820K11(sy);
-    }
     translate([-2.35, yc - 3.86, sw_z_bot - 2.64]) cube([0.76, 7.72, 2.64]);
     translate([-2.35, yc - 2.375, sw_z_bot - 2.64]) cube([10.00, 4.75, 0.76]);
+    translate([0, yc, sw_com_z])    flag_7820K11(sy, sw_com_flag_mouth);
+    translate([0, yc, sw_tab_z[0]]) flag_7820K11(sy, sw_flag_mouth);
 }
 """
 
