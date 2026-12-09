@@ -156,14 +156,14 @@
         PIVOT_Z - yL * sa + dzL * ca + 22 * ef,
       ];
     }
-    const wagoPortX = 20.95 - 3.5, wagoYf = -40.35;
+    const wagoPortX = 28.95 - 3.5, wagoYf = -40.35;
     const wagoPortZ = [39.65 + 9.8, 52.85 + 9.8, 66.05 + 9.8].map(z => z + 96 * ef);
-    const splicePos = [16.0, wagoYf + 6.0, wagoPortZ[0] + 3.6];
+    const splicePos = [24.0, wagoYf + 6.0, wagoPortZ[0] + 3.6];
     const wireSpecs = [
-      { e: [ 0.85,  0.85], laneX: 17.7, endPt: [wagoPortX, wagoYf + 0.9, wagoPortZ[1]], r: 0.82 },
-      { e: [-0.85,  0.85], laneX: 19.4, endPt: [wagoPortX, wagoYf + 0.9, wagoPortZ[2]], r: 0.82 },
-      { e: [ 0.85, -0.85], laneX: 16.8, endPt: splicePos, r: 0.82 },
-      { e: [-0.85, -0.85], laneX: 15.2, endPt: splicePos, r: 0.82 },
+      { e: [ 0.85,  0.85], laneX: 25.7, endPt: [wagoPortX, wagoYf + 0.9, wagoPortZ[1]], r: 0.82 },
+      { e: [-0.85,  0.85], laneX: 27.4, endPt: [wagoPortX, wagoYf + 0.9, wagoPortZ[2]], r: 0.82 },
+      { e: [ 0.85, -0.85], laneX: 24.8, endPt: splicePos, r: 0.82 },
+      { e: [-0.85, -0.85], laneX: 23.2, endPt: splicePos, r: 0.82 },
     ];
     wireSpecs.forEach((ws, idx) => {
       const p0 = rotHubExit(ws.e[0], -27.6, ws.e[1]);
@@ -176,9 +176,9 @@
       flexWireBufs[idx].count = wm.count;
     });
     const gndTail = buildBezierWireMesh(
-      [16.0, wagoYf + 6.0, wagoPortZ[0] + 5.2],
-      [16.0, wagoYf + 6.0, wagoPortZ[0] + 2.5],
-      [16.0, wagoYf + 5.0, wagoPortZ[0]],
+      [24.0, wagoYf + 6.0, wagoPortZ[0] + 5.2],
+      [24.0, wagoYf + 6.0, wagoPortZ[0] + 2.5],
+      [24.0, wagoYf + 5.0, wagoPortZ[0]],
       [wagoPortX, wagoYf + 3.2, wagoPortZ[0]],
       [wagoPortX, wagoYf + 0.9, wagoPortZ[0]],
       1.15, 10, 6
