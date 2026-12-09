@@ -104,9 +104,11 @@ sw_w           = 10.3;
 
 gate_z0        = 85.00;         // Underside of case_sleeve roof (8.50 mm thickness houses 3.4 mm Pico recess & 7.0 mm snap-clip flex bays w/ >=2.0 mm top skin!)
 gate_h         = 8.50;          // Top deck at Z = 93.50 mm
-case_wall      = 3.20;          // 3.20 mm solid perimeter shell (inner X = -36.30..+36.30 mm)
-case_x_extra   = 13.50;         // Choice 3: symmetric +13.50 mm per side (`X = -39.50..+39.50 mm` = 79.0 mm, covers both aluminum cheeks & pivot hardware w/ 0 cutouts!)
-case_x_half    = outer_w + case_x_extra; // 39.50 mm half-width (36.30 mm inner -> clears +35.27 pivot nut, -31.56 screw head & +26.71 flag!)
+case_wall      = 3.20;          // 3.20 mm solid perimeter shell
+case_x_extra_neg = 3.50;        // Driver (-X) flush over -26.00 mm cheek (`-29.50 mm` outer / `-26.30 mm` inner, +10.0 mm narrower on driver side!)
+case_x_extra   = 13.50;         // Far (+X) electronics/flag bay (`+39.50 mm` outer / `+36.30 mm` inner -> 69.0 mm body, centerline shifted +5.0 mm right!)
+case_x_neg     = outer_w + case_x_extra_neg; // 29.50 mm driver-side magnitude (-29.50 mm)
+case_x_pos     = outer_w + case_x_extra;     // 39.50 mm far-side (+39.50 mm)
 case_y_front   = 73.20;         // Inner front wall @ Y = 69.80 mm (+3.40 mm clearance for front M3 SHCS microswitch heads!)
 case_y_rear    = -87.80;        // Rear face flush inside `Y = -88.0 mm` Sim-Lab 40x80 arm!
 front_bolt_y   = 81.50;         // Front M8 top-slot rig mounting bolt on solid base_tray ear (+0.9 mm clear of case!)
@@ -205,10 +207,10 @@ module part_base_tray() {
                 translate([-22.25, ysw_flank, 0.00])
                     rbox([6.50, 23.30, 31.80], r=1.4);
 
-                // Solid side locator & captive M3 case-lock blocks at `Y = ±29.0 mm` (`±34.40 mm` outer faces clear ±34.70 case pads!)
+                // Asymmetric side locator & captive M3 case-lock blocks at `Y = ±29.0 mm` (`-24.40` driver & `+34.40` far outer faces!)
                 yl = sy > 0 ? 22.0 : -36.0;
-                translate([-(tray_x + case_x_extra), yl, 0.00])
-                    rbox([(tray_x + case_x_extra) * 2, 14.0, 31.8], r=1.4);
+                translate([-(tray_x + case_x_extra_neg), yl, 0.00])
+                    rbox([(tray_x + case_x_extra_neg) + (tray_x + case_x_extra), 14.0, 31.8], r=1.4);
             }
         }
 
@@ -319,12 +321,13 @@ module part_base_tray() {
             cylinder(d=8.5, h=6.2);
 
         // H. 4x Side M3 Case-Sleeve Retaining Screw Bores & Top-Drop Captive M3 Hex Nut Slots @ `Y = ±29.0 mm`
-        //    Symmetric `|X| = 29.05..31.75 mm` (`2.65 mm` solid outer wall to ±34.40 mm ear face!)
+        //    Driver `-X` nut @ `-21.75..-19.05`, Far `+X` nut @ `+29.05..+31.75` (`2.65 mm` solid outer wall on both sides!)
         for (sx = [-1, 1], yc = [-29.0, 29.0]) {
-            translate([sx * (17.2 + case_x_extra), yc, 22.0])
+            x_ex = sx > 0 ? case_x_extra : case_x_extra_neg;
+            translate([sx * (17.2 + x_ex), yc, 22.0])
                 teardrop_x(d=3.4, h=9.4);
-            xn = sx > 0 ? (15.55 + case_x_extra) : -(18.25 + case_x_extra);
-            translate([sx * (16.90 + case_x_extra), yc, 22.0])
+            xn = sx > 0 ? (15.55 + x_ex) : -(18.25 + x_ex);
+            translate([sx * (16.90 + x_ex), yc, 22.0])
                 rotate([0, 90, 0])
                 cylinder(d=6.60, h=2.70, center=true, $fn=6);
             translate([xn, yc - 2.92, 22.0])
@@ -613,29 +616,42 @@ module part_case_sleeve(pico_snap=false) {
     //   - 8.50 mm thick solid top gate roof (`Z = 85.00..93.50 mm`) transfers ±13.40° shaft stops
     //     directly into the front/rear faces & top edges of the bolted 5537T951 aluminum pillars!
     //   - Fully encloses the front/rear springs, microswitches, X=+16.0 mm flex wire loop, and Pi Pico!
-    in_x = case_x_half - case_wall;          // 36.30 mm -> 72.60 mm clear internal width (clears both pillars & pivot hardware!)
+    in_x_neg = case_x_neg - case_wall;       // 26.30 mm -> inner -X wall @ -26.30 mm (+0.30 mm clear of -26.00 mm cheek!)
+    in_x_pos = case_x_pos - case_wall;       // 36.30 mm -> inner +X wall @ +36.30 mm (62.60 mm clear internal width!)
     z_bot = 0.20;
     z_top = gate_z0 + gate_h;                // 93.50 mm
 
     difference() {
         union() {
-            // 1. Sculpted 79.0 mm wide (`±39.50`) fully-sealed motorsport body with 3.0 mm beveled top roofline (ZERO side cutouts!)
+            // 1. Sculpted 69.0 mm wide (`-29.50..+39.50`, centerline +5.0 mm right) sealed body with 3.0 mm beveled roofline!
             hull() {
-                translate([-case_x_half, case_y_rear, z_bot])
-                    rbox([case_x_half * 2, case_y_front - case_y_rear, z_top - z_bot - 2.8], r=2.8);
-                translate([-(case_x_half - 2.4), case_y_rear + 2.4, z_bot])
-                    rbox([(case_x_half - 2.4) * 2, (case_y_front - case_y_rear) - 4.8, z_top - z_bot], r=2.4);
+                translate([-case_x_neg, case_y_rear, z_bot])
+                    rbox([case_x_neg + case_x_pos, case_y_front - case_y_rear, z_top - z_bot - 2.8], r=2.8);
+                translate([-(case_x_neg - 2.4), case_y_rear + 2.4, z_bot])
+                    rbox([(case_x_neg + case_x_pos) - 4.8, (case_y_front - case_y_rear) - 4.8, z_top - z_bot], r=2.4);
+            }
+            // 1b. Low-profile 45°-beveled `-X` sealed pivot-head slide cap (`X = -34.20..-29.50, Y = ±11.5, Z = 0.2..72.3`, >=2.2 mm walls everywhere & 0 supports upside-down!)
+            hull() {
+                translate([-34.20, -6.80, z_bot])
+                    cube([5.70, 13.60, 67.40]);
+                translate([-29.50, -11.50, z_bot])
+                    cube([1.00, 23.00, 72.10]);
             }
         }
 
         // A. Main Internal Mechanism, Pillars, Switch-Flag & Rear Pi Pico Hollow Cavity:
-        //    X = -36.30..+36.30 (72.60 mm), Y = -84.40..+69.80 (154.20 mm), Z = 0..85.00 mm!
-        //    Leaves 4x internal 45°-tapered SHCS backing pads at `Y = ±29.0, Z = 22.0`
-        //    so flush M3 SHCS heads (`3.0 mm` tall) sit over a solid `1.70 mm` CF-PLA flange!
+        //    X = -26.30..+36.30 (62.60 mm), Y = -84.40..+69.80 (154.20 mm), Z = 0..85.00 mm!
         difference() {
             union() {
-                translate([-in_x, case_y_rear + 3.40, -eps])
-                    rbox([in_x * 2, (case_y_front - 3.40) - (case_y_rear + 3.40), gate_z0 + eps], r=1.6);
+                translate([-in_x_neg, case_y_rear + 3.40, -eps])
+                    rbox([in_x_neg + in_x_pos, (case_y_front - 3.40) - (case_y_rear + 3.40), gate_z0 + eps], r=1.6);
+                // Internal vertical slide track for `-X` `Ø11.11 mm` pivot shoulder-screw head (`X = -32.00..-26.10, Y = ±6.00`, 1.90 mm outer wall!)
+                hull() {
+                    translate([-32.00, -6.00, -eps])
+                        cube([6.00, 12.00, 66.20]);
+                    translate([-26.30, -6.00, -eps])
+                        cube([0.30, 12.00, 71.90]);
+                }
                 // Upper-rear `3.40 mm` Pi Pico component clearance recess (`Z = 84.50..87.90 mm`, zero supports upside-down!)
                 translate([-11.00, case_y_rear + 3.40, gate_z0 - 0.50])
                     cube([22.00, 51.40, 3.40]);
@@ -649,10 +665,10 @@ module part_case_sleeve(pico_snap=false) {
                 }
             }
             for (sx = [-1, 1], yc = [-29.0, 29.0]) {
-                xp_in = sx > 0 ? (in_x - 1.60) : -(in_x + 0.20);
+                xp_in = sx > 0 ? (in_x_pos - 1.60) : -(in_x_neg + 0.20);
                 hull() {
                     translate([xp_in, yc - 5.2, 16.8]) cube([1.80, 10.4, 10.4]);
-                    translate([sx > 0 ? (in_x - 0.05) : -(in_x + 0.20), yc - 6.8, 15.0]) cube([0.25, 13.6, 14.0]);
+                    translate([sx > 0 ? (in_x_pos - 0.05) : -(in_x_neg + 0.20), yc - 6.8, 15.0]) cube([0.25, 13.6, 14.0]);
                 }
             }
             // Keep 4x M2 corner mounting standoffs (`47.0 × 11.4 mm` official Pico spacing) + anti-push front PCB shoulder
@@ -789,9 +805,10 @@ module part_case_sleeve(pico_snap=false) {
         // F. 4x Flush Side Counterbored M3 SHCS Retaining Screw Holes @ `(Y = ±29.0 mm, Z = 22.0 mm)`:
         //    `up=-1` so the 45° teardrop peak points UP when `case_sleeve` is flipped 180° onto its flat roof!
         for (sx = [-1, 1], yc = [-29.0, 29.0]) {
-            translate([sx * (23.0 + case_x_extra), yc, 22.0])
+            x_ex = sx > 0 ? case_x_extra : case_x_extra_neg;
+            translate([sx * (23.0 + x_ex), yc, 22.0])
                 teardrop_x(d=3.4, h=8.0, up=-1);
-            xc_cb = sx > 0 ? (case_x_half - 1.55) : -(case_x_half - 1.55);
+            xc_cb = sx > 0 ? (case_x_pos - 1.55) : -(case_x_neg - 1.55);
             translate([xc_cb, yc, 22.0])
                 teardrop_x(d=6.2, h=3.20, up=-1);
         }
@@ -807,7 +824,7 @@ module part_case_sleeve(pico_snap=false) {
 
         // Subtle side grip flutes on front/rear flanks (`0.7 mm` shallow vertical accent lines — 0° overhang!)
         for (sx = [-1, 1], yf = [-68.0, -58.0, 34.0, 42.0]) {
-            xf = sx > 0 ? (case_x_half - 0.7) : -(case_x_half + 0.3);
+            xf = sx > 0 ? (case_x_pos - 0.7) : -(case_x_neg + 0.3);
             translate([xf, yf - 1.2, 34.0])
                 cube([1.0, 2.4, 44.0]);
         }
@@ -1440,11 +1457,12 @@ module ots_bolts() {
 
         // 4x Side Flush M3x10 SHCS + 4x Captive M3 Hex Nuts (Case-Sleeve Retaining Screws @ Y = ±29.0 mm)
         for (sx = [-1, 1], yc = [-29.0, 29.0]) {
-            translate([sx * (17.85 + case_x_extra), yc, 22.0])
+            x_ex = sx > 0 ? case_x_extra : case_x_extra_neg;
+            translate([sx * (17.85 + x_ex), yc, 22.0])
                 rotate([0, 90, 0]) cylinder(d=3.0, h=10.0, center=true);
-            translate([sx * (24.45 + case_x_extra), yc, 22.0])
+            translate([sx * (24.45 + x_ex), yc, 22.0])
                 rotate([0, 90, 0]) cylinder(d=5.5, h=3.0, center=true);
-            translate([sx * (16.90 + case_x_extra), yc, 22.0])
+            translate([sx * (16.90 + x_ex), yc, 22.0])
                 rotate([0, 90, 0]) cylinder(d=6.35, h=2.40, center=true, $fn=6);
         }
         // 2x Diagonal Flush M3x8 SHCS + 2x Captive M3 Hex Nuts (Detent-Insert Screws @ `(±det_bolt_x, ±det_bolt_y)`)
