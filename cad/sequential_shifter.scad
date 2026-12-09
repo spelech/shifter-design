@@ -277,15 +277,18 @@ module part_base_tray() {
             scale([1, sy, 1]) {
                 translate([sw_x_off - 14.15, sw_y - 5.22, sw_z_bot - 0.05])
                     cube([28.30, 10.45, 21.00]);
-                // Bottom bent NC-tab relief pocket (verified from 7779K62.step solid 7779K62_11: X = -2.35..+7.65, width = 7.72, depth = 2.64 mm; merges into X=8.80 flag bay w/ 0 thin fin!)
-                translate([-3.20, sw_y - 4.25, sw_z_bot - 3.20])
-                    cube([12.20, 8.50, 3.30]);
-                // `+X` clearance bay for `7820K11` 90° flag quick-disconnect boots (`Z = 10.0..33.0 mm`, 10.0 mm solid floor!)
-                translate([8.80, sw_y - 5.60, 10.00])
-                    cube([13.20, 11.40, 23.00]);
-                // Local `+X` outer-edge clearance for `7820K11` inward Ø6.0 wire funnel (`X = 20.71..26.71, Y = 48.63..53.0`)
-                translate([19.60, sw_y - 11.20, 10.00])
-                    cube([2.50, 6.00, 23.00]);
+                // Bottom bent COM-tab flag pocket (Omron 7779K62 bottom terminal is COM @ Z=9.94, X=-2.35..+7.65;
+                //   floor @ Z=5.50 leaves 5.50 mm solid CF-PLA base and clears 7820K11 flat body Z=8.19..11.69 + Ø6.0 funnel!)
+                translate([-3.20, sw_y - 5.60, 5.50])
+                    cube([12.80, 11.40, sw_z_bot - 5.40]);
+                // `+X` clearance bay for bottom COM & side NO `7820K11` 90° flag boots (`Z = 5.50..33.0 mm`, 5.50 mm solid floor!)
+                translate([8.80, sw_y - 5.60, 5.50])
+                    cube([13.20, 11.40, 27.50]);
+                // Wide `+X` inward wire-exit & funnel channel (`Y = 41.60..53.40`, `>= 2.0 mm` clear of X=+6.10 M3 nut!)
+                translate([9.00, sw_y - 17.00, 5.50])
+                    cube([13.00, 11.80, 9.00]);
+                translate([11.00, sw_y - 17.00, 5.50])
+                    cube([11.00, 11.80, 27.50]);
                 for (mh = [[sw_x_off - 11.10, sw_z_bot + 2.80], [sw_x_off + 11.10, sw_z_bot + 13.10]]) {
                     translate([mh[0], sw_y, mh[1]])
                         teardrop_y(d=3.35, h=24.0);
@@ -621,13 +624,13 @@ module part_case_sleeve(pico_snap=false) {
                 translate([-(outer_w - 2.4), case_y_rear + 2.4, z_bot])
                     rbox([(outer_w - 2.4) * 2, (case_y_front - case_y_rear) - 4.8, z_top - z_bot], r=2.4);
             }
-            // 1b. Local `+X` 45°-chamfered bump-outs at both switch bays (`Y = ±58.6 mm`, `X = 26.00..29.60 mm`) for `45.8 mm` switch+flag span + inward wire funnels!
+            // 1b. Local `+X` 45°-chamfered bump-outs at both switch bays (`Y = ±39.1..±68.1 mm`, `X = 26.00..31.60 mm`) for `7820K11` flag slop + 7.5 mm wire-exit room!
             for (sy = [-1, 1]) {
                 scale([1, sy, 1]) hull() {
-                    translate([outer_w - 2.0, sw_y - 13.50, z_bot])
-                        cube([5.60, 23.00, 32.00]);
-                    translate([outer_w - 2.0, sw_y - 13.50, z_bot])
-                        cube([2.00, 23.00, 35.60]);
+                    translate([outer_w - 2.0, sw_y - 19.50, z_bot])
+                        cube([7.60, 29.00, 32.00]);
+                    translate([outer_w - 2.0, sw_y - 19.50, z_bot])
+                        cube([2.00, 29.00, 37.60]);
                 }
             }
         }
@@ -796,14 +799,14 @@ module part_case_sleeve(pico_snap=false) {
         translate([3.50, -72.25, z_top - 0.80])
             cylinder(d1=3.50, d2=5.10, h=1.00, $fn=24);
 
-        // E2. Measured `+X` Internal Relief Pockets for `7820K11` 90° Flag Quick-Disconnect Shrouds + Inward Wire Funnels (`X = +26.90 mm`):
-        //     - `45°` upper chamfer prints upside-down with 0 supports and leaves a solid `1.80 mm` exterior bump-out wall (`X = +27.80..+29.60 mm`)!
+        // E2. Generous `+X` Internal Relief Pockets for `7820K11` 90° Flag Shroud + 7.5 mm Inward Wire-Exit Channel (`X = +29.80 mm`, `Y = ±41.10..±66.10 mm`):
+        //     - `45°` upper chamfer prints upside-down with 0 supports and leaves a solid `1.80 mm` exterior bump-out wall (`X = +29.80..+31.60 mm`)!
         for (sy = [-1, 1]) {
             scale([1, sy, 1]) hull() {
-                translate([in_x - 0.10, sw_y - 11.50, -eps])
-                    cube([5.10, 19.00, 30.00]);
-                translate([in_x - 0.10, sw_y - 11.50, -eps])
-                    cube([0.15, 19.00, 34.95]);
+                translate([in_x - 0.10, sw_y - 17.50, -eps])
+                    cube([7.10, 25.00, 30.00]);
+                translate([in_x - 0.10, sw_y - 17.50, -eps])
+                    cube([0.15, 25.00, 36.95]);
             }
         }
 
@@ -1259,17 +1262,18 @@ module ots_pico_pigtails() {
 }
 
 module ots_base_wires() {
-    // 7779K62 COM/NO leads soldered straight to the Pico inside case_sleeve (ZERO base_tray floor tunnel -> 100% untethered sleeve!):
-    //   front (downshift): NO -> GP3 pin 5, COM -> GND pin 13 (up +X front flag chimney Y=49..51 & through 3x +X ceiling wire clips!)
-    //   rear  (upshift):   NO -> GP2 pin 4, COM -> GND pin 3  (back inside +X flag bump-out & up behind Y = -66.8 base_tray wall!)
-    fx = sw_flag_mouth + 7.62 + 5.19;
+    // 7779K62 COM (bottom bent tab) & NO (lower +X tab) leads soldered straight to the Pico inside case_sleeve:
+    //   front (downshift): NO -> GP3 pin 5, COM -> GND pin 13 (up +X front flag chimney Y=45..48 & through 3x +X ceiling wire clips!)
+    //   rear  (upshift):   NO -> GP2 pin 4, COM -> GND pin 3  (up rear flag chimney to Z=35.2 & back to Pico!)
+    fx_no  = sw_flag_mouth + 7.62 + 5.19;
+    fx_com = sw_com_flag_mouth + 7.62 + 5.19;
     // Front switch NO -> GP3 (Pin 5, py = -72.72)
     py5 = pico_pin_y(5);
     color([0.22, 0.62, 0.98])
         wire_polyline([
-            [fx, sw_y - 9.97, sw_tab_z[1]],
-            [21.40, 50.80, 24.50],
-            [21.40, 50.80, 81.80],
+            [fx_no, sw_y - 9.97, sw_tab_z[0]],
+            [21.40, 46.20, 18.50],
+            [21.40, 46.20, 81.80],
             [20.20, 42.00, 81.80],
             [20.20, -38.00, 81.80],
             [16.60, -45.00, 83.60],
@@ -1277,30 +1281,32 @@ module ots_base_wires() {
             [12.20, py5, 81.90],
             [pico_pad_x, py5, 82.50]
         ], d=awg22_d);
-    // Front switch COM -> GND (Pin 13, py = -52.40, passes cleanly between the Y = -44.0 & -58.7 snap clips!)
+    // Front switch COM (bottom tab) -> GND (Pin 13, py = -52.40, passes cleanly between the Y = -44.0 & -58.7 snap clips!)
     py13 = pico_pin_y(13);
     color([0.20, 0.22, 0.26])
         wire_polyline([
-            [fx, sw_y - 9.97, sw_tab_z[0]],
-            [20.70, 48.90, 18.50],
-            [20.70, 48.90, 83.65],
+            [fx_com, sw_y - 9.97, sw_com_z],
+            [15.00, 45.20, 11.50],
+            [20.70, 45.20, 18.50],
+            [20.70, 45.20, 83.65],
             [20.20, -38.00, 83.65],
             [18.20, py13, 83.65],
             [12.20, py13, 82.10],
             [pico_pad_x, py13, 82.50]
         ], d=awg22_d);
 
-    // Rear switch NO -> GP2 (Pin 4) & COM -> GND (Pin 3): up rear flag chimney to Z=35.2 (above base_tray, below Wagos) & back!
+    // Rear switch NO -> GP2 (Pin 4) & COM (bottom tab) -> GND (Pin 3): up rear flag chimney to Z=35.2 (above base_tray, below Wagos) & back!
     rear_pins = [4, 3];
     for (k = [0 : 1]) {
         xr = 16.50 + k * 2.20;
         py = pico_pin_y(rear_pins[k]);
-        z0 = sw_tab_z[1 - k];
+        fx0 = k == 0 ? fx_no : fx_com;
+        z0  = k == 0 ? sw_tab_z[0] : sw_com_z;
         color(k == 0 ? [0.18, 0.84, 0.45] : [0.25, 0.27, 0.32])
         wire_polyline([
-            [fx, -(sw_y - 9.97), z0],
-            [20.80 + k * 0.60, -49.80, 24.50 - k * 3.00],
-            [20.80 + k * 0.60, -49.80, 35.20],
+            [fx0, -(sw_y - 9.97), z0],
+            [k == 0 ? 21.40 : 15.00, -45.50, k == 0 ? 18.50 : 11.50],
+            [20.80 + k * 0.60, -45.50, 35.20],
             [xr, -52.00, 35.20],
             [xr, -70.50 - k * 2.40, 35.20],
             [xr, -70.50 - k * 2.40, 79.00],
@@ -1489,16 +1495,17 @@ module ots_bolts() {
     }
 }
 
-sw_tab_z       = [16.48, 22.22];                          // Verified from 7779K62.step (7779K62_3 & 7779K62_5): flat .187" end tabs, 0.762 mm thick
+sw_tab_z          = [16.48, 22.22];                       // Verified from 7779K62.step: +X end tabs (lower=NO, upper=NC), 0.762 mm thick
+sw_com_z          = sw_z_bot - 2.64 + 0.38;               // Bottom bent COM terminal centerline (Z = 9.94 mm)
+sw_tab_x0         = sw_x_off + sw_len / 2;                // body end face (X = 8.90)
+sw_flag_mouth     = sw_tab_x0 + 2.00;                     // 7820K11 mouth on +X NO tab seats 2.0 mm off body (X = 10.90)
+sw_com_flag_mouth = -1.59 + 2.00;                         // 7820K11 mouth on bottom COM tab seats 2.0 mm off down leg (X = 0.41)
 
-sw_tab_x0      = sw_x_off + sw_len / 2;                   // body end face (X = 8.90)
-sw_flag_mouth  = sw_tab_x0 + 2.00;                        // 7820K11 mouth seats 2.0 mm off the body (45.8 mm measured span)
-
-module flag_7820K11(sy) {
+module flag_7820K11(sy, x_mouth=sw_flag_mouth) {
     // STEP-verified 7820K11 envelope: 15.24 mm housing along the tab, 9.8 wide, 3.5 thick; Ø6.0 wire funnel
     // perpendicular to the tab, pointing toward the shifter center (-sy * Y)
-    translate([sw_flag_mouth, -4.90, -1.75]) cube([15.24, 9.80, 3.50]);
-    translate([sw_flag_mouth + 7.62 + 5.19, 0, 0]) rotate([sy > 0 ? 90 : -90, 0, 0]) cylinder(d=6.0, h=9.97, $fn=24);
+    translate([x_mouth, -4.90, -1.75]) cube([15.24, 9.80, 3.50]);
+    translate([x_mouth + 7.62 + 5.19, 0, 0]) rotate([sy > 0 ? 90 : -90, 0, 0]) cylinder(d=6.0, h=9.97, $fn=24);
 }
 
 module ots_sw_base() {
@@ -1523,8 +1530,10 @@ module ots_sw_base() {
             translate([-2.35, yc - 3.86, sw_z_bot - 2.64]) cube([0.76, 7.72, 2.64]);     // 7779K62_11 NC tab: 7.72 mm wide down leg
             translate([-2.35, yc - 2.375, sw_z_bot - 2.64]) cube([10.00, 4.75, 0.76]);   // 7779K62_11 NC tab: 10.0 mm bent foot (to X=+7.65)
         }
-        color([0.86, 0.66, 0.58, 0.9])
-            for (tz = sw_tab_z) translate([0, yc, tz]) flag_7820K11(sy);
+        color([0.86, 0.66, 0.58, 0.9]) {
+            translate([0, yc, sw_com_z])    flag_7820K11(sy, sw_com_flag_mouth);  // bottom COM flag
+            translate([0, yc, sw_tab_z[0]]) flag_7820K11(sy, sw_flag_mouth);      // lower +X NO flag (upper NC unused)
+        }
     }
 }
 

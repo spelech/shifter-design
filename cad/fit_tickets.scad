@@ -52,23 +52,23 @@ module ticket_c_knob_24mm_arcade() {
         }
 }
 
-// Ticket D: Omron `7779K62` Switch Pocket (w/ Bent NC-Tab Relief) + `case_sleeve` `+X` `7820K11` Flag Bump-Out Arch
-// Print Orientation: Both slices sit flat on Z = 0 (21.0 mm tall, 8 mm gap, ZERO supports!)
+// Ticket D: Omron `7779K62` Switch Pocket (w/ Deep Bottom COM Flag Bay) + `case_sleeve` `+X` `7820K11` Flag Arch
+// Print Orientation: Both slices sit flat on Z = 0 (23.0 mm max height, 8 mm gap, ZERO supports!)
 module ticket_d_switch_flag_bay() {
-    // Slice D1: Front switch block from `base_tray` (`Y = 47.0..67.0, Z = 10.8..31.8 mm`)
-    translate([-10.0, -57.0, -10.8])
+    // Slice D1: Front switch block from `base_tray` (`Y = 40.5..67.0, Z = 3.5..26.5 mm` — full Z=5.5 COM flag pocket + switch + M3 nuts!)
+    translate([-10.0, -54.0, -3.5])
         intersection() {
             part_base_tray();
-            translate([-23.0, 47.0, 10.8])
-                cube([45.0, 20.5, 21.5]);
+            translate([-23.0, 40.5, 3.5])
+                cube([45.0, 27.0, 23.0]);
         }
-    // Slice D2: Matching `+X` flag bump-out arch from `case_sleeve` (`Y = 45.0..73.5, Z = 14.8..35.8 mm`, flipped flat)
-    translate([3.0, 59.0, 35.8])
+    // Slice D2: Matching widened `+X` flag bump-out arch from `case_sleeve` (`Y = 38.0..73.5, Z = 14.8..37.8 mm`, flipped flat)
+    translate([3.0, 56.0, 37.8])
         rotate([180, 0, 0])
         intersection() {
             part_case_sleeve();
-            translate([16.0, 45.0, 14.8])
-                cube([14.5, 29.0, 21.0]);
+            translate([16.0, 38.0, 14.8])
+                cube([16.5, 36.0, 23.0]);
         }
 }
 
