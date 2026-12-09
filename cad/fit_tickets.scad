@@ -17,7 +17,7 @@ module ticket_a_pico_wago_sleeve() {
             // Full rear Pico roof shelf, 4x 47-deg snap-clips, BOOTSEL hole, Micro-USB + zip-tie bridge,
             // and the upper mouth of the widened `+X` Wago C-holster & zip-tie wall tunnel (`Z = 72.5..93.5`)
             translate([-15.0, -88.5, 72.5])
-                cube([49.5, 58.0, 21.5]);
+                cube([55.0, 58.0, 21.5]);
         }
 }
 
@@ -62,13 +62,13 @@ module ticket_d_switch_flag_bay() {
             translate([-23.0, 40.5, 3.5])
                 cube([45.0, 27.0, 23.0]);
         }
-    // Slice D2: Matching widened `+X` outer wall corner from `case_sleeve` (`X = 24.0..34.5, Y = 40.5..73.5, Z = 10.0..33.0 mm`, flipped flat)
-    translate([-4.0, 56.0, 33.0])
+    // Slice D2: Matching sealed `+X` outer wall corner from `case_sleeve` (`X = 29.0..40.0, Y = 40.5..73.5, Z = 10.0..33.0 mm`, flipped flat)
+    translate([-9.0, 56.0, 33.0])
         rotate([180, 0, 0])
         intersection() {
             part_case_sleeve();
-            translate([24.0, 40.5, 10.0])
-                cube([11.0, 33.5, 23.0]);
+            translate([29.0, 40.5, 10.0])
+                cube([11.5, 33.5, 23.0]);
         }
 }
 
