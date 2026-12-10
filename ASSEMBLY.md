@@ -137,23 +137,23 @@ flowchart LR
     subgraph Base["Base Tray (100% Self-Contained Electronics Chassis)"]
         SwUp["Rear switch 7779K62 + 7820K11 flags (+X raceway)"]
         SwDn["Front switch 7779K62 + 7820K11 flags"]
-        Euro["Bolt-Down 7618K614 6-Circuit Touch-Safe Euro Strip (2x M3x25)"]
+        Euro["Bolt-Down 7618K614 6-Circuit Touch-Safe Euro Strip (2x M3x20)"]
         Pico["On-Edge Forward Pi Pico (-X Card Cradle, Top Pins 3..8)"]
     end
     subgraph Sleeve["Case Sleeve (100% Passive Zero-Wire Lift-Off Cover)"]
         Cover["Open-bottom front -X USB arch"]
     end
-    Btn --> Pipe -->|"Dynamic S-loop (R >= 18 mm, 0 splices)"| Euro
+    Btn --> Pipe -->|"Dynamic S-loop (R >= 12.6 mm, 0 splices)"| Euro
     SwUp -->|"R >= 5.9 mm raceway"| Euro
     SwDn -->|"R >= 5.9 mm sweep"| Euro
     Euro -->|"6x short top-edge jumpers (Pins 3..8)"| Pico
     Pico -->|"90-deg Micro-USB"| PC["PC 1000 Hz HID"]
 ```
 
-[Interactive Mermaid Studio](https://preview.wileyriley.com/m-shifter-harness/) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqFVO9v2jAQ_VdOkSZRgWlIKT8qrdIIdJ1oC2patdvYB-NciKfEjhxnwNr-7zuHShts6vzF8fne8_m9c548oWP0zrwk02uRcmPh6nahgEZZLVeGFylMlV5-XXhugkZnCHkO2kDQdR-ZXKUWY1hW1mp1tPC-7cBujKwi2KjegZsZHEM4u4YmXE3GTVrQxKDR3UAQwIeHj7-xqOKDCqKUJ5a4LnVGZULnuAs38zuYywIdH_5AA6E2uHe82yXMovL9eDBsB6eu3sJB2DlkNUZoFVfSukDz83HzEdJqCbiR9o1aRrx0tG6CO8O3JInvv4MIs4SFWlkuFekxyVBYo5UUJYQpL0tZ7osTre8LorlFbqBcSytS6Pf7w2kvoBv1B4E_7XQgyfiqhAYVZrjANd8ecoydwhd0jv0PyR5uUhntrqAzy8Z6raDf6wymvU4XeiyURjhJ7nQlUhbxBOt0iKyRBTSCDVyfbILTowOphSOcKTaJVwgX2qy5iSlc70CDPULoAqHhcYYtIi9oR5Vw0m4P3jQ-QzKKqEMn9271KvjciUqrL2g0e5AG4Uomls2ShFqBzN2vsA65EgtUbKmpJXNIat2otvtoBNyI9O9CqIWBUXfUnUYfzwtvvFU8lwIilmm6RuMWzt9DZ0DN1QIfyiKTAp3Xz7VuOxpn9iu8Tj9t16_o1dTD3LH6R265Riz2M2tfdpm9DZSppsdrdcHQefC9ygs01Dx_6vxc-7FD187s0EOfxbiCaylIShKjTgxJrXkIpLUPlz_h8tOY5PFaXo4m5zKmX8bTwrMp5vTqzmDhxZjwKqOX80JJvLI62irhnVlTYcuriphbHEtOtua74MsvZlVZ5Q)
+[Interactive Mermaid Studio](https://preview.wileyriley.com/m-shifter-harness/) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqFVG1v2jAQ_iunSJOowDSklJdKqzQCXSfagppW3Qv7YJwL8ZbYkeMMWNv_vnOotMGmzl8cn-95fH6ecx49oWP0zrwk02uRcmPh6nahgEZZLVeGFylMlV5-WXhugkZnCHkO2kDQdR-ZXKUWY1hW1mp1tPC-7sBujKwi2KjegZsZHEM4u4YmXE3GTVrQxKDR3UAQwLuH97-xqOKDCqKUJ5a4LnVGZULnuAs38zuYywIdH_5AA6E2uHe82yXMovL9eDBsB6eu3sJB2DlkNUZoFVfSukDz03HzI6TVEnAj7Su1jHjpaN0Ed4ZvSRLffwMRZgkLtbJcKtJjkqGwRispSghTXpay3BcnWt8XRHOL3EC5llak0O_3h9NeQDfqDwJ_2ulAkvFVCQ0qzHCBa7495Bg7hS_oHPsfkj3cpDLaXUFnlo31WkG_1xlMe50u9FgojXCS3OlKpCziCdbpEFkjC2gEG7g-2QT-0YHUwhHOFJvEK4QLbdbcxBSud6DBPkLoAqHhcYYtIi9oR5Vw0m4PXjU-QzKKqEMn9271IvjciUqrz2g0e5AG4Uomls2ShFqBzN2vsA65EgtUbKmpJXNIat2otvtoBNyI9O9CqIWBUXfUnUYfTwtvvFU8lwIilmm6RuMWzt9CJ2j3qL1a4ENZZFKgc_upVm5H5Ox-IagBp-36Hb3Yepg7Vv_ILdeIxX5m7cwus7eBMtX0fK0uGDoXvlV5gYba50-ln2pHdujamx166LMYV3AtBYlJctSJIek1D4HU9uHyJ1x-GJNAXsvL0eRcxt7Zo2dTzN3fI-bmu_fc8nhldbRVwjuzpsKWVxUxtziWnOzMd8HnX2OrVyc)
 
 1. **Bolt Down the `7618K614` Touch-Safe Euro Terminal Strip & Snap the On-Edge Pi Pico Onto `base_tray` (`0` Wires in `case_sleeve`!):**
-   - Press `2x` `M3` hex nuts into the bottom hex pockets at `(X = -4.5 mm, +27.5 mm, Y = +96.65 mm)` before bolting `base_tray` down, set the **`7618K614`** `6`-circuit touch-safe Euro terminal strip (`or 6 poles cut from 12-circuit 7618K618`) against the `-X` alignment ear, and bolt it solidly to `base_tray` with **`2x` `M3 x 25 mm` SHCS** (**`0` zip-ties**!).
+   - Press `2x` `M3` hex nuts into the bottom hex pockets at `(X = -4.5 mm, +27.5 mm, Y = +96.65 mm)` before bolting `base_tray` down, set the **`7618K614`** `6`-circuit touch-safe Euro terminal strip (`or 6 poles cut from 12-circuit 7618K618`) against the `-X` alignment ear, and bolt its `12.19 mm` inter-pole mounting saddles solidly to `base_tray` with **`2x` `M3 x 20 mm` SHCS** (**`0` zip-ties**!).
    - Download [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2), hold `BOOTSEL` while plugging in Micro-USB, and drag the `.uf2` onto `RPI-RP2`.
    - Solder **`6x` short (`~35–60 mm`) `22 AWG` jumpers** onto the Pico's top-edge `Pins 3–8` (`Pin 7 = GP5 → Pole 0`, `Pin 8 = Button GND → Pole 1`, `Pin 6 = GP4 → Pole 2`, `Pin 5 = GP3 → Pole 3`, `Pin 3 = Switch GND → Pole 4`, `Pin 4 = GP2 → Pole 5`).
    - Slide the Pico **straight down on-edge (`X = -20.0 mm`, components facing `+X`, Micro-USB pointing `+Y` forward, `Pins 3–8` along the top `Z = 29.9 mm` edge)** into `base_tray`'s `-X` card-slot cradle until the `2x` top `45°` hooks click over the PCB edge (optionally adding `4x` horizontal `M2 x 5 mm` backup screws), clamp the `6` Pico jumpers into the `+Y` terminal screws, plug in your **`90°` down-angle Micro-USB cable**, and cinch `1x` small zip-tie through the lower front `-X` strain-relief bridge.

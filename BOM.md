@@ -57,7 +57,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 - **`14x` `M3` Socket Head Cap Screws (`SHCS`) + `14x` Captive `M3` Hex Nuts** *(zero M3 screws thread into bare plastic—every M3 joint clamps metal-on-metal into a captive hex nut)*:
   - `4x` `M3 x 16 mm` SHCS + `4x` `M3` hex nuts → mounts both roller-lever microswitches
   - `4x` `M3 x 10 mm` SHCS + `4x` `M3` hex nuts → secures the outer [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) enclosure flush on both sides
-  - `2x` `M3 x 25 mm` SHCS + `2x` `M3` hex nuts → bolts the transverse **`7618K614`** touch-safe Euro terminal strip directly onto [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl)'s `32.0 mm` (`4 × 8.0 mm`) mounting grid (**`0` zip-ties** on the terminal strip!)
+  - `2x` `M3 x 20 mm` SHCS + `2x` `M3` hex nuts → bolts the transverse **`7618K614`** touch-safe Euro terminal strip (`12.19 mm` inter-pole mounting saddles) directly onto [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl)'s `32.0 mm` (`4 × 8.0 mm`) mounting grid (**`0` zip-ties** on the terminal strip!)
   - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts → bolts the swappable [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) into [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl)
   - `1x` `M3 x 12 mm` SHCS + `1x` `M3` hex nut → clamps the slotted brass-hex pinch collar on [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl)
   - `1x` `M3 x 10 mm` SHCS + `1x` `M3` hex nut → rear lock screw securing [`cad/stl/knob.stl`](cad/stl/knob.stl) onto the upper brass hex coupling

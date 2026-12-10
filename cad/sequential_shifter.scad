@@ -134,6 +134,8 @@ function ball_local_z(ang) =
         drop = ulat >= a ? 0.0 : (ball_r - sqrt(ball_r * ball_r - (a - ulat) * (a - ulat))))
     washer_top_z + ball_r - drop - sec;
 
+use <vendor/mcmaster_7618K614_mesh.scad>
+
 // ============================================================================
 // UTILITY MODULES
 // ============================================================================
@@ -396,15 +398,15 @@ module part_base_tray() {
         }
 
         // J. Bolt-Down `McMaster 7618K614` (`6`-Circuit) / `7618K618` (Cut-to-Length) Euro Terminal Strip Captive M3 Nut Mounts
-        //    `32.00 mm` (`4 x 8.00 mm`) spacing @ `X = [-4.50, +27.50], Y = +96.65 mm` with 1-layer `0.24 mm` sacrificial flat-bed print bridge!
+        //    `32.00 mm` (`4 x 8.00 mm`) spacing @ `X = [-4.50, +27.50], Y = +96.65 mm` for `2x` `M3 x 20 mm` SHCS (`12.19 mm` real STEP saddle)!
         for (xt = [tb_xc - 16.00, tb_xc + 16.00]) {
             translate([xt, tb_yc, -eps])
                 rotate([0, 0, 30])
-                cylinder(d=6.55, h=4.56, $fn=6);
-            translate([xt - 1.70, tb_yc - 2.85, 4.55])
+                cylinder(d=6.55, h=5.56, $fn=6);
+            translate([xt - 1.70, tb_yc - 2.85, 5.55])
                 cube([3.40, 5.70, 0.24]);
-            translate([xt, tb_yc, 4.75])
-                cylinder(d=3.40, h=7.30, $fn=24);
+            translate([xt, tb_yc, 5.75])
+                cylinder(d=3.40, h=6.30, $fn=24);
         }
 
         // K. On-Edge Pi Pico `1.10 mm` Vertical Card Slot, `4x` Horizontal M2 Teardrop Pilot Bores, Open-Top Micro-USB U-Nose, & 45°-Gabled Zip-Tie Bridge
@@ -970,7 +972,7 @@ function bezier5_pts(p0, p1, p2, p3, p4, n=22) =
     [for (k = [0 : n]) let(t = k / n, u = 1 - t)
         u*u*u*u*p0 + 4*u*u*u*t*p1 + 6*u*u*t*t*p2 + 4*u*t*t*t*p3 + t*t*t*t*p4];
 
-function _corner_arc(a, b, c, r, n_arc) =
+function _corner_arc(a, b, c, r, n_arc, frac=0.46) =
     let(v1 = a - b, v2 = c - b,
         l1 = norm(v1), l2 = norm(v2),
         u1 = v1 / l1, u2 = v2 / l2,
@@ -978,7 +980,7 @@ function _corner_arc(a, b, c, r, n_arc) =
         phi = acos(cphi))
     phi > 177.5
         ? [b]
-        : let(d_eff = min(r / tan(phi / 2), 0.46 * min(l1, l2)),
+        : let(d_eff = min(r / tan(phi / 2), frac * min(l1, l2)),
               r_eff = d_eff * tan(phi / 2),
               t1 = b + d_eff * u1,
               t2 = b + d_eff * u2,
@@ -994,9 +996,10 @@ function _corner_arc(a, b, c, r, n_arc) =
 function fillet_path_3d(pts, r=5.9, n_arc=8) =
     len(pts) <= 2
         ? pts
-        : concat(
+        : let(fr = len(pts) == 3 ? 0.92 : 0.46)
+          concat(
             [pts[0]],
-            [for (i = [1 : len(pts) - 2], p = _corner_arc(pts[i-1], pts[i], pts[i+1], r, n_arc)) p],
+            [for (i = [1 : len(pts) - 2], p = _corner_arc(pts[i-1], pts[i], pts[i+1], r, n_arc, fr)) p],
             [pts[len(pts) - 1]]
           );
 
@@ -1158,10 +1161,10 @@ btn_wire_col = [[0.95, 0.22, 0.22], [0.98, 0.80, 0.15], [0.20, 0.22, 0.26], [0.4
 // McMaster 7618K614 = Molex M800-01-06-5-M1 Touch-Safe 6-Circuit Screw-Clamp Euro Terminal Block (STEP-verified 45.46 x 18.29 x 19.05 mm)
 //   - 8.00 mm pole pitch (`xp = [-8.5, -0.5, +7.5, +15.5, +23.5, +31.5] mm`), `Ø2.794 mm` internal brass wire bores @ `Z = tb_z0 + 8.72 = 17.57 mm`
 //   - 2 dedicated GND poles (`Pole 1 = Button GND`, `Pole 4 = Switch GND`): max 2 matched `20-22 AWG` wires per clamp (`0` heat-shrink splices!)
-tb_len      = 45.46; tb_w = 18.29; tb_h = 19.05;
-tb_wire_z   = tb_z0 + 8.72;                            // 20.57 mm exact STEP brass barrel centerline
-tb_y_in_neg = tb_yc - 5.20;                            // 91.45 mm inside -Y harness funnel/barrel mouth
-tb_y_in_pos = tb_yc + 5.20;                            // 101.85 mm inside +Y Pico funnel/barrel mouth
+tb_len      = 45.461; tb_w = 18.288; tb_h = 19.050;
+tb_wire_z   = tb_z0 + 8.715;                           // 20.565 mm exact `7618K614.step` brass barrel centerline
+tb_y_in_neg = tb_yc - 6.45;                            // 90.20 mm PVC insulation seat inside -Y polyamide funnel (`4.19 x 5.59 mm`)
+tb_y_in_pos = tb_yc + 6.45;                            // 103.10 mm PVC insulation seat inside +Y polyamide funnel (`4.19 x 5.59 mm`)
 function tb_pole_x(k) = tb_xc - 20.00 + 8.00 * k;      // k = 0..5 -> [-8.50, -0.50, 7.50, 15.50, 23.50, 31.50]
 pico_top_pad_x = pico_x_mid + 1.40;                    // -18.60 mm (+X side of top-edge `Pins 1-20` @ `Z = 29.89 mm`, zero PCB touch!)
 pico_top_pad_z = pico_z_mid + 8.89;                    // 29.89 mm
@@ -1294,43 +1297,14 @@ module ots_sloop_wires(ang=0) {
 }
 
 module ots_terminal_strip() {
-    // STEP-verified McMaster 7618K614 (`Molex M800-01-06-5-M1`, 6-circuit Touch-Safe Screw-Clamp Euro Strip, 45.46 x 18.29 x 19.05 mm):
-    //   - 6x brass feed-through barrels (`8.00 mm` pitch, `Ø2.794 mm` bores) + 12x recessed M3 wire-protector screws (`±3.51 mm`)
-    //   - 5x inter-pole `Ø3.00 mm` mounting holes (`8.00 mm` pitch, `17.55 mm` top valley saddle) bolted down via 2x M3x25 SHCS!
-    difference() {
-        color([0.94, 0.95, 0.97])
-            translate([tb_xc - tb_len/2, tb_yc - tb_w/2, tb_z0])
-                rbox([tb_len, tb_w, tb_h], r=0.8);
-        // 12x top recessed M3 screwdriver access chimneys (`Ø4.43 mm`)
-        for (k = [0 : 5], sy = [-1, 1]) {
-            translate([tb_pole_x(k), tb_yc + sy * 3.51, tb_z0 + 11.40])
-                cylinder(d=4.43, h=8.50, $fn=20);
-        }
-        // 6x front/rear touch-safe wire-entry funnels (`4.19 x 5.59 mm`) + `Ø2.80 mm` through-bores @ `Z = tb_wire_z`
-        for (k = [0 : 5]) {
-            px = tb_pole_x(k);
-            translate([px - 2.10, tb_yc - tb_w/2 - 0.20, tb_wire_z - 2.80])
-                cube([4.20, 5.30, 5.60]);
-            translate([px - 2.10, tb_yc + tb_w/2 - 5.10, tb_wire_z - 2.80])
-                cube([4.20, 5.30, 5.60]);
-            translate([px, tb_yc, tb_wire_z])
-                rotate([90, 0, 0])
-                cylinder(d=2.84, h=tb_w + 0.40, center=true, $fn=20);
-        }
-        // 5x inter-pole `Ø3.10 mm` mounting holes + `7.50 mm`-wide top mounting saddle valleys (`h = 17.55..19.05 mm`)
-        for (m = [-2 : 2]) {
-            mx = tb_xc + m * 8.00;
-            translate([mx, tb_yc, tb_z0 - 0.20])
-                cylinder(d=3.15, h=tb_h + 0.40, $fn=20);
-            translate([mx - 3.20, tb_yc - 3.20, tb_z0 + 17.55])
-                cube([6.40, 6.40, 2.00]);
-        }
-    }
-    // Internal brass feed-through clamp sleeves + recessed M3 screw heads inside chimneys
-    color([0.85, 0.70, 0.26])
-    for (k = [0 : 5], sy = [-1, 1]) {
-        translate([tb_pole_x(k), tb_yc + sy * 3.51, tb_z0 + 11.50])
-            cylinder(d=3.60, h=2.20, $fn=16);
+    // Direct manifold mesh import of the genuine McMaster-Carr `7618K614.step` B-Rep (`Molex M800-01-06-5-M1`, 19 solids):
+    //   - `mcmaster_7618K614_housing.stl`: exact sculpted 6-pole twin-chimney polyamide housing, 5.33 mm standoff arches, & 12.19 mm bolt saddles
+    //   - `mcmaster_7618K614_hardware.stl`: 12x STEP slotted M3 wire-protector screw heads + 6x internal Ø2.80 mm brass feed-through barrels
+    translate([tb_xc, tb_yc, tb_z0]) {
+        color([0.93, 0.94, 0.96])
+            vendor_7618K614_housing();
+        color([0.85, 0.70, 0.26])
+            vendor_7618K614_hardware();
     }
 }
 
@@ -1381,7 +1355,7 @@ module ots_usb_cable() {
 }
 
 module ots_zip_ties() {
-    // Single front USB strain-relief zip-tie on `base_tray` (`7618K614` Euro strip bolts down directly with 2x M3x25 SHCS — 0 zip-ties!)
+    // Single front USB strain-relief zip-tie on `base_tray` (`7618K614` Euro strip bolts down directly with 2x M3x20 SHCS — 0 zip-ties!)
     color([0.12, 0.12, 0.13]) {
         wire_polyline([
             [-22.30, 134.75, 5.40], [-14.20, 134.75, 5.40], [-14.20, 145.10, 5.40],
@@ -1534,13 +1508,13 @@ module ots_bolts() {
                     rotate([90, 0, 0]) rotate([0, 0, 30]) cylinder(d=6.35, h=2.40, center=true, $fn=6);
             }
         }
-        // 2x Euro Terminal Strip (`7618K614`) Top-Down M3x25 SHCS + 2x Bottom Captive M3 Hex Nuts (`32.00 mm` = 4x8.0 mm grid!)
+        // 2x Euro Terminal Strip (`7618K614`) Top-Down M3x20 SHCS + 2x Bottom Captive M3 Hex Nuts (`12.19 mm` real STEP saddle!)
         for (xt = [tb_xc - 16.00, tb_xc + 16.00]) {
-            translate([xt, tb_yc, 4.50])
-                cylinder(d=2.95, h=25.00, $fn=18);
-            translate([xt, tb_yc, tb_z0 + 17.65])
-                cylinder(d=5.50, h=3.00, $fn=20);
-            translate([xt, tb_yc, 2.05])
+            translate([xt, tb_yc, 4.10])
+                cylinder(d=2.80, h=20.00, $fn=18);
+            translate([xt, tb_yc, tb_z0 + 12.25])
+                cylinder(d=5.12, h=3.00, $fn=20);
+            translate([xt, tb_yc, 3.05])
                 rotate([0, 0, 30]) cylinder(d=6.35, h=2.40, $fn=6);
         }
     }
