@@ -156,33 +156,21 @@
         PIVOT_Z - yL * sa + dzL * ca + 22 * ef,
       ];
     }
-    const wagoPortX = 20.05, wagoYf = 99.40;
-    const wagoPortZ = [16.60 + 9.8, 29.80 + 9.8, 43.00 + 9.8];
+    const tbWireZ = 20.57, tbYInNeg = 91.45;
     const wireSpecs = [
-      { e: [ 0.85,  0.85], p2: [wagoPortX, wagoYf - 32.0, wagoPortZ[2]], p3: [wagoPortX, wagoYf - 16.0, wagoPortZ[2]], endPt: [wagoPortX, wagoYf - 0.9, wagoPortZ[2]], r: 0.82 },
-      { e: [-0.85,  0.85], p2: [wagoPortX, wagoYf - 32.0, wagoPortZ[1]], p3: [wagoPortX, wagoYf - 16.0, wagoPortZ[1]], endPt: [wagoPortX, wagoYf - 0.9, wagoPortZ[1]], r: 0.82 },
-      { e: [ 0.85, -0.85], p2: [18.35, 68.0, wagoPortZ[0] + 0.2], p3: [19.97, 81.0, wagoPortZ[0] + 0.2], endPt: [19.97, 91.5, wagoPortZ[0] + 0.2], r: 0.82 },
-      { e: [-0.85, -0.85], p2: [17.25, 68.0, wagoPortZ[0] + 0.2], p3: [19.03, 81.0, wagoPortZ[0] + 0.2], endPt: [19.03, 91.5, wagoPortZ[0] + 0.2], r: 0.82 },
+      { e: [ 0.85,  0.85], tx:  7.30, z3: 22.10, r: 0.82 },
+      { e: [-0.85,  0.85], tx: -8.70, z3: 22.10, r: 0.82 },
+      { e: [ 0.85, -0.85], tx:  0.10, z3: 21.60, r: 0.82 },
+      { e: [-0.85, -0.85], tx: -1.30, z3: 21.60, r: 0.82 },
     ];
     wireSpecs.forEach((ws, idx) => {
       const p0 = rotHubExit(ws.e[0], 23.5, ws.e[1]);
-      const p1 = rotHubExit(ws.e[0], 45.0, ws.e[1]);
-      const wm = buildBezierWireMesh(p0, p1, ws.p2, ws.p3, ws.endPt, ws.r, 18, 6);
+      const p1 = rotHubExit(ws.e[0], 40.5, ws.e[1]);
+      const wm = buildBezierWireMesh(p0, p1, [25.5 + ws.e[0], 64.5, 42.5 + ws.e[1]], [ws.tx - 0.70, 76.0, ws.z3], [ws.tx, tbYInNeg, tbWireZ], ws.r, 22, 6);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].pos); gl.bufferData(gl.ARRAY_BUFFER, wm.pos, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].nrm); gl.bufferData(gl.ARRAY_BUFFER, wm.nrm, gl.DYNAMIC_DRAW);
       flexWireBufs[idx].count = wm.count;
     });
-    const gndTail = buildBezierWireMesh(
-      [19.80, 90.8, wagoPortZ[0] + 0.1],
-      [19.95, 93.0, wagoPortZ[0]],
-      [wagoPortX, 95.0, wagoPortZ[0]],
-      [wagoPortX, 97.0, wagoPortZ[0]],
-      [wagoPortX, wagoYf - 0.9, wagoPortZ[0]],
-      1.15, 10, 6
-    );
-    gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[4].pos); gl.bufferData(gl.ARRAY_BUFFER, gndTail.pos, gl.DYNAMIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[4].nrm); gl.bufferData(gl.ARRAY_BUFFER, gndTail.nrm, gl.DYNAMIC_DRAW);
-    flexWireBufs[4].count = gndTail.count;
 
     const sFront = buildSpringMeshZ(kin.fLen, 19.2, 3.1, 6.5, 12);
     gl.bindBuffer(gl.ARRAY_BUFFER, frontSpringBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, sFront.pos, gl.DYNAMIC_DRAW);

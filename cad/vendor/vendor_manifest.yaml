@@ -85,13 +85,13 @@ parts:
     step_file: cad/vendor/mcmaster_7820K11.step
     size_bytes: 570036
     sha256: ae6c5ceb4d16114d72ebdb076d80558cfe55170e5d66b2f1a743c1357f0a1e43
-  - sku: 8904T11
+  - sku: 7618K614
     qty: 1
-    list_price_usd: 6.24
-    description: "Wago 221-412 2-Conductor Lever-Lock Wire Connector (STEP-verified 18.60 x 13.10 x 8.30 mm, 24-12 AWG, Pack of 10)"
-    step_file: cad/vendor/mcmaster_8904T11.step
-    size_bytes: 800935
-    sha256: bb4500b81395187f58b912451433df5c60fd0ac5d3d2d08329b46fcba343feac
+    list_price_usd: 2.66
+    description: "Molex M800-01-06-5-M1 Touch-Safe 6-Circuit Screw-Clamp Euro Terminal Block (STEP-verified 45.46 x 18.29 x 19.05 mm, 8.00 mm pitch, Ø2.794 mm brass bores, 22-12 AWG)"
+    step_file: cad/vendor/mcmaster_7618K614.step
+    size_bytes: 10672497
+    sha256: ee809cafbeccc0b06bad80e22fbee31f71f270e11a447ddd9e604899e61f3ce0
   - sku: 94846A213
     qty: 1
     list_price_usd: 4.67

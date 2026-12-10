@@ -54,7 +54,6 @@ async function init() {
     { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.98, 0.80, 0.15] },
     { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.20, 0.22, 0.26] },
     { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.45, 0.45, 0.50] },
-    { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.16, 0.18, 0.22] },
   ];
 
   const gridVerts = [];

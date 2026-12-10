@@ -4,17 +4,18 @@ Zero-lag **1000 Hz** (`bInterval = 1 ms`) USB HID Gamepad firmware built directl
 
 ---
 
-## 1. Electrical Pinout (`-X` Edge, Pins `3–8`)
+## 1. Electrical Pinout (`Top Edge Pins 3–8` → Bolt-Down `7618K614` Euro Strip)
 
-The Pi Pico mounts horizontally components-up directly on `base_tray`'s centered front (`+Y`) snap-cradle (`Z = 14.0–15.0 mm`) so the Micro-USB cable exits forward toward the wheelbase/PC (`Y = +140.55 mm`, strain-relieved directly to `base_tray`), while **all active GPIO pigtails (`Pins 3–8`) loop smoothly on `base_tray` (`R ≥ 5.9 mm`) into the beside-Pico `+X` `2 × 3` `8904T11` Wago bank** (leaving `case_sleeve` a `100%` passive, wire-free lift-off cover):
+The Pi Pico mounts **on-edge pointing forward (`+Y`)** inside `base_tray`'s `-X` vertical card-slot cradle (`X = -20.0 mm, Z = 10.5–31.5 mm`) so the Micro-USB cable exits forward toward the wheelbase/PC (`Y = +137.75 mm`, strain-relieved directly to `base_tray`), while **all `6` active pads (`Pins 3–8`) sit right along the top accessible edge (`Z = 29.89 mm`) and jumper straight into the `+Y` side of the bolt-down `7618K614` `6`-circuit Touch-Safe Euro Terminal Strip** (leaving `case_sleeve` a `100%` passive, wire-free lift-off cover):
 
-| Wire / Function | Pico Pin | GPIO | Electrical Behavior |
-| :--- | :---: | :---: | :--- |
-| **Common Ground** (`8904T11` bus) | Pin `3` or `8` | `GND` | Common return for all switches + LED cathode (`LED-`) |
-| **Shift Up (`+`, Pull Back)** | Pin `4` | `GP2` | Internal pull-up (`INPUT_PULLUP`), pulls LOW via rear `7779K62` NO/COM |
-| **Shift Down (`-`, Push Forward)** | Pin `5` | `GP3` | Internal pull-up (`INPUT_PULLUP`), pulls LOW via front `7779K62` NO/COM |
-| **Top Handle Momentary Button** | Pin `6` | `GP4` | Internal pull-up (`INPUT_PULLUP`), pulls LOW via `19 mm` / `24 mm` button |
-| **Top Button Ring LED (`LED+`)** | Pin `7` | `GP5` | PWM feedback (`20%` idle glow, `100%` `80 ms` flash per shift, rapid blink before `BOOTSEL`); requires appropriate current-limiting resistor if LED lacks an internal resistor |
+| Wire / Function | Pico Pin | GPIO | Euro Strip Pole (`7618K614`) | Electrical Behavior |
+| :--- | :---: | :---: | :---: | :--- |
+| **Switch Common Ground** (`Front + Rear COM`) | Pin `3` | `GND` | Pole `4` (`+23.5 mm`) | Dedicated `2`-wire `20–22 AWG` switch ground clamp (`0` Y-splices) |
+| **Shift Up (`+`, Pull Back)** | Pin `4` | `GP2` | Pole `5` (`+31.5 mm`) | Internal pull-up (`INPUT_PULLUP`), pulls LOW via rear `7779K62` NO/COM |
+| **Shift Down (`-`, Push Forward)** | Pin `5` | `GP3` | Pole `3` (`+15.5 mm`) | Internal pull-up (`INPUT_PULLUP`), pulls LOW via front `7779K62` NO/COM |
+| **Top Handle Momentary Button** | Pin `6` | `GP4` | Pole `2` (`+7.5 mm`) | Internal pull-up (`INPUT_PULLUP`), pulls LOW via `19 mm` / `24 mm` button |
+| **Top Button Ring LED (`LED+`)** | Pin `7` | `GP5` | Pole `0` (`-8.5 mm`) | PWM feedback (`20%` idle glow, `100%` `80 ms` flash per shift, rapid blink before `BOOTSEL`); requires appropriate current-limiting resistor if LED lacks an internal resistor |
+| **Button Common Ground** (`COM + LED-`) | Pin `8` | `GND` | Pole `1` (`-0.5 mm`) | Dedicated `2`-wire `20–22 AWG` button ground clamp (`0` Y-splices) |
 
 ---
 
@@ -23,15 +24,15 @@ The Pi Pico mounts horizontally components-up directly on `base_tray`'s centered
 - **Native 1000 Hz USB HID Gamepad:** Appears plug-and-play as `Sim Shifter RP2040 (1000Hz)` (`Buttons 1–3`) in Windows `joy.cpl`, iRacing, Assetto Corsa, EA WRC / DiRT Rally, Euro/American Truck Simulator, and Linux `evtest`/`jstest` — **no drivers required**.
 - **Asymmetric Hardware Debounce:** `3 ms` press confirmation for instant actuation + `25 ms` paddle release blanking (`18 ms` top button) to prevent double-shifts during hard detent snap-back.
 - **Hands-Free Software `BOOTSEL` Chord:** Hold **`Shift Up` (Pull Back) + `Top Button`** simultaneously for **`5.0 seconds`** (`LED` blinks rapidly after `2.5 s` as a warning) to reboot straight into `RPI-RP2` USB bootloader mode without removing `case_sleeve`.
-- **Hardware Pinhole Fallback:** A `Ø3.5 mm` top-deck pinhole at `(X = -3.50 mm, Y = +125.00 mm)` provides a straight vertical sightline down onto the base-mounted Pico's physical `BOOTSEL` switch with a long `1.5 mm` hex key or stiff rod, or simply lift the wire-free `case_sleeve` straight off.
+- **Direct Bench `BOOTSEL` Access:** Because `case_sleeve` is `100%` wire-free, lifting the cover gives unobstructed finger access to the on-edge Pico's inward-facing `BOOTSEL` button (`X = -17.0 mm, Y = +121.0 mm, Z = +24.5 mm`) without unplugging USB.
 
 ---
 
 ## 3. Flashing & Building from Source
 
 ### Option A — Drag-and-Drop Prebuilt `.UF2` (30 Seconds)
-1. Hold `BOOTSEL` (directly on the open `base_tray`, via the `Ø3.5 mm` top pinhole, or via the 5-second `Shift Up + Top Button` chord if upgrading).
-2. Plug any standard straight or `90°` **Micro-USB** cable into `base_tray`'s exposed front port (`Y = +140.55 mm, Z = 16.26 mm`).
+1. Hold `BOOTSEL` (directly on the open `base_tray`, or via the 5-second `Shift Up + Top Button` chord if upgrading).
+2. Plug any standard straight or `90°` **Micro-USB** cable into `base_tray`'s exposed front `-X` port (`X = -18.24 mm, Y = +137.75 mm, Z = 21.00 mm`).
 3. Drag [`prebuilt/shifter_pico.uf2`](prebuilt/shifter_pico.uf2) onto the `RPI-RP2` USB drive.
 
 ### Option B — Build from Source (`Pico SDK 2.1.1`)

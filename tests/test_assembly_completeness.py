@@ -33,13 +33,13 @@ BOM_SKU_MODULES: dict[str, tuple[str, ...]] = {
     "98023A114": ("ots_detent_washers",),
     "95615A120": ("ots_yoke_bolts", "ots_stop_bolts", "ots_bolts"),
     "7820K11": ("ots_switches",),  # flags are modeled inside ots_sw_base(), placed via ots_switches()
-    "8904T11": ("ots_wagos",),
+    "7618K614": ("ots_wagos", "ots_bolts"),
 }
 
 # Non-McMaster bench items from BOM.md section 3 -> modules.
 BENCH_ITEM_MODULES: dict[str, tuple[str, ...]] = {
     "M3 SHCS + captive M3 hex nuts": ("ots_bolts", "ots_yoke_bolts"),
-    "M2 x 6 mm Pico screws": ("ots_pico_screws",),
+    "M2 x 5 mm Pico screws": ("ots_pico_screws",),
     "Raspberry Pi Pico": ("ots_pico",),
     "22 AWG switch leads": ("ots_base_wires",),
     "22 AWG lighted-button harness": ("ots_wire_harness", "ots_sloop_wires"),
@@ -340,8 +340,8 @@ def test_no_chassis_or_switch_wiring_routed_in_case_sleeve() -> None:
 
     empty, log = _scad_is_empty(
         "union() {\n"
-        "  intersection() { union() { ots_wagos(); ots_pico(); } translate([-50, -100, 60.0]) cube([100, 260, 40]); }\n"
-        "  intersection() { part_case_sleeve_snap(); translate([-24.5, -68.0, 30.0]) cube([59.0, 203.5, 54.8]); }\n"
+        "  intersection() { union() { ots_wagos(); ots_pico(); } translate([-50, -100, 50.0]) cube([100, 260, 50]); }\n"
+        "  intersection() { part_case_sleeve_snap(); translate([-24.5, -68.0, 30.0]) cube([59.0, (case_y_front - 5.0) + 68.0, 54.8]); }\n"
         "}"
     )
-    assert empty, f"case_sleeve still contains internal electronics/wire brackets or elevated Pico/Wagos!\n{log}"
+    assert empty, f"case_sleeve still contains internal electronics/wire brackets or elevated Pico/terminal strip!\n{log}"

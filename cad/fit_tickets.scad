@@ -7,14 +7,14 @@ include <sequential_shifter.scad>
 part_select = "none";
 ticket_select = "all_plate"; // [all_plate, ticket_a_pico_wago_sleeve, ticket_b_lever_core_hub, ticket_c_knob_24mm_arcade, ticket_d_switch_flag_bay]
 
-// Ticket A: `base_tray` Integrated Front Pi Pico Snap-Cradle + Micro-USB Nose + Zip-Tie Bridge + `2x3` Wago U-Cradle
-// Print Orientation: Flat on Z = 0 (`Y = 82.6..141.0, Z = 2.0..44.5 mm`, ZERO supports!)
+// Ticket A: `base_tray` Integrated On-Edge Pi Pico Card-Slot Cradle + Micro-USB Nose + Bolt-Down `7618K614` Euro Strip Pad
+// Print Orientation: Flat on Z = 0 (`Y = 79.2..138.0, Z = 0.0..34.0 mm` incl. bottom captive M3 bridges, ZERO supports!)
 module ticket_a_pico_wago_sleeve() {
-    translate([-9.5, -111.6, -2.0])
+    translate([-4.3, -108.6, 0.0])
         intersection() {
             part_base_tray();
-            translate([-15.0, 82.6, 2.0])
-                cube([49.8, 58.4, 43.0]);
+            translate([-26.0, 79.2, -0.1])
+                cube([60.6, 58.8, 34.2]);
         }
 }
 
@@ -66,8 +66,8 @@ else if (ticket_select == "ticket_b_lever_core_hub")    ticket_b_lever_core_hub(
 else if (ticket_select == "ticket_c_knob_24mm_arcade")  ticket_c_knob_24mm_arcade();
 else if (ticket_select == "ticket_d_switch_flag_bay")   ticket_d_switch_flag_bay();
 else if (ticket_select == "all_plate") {
-    translate([ -8.0,  -38.0, 0]) ticket_b_lever_core_hub();
-    translate([ 34.0,  -38.0, 0]) ticket_a_pico_wago_sleeve();
+    translate([-12.0,  -38.0, 0]) ticket_b_lever_core_hub();
+    translate([ 36.0,  -38.0, 0]) ticket_a_pico_wago_sleeve();
     translate([-42.0,   32.0, 0]) ticket_c_knob_24mm_arcade();
     translate([ 42.0,   32.0, 0]) ticket_d_switch_flag_bay();
 }
