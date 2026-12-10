@@ -7,16 +7,14 @@ include <sequential_shifter.scad>
 part_select = "none";
 ticket_select = "all_plate"; // [all_plate, ticket_a_pico_wago_sleeve, ticket_b_lever_core_hub, ticket_c_knob_24mm_arcade, ticket_d_switch_flag_bay]
 
-// Ticket A: `case_sleeve_snap` Front Pico Snap-Clips + Micro-USB Bezel + Zip-Tie Bridge (zero wire clips/Wago holsters in sleeve!)
-// Print Orientation: Already flipped 180 deg onto flat roof (Z = 0, 21.0 mm tall, ZERO supports!)
+// Ticket A: `base_tray` Integrated Front Pi Pico Snap-Cradle + Micro-USB Nose + Zip-Tie Bridge + `2x3` Wago U-Cradle
+// Print Orientation: Flat on Z = 0 (`Y = 82.6..141.0, Z = 2.0..44.5 mm`, ZERO supports!)
 module ticket_a_pico_wago_sleeve() {
-    translate([0, 59.0, gate_z0 + gate_h])
-        rotate([180, 0, 0])
+    translate([-9.5, -111.6, -2.0])
         intersection() {
-            part_case_sleeve_snap();
-            // Full front Pico roof shelf, 4x 47-deg snap-clips, BOOTSEL hole, Micro-USB + zip-tie bridge (`Z = 72.5..93.5`)
-            translate([-15.5, 30.5, 72.5])
-                cube([31.0, 58.0, 21.5]);
+            part_base_tray();
+            translate([-15.0, 82.6, 2.0])
+                cube([49.8, 58.4, 43.0]);
         }
 }
 
@@ -51,15 +49,15 @@ module ticket_c_knob_24mm_arcade() {
         }
 }
 
-// Ticket D: Omron `7779K62` Switch Pocket + `base_tray` Front `+X` `2x3` Wago U-Cradle & `+X` Wire Raceway
+// Ticket D: Omron `7779K62` Switch Pocket + `7820K11` Flag Bays + `base_tray` `+X` Switch-Wire Raceway
 // Print Orientation: Monolithic slice sits flat on Z = 0 (ZERO supports!)
 module ticket_d_switch_flag_bay() {
-    // Front switch block + `+X` wire raceway + `2x3` Wago U-cradle + zip-tie tunnel (`Y = 35.8..84.8, Z = 3.5..38.0 mm`)
-    translate([-6.0, -60.0, -3.5])
+    // Front switch block + captive M3 nut slots + bottom/side flag bays + `+X` wire raceway (`Y = 35.8..66.4, Z = 3.5..32.5 mm`)
+    translate([-6.0, -51.1, -3.5])
         intersection() {
             part_base_tray();
             translate([-23.0, 35.8, 3.5])
-                cube([58.0, 49.0, 34.5]);
+                cube([58.0, 30.6, 29.0]);
         }
 }
 
@@ -68,8 +66,8 @@ else if (ticket_select == "ticket_b_lever_core_hub")    ticket_b_lever_core_hub(
 else if (ticket_select == "ticket_c_knob_24mm_arcade")  ticket_c_knob_24mm_arcade();
 else if (ticket_select == "ticket_d_switch_flag_bay")   ticket_d_switch_flag_bay();
 else if (ticket_select == "all_plate") {
-    translate([ 58.0,  -34.0, 0]) ticket_b_lever_core_hub();
-    translate([ 22.0,  -36.0, 0]) ticket_a_pico_wago_sleeve();
-    translate([-48.0,   32.0, 0]) ticket_c_knob_24mm_arcade();
-    translate([ 54.0,   32.0, 0]) ticket_d_switch_flag_bay();
+    translate([ -8.0,  -38.0, 0]) ticket_b_lever_core_hub();
+    translate([ 34.0,  -38.0, 0]) ticket_a_pico_wago_sleeve();
+    translate([-42.0,   32.0, 0]) ticket_c_knob_24mm_arcade();
+    translate([ 42.0,   32.0, 0]) ticket_d_switch_flag_bay();
 }

@@ -156,27 +156,27 @@
         PIVOT_Z - yL * sa + dzL * ca + 22 * ef,
       ];
     }
-    const wagoPortX = 20.05, wagoYf = 63.40;
-    const wagoPortZ = [29.50 + 9.8, 42.70 + 9.8, 55.90 + 9.8];
+    const wagoPortX = 20.05, wagoYf = 99.40;
+    const wagoPortZ = [16.60 + 9.8, 29.80 + 9.8, 43.00 + 9.8];
     const wireSpecs = [
-      { e: [ 0.85,  0.85], p2: [wagoPortX, wagoYf - 18.0, wagoPortZ[2]], p3: [wagoPortX, wagoYf - 10.0, wagoPortZ[2]], endPt: [wagoPortX, wagoYf - 0.9, wagoPortZ[2]], r: 0.82 },
-      { e: [-0.85,  0.85], p2: [wagoPortX, wagoYf - 18.0, wagoPortZ[1]], p3: [wagoPortX, wagoYf - 10.0, wagoPortZ[1]], endPt: [wagoPortX, wagoYf - 0.9, wagoPortZ[1]], r: 0.82 },
-      { e: [ 0.85, -0.85], p2: [17.95, 42.5, 41.5], p3: [19.87, 50.0, 40.0], endPt: [19.87, 56.5, wagoPortZ[0] + 0.2], r: 0.82 },
-      { e: [-0.85, -0.85], p2: [16.85, 42.5, 41.5], p3: [18.93, 50.0, 40.0], endPt: [18.93, 56.5, wagoPortZ[0] + 0.2], r: 0.82 },
+      { e: [ 0.85,  0.85], p2: [wagoPortX, wagoYf - 32.0, wagoPortZ[2]], p3: [wagoPortX, wagoYf - 16.0, wagoPortZ[2]], endPt: [wagoPortX, wagoYf - 0.9, wagoPortZ[2]], r: 0.82 },
+      { e: [-0.85,  0.85], p2: [wagoPortX, wagoYf - 32.0, wagoPortZ[1]], p3: [wagoPortX, wagoYf - 16.0, wagoPortZ[1]], endPt: [wagoPortX, wagoYf - 0.9, wagoPortZ[1]], r: 0.82 },
+      { e: [ 0.85, -0.85], p2: [18.35, 68.0, wagoPortZ[0] + 0.2], p3: [19.97, 81.0, wagoPortZ[0] + 0.2], endPt: [19.97, 91.5, wagoPortZ[0] + 0.2], r: 0.82 },
+      { e: [-0.85, -0.85], p2: [17.25, 68.0, wagoPortZ[0] + 0.2], p3: [19.03, 81.0, wagoPortZ[0] + 0.2], endPt: [19.03, 91.5, wagoPortZ[0] + 0.2], r: 0.82 },
     ];
     wireSpecs.forEach((ws, idx) => {
-      const p0 = rotHubExit(ws.e[0], 23.0, ws.e[1]);
-      const p1 = rotHubExit(ws.e[0], 36.0, ws.e[1]);
-      const wm = buildBezierWireMesh(p0, p1, ws.p2, ws.p3, ws.endPt, ws.r, 16, 6);
+      const p0 = rotHubExit(ws.e[0], 23.5, ws.e[1]);
+      const p1 = rotHubExit(ws.e[0], 45.0, ws.e[1]);
+      const wm = buildBezierWireMesh(p0, p1, ws.p2, ws.p3, ws.endPt, ws.r, 18, 6);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].pos); gl.bufferData(gl.ARRAY_BUFFER, wm.pos, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].nrm); gl.bufferData(gl.ARRAY_BUFFER, wm.nrm, gl.DYNAMIC_DRAW);
       flexWireBufs[idx].count = wm.count;
     });
     const gndTail = buildBezierWireMesh(
-      [19.80, 55.6, wagoPortZ[0] + 0.1],
-      [19.90, 57.5, wagoPortZ[0]],
-      [wagoPortX, 59.0, wagoPortZ[0]],
-      [wagoPortX, 61.0, wagoPortZ[0]],
+      [19.80, 90.8, wagoPortZ[0] + 0.1],
+      [19.95, 93.0, wagoPortZ[0]],
+      [wagoPortX, 95.0, wagoPortZ[0]],
+      [wagoPortX, 97.0, wagoPortZ[0]],
       [wagoPortX, wagoYf - 0.9, wagoPortZ[0]],
       1.15, 10, 6
     );

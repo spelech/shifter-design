@@ -82,12 +82,12 @@ GLB_NODES = [
     ("ots_stop_bolts",     False, "OTS_1in4_20_Steel_HardStop_Bolts_2x", "#F59E0BFF", 0.88, 0.25, (0.0,   0.0,  12.0)),
     ("ots_bolts",          False, "OTS_Free_M8_Rig_And_Pivot_Bolts",     "#334155FF", 0.85, 0.30, (0.0,   0.0,   0.0)),
     ("ots_switches",       False, "OTS_V156_Roller_Switches_2x",         "#18181BFF", 0.10, 0.65, (0.0,   0.0,   0.0)),
-    ("ots_wagos",          False, "OTS_McMaster_8904T11_Wagos_6x",       "#F97316FF", 0.15, 0.45, (0.0,   0.0,   6.0)),
-    ("ots_pico",           False, "OTS_Raspberry_Pi_Pico",               "#15803DFF", 0.15, 0.50, (0.0,   0.0,  74.0)),
-    ("ots_pico_pigtails",  False, "OTS_22AWG_Pico_Pigtails_3x",          "#FACC15FF", 0.10, 0.55, (0.0,   0.0,  74.0)),
-    ("ots_pico_screws",    False, "OTS_M2x6_Pico_Screws_4x",             "#334155FF", 0.85, 0.30, (0.0,   0.0,  74.0)),
-    ("ots_usb_cable",      False, "OTS_Micro_USB_90deg_Cable",           "#18181BFF", 0.10, 0.60, (0.0,  12.0,  74.0)),
-    ("ots_zip_ties",       False, "OTS_Nylon_Zip_Ties",                  "#27272AFF", 0.05, 0.70, (0.0,   0.0,  74.0)),
+    ("ots_wagos",          False, "OTS_McMaster_8904T11_Wagos_6x",       "#F97316FF", 0.15, 0.45, (0.0,   0.0,   0.0)),
+    ("ots_pico",           False, "OTS_Raspberry_Pi_Pico",               "#15803DFF", 0.15, 0.50, (0.0,   0.0,   0.0)),
+    ("ots_pico_pigtails",  False, "OTS_22AWG_Pico_Pigtails_6x",          "#FACC15FF", 0.10, 0.55, (0.0,   0.0,   0.0)),
+    ("ots_pico_screws",    False, "OTS_M2x6_Pico_Screws_4x",             "#334155FF", 0.85, 0.30, (0.0,   0.0,   0.0)),
+    ("ots_usb_cable",      False, "OTS_Micro_USB_90deg_Cable",           "#18181BFF", 0.10, 0.60, (0.0,  18.0,   0.0)),
+    ("ots_zip_ties",       False, "OTS_Nylon_Zip_Ties",                  "#27272AFF", 0.05, 0.70, (0.0,   0.0,   0.0)),
 ]
 
 

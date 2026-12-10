@@ -328,19 +328,20 @@ def test_wire_harness_minimum_bend_radii_across_full_throw() -> None:
 
 @pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
 def test_no_chassis_or_switch_wiring_routed_in_case_sleeve() -> None:
-    """Switch wires, flexing button wires, and Wagos must stay on base_tray (Z <= 70 mm); case_sleeve has zero side wire clips/holsters."""
+    """100% of Pico, Wagos, pigtails, and switch wires stay on base_tray (Z <= 55 mm; lever S-loop <= 68 mm); case_sleeve is passive."""
     groups = _eval_scad_wire_paths()
     for gname, paths in groups.items():
-        if gname == "GROUP_HARNESS" or gname == "GROUP_PIGTAILS":
+        if gname == "GROUP_HARNESS":
             continue
+        z_lim = 68.0 if gname.startswith("GROUP_SLOOP_") else 55.0
         for idx, path in enumerate(paths):
             z_max = max(p[2] for p in path)
-            assert z_max <= 68.0, f"{gname}[{idx}] climbs into case_sleeve ceiling zone (Z_max={z_max:.2f} mm > 68.0 mm)!"
+            assert z_max <= z_lim, f"{gname}[{idx}] climbs toward case_sleeve roof (Z_max={z_max:.2f} mm > {z_lim:.1f} mm)!"
 
     empty, log = _scad_is_empty(
         "union() {\n"
-        "  intersection() { ots_wagos(); translate([-50, -100, 70.5]) cube([100, 200, 30]); }\n"
-        "  intersection() { part_case_sleeve_snap(); translate([13.0, -68.0, 30.0]) cube([23.0, 150.5, 54.8]); }\n"
+        "  intersection() { union() { ots_wagos(); ots_pico(); } translate([-50, -100, 60.0]) cube([100, 260, 40]); }\n"
+        "  intersection() { part_case_sleeve_snap(); translate([-24.5, -68.0, 30.0]) cube([59.0, 203.5, 54.8]); }\n"
         "}"
     )
-    assert empty, f"case_sleeve still contains side wire clips/holsters or high-mounted Wagos!\n{log}"
+    assert empty, f"case_sleeve still contains internal electronics/wire brackets or elevated Pico/Wagos!\n{log}"

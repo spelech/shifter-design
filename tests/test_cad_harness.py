@@ -138,17 +138,16 @@ def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
         ("base_vs_91259A617", "intersection() { part_base_tray(); ots_spring_pins(); }", True),
         ("detent_vs_base", "intersection() { part_detent_insert(); part_base_tray(); }", True),
         ("lever_vs_bronze_bushings", "intersection() { part_lever_core(); ots_bearings(); }", True),
+        ("base_vs_pico", "intersection() { part_base_tray(); ots_pico(); }", True),
         ("case_vs_pico", "intersection() { part_case_sleeve(); ots_pico(); }", True),
-        ("case_snap_vs_pico", "intersection() { part_case_sleeve_snap(); ots_pico(); }", True),
-        ("case_snap_hooks_present", "intersection() { part_case_sleeve_snap(); for (sx = [-1, 1], yc = [44.0, 58.7]) translate([sx * 10.25, yc, 82.75]) cube([0.3, 4.0, 0.2], center=true); }", False),
+        ("case_vs_base_usb_nose", "intersection() { part_case_sleeve(); part_base_tray(); }", True),
+        ("base_pico_snap_hooks_present", "intersection() { part_base_tray(); for (cl = [[-1, 96.5], [-1, 110.0], [1, 94.8], [1, 126.5]]) translate([cl[0] * 10.25, cl[1], 15.75]) cube([0.2, 4.0, 0.2], center=true); }", False),
         ("base_vs_rig_bolts", "intersection() { part_base_tray(); for (ym = [rear_bolt_y, front_bolt_y]) { translate([0, ym, -8.4]) cylinder(d=8.0, h=16.0); translate([0, ym, 6.05]) cylinder(d=14.8, h=1.56); translate([0, ym, 7.61]) cylinder(d=13.8, h=3.30); } }", True),
         ("lever_vs_spring_pins_at_max_throw", "intersection() { translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); ots_spring_pins(); }", True),
         ("lever_vs_pillars_at_max_throw", "intersection() { translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); ots_pillars(); }", True),
         ("lever_collar_ribs_grip_5_8_hex", "intersection() { part_lever_core(); translate([0,0,cpl_bot_z0+1.0]) cylinder(d=15.92/cos(30), h=10.0, $fn=6); }", False),
-        ("microusb_plug_clearance", "intersection() { part_case_sleeve(); translate([-6.2, 85.0, 82.8]) cube([12.4, 13.0, 6.4]); }", True),
-        ("case_snap_microusb_plug_clearance", "intersection() { part_case_sleeve_snap(); translate([-6.2, 85.0, 82.8]) cube([12.4, 13.0, 6.4]); }", True),
-        ("bootsel_pin_sightline", "intersection() { part_case_sleeve(); translate([-3.50, 72.25, 87.30]) cylinder(d=3.0, h=8.0); }", True),
-        ("case_snap_bootsel_pin_sightline", "intersection() { part_case_sleeve_snap(); translate([-3.50, 72.25, 87.30]) cylinder(d=3.0, h=8.0); }", True),
+        ("microusb_plug_clearance", "intersection() { union() { part_base_tray(); part_case_sleeve(); } translate([-6.2, 138.30, 12.60]) cube([12.4, 13.0, 7.1]); }", True),
+        ("bootsel_pin_sightline", "intersection() { union() { part_base_tray(); part_case_sleeve(); } translate([-3.50, 125.00, 17.80]) cylinder(d=3.0, h=80.0); }", True),
         (
             "knob_stop_15_88_af",
             "intersection() { part_knob(); translate([0,0,252.60]) difference() { cylinder(d=18.337, h=2.5, $fn=6); translate([0,0,-0.1]) cylinder(d=13.02, h=2.7); } }",
@@ -203,7 +202,7 @@ def test_dfam_structural_wall_thickness_guardrails() -> None:
     assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50)
     assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
     assert_mesh_min_structural_walls(STL_DIR / "case_sleeve.stl", min_wall_mm=1.55)
-    assert_mesh_min_structural_walls(STL_DIR / "case_sleeve_snap.stl", min_wall_mm=1.55, allow_zones=[(81.5, 92.0)])
+    assert_mesh_min_structural_walls(STL_DIR / "case_sleeve_snap.stl", min_wall_mm=1.55)
 
 
 @pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")

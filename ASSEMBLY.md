@@ -19,15 +19,15 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 ## 2. 3D Printed Parts Checklist (`7` Rigid CF-PLA STLs Incl. Both Case & Knob Options + `2` Optional TPU Dampers)
 
 > [!TIP]
-> **Optional Pre-Flight Fit Tickets (`~18 g`, `< 40 min`) & Bare-Mechanism Test:** Want to verify your specific `90°` Micro-USB plug, Pico snap-clips, Wago `221-412` C-holster, bronze-bushing / brass-hex pinch collar, and `M24 × 2.0` arcade button threads before running full plates? Print the quick cross-section coupons in [`cad/stl/fit_tickets/`](cad/fit_tickets.scad) (`ticket_a_pico_wago_sleeve.stl`, `ticket_b_lever_core_hub.stl`, `ticket_c_knob_24mm_arcade.stl`, `ticket_d_switch_flag_bay.stl`, or `all_plate.stl`). For the main build, you only need the **first `3` rigid parts** (`base_tray`, `detent_insert`, `lever_core`) to bolt the complete shifting mechanism onto your rig and dial in your detent feel—`case_sleeve` (or `case_sleeve_snap`) and your chosen knob drop right on afterward. Ready-to-import PrusaSlicer `0.4 mm` hardened nozzle print & filament profiles are included in [`cad/slicer/mk35s/`](cad/slicer/mk35s/README.md).
+> **Optional Pre-Flight Fit Tickets (`~18 g`, `< 40 min`) & Bare-Mechanism Test:** Want to verify your specific `90°` Micro-USB plug, `base_tray`'s integrated Pico snap-clips & `2 × 3` Wago `221-412` U-cradle, bronze-bushing / brass-hex pinch collar, and `M24 × 2.0` arcade button threads before running full plates? Print the quick cross-section coupons in [`cad/stl/fit_tickets/`](cad/fit_tickets.scad) (`ticket_a_pico_wago_sleeve.stl`, `ticket_b_lever_core_hub.stl`, `ticket_c_knob_24mm_arcade.stl`, `ticket_d_switch_flag_bay.stl`, or `all_plate.stl`). For the main build, you only need the **first `3` rigid parts** (`base_tray`, `detent_insert`, `lever_core`) to bolt the complete shifting mechanism **and 100% of the Pico + Wago electronics** onto your rig and drive immediately—`case_sleeve` is a pure passive zero-wire cover that drops straight on/off anytime! Ready-to-import PrusaSlicer `0.4 mm` hardened nozzle print & filament profiles are included in [`cad/slicer/mk35s/`](cad/slicer/mk35s/README.md).
 
 | Part File | Material | Orientation & Supports | Walls / Infill |
 | --- | --- | --- | --- |
-| [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) | CF-PLA / PETG | Flat on bed (**`0` supports** — solid bottom under both spring cups) | `4` walls, `40%` gyroid |
+| [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) | CF-PLA / PETG | Flat on bed (**`0` supports** — unified chassis + front Pi Pico snap-cradle + `2 × 3` Wago U-cradle) | `4` walls, `40%` gyroid |
 | [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) | CF-PLA / PA-CF | Upright (`build-plate support` under outer bolt ears only) | `5` walls, `80%` gyroid |
 | [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) | CF-PLA / PA-CF | **Lay `-X` cheek flat on bed (`--rotate-y -90`, `organic` build-plate supports, `dont_support_bridges = 1`)** — seats the coplanar `-16.15 mm` cheek, plunger housing & striker pads flat on the PEI plate while aligning continuous XY carbon-fiber loops with plunger & shift loads | `5` walls, `50–80%` cubic/gyroid |
-| [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) *(Option A · Screws)* | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat top roof (**`0` supports**, `M2 / #2` Pico standoffs + `+X` flag pockets) | `4` walls, `35%` gyroid |
-| [`cad/stl/case_sleeve_snap.stl`](cad/stl/case_sleeve_snap.stl) *(Option B · Screwless)* | CF-PLA / PETG | **Flip `180°` upside-down** on flat top roof (**`0` supports**, `4x` tool-free `47°` snap-clips for Pi Pico) | `4` walls, `35%` gyroid |
+| [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat top roof (**`0` supports**, `100%` passive zero-wire cover w/ open-bottom front USB arch) | `4` walls, `35%` gyroid |
+| [`cad/stl/case_sleeve_snap.stl`](cad/stl/case_sleeve_snap.stl) *(Alias)* | CF-PLA / PETG | **Flip `180°` upside-down** on flat top roof (**`0` supports**, identical passive cover alias) | `4` walls, `35%` gyroid |
 | [`cad/stl/knob.stl`](cad/stl/knob.stl) *(Option A · 19 mm)* | CF-PLA / Weighted PLA | Upright (**`0` supports**), `0.16–0.20 mm` layer height | `5` walls, `50%+` gyroid |
 | [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(Option B · 24 mm Arcade)* | CF-PLA / Weighted PLA | Upright (**`0` supports**, coarse `M24 × 2.0` threads for `26 mm` deep arcade button) | `5` walls, `50%+` gyroid |
 | [`cad/stl/tpu_stop_caps_95a.stl`](cad/stl/tpu_stop_caps_95a.stl) *(Optional)* | **Black `95A` TPU** | Flat impact face on bed (**`0` supports**) | `100%` concentric |
@@ -118,13 +118,13 @@ Follow this exact **6-step press-free bench order** on `lever_core.stl`:
 
 ---
 
-### Step 5 — Flash & Mount Pi Pico in `case_sleeve`, Wire `8904T11` Harness & Lock Zero-Twist Knob
+### Step 5 — Snap Pi Pico & `8904T11` Wago Bank Onto `base_tray`, Drop Passive `case_sleeve` & Lock Zero-Twist Knob
 
 ![Animated Serviceability — Detent Insert Drop-In & 1-Pc Case Drop-On](docs/assembly_assets/gif_03_case_and_cassette.gif)
 
 ![Step 6 — Completed Enclosed Sequential Shifter](docs/assembly_assets/step_06_case_and_knob.png)
 
-#### Electrical Harness (`7820K11` Switch Flags Soldered to Pico + `3x` `8904T11` Button Wagos + `1000 Hz` RP2040 Firmware)
+#### Electrical Harness (`100%` Base-Tray Integrated Pi Pico + `6x` `8904T11` Wagos + Zero-Wire Passive `case_sleeve`)
 
 ```mermaid
 flowchart LR
@@ -132,36 +132,34 @@ flowchart LR
         Btn["Button NO / COM + LED+ / LED- (4x 22 AWG)"]
     end
     subgraph Shaft["Hollow 1/4 NPT Pipe + Lever Core"]
-        Pipe["Ø9.25 mm pipe -> lever conduit -> -Y hub exit"]
+        Pipe["Ø9.25 mm pipe -> lever conduit -> +Y/+X hub exit"]
     end
-    subgraph Sleeve["Case Sleeve (100% Untethered Lift-Off Unit)"]
-        Wago["3x 8904T11 Wago C-Holster: GP4, GP5, GND"]
-        Clips["3x +X Ceiling Wire Clips (Z = 78.8..85 mm)"]
-        Pico["Pi Pico (Z = 83.5 mm)"]
-    end
-    subgraph Base["Base Tray (Zero Wire Tunnels)"]
-        SwUp["Rear switch 7779K62 + 7820K11 flags"]
+    subgraph Base["Base Tray (100% Self-Contained Electronics Chassis)"]
+        SwUp["Rear switch 7779K62 + 7820K11 flags (+X raceway)"]
         SwDn["Front switch 7779K62 + 7820K11 flags"]
+        Wago["6x 8904T11 Wago 2x3 U-Cradle: GP4/GP5/GND + GP2/GP3/GND"]
+        Pico["Front Pi Pico Snap-Cradle (Z = 14 mm, USB Nose + Strain Relief)"]
     end
-    Btn --> Pipe -->|"COM + LED- spliced to GND"| Wago -->|"Pins 6, 7, 8"| Pico
-    SwUp -->|"NO Pin 4, COM Pin 3 (soldered)"| Pico
-    SwDn -->|"+X front corner"| Clips -->|"NO Pin 5, COM Pin 13 (soldered)"| Pico
-    Pico -->|"90-degree Micro-USB"| PC["PC 1000 Hz HID"]
+    subgraph Sleeve["Case Sleeve (100% Passive Zero-Wire Lift-Off Cover)"]
+        Cover["Open-bottom front USB arch + top BOOTSEL pinhole"]
+    end
+    Btn --> Pipe -->|"Dynamic S-loop (R >= 16 mm)"| Wago
+    SwUp -->|"R >= 5.9 mm raceway"| Wago
+    SwDn -->|"R >= 5.9 mm sweep"| Wago
+    Wago -->|"6x base pigtails (Pins 3..8)"| Pico
+    Pico -->|"90-deg Micro-USB"| PC["PC 1000 Hz HID"]
 ```
 
-[Interactive Mermaid Studio](https://preview.wileyriley.com/m-shifter-harness/) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqNU-9P2zAQ_VdOkSYV0ZS0tDRF2qQ13QABbUWL2I_ug5tcEkuuHTnOgAH_--6SbqidNi0fEtv3vnu3suTF5sEvVPwUmXu41xYB1c3Kw30lNU6s6LI4VKb9deVxx9odUew2YCx0OvzQsksd5jAunLO6IOV960h8zN2mmjjOgLTGRxBNLuGQ7j6MDmkDX18aPUfoNeD93dnr1zUyV4Fi1ykjnKdG0VlQveoD9P5EuayQM6H39FCZCzuXM9R4qyqIEjCUac34HoLpvjvQNWc2Oikko4P_M-QV2vAB-n-VYhCIlLWSJS43dFMguAN3GqHLkdLw7iSqfNnaUpn0u3O5E5khujHDxCOgv6y261PIPKptdKhPYWzeb9NrwG9ppMdbqRkUTbkw08QoVRSZ3AnLTYhaH2BtzAMO2GnE3K3B3vziPnquaxXDTg87uwC_2x5TJ2yjNzw0opHIqI1zbXLSmtU5e49i_vbggg3KCyU99LFOQyHw9HlSY-0Goa94JK6TpXIyj3ahO3y0Rrt_pf3u1qyGvikYu0IWjyTQr-85kNZKBmTLs40M31uht7g5lKXcNKGYRtCDvFwmqTcyBZE7iUckDKclpfH0CqNSljvg33aRG9pJFNa9xMbq9EyrlFqJ-vgNWv372lr0RreKPATzCwiXMvYGv92Ma6xEcsbAdkxgPMfcH7B_vHa4G3QboRM-D9_Wnnk0g39Kqew8hJMRaXI8S8ME5Uzi0cdU8jZCunEmirLaZsKVfK-KhLhcCIFeWOzhb38BFc7QWM)
+[Interactive Mermaid Studio](https://preview.wileyriley.com/m-shifter-harness/) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqFVF1v2kAQ_CsrS5WoiME4ED6kRiomJVUIWJgobUofDnuNT7LvrPO5QJP89-7ZqBW0Sv1y3vPO3Hhm7WcrlBFaIytO5S5MmNIwW64F0FWUm61ieQJ3Qm6-rS2zQKMzhCwDqcDtmpuUbxONEWxKraV4v7a-12BzjbUg2Lh6AvMFtMFb3EMTZjeTJhW02NDo7sF14ePj9A8WRXSmIEhYrInrVqYkEzrtLsz9Ffg8R8OHP1CBJxWeHG-eEmZdOk40GLbcntGbG4h9DWmFCaWISq7NRvNru_kFknIDuOf6DS1jVhhas8BKsQNZ4jjvIMA0tj0pNOOC_LhJMdRKCh4W4CWsKHhxak6we8iJZolMQbHjOkyg3-8P765ceqP-wHXuOh2IU7YtoEHCFAtxxw7nHBPj8Cc6R_-H5AT3yLaScFd7GAyd7op6zA64-0t4sD3FohRHMPW77anfa0_nEyKb-i5Vl6Y6MzmUvyX4vKohECw_8kDjCT5Ax8zKBTwEY5jLwmQWaEVGwRJTjvGb0adIUdERnjG8ro6W-8ZWqp5QSfuRK4QZj7W9iGMaBor31Kxqi3gWOQp7I2koM4gr2UYWU-RdE7TMYbxYrIKbGY2KSGSKf2ujuQabRqYaP7p5WVuTg2AZDyGwU0kUjSVc01tf0VuTiJfK3hprYj9iqp5eq_qejvGe907EP3qLHWJ-2lnFV3dSqBvjVM63NIopTY_PRQGXrdagkmICqkFVVDVo6NgRbuGeh-Qk2VE1emSW7wFZ7cDtT7j9bJK3LqwMVcZ4RP-M57WlE8zIohGsrQhjVqb06bxSEyu1DA4itEZalXhhlXnENE44o1SzevP1F44GVxk)
 
-1. **Dress All Chassis & Lever Wiring Permanently on `base_tray` (`6x` `8904T11` Wago `221-412` Bank · `0` Wires in `case_sleeve`!):**
-   - Crimp `4x` `7820K11` `90°` flag quick-disconnects onto the rear (`~165 mm`) and front (`~85 mm`) `22 AWG` microswitch leads, push them sideways onto the front and rear `7779K62` `.187"` `COM` (bottom) and `NO` (lower `+X`) blades, and slide the rear switch's bare stripped ends forward through `base_tray`'s low **`+X` wire raceway** (`X = 28.2–32.3 mm, Z = 6.0–15.6 mm`, maintaining gentle `R ≥ 5.9 mm` sweeping bends).
-   - Feed one `2.5–3.6 mm` zip-tie through the horizontal strap tunnel under `base_tray`'s front `+X` Wago pedestal (`Y = +73.0 mm, Z = 22.0–25.0 mm`), seat **`6x` `8904T11` (`Wago 221-412`)** connectors in a `2 × 3` back-to-back bank inside the U-cradle (`Col 0` levers `-X` = Button `GND, GP5, GP4`; `Col 1` levers `+X` = Switch `GND, Rear GP2, Front GP3`), and cinch the zip-tie snug over the stack.
-   - Splice the two switch `COM` leads together (`Switch GND`) and the button `COM + LED-` leads together (`Button GND`) under heat-shrink, then click all `6` chassis/button conductors into `base_tray`'s Wago bank (`R ≥ 8.5 mm` dynamic S-loop on the flexing button leads across `±13.4°`). Every switch and button circuit can now be continuity-tested right on the open `base_tray`!
-2. **Snap the Pi Pico + Short Pigtails into `case_sleeve`:**
+1. **Mount & Wire the Pi Pico + `6x` `8904T11` Wago `221-412` Bank Permanently on `base_tray` (`0` Wires in `case_sleeve`!):**
    - Download [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2), hold `BOOTSEL` while plugging in Micro-USB, and drag the `.uf2` onto `RPI-RP2`.
-   - Solder **`6x` short (`~75 mm`) `22 AWG` pigtails** onto the Pico's `-X` edge pads (`Pin 3 = Switch GND`, `Pin 4 = GP2 Rear Upshift`, `Pin 5 = GP3 Front Downshift`, `Pin 6 = GP4 Button NO`, `Pin 7 = GP5 Button LED+`, `Pin 8 = Button GND`).
-   - Seat the Pico **components-up (`Z = 83.5–84.5 mm`, Micro-USB facing `+Y` forward)** into `case_sleeve`'s upper-front roof pocket (`4x` `M2 x 6 mm` screws on `case_sleeve.stl`, or tool-free `47°` snap-clips on `case_sleeve_snap.stl`).
-   - Hold `case_sleeve` just above `base_tray`, click the `6` short Pico pigtails (`R ≥ 5.9 mm` bends) into the matching Wago levers on `base_tray`, and use a **`90°` down-angle Micro-USB plug** zip-tied through the **front strain-relief bridge** (`Z = 73.5–78.7 mm`). *(To remove `case_sleeve` later: lift `~45 mm`, flip open the `6` Wago levers on `base_tray`, and lift `case_sleeve` + Pico away while `100%` of the switch/button harness stays undisturbed on `base_tray`!)*
-3. **Install `case_sleeve.stl`:** Slide the sealed one-piece enclosure straight down over the stainless shaft (its internal `-X` vertical track glides cleanly over the installed `5/16"` pivot shoulder-screw head while its smooth `+X` bay encloses the right aluminum plate, pivot locknut, `base_tray` Wago bank, and `7820K11` flag boots), then secure it with **`4x` flush `M3 x 10 mm` SHCS** into the captive `M3` hex nuts at `Y = ±29.0 mm`. *(Future firmware updates: hold **`Shift Up + Top Button` for `5.0 s`** until the LED strobes to enter USB `RPI-RP2` bootloader without removing the cover, or poke a `1.5 mm` hex key through the `Ø3.5 mm` top `BOOTSEL` pinhole at `X = -3.5 mm, Y = +72.25 mm`!)*
-4. **Install Upper Brass Coupling & Zero-Twist Knob (`knob.stl` Option A or `knob_24mm_arcade.stl` Option B):**
+   - Solder **`6x` short (`~95 mm`) `22 AWG` pigtails** onto the Pico's `-X` edge pads (`Pin 3 = Switch GND`, `Pin 4 = GP2 Rear Upshift`, `Pin 5 = GP3 Front Downshift`, `Pin 6 = GP4 Button NO`, `Pin 7 = GP5 Button LED+`, `Pin 8 = Button GND`).
+   - Snap the Pico **straight down components-up (`Z = 14.0–15.0 mm`, Micro-USB facing `+Y` forward into the open-top U-nose)** into `base_tray`'s centered front snap-cradle (optionally adding `4x` top-down `M2 x 6 mm` backup screws), plug in a **`90°` down-angle Micro-USB cable**, and cinch one small zip-tie through `base_tray`'s lower front strain-relief bridge (`Z = 3.5–7.7 mm`).
+   - Feed the second `2.5–3.6 mm` zip-tie through the horizontal strap tunnel under `base_tray`'s front `+X` Wago pedestal (`Y = +109.2 mm, Z = 8.5–13.7 mm`), seat **`6x` `8904T11` (`Wago 221-412`)** connectors in a `2 × 3` back-to-back bank inside the U-cradle (`Col 0` levers `-X` = Button `GND, GP5, GP4`; `Col 1` levers `+X` = Switch `GND, Rear GP2, Front GP3`), and cinch the zip-tie snug over the stack.
+   - Crimp `4x` `7820K11` `90°` flag quick-disconnects onto the rear (`~195 mm`) and front (`~95 mm`) `22 AWG` microswitch leads, route the rear switch leads along `base_tray`'s low **`+X` wire raceway** (`R ≥ 5.9 mm`), splice the switch `COM` pair (`Switch GND`) and button `COM + LED-` pair (`Button GND`) under heat-shrink, and click all `6` chassis/button leads (`R ≥ 16.3 mm` dynamic button S-loop!) plus all `6` Pico pigtails (`R ≥ 5.9 mm` dedicated-Z loops around `-X`) into the Wago levers. You can now test `100%` of USB HID shifting and button LED feedback completely uncovered on `base_tray`!
+2. **Drop On Passive `case_sleeve.stl`:** Slide the `100%` wire-free protective cover straight down over the stainless shaft—its open-bottom front arch (`X = ±10.85 mm, Z = 0–20.15 mm`) straddles `base_tray`'s front USB nose **without unplugging the Micro-USB cable or touching a single wire**—and secure it with **`4x` flush `M3 x 10 mm` SHCS** at `Y = ±29.0 mm`. *(Lift `case_sleeve` straight on/off anytime for spring or detent tuning with zero wiring steps! Future firmware updates: hold **`Shift Up + Top Button` for `5.0 s`**, or poke a `1.5 mm` hex key straight down through the `Ø3.5 mm` top `BOOTSEL` pinhole at `X = -3.5 mm, Y = +125.0 mm`!)*
+3. **Install Upper Brass Coupling & Zero-Twist Knob (`knob.stl` Option A or `knob_24mm_arcade.stl` Option B):**
    - Thread the **second brass `1/4" NPTF` hex coupling** wrench-tight (`~7.0 mm` measured tapered NPT engagement) onto the top `1/4" NPT` threads of the stainless shaft *before* attaching your button leads.
    - **Solder (`22 AWG`) & leave `~45 mm` service loop inside the upper chamber** so you can pull the button slightly upward if needed—join your upper button leads cleanly *after* feeding them through the brass coupling or make the splice right inside the knob cavity before seating the button:
      - **Option A (`knob.stl` · `19 mm` `M19 × 1.0` switch):** Thread button into the printed `M19 × 1.0` bore flush into the top dish.
