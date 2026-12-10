@@ -7,17 +7,16 @@ include <sequential_shifter.scad>
 part_select = "none";
 ticket_select = "all_plate"; // [all_plate, ticket_a_pico_wago_sleeve, ticket_b_lever_core_hub, ticket_c_knob_24mm_arcade, ticket_d_switch_flag_bay]
 
-// Ticket A: `case_sleeve_snap` Front Pico Snap-Clips + Micro-USB Bezel + Zip-Tie Bridge + Top of Wago Holster
+// Ticket A: `case_sleeve_snap` Front Pico Snap-Clips + Micro-USB Bezel + Zip-Tie Bridge (zero wire clips/Wago holsters in sleeve!)
 // Print Orientation: Already flipped 180 deg onto flat roof (Z = 0, 21.0 mm tall, ZERO supports!)
 module ticket_a_pico_wago_sleeve() {
     translate([0, 59.0, gate_z0 + gate_h])
         rotate([180, 0, 0])
         intersection() {
             part_case_sleeve_snap();
-            // Full front Pico roof shelf, 4x 47-deg snap-clips, BOOTSEL hole, Micro-USB + zip-tie bridge,
-            // and the upper mouth of the front `+X` Wago C-holster & zip-tie wall tunnel (`Z = 72.5..93.5`)
-            translate([-15.0, 30.5, 72.5])
-                cube([55.0, 58.0, 21.5]);
+            // Full front Pico roof shelf, 4x 47-deg snap-clips, BOOTSEL hole, Micro-USB + zip-tie bridge (`Z = 72.5..93.5`)
+            translate([-15.5, 30.5, 72.5])
+                cube([31.0, 58.0, 21.5]);
         }
 }
 
@@ -52,23 +51,15 @@ module ticket_c_knob_24mm_arcade() {
         }
 }
 
-// Ticket D: Omron `7779K62` Switch Pocket (w/ Deep Bottom COM Flag Bay) + `case_sleeve` `+X` `7820K11` Flag Arch
-// Print Orientation: Both slices sit flat on Z = 0 (23.0 mm max height, 8 mm gap, ZERO supports!)
+// Ticket D: Omron `7779K62` Switch Pocket + `base_tray` Front `+X` `2x3` Wago U-Cradle & `+X` Wire Raceway
+// Print Orientation: Monolithic slice sits flat on Z = 0 (ZERO supports!)
 module ticket_d_switch_flag_bay() {
-    // Slice D1: Front switch block from `base_tray` (`Y = 40.5..67.0, Z = 3.5..26.5 mm` — full Z=5.5 COM flag pocket + switch + M3 nuts!)
-    translate([-10.0, -54.0, -3.5])
+    // Front switch block + `+X` wire raceway + `2x3` Wago U-cradle + zip-tie tunnel (`Y = 35.8..84.8, Z = 3.5..38.0 mm`)
+    translate([-6.0, -60.0, -3.5])
         intersection() {
             part_base_tray();
-            translate([-23.0, 40.5, 3.5])
-                cube([45.0, 27.0, 23.0]);
-        }
-    // Slice D2: Matching sealed `+X` outer wall corner from `case_sleeve` (`X = 29.0..40.0, Y = 40.5..73.5, Z = 10.0..33.0 mm`, flipped flat)
-    translate([-9.0, 56.0, 33.0])
-        rotate([180, 0, 0])
-        intersection() {
-            part_case_sleeve();
-            translate([29.0, 40.5, 10.0])
-                cube([11.5, 33.5, 23.0]);
+            translate([-23.0, 35.8, 3.5])
+                cube([58.0, 49.0, 34.5]);
         }
 }
 

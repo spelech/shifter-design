@@ -212,6 +212,16 @@ module part_base_tray() {
                 translate([-(tray_x + case_x_extra_neg), yl, 0.00])
                     rbox([(tray_x + case_x_extra_neg) + (tray_x + case_x_extra), 14.0, 31.8], r=1.4);
             }
+
+            // 3. Flat-Bed `+X` Low-Profile Switch-Wire Raceway (`X = 20.1..34.4` -> zero thin inner lip beside `X = 19.95..26.2` pillar pocket!)
+            translate([20.10, -40.50, 0.00])
+                rbox([14.30, 81.00, 15.60], r=1.4);
+            translate([18.50, -47.00, 0.00])
+                rbox([15.90, 113.00, 6.00], r=1.4);
+
+            // 4. Flat-Bed Front `+X` 6-Wago (`8904T11` / `Wago 221-412`, `2x3` bank) Pedestal & U-Cradle (`X = 12.75..34.40, Y = 63.80..84.20, Z = 0..56.50 mm`)
+            translate([12.75, 63.80, 0.00])
+                rbox([21.65, 20.40, 56.50], r=1.5);
         }
 
         // A. Keyed Top-Drop Center Pocket for `detent_insert.stl` with 6-sided solid bottom M3 nut walls + 2-layer stepped bridge!
@@ -333,6 +343,24 @@ module part_base_tray() {
             translate([xn, yc - 2.92, 22.0])
                 cube([2.70, 5.84, 12.0]);
         }
+
+        // I. `+X` Low-Profile Switch-Wire Raceway Trough & 45°-Gabled Guide Tunnels (`X = 28.15..32.35, Z = 6.00..15.75 mm`, >=1.95 mm walls!)
+        for (yr = [[-42.0, 6.2], [-22.2, 44.4], [35.8, 6.2]]) {
+            translate([28.15, yr[0], 6.00])
+                cube([4.20, yr[1], 10.20]);
+        }
+        hull() {
+            translate([28.15, -42.00, 6.00]) cube([4.20, 84.00, 7.80]);
+            translate([30.05, -42.00, 6.00]) cube([0.40, 84.00, 9.75]);
+        }
+
+        // J. Front `+X` `2x3` Wago `221-412` Open-Top U-Cradle (`X = 15.15..32.00, Y = 63.0..82.1, Z = 29.4..58.0`) + Zip-Tie Anchor Tunnel
+        translate([15.15, 62.50, 29.40])
+            cube([16.85, 19.60, 30.00]);
+        hull() {
+            translate([11.50, 70.80, 22.00]) cube([24.00, 4.40, 3.00]);
+            translate([11.50, 72.80, 22.00]) cube([24.00, 0.40, 5.20]);
+        }
     }
 }
 
@@ -447,10 +475,10 @@ module part_lever_core() {
                 }
             }
 
-            // Reinforced `+X` Protected Front Wire Shoulder (`+Y` side -> shortest path to front Wagos & separated from `-Y` M3 pinch nut!)
+            // Reinforced `+X` Protected Front Wire Shoulder (`+Y` side -> smooth R>=5.8mm internal bend to front `base_tray` Wagos!)
             hull() {
-                translate([3.5, 3.0, 62.0]) rbox([12.6, 12.5, 11.0], r=1.6);
-                translate([9.8, 9.2, 54.0]) rbox([9.0, 13.0, 11.5], r=1.6);
+                translate([3.5, 3.0, 62.5]) rbox([12.6, 12.5, 10.5], r=1.6);
+                translate([9.8, 10.2, 54.0]) rbox([9.0, 12.6, 12.0], r=1.6);
             }
 
             // Heavy Slotted M3 SHCS Brass-Hex Pinch Collar (`Z = 69.50..82.60 mm`) with axial crush ribs + reinforced rear ears!
@@ -572,25 +600,22 @@ module part_lever_core() {
                 cylinder(d=7.20, h=0.50, $fn=6);
         }
 
-        // Smooth `+X` Internal Front Wire Conduit (`+Y` exit -> shortest path to front Wagos & Pico, >= 2.5 mm walls everywhere!)
-        translate([0, 0, 68.4])
-            cylinder(d1=7.0, d2=11.00, h=1.25);
-        hull() {
-            translate([ 0.0,  0.0, 68.6]) sphere(d=6.6, $fn=24);
-            translate([ 4.8,  6.5, 67.8]) sphere(d=5.8, $fn=24);
-        }
-        hull() {
-            translate([ 4.8,  6.5, 67.8]) sphere(d=5.8, $fn=24);
-            translate([11.4, 14.5, 64.5]) sphere(d=5.6, $fn=24);
-        }
-        hull() {
-            translate([11.4, 14.5, 64.5]) sphere(d=5.6, $fn=24);
-            translate([12.8, 18.5, 60.0]) sphere(d=5.8, $fn=24);
-        }
-        hull() {
-            translate([12.8, 18.5, 60.0]) sphere(d=5.8, $fn=24);
-            translate([13.5, 23.0, 60.0]) sphere(d=7.0, $fn=24);
-        }
+        // Smooth `+X` Internal Front Wire Conduit (`R >= 5.8 mm` coaxial arc around `+12.7` nyloc, `+Y` exit -> front `base_tray` Wagos!)
+        translate([0, 0, 68.0])
+            cylinder(d1=8.4, d2=11.40, h=1.80);
+        wire_polyline(
+            fillet_path_3d([
+                [0.0,  0.0, 71.0],
+                [0.0,  0.0, 67.6],
+                [11.6, 12.5, 65.2],
+                [13.5, 20.5, 60.0],
+                [13.5, 25.0, 60.0]
+            ], r=6.0, n_arc=6),
+            d=6.6
+        );
+        // Cleanly merge outboard (`X > 7.8 mm`) conduit underside into open `+X` nyloc chute mouth (eliminates 0.8 mm floating web while keeping nyloc hex flats intact!)
+        translate([7.80, 7.20, 61.00])
+            cube([6.50, 11.80, 4.50]);
 
         // `3408A87` (`5/8"-11`, 27.5 mm measured OAL, 22.8 mm thread) Clearance Bore + `+X` Open-Top Captive `94846A213` Jam-Nut Chute (`Z = 23.15..33.25 mm`)!
         translate([0, 0, 20.8])
@@ -701,49 +726,7 @@ module part_case_sleeve(pico_snap=false) {
                                     ]);
                 }
             }
-            // Support-Free Front `+X` Wago 221-412 (`8904T11`) 3-High Stack Holster (`Y = +40.35..+61.00, Z = 39.50..85.02 mm`, mirrored to +Y!):
-            scale([1, -1, 1]) {
-                hull() {
-                    translate([14.10 + case_x_extra, -61.00, 39.50]) cube([8.80, 1.90, 40.30]);
-                    translate([21.05 + case_x_extra, -61.00, 39.50]) cube([1.85, 1.90, 45.52]);
-                }
-                hull() {
-                    translate([10.70 + case_x_extra, -61.00, 39.50]) cube([1.85, 1.90, 39.80]);
-                    translate([10.70 + case_x_extra, -61.00, 39.50]) cube([1.85, 4.60, 37.10]);
-                }
-                translate([21.05 + case_x_extra, -61.00, 39.50]) cube([1.85, 3.80, 40.30]);
-                translate([21.05 + case_x_extra, -46.00, 39.50]) cube([1.85, 5.60, 40.30]);
-                translate([21.05 + case_x_extra, -57.20, 42.40]) cube([1.75, 5.40, 36.20]);
-            }
-
-            // 3x Support-Free `+X` Ceiling Wire Clips (`Y = -32.0, 0.0, +25.0 mm`, `Z = 78.75..85.02 mm`) for rear microswitch 22 AWG leads!
-            for (yc_clip = [-32.0, 0.0, 25.0]) {
-                translate([case_x_extra, yc_clip, 0])
-                    rotate([90, 0, 0])
-                        linear_extrude(height=6.00, center=true)
-                            polygon([
-                                [16.35, 85.02],
-                                [18.95, 85.02],
-                                [18.95, 80.65],
-                                [20.60, 79.00],
-                                [20.60, 78.75],
-                                [18.25, 78.75],
-                                [16.35, 80.65]
-                            ]);
-            }
-        }
-        // Enclosed vertical zip-tie tunnel behind the `1.70 mm` front `+X` Wago strap (`Y = +51.80..+57.20`, 45° self-supporting mouths!)
-        scale([1, -1, 1]) {
-            translate([22.75 + case_x_extra, -57.20, 41.20])
-                cube([1.40, 5.40, 38.60]);
-            hull() {
-                translate([22.75 + case_x_extra, -57.20, 79.70]) cube([1.40, 5.40, 0.10]);
-                translate([21.00 + case_x_extra, -57.20, 81.45]) cube([1.80, 5.40, 0.20]);
-            }
-            hull() {
-                translate([22.75 + case_x_extra, -57.20, 41.20]) cube([1.40, 5.40, 0.10]);
-                translate([21.00 + case_x_extra, -57.20, 39.45]) cube([1.80, 5.40, 0.20]);
-            }
+            // Note: Zero wire clips and zero Wago holsters in `case_sleeve` — all switch raceways & Wago cradles live on `base_tray`!
         }
 
         // B. Both `5537T951` aluminum pillars (`±26.0`), `-X` shoulder-screw head (`-31.56`), and `+X` pivot locknut (`+35.27`)
@@ -967,12 +950,49 @@ module part_knob_24mm_arcade() {
 
 module wire_polyline(pts, d=2.15) {
     for (i = [0 : len(pts) - 2]) {
-        hull() {
-            translate(pts[i])   sphere(d=d, $fn=14);
-            translate(pts[i+1]) sphere(d=d, $fn=14);
-        }
+        if (norm(pts[i+1] - pts[i]) > 0.001)
+            hull() {
+                translate(pts[i])   sphere(d=d, $fn=14);
+                translate(pts[i+1]) sphere(d=d, $fn=14);
+            }
     }
 }
+
+function v_unit(v) = v / norm(v);
+
+function bezier_pts(p0, p1, p2, p3, n=16) =
+    [for (k = [0 : n]) let(t = k / n, u = 1 - t)
+        u*u*u*p0 + 3*u*u*t*p1 + 3*u*t*t*p2 + t*t*t*p3];
+
+function _corner_arc(a, b, c, r, n_arc) =
+    let(v1 = a - b, v2 = c - b,
+        l1 = norm(v1), l2 = norm(v2),
+        u1 = v1 / l1, u2 = v2 / l2,
+        cphi = max(-0.999999, min(0.999999, u1 * u2)),
+        phi = acos(cphi))
+    phi > 177.5
+        ? [b]
+        : let(d_eff = min(r / tan(phi / 2), 0.46 * min(l1, l2)),
+              r_eff = d_eff * tan(phi / 2),
+              t1 = b + d_eff * u1,
+              t2 = b + d_eff * u2,
+              bis = v_unit(u1 + u2),
+              ctr = b + (r_eff / sin(phi / 2)) * bis,
+              rv1 = t1 - ctr,
+              rv2 = t2 - ctr,
+              th = 180 - phi,
+              sth = sin(th))
+          [for (k = [0 : n_arc]) let(t = k / n_arc)
+              ctr + (sin((1 - t) * th) * rv1 + sin(t * th) * rv2) / sth];
+
+function fillet_path_3d(pts, r=5.9, n_arc=8) =
+    len(pts) <= 2
+        ? pts
+        : concat(
+            [pts[0]],
+            [for (i = [1 : len(pts) - 2], p = _corner_arc(pts[i-1], pts[i], pts[i+1], r, n_arc)) p],
+            [pts[len(pts) - 1]]
+          );
 
 module ots_simlab() {
     color([0.24, 0.27, 0.32])
@@ -1117,7 +1137,10 @@ module ots_stick() {
 
 // ============================================================================
 // LIGHTED-BUTTON HARNESS (4x 22 AWG: NO, LED+, COM, LED-) -> 3x inline 8904T11 Wagos -> Pico pigtails
-// Switch leads (7779K62 COM/NO) solder straight to Pico pads; only the button harness has Wago disconnects.
+// ============================================================================
+// SMOOTH ARC-FILLETED 22 AWG HARNESSES ON `base_tray` + `6x` `8904T11` WAGOS
+// Zero chassis/switch wires or Wago mounts in `case_sleeve` (only short Pico pigtails drop down to `base_tray`!).
+// Every fixed 22 AWG lead obeys `R_min >= 5.5 mm` (`> 3.3x` OD); dynamic flex loop obeys `R_min >= 8.4 mm` (`> 5.1x` OD)!
 // ============================================================================
 awg22_d      = 1.65;                                   // 22 AWG stranded PVC hookup wire OD
 btn_term_r   = 3.80;                                   // lighted 19 mm button: 4x .110" solder lugs on Ø7.6 mm circle
@@ -1126,18 +1149,115 @@ btn_wire_off = [[0.6, 0.6, 0.6], [-0.6, -0.6, 0.6], [0.6, -0.6, -0.6], [-0.6, 0.
 btn_exit_off = [[0.85, 0.85], [-0.85, 0.85], [0.85, -0.85], [-0.85, -0.85]];   // (X, Z) at hub exit
 btn_exit     = [13.5, 27.6, 60.0];                     // lever_core conduit exit, just outside the +Y hub face
 btn_wire_col = [[0.95, 0.22, 0.22], [0.98, 0.80, 0.15], [0.20, 0.22, 0.26], [0.45, 0.45, 0.50]];
-// McMaster 8904T11 = Wago 221-412 2-conductor lever nut (STEP-verified mcmaster_8904T11.step: 18.60 L x 13.10 W x 8.30 H mm)
+// McMaster 8904T11 = Wago 221-412 2-conductor lever nut (6x from BOM 10-pack in 2x3 bank on `base_tray` front +X pedestal!)
 wago_l = 18.60; wago_w = 13.10; wago_h = 8.30;
-wago_port_x = [3.3, 9.8];                              // port centers across the width; [pigtail, harness]
-wago_port_z = 3.5;                                     // port center height above the Wago base
-wago_xo = 20.95 + case_x_extra; wago_yf = 40.35;       // seated in front case_sleeve +X C-holster (X = 26.15..34.45, Y = +40.35..+58.95)
-wago_z0 = [39.65, 52.85, 66.05];                       // 3-high on-side stack [GND, GP4, GP5] (Z = 39.65..79.15 mm)
-function wago_port(k, j) = [wago_xo - wago_port_z, wago_yf, wago_z0[k] + wago_port_x[j]];   // j: 0 = pigtail, 1 = harness
+wago_port_x = [3.30, 9.80];                            // port centers across the width
+wago_port_z = 3.50;                                    // port center height above the Wago base
+wago_col_x  = [23.55 - wago_port_z, 23.60 + wago_port_z]; // Col 0 = +20.05 (Button), Col 1 = +27.10 (Switches), back-to-back!
+wago_yf     = 63.40;                                   // seated in `base_tray` front +X U-cradle (Y = +63.40..+82.00)
+wago_z0     = [29.50, 42.70, 55.90];                   // 3-high stack on Z = 29.40 pedestal (Z = 29.50..69.00 mm)
+function wago_port_cr(col, row, j) = [wago_col_x[col], wago_yf, wago_z0[row] + wago_port_x[j]];
 pico_pad_x = -8.89;                                    // Pico pins 1-20 run along the -X edge when rotated 180° (USB toward +Y)
 function pico_pin_y(n) = 84.25 - 1.37 - (n - 1) * 2.54;
 function lever_pt(p, ang) = [p[0], p[1] * cos(ang) + (p[2] - pivot_z) * sin(ang),
                              pivot_z - p[1] * sin(ang) + (p[2] - pivot_z) * cos(ang)];
 function btn_body_bot() = knob_z0 + knob_h - 2.8 - 21.0;
+
+function wire_harness_paths() = [
+    for (i = [0 : 3])
+        let(o = btn_wire_off[i], e = btn_exit_off[i], a = btn_term_ang[i])
+        fillet_path_3d([
+            [btn_term_r * cos(a), btn_term_r * sin(a), btn_body_bot() - 7.1],
+            [btn_term_r * cos(a), btn_term_r * sin(a), 247.5],
+            [o[0], o[1], 241.0],
+            [o[0], o[1], 67.6 + o[2]],
+            [11.6 + o[0], 12.5 + o[1], 65.2 + o[2]],
+            [btn_exit[0] + e[0], 20.5, btn_exit[2] + e[1]],
+            [btn_exit[0] + e[0], btn_exit[1], btn_exit[2] + e[1]]
+        ], r=6.0)
+];
+
+function sloop_wire_paths(ang=0) =
+    let(h_no  = wago_port_cr(0, 2, 1),
+        h_led = wago_port_cr(0, 1, 1),
+        h_gnd = wago_port_cr(0, 0, 1))
+    [
+        for (i = [0 : 3])
+            let(e  = btn_exit_off[i],
+                p0 = lever_pt([btn_exit[0] + e[0], 23.0, btn_exit[2] + e[1]], ang),
+                p1 = lever_pt([btn_exit[0] + e[0], 36.0, btn_exit[2] + e[1]], ang))
+            i == 0 ? bezier_pts(p0, p1, [h_no[0],  wago_yf - 14.5, h_no[2]],  [h_no[0],  wago_yf - 0.9, h_no[2]],  n=16) :
+            i == 1 ? bezier_pts(p0, p1, [h_led[0], wago_yf - 14.5, h_led[2]], [h_led[0], wago_yf - 0.9, h_led[2]], n=16) :
+                     bezier_pts(p0, p1, [17.4 + e[0] * 0.65, 42.5, 41.5],     [19.4 + e[0] * 0.55, 56.5, h_gnd[2] + 0.2], n=16),
+        // Post-splice tail straight into Col 0 Row 0 upper port (Button GND)
+        [[20.05, 58.6, h_gnd[2]], [h_gnd[0], wago_yf - 0.9, h_gnd[2]]]
+    ];
+
+function pico_pigtail_specs() = [
+    // [pin, col, row, j, x_drop, y_drop] — Col 0 uses lower ports (j=0), Col 1 uses upper ports (j=1) -> zero crossings!
+    [8, 0, 0, 0, 21.4, 44.5],   // Button GND  -> Col 0 Row 0
+    [7, 0, 1, 0, 23.3, 47.0],   // Button GP5  -> Col 0 Row 1
+    [6, 0, 2, 0, 25.2, 49.5],   // Button GP4  -> Col 0 Row 2
+    [5, 1, 2, 1, 29.8, 50.0],   // Front  GP3  -> Col 1 Row 2
+    [4, 1, 1, 1, 32.3, 49.5],   // Rear   GP2  -> Col 1 Row 1
+    [3, 1, 0, 1, 34.8, 49.0]    // Switch GND  -> Col 1 Row 0
+];
+
+function pico_pigtail_paths() = [
+    for (sp = pico_pigtail_specs())
+        let(py = pico_pin_y(sp[0]),
+            q  = wago_port_cr(sp[1], sp[2], sp[3]),
+            xd = sp[4],
+            yd = sp[5])
+        fillet_path_3d([
+            [pico_pad_x, py, 82.15],
+            [xd, py, 82.15],
+            [xd, yd, 82.15],
+            [q[0], yd, q[2]],
+            [q[0], wago_yf - 0.9, q[2]]
+        ], r=5.9)
+];
+
+function base_wire_paths() =
+    let(fx_no  = sw_flag_mouth + 7.62 + 5.19,
+        fx_com = sw_com_flag_mouth + 7.62 + 5.19,
+        q_rno  = wago_port_cr(1, 1, 0),
+        q_fno  = wago_port_cr(1, 2, 0),
+        q_sgnd = wago_port_cr(1, 0, 0))
+    [
+        // 0: Rear switch NO -> Col 1 Row 1 lower port (GP2) via `base_tray` low `+X` raceway (`Z = 12.0 mm`)
+        fillet_path_3d([
+            [fx_no, -(sw_y - 9.97), sw_tab_z[0]],
+            [31.20, -44.00, 12.00],
+            [31.20,  43.80, 12.00],
+            [q_rno[0], 45.80, q_rno[2]],
+            [q_rno[0], wago_yf - 0.9, q_rno[2]]
+        ], r=5.9),
+        // 1: Rear switch COM -> Switch GND splice via `base_tray` low `+X` raceway (`Z = 9.0 mm`)
+        fillet_path_3d([
+            [fx_com, -(sw_y - 9.97), sw_com_z],
+            [29.25, -45.20,  9.00],
+            [29.25,  41.80,  9.00],
+            [27.75,  43.80, q_sgnd[2]],
+            [27.75,  56.80, q_sgnd[2]]
+        ], r=5.9),
+        // 2: Front switch NO -> Col 1 Row 2 lower port (GP3)
+        fillet_path_3d([
+            [fx_no, sw_y - 9.97, sw_tab_z[0]],
+            [fx_no, 38.50, 29.50],
+            [q_fno[0], 38.50, q_fno[2]],
+            [q_fno[0], wago_yf - 0.9, q_fno[2]]
+        ], r=5.9),
+        // 3: Front switch COM -> Switch GND splice
+        fillet_path_3d([
+            [fx_com, sw_y - 9.97, sw_com_z],
+            [17.50, 43.20, 14.50],
+            [26.45, 42.50, q_sgnd[2]],
+            [26.45, 55.50, q_sgnd[2]]
+        ], r=5.9),
+        // 4: Post-splice Switch GND tail -> Col 1 Row 0 lower port
+        [[q_sgnd[0], 58.20, q_sgnd[2]], [q_sgnd[0], wago_yf - 0.9, q_sgnd[2]]]
+    ];
 
 module ots_top_button(btn_mm=0) {
     bz = knob_z0 + knob_h - 2.8;
@@ -1165,47 +1285,22 @@ module ots_top_button(btn_mm=0) {
 }
 
 module ots_wire_harness() {
-    // Lever frame: lugs -> down the 4830K138 pipe -> lever_core conduit -> +Y hub exit
-    for (i = [0 : 3]) {
-        o = btn_wire_off[i];
-        e = btn_exit_off[i];
-        a = btn_term_ang[i];
-        color(btn_wire_col[i])
-        wire_polyline([
-            [btn_term_r * cos(a), btn_term_r * sin(a), btn_body_bot() - 7.1],
-            [o[0], o[1], 249.0],
-            [o[0], o[1], 68.2 + o[2]],
-            [4.8 + o[0], 6.5 + o[1], 67.8 + o[2]],
-            [11.4 + o[0], 14.5 + o[1], 64.5 + o[2]],
-            [12.8 + o[0], 18.5 + o[1], 60.0 + o[2]],
-            [btn_exit[0] + e[0], 23.0, btn_exit[2] + e[1]],
-            [btn_exit[0] + e[0], btn_exit[1], btn_exit[2] + e[1]]
-        ], d=awg22_d);
-    }
+    paths = wire_harness_paths();
+    for (i = [0 : 3])
+        color(btn_wire_col[i]) wire_polyline(paths[i], d=awg22_d);
 }
 
 module ots_sloop_wires(ang=0) {
-    // Flex loop: moving +Y hub exit -> vertical lanes in front of the Wago entry face (Y = yf - 6) -> harness ports.
-    // NO -> GP4 Wago, LED+ -> GP5 Wago, COM + LED- -> heat-shrink splice -> GND Wago.
-    tgt  = [1, 2, 0, 0];
-    lane = [16.0 + case_x_extra, 17.7 + case_x_extra, 19.4 + case_x_extra]; // X lane per target Wago [GND, GP4, GP5]
-    ly   = wago_yf - 6.0;
-    for (i = [0 : 3]) {
-        e  = btn_exit_off[i];
-        s0 = lever_pt([btn_exit[0] + e[0], btn_exit[1], btn_exit[2] + e[1]], ang);
-        s1 = lever_pt([btn_exit[0] + e[0], btn_exit[1] + 1.6, btn_exit[2] + e[1]], ang);
-        k  = tgt[i];
-        h  = wago_port(k, 1);
-        lx = lane[k] + (k == 0 ? e[0] : 0);
-        path = k == 0
-            ? [s0, s1, [lx, ly, (s1[2] + h[2]) / 2 + 2.0], [lx, ly, h[2] + 6.2]]          // into the splice sleeve
-            : [s0, s1, [lx, ly, (s1[2] + h[2]) / 2], [lx, ly, h[2]], [h[0], wago_yf - 4.0, h[2]], [h[0], wago_yf - 0.9, h[2]]];
-        color(btn_wire_col[i]) wire_polyline(path, d=awg22_d);
-    }
-    g = wago_port(0, 1);
-    color([0.10, 0.10, 0.12]) translate([lane[0], ly, g[2] + 2.4]) cylinder(d=3.6, h=3.4);   // COM + LED- splice
+    paths = sloop_wire_paths(ang);
+    for (i = [0 : 3])
+        color(btn_wire_col[i]) wire_polyline(paths[i], d=awg22_d);
+    h_gnd = wago_port_cr(0, 0, 1);
+    color([0.10, 0.10, 0.12])
+        translate([19.80, 55.60, h_gnd[2] + 0.10])
+        rotate([-90, 0, 0])
+        cylinder(d=3.6, h=3.4, $fn=18);                // Horizontal +Y heat-shrink splice for Button COM + LED-
     color([0.20, 0.22, 0.26])
-        wire_polyline([[lane[0], ly, g[2] + 2.6], [lane[0], ly, g[2]], [g[0], wago_yf - 4.0, g[2]], [g[0], wago_yf - 0.9, g[2]]], d=awg22_d);
+        wire_polyline(paths[4], d=awg22_d);
 }
 
 module wago_221_412() {
@@ -1223,100 +1318,37 @@ module wago_221_412() {
 }
 
 module ots_wagos() {
-    // 3x McMaster 8904T11 (Wago 221-412) on their sides, levers facing -X, entry face toward -Y: [GND, GP4, GP5]
-    // local (x = width, y = length, z = height) -> world (Z = z0 + x, Y = yf + y, X = xo - z)
-    for (z0 = wago_z0)
-        multmatrix([[0, 0, -1, wago_xo], [0, 1, 0, wago_yf], [1, 0, 0, z0], [0, 0, 0, 1]])
+    // 6x McMaster 8904T11 (Wago 221-412, from BOM 10-pack) in 2x3 back-to-back bank on `base_tray`'s front +X U-cradle:
+    //   Col 0 (X = 15.25..23.55, levers facing -X): Button [GND, GP5, GP4]
+    //   Col 1 (X = 23.60..31.90, levers facing +X): Switches [GND, Rear GP2, Front GP3]
+    for (z0 = wago_z0) {
+        multmatrix([[0, 0, -1, 23.55], [0, 1, 0, wago_yf], [1, 0, 0, z0], [0, 0, 0, 1]])
             wago_221_412();
-}
-
-module ots_pico_pigtails() {
-    // Pico -X pads (Pins 8, 6, 7 = Y +65.10, +70.18, +67.64) -> under PCB at Z 82.2 -> nested +X lanes -> drop to pigtail ports
-    pins  = [8, 6, 7];                                          // GND, GP4, GP5
-    xlane = [13.6, 17.2, 15.4];                                 // monotonic with pin Y (+65.10, +70.18, +67.64) -> zero XY crossing!
-    ydrop = [wago_yf - 1.9, wago_yf - 2.7, wago_yf - 3.5];      // staggered Y drop planes -> zero Z-drop crossing!
-    cols  = [[0.20, 0.22, 0.26], [0.95, 0.22, 0.22], [0.98, 0.80, 0.15]];
-    for (k = [0 : 2]) {
-        q  = wago_port(k, 0);
-        py = pico_pin_y(pins[k]);
-        xl = xlane[k];
-        yd = ydrop[k];
-        color(cols[k])
-        wire_polyline([
-            [pico_pad_x, py, 82.20],
-            [xl, py, 82.20],
-            [xl, yd, 82.20],
-            [xl, yd, q[2]],
-            [q[0], yd, q[2]],
-            [q[0], wago_yf - 0.9, q[2]]
-        ], d=awg22_d);
+        multmatrix([[0, 0,  1, 23.60], [0, 1, 0, wago_yf], [1, 0, 0, z0], [0, 0, 0, 1]])
+            wago_221_412();
     }
 }
 
+module ots_pico_pigtails() {
+    paths = pico_pigtail_paths();
+    cols  = [
+        [0.20, 0.22, 0.26], [0.98, 0.80, 0.15], [0.95, 0.22, 0.22],
+        [0.22, 0.62, 0.98], [0.18, 0.84, 0.45], [0.25, 0.27, 0.32]
+    ];
+    for (k = [0 : 5])
+        color(cols[k]) wire_polyline(paths[k], d=awg22_d);
+}
+
 module ots_base_wires() {
-    // 7779K62 COM (bottom bent tab) & NO (lower +X tab) leads soldered straight to the front Pico inside case_sleeve:
-    //   rear  (upshift):   NO -> GP2 pin 4, COM -> GND pin 3  (up rear +X chimney & forward through 3x +X ceiling wire clips!)
-    //   front (downshift): NO -> GP3 pin 5, COM -> GND pin 13 (under Wago holster to wide-open front +X corner & up to Pico!)
-    fx_no  = sw_flag_mouth + 7.62 + 5.19;
-    fx_com = sw_com_flag_mouth + 7.62 + 5.19;
-
-    // Rear switch NO -> GP2 (Pin 4, py = +75.26)
-    py4 = pico_pin_y(4);
-    color([0.18, 0.84, 0.45])
-        wire_polyline([
-            [fx_no, -(sw_y - 9.97), sw_tab_z[0]],
-            [33.70, -45.00, 18.50],
-            [33.70, -45.00, 81.80],
-            [33.70,  31.50, 81.80],
-            [20.80,  35.50, 82.20],
-            [20.80,  py4,   82.20],
-            [pico_pad_x, py4, 82.20]
-        ], d=awg22_d);
-
-    // Rear switch COM (bottom tab) -> GND (Pin 3, py = +77.80)
-    py3 = pico_pin_y(3);
-    color([0.25, 0.27, 0.32])
-        wire_polyline([
-            [fx_com, -(sw_y - 9.97), sw_com_z],
-            [15.00, -45.20, 11.50],
-            [33.70, -45.20, 18.50],
-            [33.70, -45.20, 83.65],
-            [33.70,  31.50, 83.65],
-            [22.60,  35.50, 83.65],
-            [22.60,  py3,   83.65],
-            [12.50,  py3,   82.20],
-            [pico_pad_x, py3, 82.20]
-        ], d=awg22_d);
-
-    // Front switch NO -> GP3 (Pin 5, py = +72.72)
-    py5 = pico_pin_y(5);
-    color([0.22, 0.62, 0.98])
-        wire_polyline([
-            [fx_no, sw_y - 9.97, sw_tab_z[0]],
-            [32.50, 45.50, 18.50],
-            [32.50, 45.50, 35.20],
-            [30.50, 64.50, 35.20],
-            [30.50, 64.50, 79.50],
-            [19.00, py5,   79.50],
-            [14.00, py5,   82.20],
-            [pico_pad_x, py5, 82.20]
-        ], d=awg22_d);
-
-    // Front switch COM (bottom tab) -> GND (Pin 13, py = +52.40, passes cleanly between Y = +44.0 & +58.7 snap clips!)
-    py13 = pico_pin_y(13);
-    color([0.20, 0.22, 0.26])
-        wire_polyline([
-            [fx_com, sw_y - 9.97, sw_com_z],
-            [15.00, 45.20, 11.50],
-            [33.10, 45.20, 18.50],
-            [33.10, 45.20, 33.20],
-            [32.50, 66.80, 33.20],
-            [32.50, 66.80, 77.50],
-            [22.50, 64.00, 79.20],
-            [12.20, py13,  79.20],
-            [12.20, py13,  82.20],
-            [pico_pad_x, py13, 82.20]
-        ], d=awg22_d);
+    paths = base_wire_paths();
+    cols  = [[0.18, 0.84, 0.45], [0.25, 0.27, 0.32], [0.22, 0.62, 0.98], [0.20, 0.22, 0.26], [0.20, 0.22, 0.26]];
+    for (k = [0 : 4])
+        color(cols[k]) wire_polyline(paths[k], d=awg22_d);
+    q_sgnd = wago_port_cr(1, 0, 0);
+    color([0.10, 0.10, 0.12])
+        translate([q_sgnd[0], 55.10, q_sgnd[2]])
+        rotate([-90, 0, 0])
+        cylinder(d=3.6, h=3.4, $fn=18);                // Horizontal +Y heat-shrink splice for Rear + Front Switch COM
 }
 
 module ots_pico_screws() {
@@ -1351,10 +1383,11 @@ module ots_zip_ties() {
                            [-6.0, -96.3, 76.2], [-6.0, -85.0, 76.2]], d=1.20);
             translate([-2.0, -98.9, 74.4]) cube([4.0, 2.6, 3.6]);
         }
-        // 2. Front Wago gang bundle anchored through case_sleeve's integral +X zip-tie strap tunnel (Y = +54.5, Z = 41.2..79.8)!
-        wire_polyline([[wago_xo - wago_h - 0.70, 54.5, 38.80], [21.80 + case_x_extra, 54.5, 38.80], [21.80 + case_x_extra, 54.5, 39.85], [23.45 + case_x_extra, 54.5, 41.80],
-                       [23.45 + case_x_extra, 54.5, 79.20], [21.80 + case_x_extra, 54.5, 81.10], [21.80 + case_x_extra, 54.5, 80.10], [wago_xo - wago_h - 0.70, 54.5, 80.10],
-                       [wago_xo - wago_h - 0.70, 54.5, 38.80]], d=1.10);
+        // 2. Front Wago 2x3 bank anchored to `base_tray`'s horizontal pedestal strap tunnel (Y = +73.0, Z = 23.5..69.85)!
+        wire_polyline(fillet_path_3d([
+            [23.5, 73.0, 23.50], [35.25, 73.0, 23.50], [35.25, 73.0, 58.00], [32.70, 73.0, 69.85],
+            [14.45, 73.0, 69.85], [11.90, 73.0, 58.00], [11.90, 73.0, 23.50], [23.5, 73.0, 23.50]
+        ], r=1.8, n_arc=5), d=1.10);
     }
 }
 
@@ -1696,7 +1729,8 @@ module exploded_assembly() {
         ots_sw_base();
         ots_sloop_wires(0);
         ots_base_wires();
-        translate([0, 0, 96]) { ots_wagos(); ots_pico_pigtails(); ots_pico(); ots_pico_screws(); ots_zip_ties(); }
+        ots_wagos();
+        translate([0, 0, 96]) { ots_pico_pigtails(); ots_pico(); ots_pico_screws(); ots_zip_ties(); }
         ots_usb_cable();
     }
 }
