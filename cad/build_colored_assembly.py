@@ -28,6 +28,8 @@ EXPORT_TARGETS = [
     ("lever_core", True),
     ("case_sleeve", True),
     ("case_sleeve_snap", True),
+    ("case_rear", True),
+    ("case_front", True),
     ("knob", True),
     ("knob_24mm_arcade", True),
     # 17 OTS Hardware & Wire Harness STLs for GLB assembly
