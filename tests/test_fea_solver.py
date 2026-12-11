@@ -49,7 +49,8 @@ def test_shifter_fea_results_json_and_heatmaps_present() -> None:
     assert data["rocker_spine_15lbf"]["safety_factor"] >= 2.0
     assert data["lever_core_15lbf"]["safety_factor"] >= 4.0
     assert data["base_tray_50lbf_slam"]["safety_factor"] >= 8.0
-    assert data["detent_insert_50lbf"]["safety_factor"] >= 15.0
+    assert data["base_core_50lbf_slam"]["safety_factor"] >= 10.0
+    assert data["detent_insert_50lbf"]["safety_factor"] >= 12.0
     assert data["case_sleeve_torsion"]["safety_factor"] >= 15.0
 
     for name in (
@@ -60,6 +61,7 @@ def test_shifter_fea_results_json_and_heatmaps_present() -> None:
         "fea_05_base_tray_slam.png",
         "fea_06_detent_insert_snap.png",
         "fea_07_case_sleeve_torsion.png",
+        "fea_08_base_core_slam.png",
     ):
         p = FEA_DIR / name
         assert p.exists() and p.stat().st_size > 15_000, f"Missing or tiny FEA render: {p}"

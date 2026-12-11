@@ -121,7 +121,7 @@ def test_simulator_html_payload_decompresses_all_articulated_groups() -> None:
     assert meta_match and b64_match, "Simulator HTML missing META or GEOM_B64 payload"
 
     meta = json.loads(meta_match.group(1))
-    assert len(meta) == len(MESH_SPECS) == 32, f"Expected 32 articulated mesh groups, got {len(meta)}"
+    assert len(meta) == len(MESH_SPECS) == 36, f"Expected 36 articulated mesh groups, got {len(meta)}"
 
     raw_buf = zlib.decompress(base64.b64decode(b64_match.group(1)))
     off = 0
