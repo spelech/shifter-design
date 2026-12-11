@@ -156,6 +156,31 @@ def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
         ("modular_core_vs_electronics", "intersection() { part_base_core(); part_base_electronics(); }", True),
         ("modular_core_vs_sw_cartridges", "intersection() { part_base_core(); union() { part_switch_cartridge(1, for_print=false); part_switch_cartridge(-1, for_print=false); } }", True),
         (
+            "clamshell_vs_all_static_internals",
+            "intersection() { union() { part_case_rear(); part_case_front(); } union() { part_base_core(); part_base_electronics(); part_switch_cartridge(1, for_print=false); part_switch_cartridge(-1, for_print=false); ots_pillars(); ots_pico(); ots_terminal_strip(); ots_switches(); ots_stop_bolts(); ots_spring_pins(); } }",
+            True,
+        ),
+        (
+            "clamshell_vs_swept_lever_plus",
+            "intersection() { union() { part_case_rear(); part_case_front(); } translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); }",
+            True,
+        ),
+        (
+            "clamshell_vs_swept_lever_minus",
+            "intersection() { union() { part_case_rear(); part_case_front(); } translate([0,0,pivot_z]) rotate([max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); }",
+            True,
+        ),
+        (
+            "case_rear_90deg_sweep_vs_rear_m8",
+            "intersection() { translate([0, hinge_rear_y, hinge_rear_z]) rotate([90,0,0]) translate([0,-hinge_rear_y,-hinge_rear_z]) part_case_rear(); union() { translate([-13.0,-86.5,0]) cube([26.0,21.7,6.0]); translate([0,rear_bolt_y,6.0]) cylinder(d=14.8,h=1.6); translate([0,rear_bolt_y,7.6]) cylinder(d=13.8,h=4.0); } }",
+            True,
+        ),
+        (
+            "case_front_90deg_sweep_vs_base_electronics",
+            "intersection() { translate([0, hinge_front_y, hinge_front_z]) rotate([-90,0,0]) translate([0,-hinge_front_y,-hinge_front_z]) part_case_front(); part_base_electronics(); }",
+            True,
+        ),
+        (
             "knob_stop_15_88_af",
             "intersection() { part_knob(); translate([0,0,252.60]) difference() { cylinder(d=18.337, h=2.5, $fn=6); translate([0,0,-0.1]) cylinder(d=13.02, h=2.7); } }",
             False,
@@ -223,7 +248,7 @@ def test_all_fasteners_and_wagos_zero_interference() -> None:
         f"include <{SCAD_FILE}>\n"
         "intersection() {\n"
         "  union() { ots_bolts(); ots_yoke_bolts(); ots_stop_bolts(); ots_wagos(); ots_switches(); }\n"
-        "  union() { part_base_tray(); part_detent_insert(); part_lever_core(); part_case_sleeve_snap(); part_knob(); }\n"
+        "  union() { part_base_core(); part_base_electronics(); part_switch_cartridge(1, for_print=false); part_switch_cartridge(-1, for_print=false); part_detent_insert(); part_lever_core(); part_case_rear(); part_case_front(); part_knob(); }\n"
         "}\n"
     )
     with tempfile.TemporaryDirectory() as td:

@@ -996,32 +996,43 @@ module part_case_sleeve_snap() {
 //     upside-down on flat `Z = 89.00 mm` roof with ZERO supports and ~50% less filament/time!
 // ============================================================================
 module _clamshell_outer_body(is_front=true) {
-    // Outer conforming shell (`2.40 mm` walls, `4.00 mm` roof, `X = -28.70..+38.70 mm`)
+    // Sculpted soft-curve motorsport shell (`2.40 mm` walls, `4.00 mm` roof, `X = -28.70..+38.70 mm`):
+    //   - Multi-step <=45° shoulder blend (`45° -> 28° -> 12°`) along top roofline = soft R~8mm curve w/ ZERO supports upside-down!
+    //   - Convex 5-station curved GT fastback nose (`Y = +86 -> +137.75`, every step <=45° overhang upside-down!)
+    //   - Generous `r = 7.0 mm` vertical corner radii on rear & front flanks (0° overhang!)
     ox_neg = 28.70;
     ox_pos = 38.70;
     z_bot  = 0.40;
     z_top  = clamshell_z_top; // 89.00 mm
-    y_fb0  = clamshell_fastback_y0; // 88.00 mm
-    z_nose = z_top - (case_y_front - y_fb0); // 39.25 mm (exact 45° fastback!)
+
+    // Helper: horizontal rounded-rect slice at Z with side inset `ix`, end inset `iy_end`, corner radius `cr`
+    module _slice(y0, y1, z0, h, ix, cr) {
+        translate([-(ox_neg - ix), y0, z0])
+            rbox([(ox_neg + ox_pos) - 2*ix, y1 - y0, h], r=cr);
+    }
 
     union() {
-        // Main hull (rear box or front turret + 45° fastback nose)
         if (!is_front) {
+            // Rear sculpted body: vertical walls w/ r=7.0 corners -> 3-step <=45° soft crown above Z=79.0 pillar top
             hull() {
-                translate([-ox_neg, case_y_rear, z_bot])
-                    rbox([ox_neg + ox_pos, -case_y_rear + 2.0, z_top - z_bot - 2.4], r=2.4);
-                translate([-(ox_neg - 2.0), case_y_rear + 2.0, z_bot])
-                    rbox([(ox_neg + ox_pos) - 4.0, -case_y_rear, z_top - z_bot], r=2.0);
+                _slice(case_y_rear,        2.0, z_bot,      78.6, 0.0, 7.0); // Z=0.4..79.0 (clears Z=78.08 pillars!)
+                _slice(case_y_rear + 0.8,  2.0, 79.0,        4.0, 0.7, 6.5); // 10° tumblehome
+                _slice(case_y_rear + 2.4,  2.0, 83.0,        3.0, 2.1, 5.6); // 25° shoulder
+                _slice(case_y_rear + 5.0,  2.0, 86.0,        3.0, 4.6, 4.4); // 40° top bevel (<=45°!)
             }
         } else {
-            // Front turret (`Y = -2..+88`) + 45° fastback nose (`Y = +88..+137.75, Z = 89 -> 39.25`)
+            // Front turret (`Y = -2..+86`) + convex 5-station curved GT fastback nose (`Y = +86..+137.75`, all steps <=45°!)
             hull() {
-                translate([-ox_neg, -2.0, z_bot])
-                    rbox([ox_neg + ox_pos, y_fb0 + 2.0, z_top - z_bot - 2.4], r=2.4);
-                translate([-(ox_neg - 2.0), -2.0, z_bot])
-                    rbox([(ox_neg + ox_pos) - 4.0, y_fb0, z_top - z_bot], r=2.0);
-                translate([-ox_neg, case_y_front - 4.0, z_bot])
-                    rbox([ox_neg + ox_pos, 4.0, z_nose - z_bot], r=2.0);
+                // Lower full-length sculpted skirt (`Z = 0.4..34.0`)
+                _slice(-2.0, case_y_front,        z_bot, 33.6, 0.0, 7.0);
+                // Convex fastback curve stations (strictly <=45° overhang when flipped upside-down!)
+                _slice(-2.0, 134.5,               34.0,   6.0, 0.0, 6.8); // dY=3.25, dZ=6.0 (28°)
+                _slice(-2.0, 127.0,               40.0,  11.0, 0.0, 6.6); // dY=7.5,  dZ=11.0 (34°)
+                _slice(-2.0, 116.5,               51.0,  13.0, 0.0, 6.4); // dY=10.5, dZ=13.0 (39°)
+                _slice(-2.0, 104.5,               64.0,  15.0, 0.0, 6.2); // dY=12.0, dZ=15.0 (38.7°)
+                _slice(-2.0,  93.5,               79.0,   4.0, 0.7, 6.0); // dY=11.0, dZ=11.5 (43.7°, clears Z=78.08 pillars!)
+                _slice(-2.0,  89.5,               83.0,   3.0, 2.1, 5.4); // dY=4.0,  dZ=4.0  (45.0°)
+                _slice(-2.0,  86.5,               86.0,   3.0, 4.6, 4.4); // dY=3.0,  dZ=3.0  (45.0°)
             }
         }
         // Low-profile 45°-beveled `-X` sealed pivot-head slide cap (`X = -34.00..-28.70, Y = ±11.5, Z = 0.4..72.1`)
@@ -1044,16 +1055,22 @@ module _clamshell_outer_body(is_front=true) {
 module _clamshell_inner_cavity() {
     in_x_neg = 26.30; // +0.30 mm clear of -26.00 pillar cheek
     in_x_pos = 36.30; // +0.30 mm clear of +36.00 base lugs & +35.27 pivot locknut
-    y_fb0    = clamshell_fastback_y0;
-    z_nose_in = (clamshell_z_top - clamshell_roof) - (case_y_front - y_fb0) + 1.60; // ~36.85 mm at Y=135.35 -> +3.4mm clear above 33.4mm Pico tip!
+
+    module _in_slice(y0, y1, z0, h, ix, cr) {
+        translate([-(in_x_neg - ix), y0, z0])
+            rbox([(in_x_neg + in_x_pos) - 2*ix, y1 - y0, h], r=cr);
+    }
 
     union() {
-        // Rear + front turret + 45° fastback internal cavity (exact 45° inner ceiling = 0 supports upside-down!)
+        // Matching sculpted inner cavity (maintains >=2.4 mm uniform wall thickness & 4.0 mm roof, 0 supports upside-down!)
         hull() {
-            translate([-in_x_neg, case_y_rear + 2.60, -eps])
-                rbox([in_x_neg + in_x_pos, (y_fb0 - 2.0) - (case_y_rear + 2.60), gate_z0 + eps], r=1.4);
-            translate([-in_x_neg, case_y_front - 5.00, -eps])
-                rbox([in_x_neg + in_x_pos, 2.60, z_nose_in + eps], r=1.4);
+            _in_slice(case_y_rear + 2.6, case_y_front - 2.6, -eps, 33.0, 0.0, 4.6);
+            _in_slice(case_y_rear + 2.6, 131.0,              33.0,  6.0, 0.0, 4.4);
+            _in_slice(case_y_rear + 2.6, 123.5,              39.0, 11.0, 0.0, 4.2);
+            _in_slice(case_y_rear + 2.6, 113.0,              50.0, 13.0, 0.0, 4.0);
+            _in_slice(case_y_rear + 2.6, 101.0,              63.0, 16.0, 0.0, 3.8);
+            _in_slice(case_y_rear + 3.0,  90.0,              79.0,  3.5, 0.5, 3.6);
+            _in_slice(case_y_rear + 4.4,  86.0,              82.5,  2.5, 1.8, 3.2);
         }
         // Internal vertical slide track for `-X` Ø11.11 mm pivot shoulder-screw head
         hull() {
@@ -1070,10 +1087,10 @@ module _clamshell_magnet_bosses(is_front=true) {
     //   3. (+31.0, Z=81.5) top-far   4. (+31.0, Z=38.0) mid-far
     sy = is_front ? 1 : -1;
     y0 = is_front ? 0.15 : -8.15;
-    // Upper bosses anchored to Z = 85.0 roof (grow down from bed when upside-down -> 0 supports!)
+    // Upper bosses anchored to Z = 85.0 roof (`Z >= 78.50`, strictly clear above Z = 78.08 aluminum pillars!)
     for (mx = [-19.50, 18.00, 31.00]) {
         hull() {
-            translate([mx - 4.6, y0, 77.20]) cube([9.2, 8.0, 9.0]);
+            translate([mx - 4.6, y0, 78.50]) cube([9.2, 8.0, 7.5]);
             translate([mx - 5.2, is_front ? 0.15 : -13.15, 84.50]) cube([10.4, 13.0, 2.0]);
         }
     }
@@ -1137,7 +1154,7 @@ module _part_case_half(is_front=true) {
         }
 
         // 2. 4x Flush Ø6x3mm Magnet Pockets facing Y = 0
-        for (mp = [[-19.50, 81.50], [18.00, 81.50], [31.00, 81.50], [31.00, 38.00]]) {
+        for (mp = [[-19.50, 82.10], [18.00, 82.10], [31.00, 82.10], [31.00, 38.00]]) {
             translate([mp[0], is_front ? (y_split_gap - 0.2) : -(y_split_gap + case_mag_h), mp[1]])
                 rotate([-90, 0, 0])
                     cylinder(d=case_mag_d, h=case_mag_h + 0.2, $fn=32);
@@ -1160,14 +1177,14 @@ module _part_case_half(is_front=true) {
                 translate([0, case_y_rear - 1.5, 16.50]) rotate([-90, 0, 0]) cylinder(r=13.80, h=6.0, $fn=48);
             }
             for (lx = [-26.20, 27.90])
-                translate([lx, case_y_rear - 6.0, -eps]) cube([8.30, 11.0, 12.20]);
+                translate([lx, case_y_rear - 6.0, -eps]) cube([8.30, 14.0, 12.20]);
         } else {
             // Neat front Micro-USB port arch (`X = -25.90..-10.35, Z = 0..28.15 mm`, fastback roof stays 100% solid!)
             translate([-25.90, case_y_front - 5.5, -eps]) cube([15.55, 7.0, 28.15]);
             // Trim bottom of front wall cleanly at hinge axis (`Z = 6.0 mm`) so nothing below hinge swings inward into `base_electronics`!
             translate([-26.20, case_y_front - 4.0, -eps]) cube([62.40, 6.0, 6.20]);
             for (lx = [-26.20, 27.90])
-                translate([lx, case_y_front - 5.0, -eps]) cube([8.30, 11.0, 15.50]);
+                translate([lx, case_y_front - 7.5, -eps]) cube([8.30, 13.5, 15.50]);
         }
 
         // 5. Outer M3 Fixed-Axle Free-Running Pivot Bores (`Ø3.60 mm` oversized so lid rotates freely on fixed M3 screw!)
@@ -1861,15 +1878,28 @@ module ots_bolts() {
         translate([27.60, 0, pivot_z])
             rotate([0, 90, 0]) cylinder(d=12.88, h=7.67, $fn=6);
 
-        // 4x Side Flush M3x10 SHCS + 4x Captive M3 Hex Nuts (Case-Sleeve Retaining Screws @ Y = ±29.0 mm)
-        for (sx = [-1, 1], yc = [-29.0, 29.0]) {
-            x_ex = sx > 0 ? case_x_extra : case_x_extra_neg;
-            translate([sx * (17.85 + x_ex), yc, 22.0])
-                rotate([0, 90, 0]) cylinder(d=3.0, h=10.0, center=true);
-            translate([sx * (24.45 + x_ex), yc, 22.0])
-                rotate([0, 90, 0]) cylinder(d=5.5, h=3.0, center=true);
-            translate([sx * (16.90 + x_ex), yc, 22.0])
-                rotate([0, 90, 0]) cylinder(d=6.35, h=2.40, center=true, $fn=6);
+        // 4x Fixed-Axle M3x16 SHCS Clamshell Hinge Bolts (`2x` rear @ Y=-72.0, Z=6.0; `2x` front @ Y=+135.5, Z=5.5)
+        //   Heads (`Ø5.5 x 3.0 mm`) sit flush outside lid ears (`-29.1` / `+39.1`), shanks thread into `7.5 mm` base lugs!
+        for (hp = [[hinge_rear_y, hinge_rear_z], [hinge_front_y, hinge_front_z]]) {
+            // Driver (-X) hinge bolt (shank drawn at M3 minor Ø2.75 mm to clear Ø2.85 mm self-tapping pilot bore in CSG!)
+            translate([-29.10, hp[0], hp[1]]) rotate([0, 90, 0]) cylinder(d=2.75, h=11.00, $fn=24);
+            translate([-32.25, hp[0], hp[1]]) rotate([0, 90, 0]) cylinder(d=5.5, h=3.00, $fn=24);
+            // Far (+X) hinge bolt
+            translate([28.10, hp[0], hp[1]]) rotate([0, 90, 0]) cylinder(d=2.75, h=11.00, $fn=24);
+            translate([39.25, hp[0], hp[1]]) rotate([0, 90, 0]) cylinder(d=5.5, h=3.00, $fn=24);
+        }
+        // 2x Flush M3x16 SHCS + Captive M3 Hex Nuts (Modular Base Dovetail Side-Lock Bolts @ Y=74.60 & Y=87.80, Z=5.90)
+        translate([-24.45, 74.60, 5.90]) rotate([0, 90, 0]) cylinder(d=5.5, h=3.0, $fn=24);
+        translate([-22.00, 74.60, 5.90]) rotate([0, 90, 0]) cylinder(d=3.0, h=8.0, $fn=24);
+        translate([-16.10, 74.60, 5.90]) rotate([0, 90, 0]) cylinder(d=6.35, h=2.40, center=true, $fn=6);
+        translate([31.45, 87.80, 5.90])  rotate([0, 90, 0]) cylinder(d=5.5, h=3.0, $fn=24);
+        translate([20.00, 87.80, 5.90])  rotate([0, 90, 0]) cylinder(d=3.0, h=12.0, $fn=24);
+        translate([21.50, 87.80, 5.90])  rotate([0, 90, 0]) cylinder(d=6.35, h=2.40, center=true, $fn=6);
+        // 8x (4 pairs) Ø6 x 3 mm Neodymium Clamshell Seam Magnets @ Y = 0
+        color([0.82, 0.85, 0.90])
+        for (mp = [[-19.50, 82.10], [18.00, 82.10], [31.00, 82.10], [31.00, 38.00]], sy = [-1, 1]) {
+            translate([mp[0], sy > 0 ? 0.15 : -(0.15 + 3.0), mp[1]])
+                rotate([-90, 0, 0]) cylinder(d=6.0, h=3.0, $fn=28);
         }
         // 2x Diagonal Flush M3x8 SHCS + 2x Captive M3 Hex Nuts (Detent-Insert Screws @ `(±det_bolt_x, ±det_bolt_y)`)
         for (s = [-1, 1]) {

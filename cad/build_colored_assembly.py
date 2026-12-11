@@ -62,10 +62,14 @@ EXPORT_TARGETS = [
 
 GLB_NODES = [
     # --- 3D-Printed Parts (5 Rigid Parts Total!) ---
-    ("base_tray",        True,  "Printed_Unified_Base_And_Pico_Tray", "#2563EBFF", 0.05, 0.50, (0.0,   0.0,   0.0)),
+    ("base_core",              True,  "Printed_Modular_Base_Core",        "#2563EBFF", 0.05, 0.50, (0.0,   0.0,   0.0)),
+    ("base_electronics",       True,  "Printed_Modular_Base_Electronics", "#0D9488FF", 0.05, 0.50, (0.0,  22.0,   0.0)),
+    ("switch_cartridge_front", True,  "Printed_Switch_Cartridge_Front",   "#D97706FF", 0.05, 0.50, (0.0,   0.0,  18.0)),
+    ("switch_cartridge_rear",  True,  "Printed_Switch_Cartridge_Rear",    "#EA580CFF", 0.05, 0.50, (0.0,   0.0,  18.0)),
     ("detent_insert",    True,  "Printed_TopDrop_Detent_Insert",      "#F97316FF", 0.05, 0.45, (0.0,   0.0,  18.0)),
     ("lever_core",       True,  "Printed_Rocker_Bronze_Pinch_Collar", "#06B6D4FF", 0.05, 0.45, (0.0,   0.0,  32.0)),
-    ("case_sleeve",      True,  "Printed_Motorsport_Case_Sleeve",     "#1E293BFF", 0.08, 0.42, (0.0,   0.0,  96.0)),
+    ("case_rear",        True,  "Printed_Clamshell_Rear_Half",        "#1E293BFF", 0.08, 0.42, (0.0, -34.0,  62.0)),
+    ("case_front",       True,  "Printed_Clamshell_Front_Fastback",   "#1E3A5FFF", 0.08, 0.42, (0.0,  34.0,  62.0)),
     ("knob",             True,  "Printed_Clean_Barrel_Knob_NPT",      "#EF4444FF", 0.05, 0.40, (0.0,   0.0, 150.0)),
 
     # --- Off-The-Shelf (OTS) Hardware & 20-22 AWG Wire Harnesses ---
@@ -165,6 +169,8 @@ def build_glb(out_glb: Path, exploded: bool = False) -> None:
     for idx, (stem, is_printed, name, hex_col, metallic, roughness, exp_vec) in enumerate(GLB_NODES):
         stl_path = (STL_DIR if is_printed else OTS_DIR) / f"{stem}.stl"
         pos_zup, nrm_zup = load_binary_stl(stl_path)
+        if stem.startswith("switch_cartridge_"):
+            pos_zup = pos_zup + np.array([0.0, 0.0, 5.50], dtype=np.float32)
         if exploded:
             pos_zup = pos_zup + np.array(exp_vec, dtype=np.float32)
 
