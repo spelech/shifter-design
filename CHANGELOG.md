@@ -2,6 +2,21 @@
 
 All notable design milestones and releases of the **Sequential Sim Shifter** are documented in this file.
 
+## [v7.0] — 2026-12-11 — 4-Piece MK3.5S Modular Base, On-Edge Pico + `7618K614` Euro Strip & 2-Piece Sculpted Hinged Fastback Clamshell
+- **4-Piece MK3.5S Modular Base (`base_core.stl`, `base_electronics.stl`, `switch_cartridge_front.stl`, `switch_cartridge_rear.stl`):**
+  - Replaced monolithic-only chassis with a 4-piece flat-bed (`Z = 0`, `0` supports) modular base featuring `3×` full-depth dovetails (`0.18 mm` clearance), `2×` flush `-X`/`+X` `M3 × 16 mm` side-lock bolts (physically fit-tested on MK3.5S via **Ticket E** `ticket_e_base_dovetail_joint.stl`), and open-back drop-in switch cartridges clamped by the existing `4×` switch `M3 × 16 mm` bolts.
+  - Added `4×` integral flat-bed fixed-axle `M3` hinge lugs (`Ø2.85 mm` self-tapping CF-PLA pilot bores, zero nylocs required).
+  - Verified `base_core.stl` under 50 lbf (`915 N` hard-stop + `320 N` spring cup) 3D HEX8 voxel FEA: **Safety Factor `12.59×`** (`p99 = 3.97 MPa`, `disp = 0.0269 mm`), plus 3D sliced G-code extruded-bead verification (`0.000 mm` intrusion on pins/nylocs/nuts/pillars).
+- **Electronics & Wiring Consolidation (`0` Y-Splices, `0` Wires in Cover):**
+  - Turned Raspberry Pi Pico `90°` on-edge in a flat-bed `-X` card-slot cradle with forward straight Micro-USB access and top-edge GPIO pins (`Z = 29.89 mm`).
+  - Replaced `6×` Wago bank with bolt-down `McMaster 7618K614` (`Molex M800-01-06-5-M1`, real `.STEP`-imported mesh, `2×` `M3 × 20 mm` SHCS + hex nuts, `2+2` ground poles).
+- **2-Piece Sculpted Hinged Fore/Aft Fastback Clamshell (`case_rear.stl`, `case_front.stl`):**
+  - Splits at `Y = 0` (shifter shaft centerline) with `4×` flush `Ø6 × 3 mm` magnet pairs + `2×` roof alignment cones so both halves swing open `90°+` **without removing the shift knob**.
+  - Sculpted with `r = 7.0 mm` vertical corners, a 3-step `<= 45°` soft shoulder roofline, and a 5-station convex curved GT fastback nose (`51.6 mm` dead air removed above the electronics bay) — both halves print upside-down with `0` supports (`5h 18m` / `172.6 g` MK3.5S IS `SPEED` vs `9h 25m` / `271 g` previously).
+  - Rounded rear `M8` bolt swing-arch (`R = 13.8 mm`) and trimmed front lip verified `empty=True` across `0°–90°` CSG sweeps and full-assembly static/swept-lever collision checks.
+- **Interactive 3D Motion Simulator & Showcase:**
+  - Wired the 4-piece modular base, sculpted hinged clamshell with animated **`Open Clamshell`** toggle (`0° ↔ 85°`), hinge bolts/magnets, and all 6 realigned camera presets into `cad/motion_simulator.html` & both `.glb` assemblies.
+
 ## [Unreleased] — 2026-12-08 — 1-to-1 BOM `.STEP` Inventory Audit, Untethered Ceiling Harness, Sleeve Wago Holster, Coplanar `-X` Lever & Fit Tickets
 - **Verified (`17/17` 1-to-1 `.STEP` Inventory & Catalog Tolerance Audit):** Resolved McMaster `3408A87` (`"Without Threadlocker"` child SKU `3408A125`, `24.99 mm` body + `2.44 mm` ball = `27.43 mm` OAL), downloaded official `ISO-10303-21` B-Reps for `8904T11` (`18.60 × 13.10 × 8.30 mm` Wago `221-412`), `94846A213` (`23.825 mm` AF × `9.830 mm` H ASME-max `5/8"-11` thin jam nut), `98023A114` (`Ø5.588 × Ø12.700 mm`, `0.914 mm` STEP min / `0.036"–0.065"` catalog thickness range `#10` Grade-8 washer), and `95615A120` (`11.151 mm` AF × `7.674 mm` H `1/4"-20` nyloc), and pruned `5` unused legacy `.STEP` files in [`cad/vendor/vendor_manifest.yaml`](cad/vendor/vendor_manifest.yaml). Audited all `10` B-Rep solids of `mcmaster_7779K62.step` (`7779K62_1..11`), opening `base_tray`'s bottom `NC`-tab pocket to `12.20 × 8.50 mm` (`X = -3.20..+9.00 mm`) and widening `base_tray`'s jam-nut swing trough to `Y = ±23.20 mm` for `9.83 mm` ASME-max `94846A213` jam nuts. Documented full master-dimension provenance in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 - **Cleaned (`base_tray.stl` & `case_sleeve.stl` Untethered Switch Harness):** Pruned legacy `base_tray` `+X` floor wire tunnel and rear `221-2411` Wago towers; routed front switch leads up `case_sleeve`'s `+X` corner through `3x` support-free `45°` ceiling wire clips (`Z = 78.75–85.0 mm`, above the `Z = 78.0 mm` side plates) and anchored the `3`-high Wago `221-412` stack inside an integral `+X` C-holster with an enclosed zip-tie wall strap so `case_sleeve` lifts `100%` untethered off `base_tray`.

@@ -346,6 +346,37 @@ def run_base_tray_study() -> dict:
     }
 
 
+def run_base_core_study() -> dict:
+    """Study 7: Modular base_core.stl CF-PLA (w/ dovetails, switch cutouts & hinge lugs) under 50 lbf panic slam."""
+    spacing = (2.8, 2.8, 2.4)
+    mask, origin = voxelize_stl(CAD_DIR / "stl" / "base_core.stl", spacing)
+    coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
+
+    fixed_nodes = np.nonzero(coords[:, 2] <= 0.8)[0]
+    fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
+    stop_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - 46.2) <= 9.0) & (coords[:, 2] >= 22.0))[0]
+    spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - 29.0) <= 10.5) & (coords[:, 2] >= 8.0) & (coords[:, 2] <= 16.5))[0]
+    f_vec = np.zeros(3 * len(coords))
+    f_vec[3 * stop_nodes + 2] -= 915.0 / len(stop_nodes)
+    f_vec[3 * spr_nodes + 2] -= 320.0 / len(spr_nodes)
+
+    res_bc = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
+    render_fea_heatmap(
+        res_bc, spacing,
+        "FEA Study 7 · base_core.stl Modular CF-PLA Core (50 lbf Panic Slam)",
+        "Fixed: Extrusion Contact (Z=0)  |  Load: 915 N Hard-Stop + 320 N Spring Cup (w/ Dovetails & Hinge Lugs)",
+        CF_PLA, FEA_DIR / "fea_08_base_core_slam.png", yaw_deg=-38.0, pitch_deg=26.0, disp_scale=100.0,
+    )
+    return {
+        "base_core_50lbf_slam": {
+            "elements": len(elems), "p99_vm_mpa": round(res_bc.p99_vm_mpa, 2),
+            "max_vm_mpa": round(res_bc.max_vm_mpa, 2), "max_disp_mm": round(res_bc.max_disp_mm, 4),
+            "safety_factor": round(CF_PLA["sy"] / res_bc.p99_vm_mpa, 2),
+            "rel_residual": res_bc.rel_residual,
+        }
+    }
+
+
 def run_detent_insert_study() -> dict:
     """Study 5: detent_insert.stl CF-PLA under max 50 lbf (222 N) ball-plunger detent snap."""
     spacing = (1.4, 1.4, 1.1)
@@ -423,6 +454,7 @@ def main() -> None:
     results.update(run_rocker_spine_study())
     results.update(run_lever_core_study())
     results.update(run_base_tray_study())
+    results.update(run_base_core_study())
     results.update(run_detent_insert_study())
     results.update(run_case_sleeve_study())
     out_json = FEA_DIR / "fea_results.json"

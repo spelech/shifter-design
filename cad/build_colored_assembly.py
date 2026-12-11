@@ -18,12 +18,18 @@ STL_DIR = CAD_DIR / "stl"
 OTS_DIR = CAD_DIR / "ots_stl"
 
 EXPORT_TARGETS = [
-    # 7 Rigid Printable STL files (base_tray, detent_insert, lever_core, case_sleeve + snap variant, 19mm & 24mm arcade knob variants!)
+    # 11 Rigid Printable STL files (monolithic base_tray + 4-piece MK3.5S modular base + detent_insert, lever_core, case_sleeve/snap, 19mm/24mm knobs!)
     ("base_tray", True),
+    ("base_core", True),
+    ("base_electronics", True),
+    ("switch_cartridge_front", True),
+    ("switch_cartridge_rear", True),
     ("detent_insert", True),
     ("lever_core", True),
     ("case_sleeve", True),
     ("case_sleeve_snap", True),
+    ("case_rear", True),
+    ("case_front", True),
     ("knob", True),
     ("knob_24mm_arcade", True),
     # 17 OTS Hardware & Wire Harness STLs for GLB assembly
@@ -56,10 +62,14 @@ EXPORT_TARGETS = [
 
 GLB_NODES = [
     # --- 3D-Printed Parts (5 Rigid Parts Total!) ---
-    ("base_tray",        True,  "Printed_Unified_Base_And_Pico_Tray", "#2563EBFF", 0.05, 0.50, (0.0,   0.0,   0.0)),
+    ("base_core",              True,  "Printed_Modular_Base_Core",        "#2563EBFF", 0.05, 0.50, (0.0,   0.0,   0.0)),
+    ("base_electronics",       True,  "Printed_Modular_Base_Electronics", "#0D9488FF", 0.05, 0.50, (0.0,  22.0,   0.0)),
+    ("switch_cartridge_front", True,  "Printed_Switch_Cartridge_Front",   "#D97706FF", 0.05, 0.50, (0.0,   0.0,  18.0)),
+    ("switch_cartridge_rear",  True,  "Printed_Switch_Cartridge_Rear",    "#EA580CFF", 0.05, 0.50, (0.0,   0.0,  18.0)),
     ("detent_insert",    True,  "Printed_TopDrop_Detent_Insert",      "#F97316FF", 0.05, 0.45, (0.0,   0.0,  18.0)),
     ("lever_core",       True,  "Printed_Rocker_Bronze_Pinch_Collar", "#06B6D4FF", 0.05, 0.45, (0.0,   0.0,  32.0)),
-    ("case_sleeve",      True,  "Printed_Motorsport_Case_Sleeve",     "#1E293BFF", 0.08, 0.42, (0.0,   0.0,  96.0)),
+    ("case_rear",        True,  "Printed_Clamshell_Rear_Half",        "#1E293BFF", 0.08, 0.42, (0.0, -34.0,  62.0)),
+    ("case_front",       True,  "Printed_Clamshell_Front_Fastback",   "#1E3A5FFF", 0.08, 0.42, (0.0,  34.0,  62.0)),
     ("knob",             True,  "Printed_Clean_Barrel_Knob_NPT",      "#EF4444FF", 0.05, 0.40, (0.0,   0.0, 150.0)),
 
     # --- Off-The-Shelf (OTS) Hardware & 20-22 AWG Wire Harnesses ---
@@ -82,12 +92,12 @@ GLB_NODES = [
     ("ots_stop_bolts",     False, "OTS_1in4_20_Steel_HardStop_Bolts_2x", "#F59E0BFF", 0.88, 0.25, (0.0,   0.0,  12.0)),
     ("ots_bolts",          False, "OTS_Free_M8_Rig_And_Pivot_Bolts",     "#334155FF", 0.85, 0.30, (0.0,   0.0,   0.0)),
     ("ots_switches",       False, "OTS_V156_Roller_Switches_2x",         "#18181BFF", 0.10, 0.65, (0.0,   0.0,   0.0)),
-    ("ots_wagos",          False, "OTS_McMaster_8904T11_Wagos_2x",       "#F97316FF", 0.15, 0.45, (0.0,   0.0,  16.0)),
-    ("ots_pico",           False, "OTS_Raspberry_Pi_Pico",               "#15803DFF", 0.15, 0.50, (0.0,   0.0,  74.0)),
-    ("ots_pico_pigtails",  False, "OTS_22AWG_Pico_Pigtails_3x",          "#FACC15FF", 0.10, 0.55, (0.0,   0.0,  74.0)),
-    ("ots_pico_screws",    False, "OTS_M2x6_Pico_Screws_4x",             "#334155FF", 0.85, 0.30, (0.0,   0.0,  74.0)),
-    ("ots_usb_cable",      False, "OTS_Micro_USB_90deg_Cable",           "#18181BFF", 0.10, 0.60, (0.0, -12.0,  74.0)),
-    ("ots_zip_ties",       False, "OTS_Nylon_Zip_Ties",                  "#27272AFF", 0.05, 0.70, (0.0,   0.0,  74.0)),
+    ("ots_wagos",          False, "OTS_McMaster_7618K614_Euro_Strip_6P",  "#F1F5F9FF", 0.10, 0.45, (0.0,   0.0,   0.0)),
+    ("ots_pico",           False, "OTS_Raspberry_Pi_Pico_OnEdge",         "#15803DFF", 0.15, 0.50, (0.0,   0.0,   0.0)),
+    ("ots_pico_pigtails",  False, "OTS_22AWG_Pico_Pigtails_6x",           "#FACC15FF", 0.10, 0.55, (0.0,   0.0,   0.0)),
+    ("ots_pico_screws",    False, "OTS_M2x5_Pico_Screws_4x",              "#334155FF", 0.85, 0.30, (0.0,   0.0,   0.0)),
+    ("ots_usb_cable",      False, "OTS_Micro_USB_90deg_Cable",           "#18181BFF", 0.10, 0.60, (0.0,  18.0,   0.0)),
+    ("ots_zip_ties",       False, "OTS_Nylon_Zip_Ties",                  "#27272AFF", 0.05, 0.70, (0.0,   0.0,   0.0)),
 ]
 
 
@@ -159,6 +169,8 @@ def build_glb(out_glb: Path, exploded: bool = False) -> None:
     for idx, (stem, is_printed, name, hex_col, metallic, roughness, exp_vec) in enumerate(GLB_NODES):
         stl_path = (STL_DIR if is_printed else OTS_DIR) / f"{stem}.stl"
         pos_zup, nrm_zup = load_binary_stl(stl_path)
+        if stem.startswith("switch_cartridge_"):
+            pos_zup = pos_zup + np.array([0.0, 0.0, 5.50], dtype=np.float32)
         if exploded:
             pos_zup = pos_zup + np.array(exp_vec, dtype=np.float32)
 
