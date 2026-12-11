@@ -61,13 +61,34 @@ module ticket_d_switch_flag_bay() {
         }
 }
 
+// Ticket E: 4-Piece Modular Base Dovetail + `+X` M3 Side-Lock Test Coupon (`~10 g`, 0 supports!)
+// Slices live `base_core` Dovetail #2 + mating `base_electronics` socket & `+X` flush M3 side-lock bore side-by-side flat on Z = 0.
+module ticket_e_base_dovetail_joint() {
+    // Male dovetail coupon from `base_core` (`X = 12..34.5, Y = 78.5..92.0`)
+    translate([-26.0, -85.0, 0.0])
+        intersection() {
+            part_base_core();
+            translate([12.0, 78.5, -0.1])
+                cube([22.6, 13.5, 12.2]);
+        }
+    // Female dovetail + flush M3 side-lock coupon from `base_electronics` (`X = 12..34.5, Y = 83.8..95.0`)
+    translate([4.0, -89.4, 0.0])
+        intersection() {
+            part_base_electronics();
+            translate([12.0, 83.8, -0.1])
+                cube([22.6, 11.2, 12.2]);
+        }
+}
+
 if (ticket_select == "ticket_a_pico_wago_sleeve")       ticket_a_pico_wago_sleeve();
 else if (ticket_select == "ticket_b_lever_core_hub")    ticket_b_lever_core_hub();
 else if (ticket_select == "ticket_c_knob_24mm_arcade")  ticket_c_knob_24mm_arcade();
 else if (ticket_select == "ticket_d_switch_flag_bay")   ticket_d_switch_flag_bay();
+else if (ticket_select == "ticket_e_base_dovetail_joint") ticket_e_base_dovetail_joint();
 else if (ticket_select == "all_plate") {
     translate([-12.0,  -38.0, 0]) ticket_b_lever_core_hub();
     translate([ 36.0,  -38.0, 0]) ticket_a_pico_wago_sleeve();
     translate([-42.0,   32.0, 0]) ticket_c_knob_24mm_arcade();
     translate([ 42.0,   32.0, 0]) ticket_d_switch_flag_bay();
+    translate([  0.0,   72.0, 0]) ticket_e_base_dovetail_joint();
 }

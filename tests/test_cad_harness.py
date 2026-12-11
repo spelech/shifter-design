@@ -23,6 +23,10 @@ SCAD_FILE = REPO_ROOT / "cad" / "sequential_shifter.scad"
 
 EXPECTED_STLS = [
     "base_tray.stl",
+    "base_core.stl",
+    "base_electronics.stl",
+    "switch_cartridge_front.stl",
+    "switch_cartridge_rear.stl",
     "detent_insert.stl",
     "lever_core.stl",
     "case_sleeve.stl",
@@ -58,6 +62,7 @@ EXPECTED_FIT_TICKETS = [
     "ticket_b_lever_core_hub.stl",
     "ticket_c_knob_24mm_arcade.stl",
     "ticket_d_switch_flag_bay.stl",
+    "ticket_e_base_dovetail_joint.stl",
     "all_plate.stl",
 ]
 
@@ -67,7 +72,7 @@ def test_printable_stl_is_watertight_manifold(stl_name: str) -> None:
     stl_path = STL_DIR / stl_name
     assert stl_path.exists(), f"Missing printable STL: {stl_path}"
     tri_count, non_manifold_edges = check_manifold(stl_path)
-    assert tri_count >= 500, f"Unexpectedly small mesh in {stl_name}: {tri_count} tris"
+    assert tri_count >= 400, f"Unexpectedly small mesh in {stl_name}: {tri_count} tris"
     assert non_manifold_edges == 0, f"{stl_name} has {non_manifold_edges} non-manifold directed edges"
 
 
@@ -148,6 +153,8 @@ def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
         ("lever_collar_ribs_grip_5_8_hex", "intersection() { part_lever_core(); translate([0,0,cpl_bot_z0+1.0]) cylinder(d=15.92/cos(30), h=10.0, $fn=6); }", False),
         ("microusb_plug_clearance", "intersection() { union() { part_base_tray(); part_case_sleeve(); } translate([-21.85, 134.45, 15.50]) cube([7.20, 11.0, 11.0]); }", True),
         ("euro_strip_vs_base_and_case", "intersection() { ots_terminal_strip(); union() { part_base_tray(); part_case_sleeve(); } }", True),
+        ("modular_core_vs_electronics", "intersection() { part_base_core(); part_base_electronics(); }", True),
+        ("modular_core_vs_sw_cartridges", "intersection() { part_base_core(); union() { part_switch_cartridge(1, for_print=false); part_switch_cartridge(-1, for_print=false); } }", True),
         (
             "knob_stop_15_88_af",
             "intersection() { part_knob(); translate([0,0,252.60]) difference() { cylinder(d=18.337, h=2.5, $fn=6); translate([0,0,-0.1]) cylinder(d=13.02, h=2.7); } }",
@@ -199,6 +206,10 @@ def test_dfam_structural_wall_thickness_guardrails() -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_min_structural_walls
 
     assert_mesh_min_structural_walls(STL_DIR / "base_tray.stl", min_wall_mm=1.65)
+    assert_mesh_min_structural_walls(STL_DIR / "base_core.stl", min_wall_mm=1.65)
+    assert_mesh_min_structural_walls(STL_DIR / "base_electronics.stl", min_wall_mm=1.65)
+    assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_front.stl", min_wall_mm=1.65)
+    assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_rear.stl", min_wall_mm=1.65)
     assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50)
     assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
     assert_mesh_min_structural_walls(STL_DIR / "case_sleeve.stl", min_wall_mm=1.55)

@@ -55,7 +55,8 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 ## 3. Bench-Stock Small Items (`100% Captive M3 Hex Nuts`)
 
 - **`14x` `M3` Socket Head Cap Screws (`SHCS`) + `14x` Captive `M3` Hex Nuts** *(zero M3 screws thread into bare plastic—every M3 joint clamps metal-on-metal into a captive hex nut)*:
-  - `4x` `M3 x 16 mm` SHCS + `4x` `M3` hex nuts → mounts both roller-lever microswitches
+  - `4x` `M3 x 16 mm` SHCS + `4x` `M3` hex nuts → mounts both roller-lever microswitches *(and clamps both swappable switch cartridges on the 4-piece modular base with `0` extra fasteners!)*
+  - `2x` `M3 x 16 mm` SHCS + `2x` `M3` hex nuts *(4-Piece Modular Base only)* → flush `-X` / `+X` horizontal side-lock bolts securing [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) into [`cad/stl/base_core.stl`](cad/stl/base_core.stl)'s dovetails
   - `4x` `M3 x 10 mm` SHCS + `4x` `M3` hex nuts → secures the outer [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) enclosure flush on both sides
   - `2x` `M3 x 20 mm` SHCS + `2x` `M3` hex nuts → bolts the transverse **`7618K614`** touch-safe Euro terminal strip (`12.19 mm` inter-pole mounting saddles) directly onto [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl)'s `32.0 mm` (`4 × 8.0 mm`) mounting grid (**`0` zip-ties** on the terminal strip!)
   - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts → bolts the swappable [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) into [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl)
@@ -73,7 +74,9 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 ## 4. Printable STL Files (`6` Rigid CF-PLA Housings Incl. Both Knob Variants + `2` Optional TPU Dampers)
 
 1. [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) (`1x`) — Flip `180°` upside-down on flat roof (**`0` supports**, `100%` passive zero-wire protective cover w/ driver-flush `-X` pivot slide cap & open-bottom front `-X` Micro-USB arch straddling `base_tray`'s USB nose; [`cad/stl/case_sleeve_snap.stl`](cad/stl/case_sleeve_snap.stl) is preserved as an identical drop-in alias)
-2. [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) (`1x`) — Flat on bed (**`0` supports**, unified chassis integrating solid spring foundations, hard-stop pedestals, stepped bottom `M3` detent & Euro-strip bridges, switch mounts w/ deep `Z = 5.5 mm` `COM` flag pockets, low `+X` switch-wire raceway, on-edge `-X` forward Pi Pico card-slot cradle + Micro-USB nose, & transverse bolt-down `7618K614` Euro terminal pad)
+2. **Base Chassis — Choose `4`-Piece Modular *(Recommended for `250 × 210 mm` MK3.5S beds & fast iteration)* OR Monolithic:**
+   - **4-Piece Modular Base (all `0` supports, flat on `Z = 0`):** [`cad/stl/base_core.stl`](cad/stl/base_core.stl) (`177.9 mm` L monolithic `M8`/spring/stop/detent core), [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) (`63.9 mm` L on-edge Pico + Micro-USB nose + bolt-down `7618K614` Euro strip pad, locked via `3x` full-depth dovetails + `2x` flush side `M3 x 16 mm` SHCS), [`cad/stl/switch_cartridge_front.stl`](cad/stl/switch_cartridge_front.stl) & [`cad/stl/switch_cartridge_rear.stl`](cad/stl/switch_cartridge_rear.stl) (`13.3 mm` L drop-in dovetail switch cartridges clamped by the `4x` switch `M3 x 16 mm` bolts).
+   - **Monolithic Option (`300 mm+` / rotated beds):** [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) (`1x`, `224.3 mm` L, flat on bed, `0` supports)
 3. [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`1x`) — Upright (`0.15 mm` layers, swappable top-drop bolt-in curved `R = 56 mm` 3-washer detent puck with CA-glue relief grooves)
 4. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) — **Lay `-X` cheek flat on bed (`--rotate-y -90`, `organic` build-plate supports, `dont_support_bridges = 1`)** so the coplanar `-16.15 mm` cheek, plunger housing & flat striker pads sit flat on the PEI plate and continuous perimeter loops wrap the `5/8"-11` jam-nut chute & slotted `M3` brass-hex pinch collar
 5. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1x`, Option A) — Upright (**`0` supports**, `19 mm` M19×1.0 flush stainless thumb button)

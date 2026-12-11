@@ -23,6 +23,7 @@ TICKETS = [
     "ticket_b_lever_core_hub",
     "ticket_c_knob_24mm_arcade",
     "ticket_d_switch_flag_bay",
+    "ticket_e_base_dovetail_joint",
     "all_plate",
 ]
 

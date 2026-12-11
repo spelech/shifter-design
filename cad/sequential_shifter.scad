@@ -181,6 +181,19 @@ module metric_thread_bore(d_major=19.25, pitch=1.0, length=7.3) {
         circle(r=r_mid, $fn=48);
 }
 
+module dovetail_prism(w_neck, depth, h, ang=60, clr=0.0) {
+    // Flat-bed 60-deg sliding/drop-in dovetail along +Y (0 supports!); clr > 0 offsets female socket uniformly.
+    flare = depth / tan(ang);
+    linear_extrude(height=h)
+        offset(delta=clr)
+            polygon([
+                [-w_neck / 2, -0.05],
+                [ w_neck / 2, -0.05],
+                [ w_neck / 2 + flare, depth],
+                [-w_neck / 2 - flare, depth]
+            ]);
+}
+
 // ============================================================================
 // PART 1: Unified Flat-Bed Base Tray + Captive 20AWG Raceways + Rear Pico Cradle
 // ============================================================================
@@ -230,8 +243,8 @@ module part_base_tray() {
             // 4. Flat-Bed Front Electronics Deck (`Z = 0..11.80 mm`), Bolt-Down `7618K614` Euro Terminal Pad, & On-Edge `-X` Pi Pico Cradle (`0` supports!)
             translate([-24.40, 80.00, 0.00])
                 rbox([58.80, 53.50, 11.80], r=1.8);
-            translate([-24.40, 64.00, 0.00])
-                rbox([14.00, 20.00, 11.80], r=1.6);
+            translate([-24.40, 66.80, 0.00])
+                rbox([14.00, 17.20, 11.80], r=1.6);
             // Molded `-X` alignment stop ear for transverse `McMaster 7618K614` (`45.46 x 18.29 mm`, `X = -11.23..+34.23, Y = 87.50..105.80`)
             translate([-13.65, 89.40, 0.00])
                 rbox([2.30, 14.50, 14.40], r=0.8);
@@ -431,6 +444,109 @@ module part_base_tray() {
             }
         }
     }
+}
+
+// ============================================================================
+// PART 1-MODULAR (4-Piece MK3.5S-Friendly Base Derived 1:1 from `part_base_tray`)
+//   - `base_core.stl`              (`168.3 mm` L, monolithic M8/spring/stop/detent backbone)
+//   - `base_electronics.stl`       (`58.5 mm` L, on-edge Pico + USB nose + 7618K614 Euro pad)
+//   - `switch_cartridge_front.stl` & `switch_cartridge_rear.stl` (`14.0 mm` L swappable switch bays)
+// ============================================================================
+mod_dt_clr   = 0.18;    // Crisp CF-PLA sliding/drop-in dovetail clearance per face
+mod_elec_y   = 84.20;   // Main deck split seam ahead of front M8 well (`Y = 82.50`) & behind 7618K614 (`Y = 87.50`)
+mod_pico_y   = 78.80;   // Stepped `-X` seam behind Pico rear stop (`Y = 79.30`)
+mod_sw_y0    = 53.38;   // Exact inner face of `7779K62` switch pocket (zero thin back wall on cartridge & full 1.66+ mm stop wall on core!)
+mod_sw_y1    = 66.80;   // Outer switch block face
+mod_sw_z0    = 6.02;    // `0.02 mm` above `+X` `Z = 6.00` low floor (eliminates coplanar CGAL touch; `+0.92 mm` clear under COM connectors!)
+
+module _mod_elec_partition(clr=0.0) {
+    difference() {
+        union() {
+            // `-X` Pico cradle zone (`X <= -14.00, Y >= 78.80`)
+            translate([-30.0, mod_pico_y - clr, -1.0])
+                cube([16.00 + clr, 70.0, 45.0]);
+            // Main electronics deck (`X >= -14.00, Y >= 84.20`)
+            translate([-14.00 - clr, mod_elec_y - clr, -1.0])
+                cube([54.00 + clr, 65.0, 45.0]);
+            // Dovetail #0 (`-X` side, `X = -16.10`, `w_neck = 5.60`, `70°`, `depth = 5.40` -> `>= 1.85 mm` walls around `-X` M3 @ `Y = 74.60`!)
+            translate([-16.10, mod_pico_y + 0.05, -1.0])
+                rotate([0, 0, 180])
+                dovetail_prism(w_neck=5.60, depth=5.40, h=14.0, ang=70, clr=clr);
+        }
+        // Dovetail #1 (`X = -1.00`, `depth = 5.50`) and Dovetail #2 (`X = +21.50`, `depth = 7.20` for `>= 1.80 mm` walls around `+X` M3 @ `Y = 87.80`!)
+        // Extend root `-clr - 0.50` inside `base_core` so `clr = 0.18` never slices across the dovetail neck!
+        dt_cut = (clr == 0.0) ? mod_dt_clr : 0.0;
+        dt_y0  = mod_elec_y - clr - 0.50;
+        translate([-1.00, dt_y0, -2.0])
+            dovetail_prism(w_neck=8.40, depth=5.50 + clr + 0.50, h=16.0, ang=60, clr=dt_cut);
+        translate([21.50, dt_y0, -2.0])
+            dovetail_prism(w_neck=7.40, depth=7.20 + clr + 0.50, h=16.0, ang=65, clr=dt_cut);
+    }
+}
+
+module _mod_sw_cartridge_vol(sy, clr=0.0) {
+    // Open-back U-cartridge (`X = -23.00..+20.90`, `|Y| = 53.38..66.65`, `Z = 6.02..31.80`) over `base_core`'s outward male dovetail key!
+    scale([1, sy, 1])
+    difference() {
+        translate([-23.00, mod_sw_y0, mod_sw_z0 + (clr == 0.0 ? 0.0 : -0.05)])
+            cube([43.90 + clr, (mod_sw_y1 - mod_sw_y0) - (clr == 0.0 ? 0.15 : -clr), 30.0]);
+        // `base_core`'s male drop-in dovetail key (`X = -10.50`, `|Y| = 53.38..56.98`, `Z = 6.02..10.30` -> `1.70 mm` solid floor under switch!)
+        dt_sw = (clr == 0.0) ? mod_dt_clr : 0.0;
+        translate([-10.50, mod_sw_y0 - 0.50, mod_sw_z0 - 0.20])
+            dovetail_prism(w_neck=6.00, depth=3.60 + 0.50, h=(clr == 0.0 ? 4.50 : 4.30), ang=60, clr=dt_sw);
+    }
+}
+
+module part_base_core() {
+    // Structural Mechanical Core (`176.8 x 58.8 x 31.8 mm`, `~105 g`, flat on `Z = 0`, 0 supports):
+    // Monolithic `M8` rig bolts, die-spring cups, `1/4"-20` steel hard-stop pedestals, detent pocket, & `+X` wire raceway.
+    difference() {
+        part_base_tray();
+        _mod_elec_partition(clr=mod_dt_clr);
+        for (sy = [-1, 1]) _mod_sw_cartridge_vol(sy, clr=0.12);
+        // Horizontal `-X` M3x16 side-lock bore + counterbore (`Y = 74.60, Z = 5.90` clamping `base_electronics` Dovetail #0!)
+        translate([-22.00, 74.60, 5.90]) teardrop_x(d=3.40, h=8.00);
+        translate([-24.45, 74.60, 5.90]) teardrop_x(d=6.20, h=3.40);
+        // Horizontal `+X` M3x16 side-lock bore + top-drop captive M3 hex nut inside `base_core`'s Dovetail #2 (`X = +21.50, Y = 87.80, Z = 5.90`)!
+        translate([24.50, 87.80, 5.90]) teardrop_x(d=3.40, h=12.00);
+        translate([21.50, 87.80, 5.90]) rotate([0, 90, 0]) cylinder(d=6.60, h=2.70, center=true, $fn=6);
+        translate([20.15, 87.80 - 2.92, 5.90]) cube([2.70, 5.84, 7.00]);
+    }
+}
+
+module part_base_electronics() {
+    // Front Electronics Tray (`63.9 x 60.2 x 33.5 mm`, `~35 g`, flat on `Z = 0`, 0 supports):
+    // On-edge Pi Pico card-slot cradle, front Micro-USB U-nose, zip-tie bridge, & bolt-down `7618K614` Euro strip pad.
+    difference() {
+        intersection() {
+            part_base_tray();
+            _mod_elec_partition(clr=0.0);
+        }
+        // Horizontal `+X` M3x16 side-lock bore + flush counterbore (`Y = 87.80, Z = 5.90`, `3.10 mm` deep inside `+34.40` wall!)
+        translate([30.50, 87.80, 5.90]) teardrop_x(d=3.40, h=9.00);
+        translate([34.45, 87.80, 5.90]) teardrop_x(d=6.20, h=6.20);
+        // Horizontal `-X` M3x16 side-lock bore + top-drop captive M3 hex nut inside `base_electronics`'s Dovetail #0 (`X = -16.10, Y = 74.60, Z = 5.90`)!
+        translate([-18.80, 74.60, 5.90]) teardrop_x(d=3.40, h=10.00);
+        translate([-16.10, 74.60, 5.90]) rotate([0, 90, 0]) cylinder(d=6.60, h=2.70, center=true, $fn=6);
+        translate([-17.45, 74.60 - 2.92, 5.90]) cube([2.70, 5.84, 7.00]);
+    }
+}
+
+module part_switch_cartridge(sy=1, for_print=true) {
+    // Swappable Switch Cartridge (`43.2 x 14.0 x 26.3 mm`, `~12 g`, flat on `Z = 0`, 0 supports, 0 extra fasteners):
+    // Drops straight down onto `base_core`'s `Z = 5.50 mm` datum shelf over the `60°` dovetail key & clamps via the 2x M3x16 switch bolts.
+    translate([0, 0, for_print ? -mod_sw_z0 : 0])
+    intersection() {
+        part_base_tray();
+        _mod_sw_cartridge_vol(sy, clr=0.0);
+    }
+}
+
+module part_base_modular_assembled() {
+    color([0.14, 0.39, 0.92]) part_base_core();
+    color([0.06, 0.72, 0.51]) part_base_electronics();
+    color([0.96, 0.62, 0.04]) part_switch_cartridge(1, for_print=false);
+    color([0.92, 0.35, 0.05]) part_switch_cartridge(-1, for_print=false);
 }
 
 // ============================================================================
@@ -1731,6 +1847,11 @@ else if (part_select == "open_skeleton")         full_assembly(inc_case=false);
 else if (part_select == "exploded")              exploded_assembly();
 else if (part_select == "xray_wires")            xray_wires_assembly();
 else if (part_select == "base_tray")             part_base_tray();
+else if (part_select == "base_core")             part_base_core();
+else if (part_select == "base_electronics")      part_base_electronics();
+else if (part_select == "switch_cartridge_front") part_switch_cartridge(1, for_print=true);
+else if (part_select == "switch_cartridge_rear")  part_switch_cartridge(-1, for_print=true);
+else if (part_select == "base_modular")          part_base_modular_assembled();
 else if (part_select == "detent_insert")         part_detent_insert();
 else if (part_select == "lever_core")            part_lever_core();
 else if (part_select == "case_sleeve")           part_case_sleeve();

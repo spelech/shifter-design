@@ -18,8 +18,12 @@ STL_DIR = CAD_DIR / "stl"
 OTS_DIR = CAD_DIR / "ots_stl"
 
 EXPORT_TARGETS = [
-    # 7 Rigid Printable STL files (base_tray, detent_insert, lever_core, case_sleeve + snap variant, 19mm & 24mm arcade knob variants!)
+    # 11 Rigid Printable STL files (monolithic base_tray + 4-piece MK3.5S modular base + detent_insert, lever_core, case_sleeve/snap, 19mm/24mm knobs!)
     ("base_tray", True),
+    ("base_core", True),
+    ("base_electronics", True),
+    ("switch_cartridge_front", True),
+    ("switch_cartridge_rear", True),
     ("detent_insert", True),
     ("lever_core", True),
     ("case_sleeve", True),
