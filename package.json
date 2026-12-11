@@ -1,8 +1,8 @@
 {
   "name": "shifter-design-site",
-  "version": "6.4.0",
+  "version": "7.0.0",
   "private": true,
-  "description": "Public VitePress showcase, interactive 3D WebGL simulator, BOM, and build manual for Sequential Sim Shifter v6.4",
+  "description": "Public VitePress showcase, interactive 3D WebGL simulator, BOM, and build manual for Sequential Sim Shifter v7.0",
   "type": "module",
   "scripts": {
     "docs:sync": "python3 scripts/sync_site_assets.py",
