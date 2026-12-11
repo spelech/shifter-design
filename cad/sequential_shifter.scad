@@ -119,6 +119,18 @@ case_x_pos     = outer_w + case_x_extra;     // 39.50 mm far-side (+39.50 mm)
 case_y_front   = 137.75;        // Compact front USB face (on-edge Pico + transverse `7618K614` Euro strip live 100% on `base_tray`!)
 case_y_rear    = -73.20;        // Compact driver-side rear wall (`-69.80 mm` inner, +3.40 mm clearance for rear M3 switch heads!)
 
+// 2-Piece Hinged Fore/Aft Clamshell Parameters (`Y = 0` magnetic split, 0-support upside-down print, 45° fastback!)
+clamshell_wall     = 2.40;      // Slim passive cover walls (`2.40 mm` = 5-6 lines, 0.4 mm nozzle)
+clamshell_roof     = 4.00;      // Slim passive top deck (`Z = 85.00..89.00 mm`, saves ~55 g vs 8.5 mm!)
+clamshell_z_top    = gate_z0 + clamshell_roof; // 89.00 mm
+clamshell_fastback_y0 = 88.00;  // 45° fastback drops from `(Y=88, Z=89)` to `(Y=137.75, Z=39.25)` — 0 supports upside-down!
+hinge_rear_y       = -72.00;    // Rear M3 hinge pin axis on `base_core` (straddles rear M8 ear & >=2.1 mm behind rear switch!)
+hinge_rear_z       = 6.00;
+hinge_front_y      = 135.50;    // Front M3 hinge pin axis on `base_electronics` (below Z=10.5 USB port!)
+hinge_front_z      = 5.50;
+case_mag_d         = 6.20;      // Ø6 x 3 mm neodymium magnet press-fit pocket (+0.20 mm clearance)
+case_mag_h         = 3.20;
+
 knob_z0        = 177.00;        // Zero-wire-twist axial hex socket slides over upper 50785K92 (`Z = 230.25..252.60 mm`)
 knob_h         = 107.00;        // Top deck at Z = 284.00 mm (clears 21 mm button barrel above 45° hourglass stop-cone!)
 
@@ -497,11 +509,43 @@ module _mod_sw_cartridge_vol(sy, clr=0.0) {
     }
 }
 
+module _base_hinge_lug(x0, x1, y_pin, z_pin, y_root, z_top=11.0, nut_x_off=3.5) {
+    // Integral flat-bed non-binding M3 hinge lug (prints flat on Z=0, 0 supports):
+    // Solid 7.5 mm block with clean Ø3.30 mm through-bore for M3x16 SHCS + inner M3 nyloc locknut (zero clamping bind!).
+    w = x1 - x0;
+    xc = 0.5 * (x0 + x1);
+    y_lo = min(y_pin - 4.8, y_root);
+    y_hi = max(y_pin + 4.8, y_root);
+    difference() {
+        union() {
+            translate([x0, y_lo, 0.00])
+                rbox([w, y_hi - y_lo, z_top], r=1.4);
+            // Rounded knuckle boss around hinge axis
+            translate([x0, y_pin, z_pin])
+                rotate([0, 90, 0])
+                    cylinder(d=10.4, h=w, $fn=32);
+        }
+        // Keep bottom strictly flat at Z = 0
+        translate([x0 - 1, y_lo - 6, -10]) cube([w + 2, (y_hi - y_lo) + 12, 10]);
+        // Fixed-axle M3 self-tapping pilot bore (`Ø2.85 mm` in 7.5 mm CF-PLA lug -> screw stays stationary, no nyloc needed!)
+        translate([xc, y_pin, z_pin])
+            teardrop_x(d=2.85, h=w + 2.0);
+    }
+}
+
 module part_base_core() {
     // Structural Mechanical Core (`176.8 x 58.8 x 31.8 mm`, `~105 g`, flat on `Z = 0`, 0 supports):
-    // Monolithic `M8` rig bolts, die-spring cups, `1/4"-20` steel hard-stop pedestals, detent pocket, & `+X` wire raceway.
+    // Monolithic `M8` rig bolts, die-spring cups, `1/4"-20` steel hard-stop pedestals, detent pocket, `+X` wire raceway,
+    // & 2x integral rear M3 clamshell hinge lugs (`Y = -70.50, Z = 6.00`, straddling rear M8 ear cleanly!).
     difference() {
-        part_base_tray();
+        union() {
+            part_base_tray();
+            // Rear `-X` M3 hinge lug (`X = -25.80..-18.30, Y = -76.8..-65.5`, straddles rear M8 ear @ X=-13.0 & clears rear switch!)
+            _base_hinge_lug(x0=-25.80, x1=-18.30, y_pin=hinge_rear_y, z_pin=hinge_rear_z, y_root=-65.50, z_top=11.0, nut_x_off=3.75);
+            // Rear `+X` bridge deck + M3 hinge lug (`X = +28.30..+35.80, Y = -76.8..-46.0`, anchored to `+X` wire-raceway deck!)
+            translate([18.50, -66.80, 0.00]) rbox([17.30, 22.00, 6.00], r=1.4);
+            _base_hinge_lug(x0=28.30, x1=35.80, y_pin=hinge_rear_y, z_pin=hinge_rear_z, y_root=-65.50, z_top=11.0, nut_x_off=3.75);
+        }
         _mod_elec_partition(clr=mod_dt_clr);
         for (sy = [-1, 1]) _mod_sw_cartridge_vol(sy, clr=0.12);
         // Horizontal `-X` M3x16 side-lock bore + counterbore (`Y = 74.60, Z = 5.90` clamping `base_electronics` Dovetail #0!)
@@ -516,19 +560,27 @@ module part_base_core() {
 
 module part_base_electronics() {
     // Front Electronics Tray (`63.9 x 60.2 x 33.5 mm`, `~35 g`, flat on `Z = 0`, 0 supports):
-    // On-edge Pi Pico card-slot cradle, front Micro-USB U-nose, zip-tie bridge, & bolt-down `7618K614` Euro strip pad.
-    difference() {
-        intersection() {
-            part_base_tray();
-            _mod_elec_partition(clr=0.0);
+    // On-edge Pi Pico card-slot cradle, front Micro-USB U-nose, zip-tie bridge, bolt-down `7618K614` Euro strip pad,
+    // & 2x integral front M3 clamshell hinge lugs (`Y = +135.50, Z = 5.50`, below USB port & straddling front nose!).
+    union() {
+        difference() {
+            intersection() {
+                part_base_tray();
+                _mod_elec_partition(clr=0.0);
+            }
+            // Horizontal `+X` M3x16 side-lock bore + flush counterbore (`Y = 87.80, Z = 5.90`, `3.10 mm` deep inside `+34.40` wall!)
+            translate([30.50, 87.80, 5.90]) teardrop_x(d=3.40, h=9.00);
+            translate([34.45, 87.80, 5.90]) teardrop_x(d=6.20, h=6.20);
+            // Horizontal `-X` M3x16 side-lock bore + top-drop captive M3 hex nut inside `base_electronics`'s Dovetail #0 (`X = -16.10, Y = 74.60, Z = 5.90`)!
+            translate([-18.80, 74.60, 5.90]) teardrop_x(d=3.40, h=10.00);
+            translate([-16.10, 74.60, 5.90]) rotate([0, 90, 0]) cylinder(d=6.60, h=2.70, center=true, $fn=6);
+            translate([-17.45, 74.60 - 2.92, 5.90]) cube([2.70, 5.84, 7.00]);
         }
-        // Horizontal `+X` M3x16 side-lock bore + flush counterbore (`Y = 87.80, Z = 5.90`, `3.10 mm` deep inside `+34.40` wall!)
-        translate([30.50, 87.80, 5.90]) teardrop_x(d=3.40, h=9.00);
-        translate([34.45, 87.80, 5.90]) teardrop_x(d=6.20, h=6.20);
-        // Horizontal `-X` M3x16 side-lock bore + top-drop captive M3 hex nut inside `base_electronics`'s Dovetail #0 (`X = -16.10, Y = 74.60, Z = 5.90`)!
-        translate([-18.80, 74.60, 5.90]) teardrop_x(d=3.40, h=10.00);
-        translate([-16.10, 74.60, 5.90]) rotate([0, 90, 0]) cylinder(d=6.60, h=2.70, center=true, $fn=6);
-        translate([-17.45, 74.60 - 2.92, 5.90]) cube([2.70, 5.84, 7.00]);
+        // Front `-X` M3 hinge lug (`X = -25.80..-18.30, Y = +130.5..+140.3, Z = 0..10.0`, strictly below Z=10.50 USB port!)
+        _base_hinge_lug(x0=-25.80, x1=-18.30, y_pin=hinge_front_y, z_pin=hinge_front_z, y_root=130.50, z_top=10.0, nut_x_off=3.75);
+        // Front `+X` M3 hinge lug (`X = +28.30..+35.80, Y = +128.0..+140.3, Z = 0..11.0`, anchored into `+34.4` front deck!)
+        translate([28.30, 126.00, 0.00]) rbox([7.50, 8.00, 11.00], r=1.4);
+        _base_hinge_lug(x0=28.30, x1=35.80, y_pin=hinge_front_y, z_pin=hinge_front_z, y_root=130.50, z_top=11.0, nut_x_off=3.75);
     }
 }
 
@@ -934,6 +986,221 @@ module part_case_sleeve(pico_snap=false) {
 
 module part_case_sleeve_snap() {
     part_case_sleeve(pico_snap=true);
+}
+
+// ============================================================================
+// PART 4B: 2-Piece Hinged Fore/Aft Conforming Clamshell (`case_rear` + `case_front`)
+//   - Splits cleanly at `Y = 0` (shifter shaft centerline) -> opens without removing knob!
+//   - No extra lip piece: 4x flush Ø6x3mm magnet pairs at `Y = 0` + 2x 45° cone alignment nubs!
+//   - 45° fastback nose (`Y = +88 -> +137.75, Z = 89 -> 39.25 mm`) -> BOTH halves print
+//     upside-down on flat `Z = 89.00 mm` roof with ZERO supports and ~50% less filament/time!
+// ============================================================================
+module _clamshell_outer_body(is_front=true) {
+    // Outer conforming shell (`2.40 mm` walls, `4.00 mm` roof, `X = -28.70..+38.70 mm`)
+    ox_neg = 28.70;
+    ox_pos = 38.70;
+    z_bot  = 0.40;
+    z_top  = clamshell_z_top; // 89.00 mm
+    y_fb0  = clamshell_fastback_y0; // 88.00 mm
+    z_nose = z_top - (case_y_front - y_fb0); // 39.25 mm (exact 45° fastback!)
+
+    union() {
+        // Main hull (rear box or front turret + 45° fastback nose)
+        if (!is_front) {
+            hull() {
+                translate([-ox_neg, case_y_rear, z_bot])
+                    rbox([ox_neg + ox_pos, -case_y_rear + 2.0, z_top - z_bot - 2.4], r=2.4);
+                translate([-(ox_neg - 2.0), case_y_rear + 2.0, z_bot])
+                    rbox([(ox_neg + ox_pos) - 4.0, -case_y_rear, z_top - z_bot], r=2.0);
+            }
+        } else {
+            // Front turret (`Y = -2..+88`) + 45° fastback nose (`Y = +88..+137.75, Z = 89 -> 39.25`)
+            hull() {
+                translate([-ox_neg, -2.0, z_bot])
+                    rbox([ox_neg + ox_pos, y_fb0 + 2.0, z_top - z_bot - 2.4], r=2.4);
+                translate([-(ox_neg - 2.0), -2.0, z_bot])
+                    rbox([(ox_neg + ox_pos) - 4.0, y_fb0, z_top - z_bot], r=2.0);
+                translate([-ox_neg, case_y_front - 4.0, z_bot])
+                    rbox([ox_neg + ox_pos, 4.0, z_nose - z_bot], r=2.0);
+            }
+        }
+        // Low-profile 45°-beveled `-X` sealed pivot-head slide cap (`X = -34.00..-28.70, Y = ±11.5, Z = 0.4..72.1`)
+        hull() {
+            translate([-34.00, -6.80, z_bot]) cube([5.50, 13.60, 67.20]);
+            translate([-28.70, -11.50, z_bot]) cube([1.00, 23.00, 71.90]);
+        }
+        // Outer hinge ears straddling base lugs (`-X`: X=-29.1..-26.1, `+X`: X=+36.1..+39.1)
+        hy = is_front ? hinge_front_y : hinge_rear_y;
+        hz = is_front ? hinge_front_z : hinge_rear_z;
+        for (ex = [-29.10, 36.10]) {
+            hull() {
+                translate([ex, hy, hz]) rotate([0, 90, 0]) cylinder(d=10.6, h=3.00, $fn=32);
+                translate([ex, is_front ? hy - 6.0 : hy + 2.0, hz + 5.0]) cube([3.00, 4.0, 6.0]);
+            }
+        }
+    }
+}
+
+module _clamshell_inner_cavity() {
+    in_x_neg = 26.30; // +0.30 mm clear of -26.00 pillar cheek
+    in_x_pos = 36.30; // +0.30 mm clear of +36.00 base lugs & +35.27 pivot locknut
+    y_fb0    = clamshell_fastback_y0;
+    z_nose_in = (clamshell_z_top - clamshell_roof) - (case_y_front - y_fb0) + 1.60; // ~36.85 mm at Y=135.35 -> +3.4mm clear above 33.4mm Pico tip!
+
+    union() {
+        // Rear + front turret + 45° fastback internal cavity (exact 45° inner ceiling = 0 supports upside-down!)
+        hull() {
+            translate([-in_x_neg, case_y_rear + 2.60, -eps])
+                rbox([in_x_neg + in_x_pos, (y_fb0 - 2.0) - (case_y_rear + 2.60), gate_z0 + eps], r=1.4);
+            translate([-in_x_neg, case_y_front - 5.00, -eps])
+                rbox([in_x_neg + in_x_pos, 2.60, z_nose_in + eps], r=1.4);
+        }
+        // Internal vertical slide track for `-X` Ø11.11 mm pivot shoulder-screw head
+        hull() {
+            translate([-31.80, -6.00, -eps]) cube([5.80, 12.00, 66.20]);
+            translate([-26.30, -6.00, -eps]) cube([0.30, 12.00, 71.90]);
+        }
+    }
+}
+
+module _clamshell_magnet_bosses(is_front=true) {
+    // 4x internal magnet bosses right at Y = 0 (45° tapered into walls so they print upside-down with 0 supports!)
+    // Positions strictly clear of aluminum pillars (Z<=78.08 at ±26.0) & Ø20.8 gate slot (X=±10.4):
+    //   1. (-19.5, Z=81.5) top-left  2. (+18.0, Z=81.5) top-right-inner
+    //   3. (+31.0, Z=81.5) top-far   4. (+31.0, Z=38.0) mid-far
+    sy = is_front ? 1 : -1;
+    y0 = is_front ? 0.15 : -8.15;
+    // Upper bosses anchored to Z = 85.0 roof (grow down from bed when upside-down -> 0 supports!)
+    for (mx = [-19.50, 18.00, 31.00]) {
+        hull() {
+            translate([mx - 4.6, y0, 77.20]) cube([9.2, 8.0, 9.0]);
+            translate([mx - 5.2, is_front ? 0.15 : -13.15, 84.50]) cube([10.4, 13.0, 2.0]);
+        }
+    }
+    // Mid-far boss anchored to `+36.30` inner wall with 45° gusset toward roof (`Z = 38 -> 48`)
+    hull() {
+        translate([26.80, y0, 33.40]) cube([10.0, 8.0, 9.2]);
+        translate([34.50, is_front ? 0.15 : -13.15, 33.40]) cube([2.5, 13.0, 16.0]);
+    }
+}
+
+module _part_case_half(is_front=true) {
+    y_split_gap = 0.15; // 0.30 mm total seam gap at Y = 0 for crisp magnetic closure
+    hy = is_front ? hinge_front_y : hinge_rear_y;
+    hz = is_front ? hinge_front_z : hinge_rear_z;
+
+    difference() {
+        union() {
+            intersection() {
+                difference() {
+                    _clamshell_outer_body(is_front=is_front);
+                    _clamshell_inner_cavity();
+                }
+                // Clean half-space clip at Y = ±0.15 mm
+                if (is_front)
+                    translate([-50, y_split_gap, -10]) cube([110, 200, 120]);
+                else
+                    translate([-50, -120, -10]) cube([110, 120 - y_split_gap, 120]);
+            }
+            // Add internal magnet bosses (clipped to this half)
+            intersection() {
+                _clamshell_magnet_bosses(is_front=is_front);
+                if (is_front)
+                    translate([-50, y_split_gap, -10]) cube([110, 200, 120]);
+                else
+                    translate([-50, -120, -10]) cube([110, 120 - y_split_gap, 120]);
+            }
+            // 2x 45° self-centering alignment cones embedded directly in the 4.0 mm top roof (`Z = 87.0`) flanking the gate slot!
+            if (is_front) {
+                for (ax = [-14.50, 14.50]) {
+                    translate([ax, y_split_gap + 0.5, 87.00])
+                        rotate([90, 0, 0]) cylinder(d1=3.6, d2=1.2, h=2.2, $fn=24);
+                }
+            }
+        }
+
+        // 1. Non-Impact ±14.15° Clearance Slot in Roof (`20.80 mm` wide for exposed brass hex!)
+        hull() {
+            for (sa = [-gate_slot_deg, gate_slot_deg]) {
+                translate([0, 0, pivot_z])
+                    rotate([-sa, 0, 0])
+                    translate([0, 0, 18.0])
+                    cylinder(d=20.80, h=26.0, $fn=48);
+            }
+        }
+        hull() {
+            for (sa = [-gate_slot_deg, gate_slot_deg]) {
+                translate([0, 0, clamshell_z_top - 0.9])
+                    translate([0, (clamshell_z_top - pivot_z) * tan(sa), 0])
+                    cylinder(d1=20.80, d2=22.60, h=1.1, $fn=36);
+            }
+        }
+
+        // 2. 4x Flush Ø6x3mm Magnet Pockets facing Y = 0
+        for (mp = [[-19.50, 81.50], [18.00, 81.50], [31.00, 81.50], [31.00, 38.00]]) {
+            translate([mp[0], is_front ? (y_split_gap - 0.2) : -(y_split_gap + case_mag_h), mp[1]])
+                rotate([-90, 0, 0])
+                    cylinder(d=case_mag_d, h=case_mag_h + 0.2, $fn=32);
+        }
+
+        // 3. Mating alignment dimples in rear half roof (+0.25 mm clearance)
+        if (!is_front) {
+            for (ax = [-14.50, 14.50]) {
+                translate([ax, -(y_split_gap - 0.1), 87.00])
+                    rotate([90, 0, 0]) cylinder(d1=4.1, d2=1.7, h=2.1, $fn=24);
+            }
+        }
+
+        // 4. Rear M8 Ear + Bolt-Head Rounded Swing-Arch (rear) OR Straight Micro-USB Open U-Slot + Hinge Lug Reliefs (front)
+        if (!is_front) {
+            // Smooth rounded arch (`27.6 mm` wide, `R = 13.8 mm` centered @ `Z = 16.5 mm`, peak `Z = 30.3 mm`):
+            // Clears both the `26 mm` rear M8 ear (`Z_swept = 20.5`) & `Ø14.8 mm` M8 bolt head (`Z_swept = 23.9`) across full 0°..90° swing!
+            hull() {
+                translate([-13.80, case_y_rear - 1.5, -eps]) cube([27.60, 6.0, 16.50]);
+                translate([0, case_y_rear - 1.5, 16.50]) rotate([-90, 0, 0]) cylinder(r=13.80, h=6.0, $fn=48);
+            }
+            for (lx = [-26.20, 27.90])
+                translate([lx, case_y_rear - 6.0, -eps]) cube([8.30, 11.0, 12.20]);
+        } else {
+            // Neat front Micro-USB port arch (`X = -25.90..-10.35, Z = 0..28.15 mm`, fastback roof stays 100% solid!)
+            translate([-25.90, case_y_front - 5.5, -eps]) cube([15.55, 7.0, 28.15]);
+            // Trim bottom of front wall cleanly at hinge axis (`Z = 6.0 mm`) so nothing below hinge swings inward into `base_electronics`!
+            translate([-26.20, case_y_front - 4.0, -eps]) cube([62.40, 6.0, 6.20]);
+            for (lx = [-26.20, 27.90])
+                translate([lx, case_y_front - 5.0, -eps]) cube([8.30, 11.0, 15.50]);
+        }
+
+        // 5. Outer M3 Fixed-Axle Free-Running Pivot Bores (`Ø3.60 mm` oversized so lid rotates freely on fixed M3 screw!)
+        for (ex = [-27.60, 37.60]) {
+            translate([ex, hy, hz]) teardrop_x(d=3.60, h=5.0, up=-1);
+        }
+
+        // 6. Recessed `-` (front) / `+` (rear) Shift Indicators on Top Deck (0.6 mm deep)
+        if (is_front) {
+            translate([-4.5, 35.0, clamshell_z_top - 0.6]) cube([9.0, 2.2, 0.8]);
+        } else {
+            translate([-4.5, -37.2, clamshell_z_top - 0.6]) cube([9.0, 2.2, 0.8]);
+            translate([-1.1, -40.6, clamshell_z_top - 0.6]) cube([2.2, 9.0, 0.8]);
+        }
+
+        // Keep hinge ears strictly above Z = 0.20 mm so they never scrape the extrusion!
+        translate([-50, -120, -15]) cube([110, 300, 15.20]);
+    }
+}
+
+module part_case_rear()  { _part_case_half(is_front=false); }
+module part_case_front() { _part_case_half(is_front=true);  }
+
+module part_case_clamshell_assembled(open_deg=0) {
+    // Visualizes both halves closed (open_deg=0) or hinged open (e.g. open_deg=85) around real M3 hinge axes!
+    translate([0, hinge_rear_y, hinge_rear_z])
+        rotate([open_deg, 0, 0])
+            translate([0, -hinge_rear_y, -hinge_rear_z])
+                color([0.18, 0.22, 0.30]) part_case_rear();
+    translate([0, hinge_front_y, hinge_front_z])
+        rotate([-open_deg, 0, 0])
+            translate([0, -hinge_front_y, -hinge_front_z])
+                color([0.14, 0.26, 0.36]) part_case_front();
 }
 
 // ============================================================================
@@ -1456,17 +1723,17 @@ module ots_pico_screws() {
 }
 
 module ots_usb_cable() {
-    // 90-degree DOWN-angle Micro-USB B plug mated to on-edge forward-pointing Pico (`X = -18.24, Z = 21.00 mm`)
+    // Straight Micro-USB B plug mated to on-edge forward-pointing Pico (`X = -18.24, Z = 21.00 mm`)
     ux = pico_x_mid + 1.76;   // -18.24 mm receptacle centerline
     uz = pico_z_mid;          // 21.00 mm receptacle centerline
     color([0.78, 0.80, 0.84])
         translate([ux - 0.90, pico_y_rear + 48.10, uz - 3.43])
             cube([1.80, 3.70, 6.86]);
     color([0.12, 0.12, 0.14]) {
-        translate([ux - 3.50, 134.45, uz - 5.25]) cube([7.00, 9.80, 10.50]);
-        translate([ux - 3.50, 138.05, 2.00])      cube([7.00, 6.20, uz + 5.25 - 2.00]);
-        translate([ux, 141.15, -6.00])            cylinder(d=5.00, h=8.00);
-        wire_polyline([[ux, 141.15, -5.5], [ux, 142.00, -24.0], [ux, 149.00, -55.0]], d=3.50);
+        // Straight Micro-USB molded overmold (`7.0 x 16.0 x 10.5 mm`) + strain-relief boot + cable
+        translate([ux - 3.50, 134.45, uz - 5.25]) cube([7.00, 16.00, 10.50]);
+        translate([ux, 150.45, uz]) rotate([-90, 0, 0]) cylinder(d1=6.20, d2=4.20, h=9.00, $fn=24);
+        wire_polyline([[ux, 159.0, uz], [ux, 175.0, uz - 4.0], [ux, 195.0, uz - 18.0]], d=3.50);
     }
 }
 
@@ -1856,6 +2123,10 @@ else if (part_select == "detent_insert")         part_detent_insert();
 else if (part_select == "lever_core")            part_lever_core();
 else if (part_select == "case_sleeve")           part_case_sleeve();
 else if (part_select == "case_sleeve_snap")      part_case_sleeve_snap();
+else if (part_select == "case_rear")             part_case_rear();
+else if (part_select == "case_front")            part_case_front();
+else if (part_select == "case_clamshell")        { full_assembly(inc_case=false); part_case_clamshell_assembled(0); }
+else if (part_select == "case_clamshell_open")   { full_assembly(inc_case=false); part_case_clamshell_assembled(85); }
 else if (part_select == "knob")                  part_knob();
 else if (part_select == "knob_24mm_arcade")      part_knob_24mm_arcade();
 else if (part_select == "ots_simlab")            ots_simlab();
