@@ -184,8 +184,14 @@
 
     const sprRgb = state.retRate > 45 ? [0.86, 0.16, 0.16] : [0.18, 0.52, 0.96];
 
+    const targetOpen = state.caseOpen ? 85.0 : 0.0;
+    state.caseOpenDeg += (targetOpen - state.caseOpenDeg) * Math.min(1, dt * 7.5);
+    const rearHingeRot = m4Mul(m4Translate(0, -72.0, 6.0), m4Mul(m4RotX(state.caseOpenDeg), m4Translate(0, 72.0, -6.0)));
+    const frontHingeRot = m4Mul(m4Translate(0, 135.5, 5.5), m4Mul(m4RotX(-state.caseOpenDeg), m4Translate(0, -135.5, -5.5)));
+
     function getModelAndAlpha(m) {
-      if (m.group === "case_sleeve" && state.caseMode === "off" && ef < 0.02) {
+      const isCase = (m.group === "case_sleeve" || m.group === "case_rear" || m.group === "case_front");
+      if (isCase && state.caseMode === "off" && ef < 0.02) {
         return { model: m4Identity(), rgb: m.rgb, alpha: 0.0 };
       }
       const ev = EXPLODE_VEC[m.id] || [0,0,0];
@@ -205,10 +211,14 @@
         const hingeDeg = -(Math.atan2(dep, 8.48) * 180 / Math.PI);
         const hingeRot = m4Mul(m4Translate(-5.00, 0, 28.10), m4Mul(m4RotY(hingeDeg), m4Translate(5.00, 0, -28.10)));
         model = m4Mul(expMat, hingeRot);
+      } else if (m.group === "case_rear") {
+        model = m4Mul(expMat, rearHingeRot);
+      } else if (m.group === "case_front") {
+        model = m4Mul(expMat, frontHingeRot);
       }
       const rgb = (m.group === "btn_cap" && state.btnMm >= 1.1) ? [0.96, 0.25, 0.25] : m.rgb;
       let alpha = state.xray ? m.alphaXray : m.alpha;
-      if (m.group === "case_sleeve") {
+      if (isCase) {
         alpha = state.caseMode === "solid" ? 1.0 : (state.caseMode === "ghost" ? 0.22 : (ef > 0.02 ? 0.65 : 0.0));
       }
       return { model, rgb, alpha };

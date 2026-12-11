@@ -221,6 +221,18 @@ async function init() {
     }
   });
 
+  const btnCaseOpen = document.getElementById("btnCaseOpen");
+  if (btnCaseOpen) {
+    btnCaseOpen.addEventListener("click", () => {
+      state.caseOpen = !state.caseOpen;
+      btnCaseOpen.classList.toggle("active", state.caseOpen);
+      btnCaseOpen.textContent = state.caseOpen ? "Close Clamshell" : "Open Clamshell";
+      if (state.caseOpen && state.caseMode === "off") {
+        state.caseMode = "solid"; btnCaseMode.textContent = "Case: Solid"; btnCaseMode.classList.add("active");
+      }
+    });
+  }
+
   btnXray.addEventListener("click", () => {
     state.xray = !state.xray;
     btnXray.classList.toggle("active", state.xray);

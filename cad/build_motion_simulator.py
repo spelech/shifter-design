@@ -72,7 +72,10 @@ MESH_SPECS = [
     ("tnuts",           "Free M8 Drop-In T-Nuts (6x)",       "ots_tnuts();",                   "#EAB308", 1.00, "tnuts",        0.85),
     ("pillars",         "5537T951 Anodized Cheeks (2x)",     "ots_pillars();",                 "#E2E8F0", 0.94, "pillars",      0.20),
 
-    ("base_tray",       "Unified Flat-Bed Base Tray",        "part_base_tray();",              "#2563EB", 1.00, "fixed",        0.30),
+    ("base_core",       "Modular Base Core (Hinge Lugs)",     "part_base_core();",              "#2563EB", 1.00, "fixed",        0.30),
+    ("base_elec",       "Front Electronics Tray (Hinge Lugs)","part_base_electronics();",       "#0D9488", 1.00, "fixed",        0.30),
+    ("sw_cart_f",       "Front Switch Cartridge",             "part_switch_cartridge(1, for_print=false);",  "#D97706", 1.00, "fixed", 0.45),
+    ("sw_cart_r",       "Rear Switch Cartridge",              "part_switch_cartridge(-1, for_print=false);", "#EA580C", 1.00, "fixed", 0.45),
     ("detent_insert",   "Top-Drop Bolt-In Detent Insert",    "part_detent_insert();",          "#F97316", 1.00, "cassette",     0.78),
     ("detent_washers",  "3x #10 SAE Grade-8 Washers",        "ots_detent_washers();",          "#FACC15", 1.00, "cassette_w",   1.00),
     ("spring_pins",     "Hardened 3/8\" Steel Spring Pins",  "ots_spring_pins();",             "#334155", 1.00, "fixed",        1.00),
@@ -102,8 +105,9 @@ MESH_SPECS = [
     ("btn_bezel",       "19mm Flush Stainless Switch",       BTN_BEZEL_SCAD,                   "#CBD5E1", 1.00, "btn_body",     0.92),
     ("btn_cap",         "Momentary Thumb Cap",               BTN_CAP_SCAD,                     "#38BDF8", 1.00, "btn_cap",      1.00),
 
-    # Motorsport Protective Case Sleeve (rendered last in translucent mode so internal mechanism glows cleanly!)
-    ("case_sleeve",     "1-Pc Motorsport Case Sleeve",       "part_case_sleeve();",            "#1E293B", 1.00, "case_sleeve",  0.22),
+    # 2-Piece Hinged Fore/Aft Conforming Clamshell (rendered last in translucent mode so internal mechanism glows cleanly!)
+    ("case_rear",       "Hinged Clamshell Rear Half",        "part_case_rear();",              "#1E293B", 1.00, "case_rear",    0.22),
+    ("case_front",      "Hinged Clamshell Front Fastback",   "part_case_front();",             "#1E3A5F", 1.00, "case_front",   0.22),
 ]
 
 
