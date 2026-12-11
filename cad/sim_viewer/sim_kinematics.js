@@ -80,10 +80,10 @@ const state = {
   explodeFactor: 0,
   soundOn: true,
   lastPocketIdx: 0,
-  camYaw: -0.68,
-  camPitch: 0.22,
-  camDist: 385,
-  camTarget: [0, -6, 96],
+  camYaw: -0.72,
+  camPitch: 0.24,
+  camDist: 410,
+  camTarget: [4, 24, 92],
   camGoal: null,
 };
 
