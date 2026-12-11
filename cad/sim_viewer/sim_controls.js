@@ -54,7 +54,6 @@ async function init() {
     { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.98, 0.80, 0.15] },
     { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.20, 0.22, 0.26] },
     { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.45, 0.45, 0.50] },
-    { pos: gl.createBuffer(), nrm: gl.createBuffer(), count: 0, rgb: [0.16, 0.18, 0.22] },
   ];
 
   const gridVerts = [];
@@ -191,11 +190,12 @@ async function init() {
   });
 
   const camPresets = {
-    iso:     { yaw: -0.68, pitch: 0.22, dist: 385, target: [0, -6, 96] },
-    pivot:   { yaw: -0.20, pitch: 0.16, dist: 165, target: [8, -32, 56] },
-    rear:    { yaw: -2.45, pitch: 0.20, dist: 215, target: [0, -45, 42] },
-    button:  { yaw: -0.52, pitch: 0.30, dist: 165, target: [0, 0, 218] },
-    detent:  { yaw: -0.35, pitch: 0.16, dist: 155, target: [0, 12, 16] },
+    iso:        { yaw: -0.72, pitch: 0.24, dist: 410, target: [4, 24, 92] },
+    pivot:      { yaw: -0.35, pitch: 0.24, dist: 190, target: [16, 56, 36] },
+    front:      { yaw: -2.05, pitch: 0.26, dist: 195, target: [-4, 108, 22] },
+    rear_hinge: { yaw:  0.72, pitch: 0.24, dist: 195, target: [4, -68, 22] },
+    button:     { yaw: -0.58, pitch: 0.34, dist: 175, target: [0, 0, 242] },
+    detent:     { yaw: -0.42, pitch: 0.20, dist: 155, target: [0, 2, 16] },
   };
   document.querySelectorAll("[data-cam]").forEach(b => {
     b.addEventListener("click", () => {
@@ -203,8 +203,8 @@ async function init() {
       b.classList.add("active");
       const key = b.dataset.cam;
       state.camGoal = camPresets[key];
-      if (key === "pivot" || key === "detent") {
-        if (state.caseMode === "solid") {
+      if (key === "pivot" || key === "detent" || key === "front") {
+        if (state.caseMode === "solid" && !state.caseOpen) {
           state.caseMode = "ghost";
           btnCaseMode.textContent = "Case: Translucent";
         }
@@ -222,6 +222,18 @@ async function init() {
     }
   });
 
+  const btnCaseOpen = document.getElementById("btnCaseOpen");
+  if (btnCaseOpen) {
+    btnCaseOpen.addEventListener("click", () => {
+      state.caseOpen = !state.caseOpen;
+      btnCaseOpen.classList.toggle("active", state.caseOpen);
+      btnCaseOpen.textContent = state.caseOpen ? "Close Clamshell" : "Open Clamshell";
+      if (state.caseOpen && state.caseMode === "off") {
+        state.caseMode = "solid"; btnCaseMode.textContent = "Case: Solid"; btnCaseMode.classList.add("active");
+      }
+    });
+  }
+
   btnXray.addEventListener("click", () => {
     state.xray = !state.xray;
     btnXray.classList.toggle("active", state.xray);
@@ -233,7 +245,7 @@ async function init() {
   const btnCassette = document.getElementById("btnCassette");
   btnCassette.addEventListener("click", () => {
     state.cassetteOut = !state.cassetteOut; btnCassette.classList.toggle("active", state.cassetteOut);
-    if (state.cassetteOut) state.camGoal = { yaw: -0.48, pitch: 0.22, dist: 215, target: [0, 32, 12] };
+    if (state.cassetteOut) state.camGoal = { yaw: -0.45, pitch: 0.22, dist: 175, target: [0, 4, 18] };
   });
   const btnExplode = document.getElementById("btnExplode");
   btnExplode.addEventListener("click", () => { state.exploded = !state.exploded; btnExplode.classList.toggle("active", state.exploded); });

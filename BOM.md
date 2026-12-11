@@ -5,7 +5,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 > [!TIP]
 > **Two Easy Ways to Source Hardware:**
 > - **Core Specialty Hardware (`10` McMaster SKUs · `$91.79` MSRP + local fastener drawer):** Order the `10` specialty mechanical components (`Lines 1–3, 5–11`, including the `5/16" × 2"` shoulder pivot screw and `2x` flanged bronze bushings) from McMaster-Carr, and pick up `10` individual SAE fasteners locally.
-> - **1-Box All Bulk Packs (`16` McMaster SKUs · `$146.58` MSRP):** Includes all `11` specialty SKUs (both medium and heavy die springs), `3` SAE bulk fastener packs, plus **`7820K11`** 90° flag spades & **`8904T11`** lever-lock connectors for plug-and-play wiring.
+> - **1-Box All Bulk Packs (`16` McMaster SKUs · `$143.00` MSRP):** Includes all `11` specialty SKUs (both medium and heavy die springs), `3` SAE bulk fastener packs, plus **`7820K11`** 90° flag spades & **`7618K614`** bolt-down touch-safe Euro terminal strip for clean, zero-splice wiring.
 
 ---
 
@@ -47,32 +47,39 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | Line | Component & Functional Role | Specification | Qty | UOM | McMaster Part # | Unit MSRP | Line MSRP |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 15 | **Right-Angle Switch Disconnects (`7779K62`)** | Fully Insulated Nylon `90°` Flag Female Quick-Disconnect (`22–18 AWG`, `0.187" × 0.020"` tab) | 1 | Pack of 25 | **7820K11** | $12.64 | $12.64 |
-| 16 | **Tool-Free Modular Wire Connectors** | 2-Wire Lever-Lock Clamp Connector (`Wago 221-412`, `18.3 × 13.1 × 8.1 mm`, `24–12 AWG`, clear/orange) | 1 | Pack of 10 | **8904T11** | $6.24 | $6.24 |
-| | **Complete 16-Line 1-Box Order MSRP** | *(Mechanical kit `$127.70` + `2` optional electrical packs `$18.88`)* | | | | | **$146.58** |
+| 16 | **Bolt-Down Touch-Safe Euro Terminal Strip** | Short-Resistant Screw-Clamp Terminal Block (`Molex M800-01-06-5-M1`, `6` Circuits, `8.0 mm` Pitch, `45.5 × 18.3 × 19.1 mm`, `22–12 AWG`, `M3` Wire-Protector Clamps) *(or cut `6` poles from `12`-circuit cut-to-length strip `7618K618`)* | 1 | Each | **7618K614** | $2.66 | $2.66 |
+| | **Complete 16-Line 1-Box Order MSRP** | *(Mechanical kit `$127.70` + `2` optional electrical items `$15.30`)* | | | | | **$143.00** |
 
 ---
 
 ## 3. Bench-Stock Small Items (`100% Captive M3 Hex Nuts`)
 
-- **`12x` `M3` Socket Head Cap Screws (`SHCS`) + `12x` Captive `M3` Hex Nuts** *(zero M3 screws thread into bare plastic—every M3 joint clamps metal-on-metal into a captive hex nut with flush `Ø6.2 mm` SHCS counterbores)*:
-  - `4x` `M3 x 16 mm` SHCS + `4x` `M3` hex nuts → mounts both roller-lever microswitches
-  - `4x` `M3 x 10 mm` SHCS + `4x` `M3` hex nuts → secures the outer [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) enclosure flush on both sides
-  - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts → bolts the swappable [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) into [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl)
+- **`16x` `M3` Socket Head Cap Screws (`SHCS`) + `12x` Captive `M3` Hex Nuts** *(every structural clamp uses a captive M3 hex nut; the 4 clamshell hinge bolts thread into `Ø2.85 mm` CF-PLA base lugs as fixed stationary axles)*:
+  - `4x` `M3 x 16 mm` SHCS + `4x` `M3` hex nuts → mounts both roller-lever microswitches *(and clamps both swappable switch cartridges on the 4-piece modular base with `0` extra fasteners!)*
+  - `2x` `M3 x 16 mm` SHCS + `2x` `M3` hex nuts *(4-Piece Modular Base)* → flush `-X` / `+X` horizontal side-lock bolts securing [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) into [`cad/stl/base_core.stl`](cad/stl/base_core.stl)'s dovetails
+  - `4x` `M3 x 16 mm` SHCS *(2-Piece Hinged Clamshell — fixed-axle pivots, `0` nuts needed!)* → thread directly into the `Ø2.85 mm` self-tapping rear (`base_core`) & front (`base_electronics`) hinge lugs while `case_rear`/`case_front`'s `Ø3.60 mm` outer ears pivot freely around the stationary `M3` shank *(or `4x` `M3 x 10 mm` SHCS + `4x` `M3` hex nuts if using legacy 1-piece `case_sleeve.stl`)*
+  - `8x` (`4` pairs) `Ø6 x 3 mm` Neodymium Disc Magnets *(2-Piece Hinged Clamshell)* → press-fit into the `Y = 0` split seam (`3` pairs flanking the upper gate roof + `1` pair on the `+X` mid-wall) for tool-free snap closure without removing the shift knob
+  - `2x` `M3 x 20 mm` SHCS + `2x` `M3` hex nuts → bolts the transverse **`7618K614`** touch-safe Euro terminal strip (`12.19 mm` inter-pole mounting saddles) directly onto `base_electronics.stl` / `base_tray.stl`'s `32.0 mm` (`4 × 8.0 mm`) mounting grid (**`0` zip-ties** on the terminal strip!)
+  - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts → bolts the swappable [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) into `base_core.stl` / `base_tray.stl`
   - `1x` `M3 x 12 mm` SHCS + `1x` `M3` hex nut → clamps the slotted brass-hex pinch collar on [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl)
   - `1x` `M3 x 10 mm` SHCS + `1x` `M3` hex nut → rear lock screw securing [`cad/stl/knob.stl`](cad/stl/knob.stl) onto the upper brass hex coupling
 - **`1x` `1/4"` Flat Washer + `6x` `M8` (`or 5/16"`) Flat Washers** → under the main pivot locknut (`X = +26 mm`) and `40x80` rig mounting screws
-- **`3x` `8904T11` (`Wago 221-412`, STEP-verified `18.6 × 13.1 × 8.3 mm`) lever-lock connectors (from the `16`-line pack of `10`)** → lighted-button harness disconnects seated inside `case_sleeve`'s integral `+X` C-holster (`GP4`, `GP5`, shared `GND`); the `4x` switch leads solder straight to the Pico and clip along `case_sleeve`'s `+X` ceiling so the enclosure lifts `100%` free of `base_tray`.
-- **`1x` `90°` down-angle Micro-USB cable + `2x` small (`2.5–3.6 mm`) zip-ties + `1x` `3.2 mm` heat-shrink** → USB strain relief through the rear bridge, Wago C-holster wall strap, and the button `COM`/`LED-` splice.
-- **`4x` `M2 x 6 mm` (or `#2 x 1/4"`) Self-Tapping Screws *(Optional with `case_sleeve_snap.stl`)*:** mounts the Raspberry Pi Pico PCB inside [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl)'s upper-rear roof shelf (with Micro-USB flush out the exposed rear bezel). Prefer a screwless build? Print [`cad/stl/case_sleeve_snap.stl`](cad/stl/case_sleeve_snap.stl) instead for tool-free `45°` compliant snap-clip retention.
-- **`1x` `Raspberry Pi Pico` + `22 AWG` Stranded Wire (`~1.5 m`) + `1x` Lighted Momentary Pushbutton (`4` lugs: `NO`, `COM`, `LED+`, `LED-`)** (`19 mm` M19×1.0 default via `knob.stl`, or `24 mm` M24×2.0 arcade button via `knob_24mm_arcade.stl`) + **prebuilt [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2)** (`1000 Hz` USB HID Gamepad)
+- **`1x` `7618K614` (`Molex M800-01-06-5-M1`, STEP-verified `45.46 × 18.29 × 19.05 mm`, `Ø2.794 mm` internal brass clamp bores, `4.19 × 5.59 mm` insulation funnels) bolt-down touch-safe Euro terminal strip** → `6` circuits (`Pole 0 = Button LED+ GP5`, `Pole 1 = Button GND`, `Pole 2 = Button NO GP4`, `Pole 3 = Front Downshift GP3`, `Pole 4 = Switch GND`, `Pole 5 = Rear Upshift GP2`). Splitting the `4` harness grounds across **`2` dedicated `GND` poles** (`Button COM + LED-` in `Pole 1` ↔ Pico `Pin 8 GND`; `Front COM + Rear COM` in `Pole 4` ↔ Pico `Pin 3 GND`) ensures **no clamp ever exceeds `2` matched `20 AWG` (`2 × Ø0.97 = 1.94 mm` in `Ø2.79 mm` bore) or `22 AWG` (`2 × Ø0.76 = 1.52 mm` in `Ø2.79 mm` bore) wires**, eliminating **all heat-shrink Y-splices** while keeping `case_sleeve` a `100%` passive zero-wire cover!
+- **`1x` Straight Micro-USB cable** *(recommended for the 2-piece hinged clamshell — unplug before swinging `case_front` open `90°+`; a `90°` down-angle cable also works with the legacy 1-piece `case_sleeve.stl`)* + **`1x` small (`2.5–3.6 mm`) zip-tie** *(optional strain relief)*; optional `2x` straight `.187"` female quick-disconnects (`McMaster 7243K128`) can also be used on the `2x` bottom `COM` tabs.
+- **`4x` `M2 x 5 mm` ISO 1207 Cheese-Head (`Ø3.2 mm` head) Screws *(Optional Backup — Top `45°` Snap-Hooks Built Into `base_tray`!)*:** `base_tray.stl` mounts the Raspberry Pi Pico **on-edge pointing forward (`+Y`)** in a vertical card-slot cradle (`X = -20.0 mm`, `Pins 3–8` accessible along the top edge at `Z = 29.9 mm`) with both `2x` top `45°` snap-hooks and `4x` horizontal `M2` pilot bores.
+- **`1x` `Raspberry Pi Pico` + `20–22 AWG` Stranded Wire (`~1.5 m`) + `1x` Lighted Momentary Pushbutton (`4` lugs: `NO`, `COM`, `LED+`, `LED-`)** (`19 mm` M19×1.0 default via `knob.stl`, or `24 mm` M24×2.0 arcade button via `knob_24mm_arcade.stl`) + **prebuilt [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2)** (`1000 Hz` USB HID Gamepad)
 - **Cyanoacrylate (CA) Superglue** → permanently bonds the `3x` `#10` Grade-8 steel washers into the relief-grooved seats of [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl)
 
 ---
 
-## 4. Printable STL Files (`6` Rigid CF-PLA Housings Incl. Both Knob Variants + `2` Optional TPU Dampers)
+## 4. Printable STL Files (`13` Rigid CF-PLA Housings Incl. Modular Base, Hinged Clamshell & Both Knobs + `2` Optional TPU Dampers)
 
-1. [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) (`1x`) — Flip `180°` upside-down on flat roof (**`0` supports**, upper-rear Pi Pico tray, exposed Micro-USB port, `+X` Wago `221-412` C-holster w/ zip-tie strap, `3x` `+X` ceiling switch-wire clips & `Ø3.5 mm` `BOOTSEL` pinhole; or print [`cad/stl/case_sleeve_snap.stl`](cad/stl/case_sleeve_snap.stl) for screwless Pico retention)
-2. [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) (`1x`) — Flat on bed (**`0` supports**, solid spring foundations, hard-stop pedestals, stepped bottom `M3` detent bridges & switch mounts w/ `NC`-tab reliefs)
+1. **Protective Enclosure — Choose `2`-Piece Hinged Sculpted Fastback Clamshell *(Recommended — opens `90°+` without removing the shift knob, `~5h 18m` / `173 g` MK3.5S SPEED IS)* OR Legacy 1-Piece Lift-Off Sleeve:**
+   - **2-Piece Hinged Fastback Clamshell (both `0` supports, flip `180°` upside-down on flat `Z = 89 mm` roof):** [`cad/stl/case_rear.stl`](cad/stl/case_rear.stl) (`67 g`, `2h 14m` SPEED, rounded rear `M8` swing arch) & [`cad/stl/case_front.stl`](cad/stl/case_front.stl) (`106 g`, `3h 04m` SPEED, 5-station `<= 45°` convex curved fastback nose + neat straight Micro-USB port arch). Pivots on `4x` `M3 x 16 mm` fixed-axle hinge bolts and snaps shut at `Y = 0` via `8x` `Ø6 x 3 mm` neodymium magnets + `2x` roof alignment cones.
+   - **Legacy 1-Piece Option:** [`cad/stl/case_sleeve.stl`](cad/stl/case_sleeve.stl) (`1x`, `271 g`, flip `180°` upside-down, `0` supports; [`cad/stl/case_sleeve_snap.stl`](cad/stl/case_sleeve_snap.stl) is an identical alias)
+2. **Base Chassis — Choose `4`-Piece Modular *(Recommended for `250 × 210 mm` MK3.5S beds & fast iteration)* OR Monolithic:**
+   - **4-Piece Modular Base (all `0` supports, flat on `Z = 0`):** [`cad/stl/base_core.stl`](cad/stl/base_core.stl) (`177.9 mm` L monolithic `M8`/spring/stop/detent core), [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) (`63.9 mm` L on-edge Pico + Micro-USB nose + bolt-down `7618K614` Euro strip pad, locked via `3x` full-depth dovetails + `2x` flush side `M3 x 16 mm` SHCS), [`cad/stl/switch_cartridge_front.stl`](cad/stl/switch_cartridge_front.stl) & [`cad/stl/switch_cartridge_rear.stl`](cad/stl/switch_cartridge_rear.stl) (`13.3 mm` L drop-in dovetail switch cartridges clamped by the `4x` switch `M3 x 16 mm` bolts).
+   - **Monolithic Option (`300 mm+` / rotated beds):** [`cad/stl/base_tray.stl`](cad/stl/base_tray.stl) (`1x`, `224.3 mm` L, flat on bed, `0` supports)
 3. [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`1x`) — Upright (`0.15 mm` layers, swappable top-drop bolt-in curved `R = 56 mm` 3-washer detent puck with CA-glue relief grooves)
 4. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) — **Lay `-X` cheek flat on bed (`--rotate-y -90`, `organic` build-plate supports, `dont_support_bridges = 1`)** so the coplanar `-16.15 mm` cheek, plunger housing & flat striker pads sit flat on the PEI plate and continuous perimeter loops wrap the `5/8"-11` jam-nut chute & slotted `M3` brass-hex pinch collar
 5. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1x`, Option A) — Upright (**`0` supports**, `19 mm` M19×1.0 flush stainless thumb button)

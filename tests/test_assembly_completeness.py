@@ -33,13 +33,13 @@ BOM_SKU_MODULES: dict[str, tuple[str, ...]] = {
     "98023A114": ("ots_detent_washers",),
     "95615A120": ("ots_yoke_bolts", "ots_stop_bolts", "ots_bolts"),
     "7820K11": ("ots_switches",),  # flags are modeled inside ots_sw_base(), placed via ots_switches()
-    "8904T11": ("ots_wagos",),
+    "7618K614": ("ots_wagos", "ots_bolts"),
 }
 
 # Non-McMaster bench items from BOM.md section 3 -> modules.
 BENCH_ITEM_MODULES: dict[str, tuple[str, ...]] = {
     "M3 SHCS + captive M3 hex nuts": ("ots_bolts", "ots_yoke_bolts"),
-    "M2 x 6 mm Pico screws": ("ots_pico_screws",),
+    "M2 x 5 mm Pico screws": ("ots_pico_screws",),
     "Raspberry Pi Pico": ("ots_pico",),
     "22 AWG switch leads": ("ots_base_wires",),
     "22 AWG lighted-button harness": ("ots_wire_harness", "ots_sloop_wires"),
@@ -246,3 +246,102 @@ def test_lever_striker_pads_engage_switch_rollers_symmetrically() -> None:
             assert opp_z is None or opp_z > sw_roller_z_top + 1.0, f"Opposite roller touched at {angle} deg"
 
     assert abs(deps[1] - deps[-1]) <= 0.15, f"Asymmetric striker depression: +Y={deps[1]:.2f} vs -Y={deps[-1]:.2f}"
+
+
+def _eval_scad_wire_paths() -> dict[str, list[list[list[float]]]]:
+    """Evaluate live OpenSCAD 3D wire centerline functions directly via `openscad -o probe.echo`."""
+    import json
+
+    probe = (
+        f"include <{SCAD_FILE}>\n"
+        'echo("GROUP_HARNESS", wire_harness_paths());\n'
+        'echo("GROUP_BASE", base_wire_paths());\n'
+        'echo("GROUP_PIGTAILS", pico_pigtail_paths());\n'
+        'for (a = [-13.40, -13.15, 0.0, 13.15, 13.40]) echo(str("GROUP_SLOOP_", a), sloop_wire_paths(a));\n'
+    )
+    with tempfile.TemporaryDirectory() as td:
+        src, out = Path(td) / "wires.scad", Path(td) / "wires.echo"
+        src.write_text(probe, encoding="utf-8")
+        res = subprocess.run(
+            ["openscad", "-D", 'part_select="none"', "-o", str(out), str(src)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        text = out.read_text(encoding="utf-8") if out.exists() else (res.stdout + res.stderr)
+
+    groups: dict[str, list[list[list[float]]]] = {}
+    for line in text.splitlines():
+        m = re.match(r'^ECHO:\s*"([^"]+)",\s*(\[.*\])\s*$', line.strip())
+        if m:
+            groups[m.group(1)] = json.loads(m.group(2))
+    return groups
+
+
+def _curve_min_bend_radius(pts: list[list[float]]) -> tuple[float, list[float] | None]:
+    """Exact 3-point discrete circumcircle radius R = a*b*c / (2 * |(p1-p0) x (p2-p1)|) along a 3D polyline."""
+    r_min = float("inf")
+    worst: list[float] | None = None
+    for i in range(1, len(pts) - 1):
+        x0, y0, z0 = pts[i - 1]
+        x1, y1, z1 = pts[i]
+        x2, y2, z2 = pts[i + 1]
+        ux, uy, uz = x1 - x0, y1 - y0, z1 - z0
+        vx, vy, vz = x2 - x1, y2 - y1, z2 - z1
+        wx, wy, wz = x2 - x0, y2 - y0, z2 - z0
+        a = math.sqrt(ux * ux + uy * uy + uz * uz)
+        b = math.sqrt(vx * vx + vy * vy + vz * vz)
+        c = math.sqrt(wx * wx + wy * wy + wz * wz)
+        if a < 1e-5 or b < 1e-5:
+            continue
+        cx = uy * vz - uz * vy
+        cy = uz * vx - ux * vz
+        cz = ux * vy - uy * vx
+        area2 = math.sqrt(cx * cx + cy * cy + cz * cz)
+        if area2 < 1e-7:
+            continue
+        r = (a * b * c) / (2.0 * area2)
+        if r < r_min:
+            r_min = r
+            worst = [round(x1, 2), round(y1, 2), round(z1, 2)]
+    return r_min, worst
+
+
+@pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
+def test_wire_harness_minimum_bend_radii_across_full_throw() -> None:
+    """Every 22 AWG (1.65 mm OD) wire must obey minimum bend radius: >= 5.5 mm static (>3.3x OD), >= 8.25 mm dynamic (>5x OD)."""
+    groups = _eval_scad_wire_paths()
+    assert {"GROUP_HARNESS", "GROUP_BASE", "GROUP_PIGTAILS"} <= groups.keys()
+
+    for gname in ("GROUP_HARNESS", "GROUP_BASE", "GROUP_PIGTAILS"):
+        for idx, path in enumerate(groups[gname]):
+            r_min, pt = _curve_min_bend_radius(path)
+            assert r_min >= 5.50, f"Static wire {gname}[{idx}] violates 5.50 mm min bend radius: R={r_min:.2f} mm at {pt}"
+
+    sloop_keys = [k for k in groups if k.startswith("GROUP_SLOOP_")]
+    assert len(sloop_keys) == 5, f"Expected 5 dynamic S-loop poses, got {sloop_keys}"
+    for gname in sorted(sloop_keys):
+        for idx, path in enumerate(groups[gname][:4]):
+            r_min, pt = _curve_min_bend_radius(path)
+            assert r_min >= 8.25, f"Dynamic flexing wire {gname}[{idx}] violates 8.25 mm min bend radius: R={r_min:.2f} mm at {pt}"
+
+
+@pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
+def test_no_chassis_or_switch_wiring_routed_in_case_sleeve() -> None:
+    """100% of Pico, Wagos, pigtails, and switch wires stay on base_tray (Z <= 55 mm; lever S-loop <= 68 mm); case_sleeve is passive."""
+    groups = _eval_scad_wire_paths()
+    for gname, paths in groups.items():
+        if gname == "GROUP_HARNESS":
+            continue
+        z_lim = 68.0 if gname.startswith("GROUP_SLOOP_") else 55.0
+        for idx, path in enumerate(paths):
+            z_max = max(p[2] for p in path)
+            assert z_max <= z_lim, f"{gname}[{idx}] climbs toward case_sleeve roof (Z_max={z_max:.2f} mm > {z_lim:.1f} mm)!"
+
+    empty, log = _scad_is_empty(
+        "union() {\n"
+        "  intersection() { union() { ots_wagos(); ots_pico(); } translate([-50, -100, 50.0]) cube([100, 260, 50]); }\n"
+        "  intersection() { part_case_sleeve_snap(); translate([-24.5, -68.0, 30.0]) cube([59.0, (case_y_front - 5.0) + 68.0, 54.8]); }\n"
+        "}"
+    )
+    assert empty, f"case_sleeve still contains internal electronics/wire brackets or elevated Pico/terminal strip!\n{log}"

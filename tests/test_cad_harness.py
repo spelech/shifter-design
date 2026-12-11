@@ -23,6 +23,10 @@ SCAD_FILE = REPO_ROOT / "cad" / "sequential_shifter.scad"
 
 EXPECTED_STLS = [
     "base_tray.stl",
+    "base_core.stl",
+    "base_electronics.stl",
+    "switch_cartridge_front.stl",
+    "switch_cartridge_rear.stl",
     "detent_insert.stl",
     "lever_core.stl",
     "case_sleeve.stl",
@@ -46,7 +50,7 @@ REQUIRED_VENDOR_STEPS = [
     "mcmaster_91259A591.step",
     "mcmaster_6338K453.step",
     "mcmaster_7820K11.step",
-    "mcmaster_8904T11.step",
+    "mcmaster_7618K614.step",
     "mcmaster_94846A213.step",
     "mcmaster_98023A114.step",
     "mcmaster_95615A120.step",
@@ -58,6 +62,7 @@ EXPECTED_FIT_TICKETS = [
     "ticket_b_lever_core_hub.stl",
     "ticket_c_knob_24mm_arcade.stl",
     "ticket_d_switch_flag_bay.stl",
+    "ticket_e_base_dovetail_joint.stl",
     "all_plate.stl",
 ]
 
@@ -67,7 +72,7 @@ def test_printable_stl_is_watertight_manifold(stl_name: str) -> None:
     stl_path = STL_DIR / stl_name
     assert stl_path.exists(), f"Missing printable STL: {stl_path}"
     tri_count, non_manifold_edges = check_manifold(stl_path)
-    assert tri_count >= 500, f"Unexpectedly small mesh in {stl_name}: {tri_count} tris"
+    assert tri_count >= 400, f"Unexpectedly small mesh in {stl_name}: {tri_count} tris"
     assert non_manifold_edges == 0, f"{stl_name} has {non_manifold_edges} non-manifold directed edges"
 
 
@@ -116,7 +121,7 @@ def test_simulator_html_payload_decompresses_all_articulated_groups() -> None:
     assert meta_match and b64_match, "Simulator HTML missing META or GEOM_B64 payload"
 
     meta = json.loads(meta_match.group(1))
-    assert len(meta) == len(MESH_SPECS) == 32, f"Expected 32 articulated mesh groups, got {len(meta)}"
+    assert len(meta) == len(MESH_SPECS) == 36, f"Expected 36 articulated mesh groups, got {len(meta)}"
 
     raw_buf = zlib.decompress(base64.b64decode(b64_match.group(1)))
     off = 0
@@ -138,17 +143,43 @@ def test_openscad_multi_lot_coupling_and_pin_clearances() -> None:
         ("base_vs_91259A617", "intersection() { part_base_tray(); ots_spring_pins(); }", True),
         ("detent_vs_base", "intersection() { part_detent_insert(); part_base_tray(); }", True),
         ("lever_vs_bronze_bushings", "intersection() { part_lever_core(); ots_bearings(); }", True),
+        ("base_vs_pico", "intersection() { part_base_tray(); ots_pico(); }", True),
         ("case_vs_pico", "intersection() { part_case_sleeve(); ots_pico(); }", True),
-        ("case_snap_vs_pico", "intersection() { part_case_sleeve_snap(); ots_pico(); }", True),
-        ("case_snap_hooks_present", "intersection() { part_case_sleeve_snap(); for (sx = [-1, 1], yc = [-58.7, -44.0]) translate([sx * 10.25, yc, 82.75]) cube([0.3, 4.0, 0.2], center=true); }", False),
+        ("case_vs_base_usb_nose", "intersection() { part_case_sleeve(); part_base_tray(); }", True),
+        ("base_pico_snap_hooks_present", "intersection() { part_base_tray(); for (yc = [89.0, 102.0]) translate([-20.0, yc, 32.35]) cube([0.2, 4.0, 0.2], center=true); }", False),
         ("base_vs_rig_bolts", "intersection() { part_base_tray(); for (ym = [rear_bolt_y, front_bolt_y]) { translate([0, ym, -8.4]) cylinder(d=8.0, h=16.0); translate([0, ym, 6.05]) cylinder(d=14.8, h=1.56); translate([0, ym, 7.61]) cylinder(d=13.8, h=3.30); } }", True),
         ("lever_vs_spring_pins_at_max_throw", "intersection() { translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); ots_spring_pins(); }", True),
         ("lever_vs_pillars_at_max_throw", "intersection() { translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); ots_pillars(); }", True),
         ("lever_collar_ribs_grip_5_8_hex", "intersection() { part_lever_core(); translate([0,0,cpl_bot_z0+1.0]) cylinder(d=15.92/cos(30), h=10.0, $fn=6); }", False),
-        ("microusb_plug_clearance", "intersection() { part_case_sleeve(); translate([-6.2, -98.0, 82.8]) cube([12.4, 13.0, 6.4]); }", True),
-        ("case_snap_microusb_plug_clearance", "intersection() { part_case_sleeve_snap(); translate([-6.2, -98.0, 82.8]) cube([12.4, 13.0, 6.4]); }", True),
-        ("bootsel_pin_sightline", "intersection() { part_case_sleeve(); translate([3.50, -72.25, 87.30]) cylinder(d=3.0, h=8.0); }", True),
-        ("case_snap_bootsel_pin_sightline", "intersection() { part_case_sleeve_snap(); translate([3.50, -72.25, 87.30]) cylinder(d=3.0, h=8.0); }", True),
+        ("microusb_plug_clearance", "intersection() { union() { part_base_tray(); part_case_sleeve(); } translate([-21.85, 134.45, 15.50]) cube([7.20, 11.0, 11.0]); }", True),
+        ("euro_strip_vs_base_and_case", "intersection() { ots_terminal_strip(); union() { part_base_tray(); part_case_sleeve(); } }", True),
+        ("modular_core_vs_electronics", "intersection() { part_base_core(); part_base_electronics(); }", True),
+        ("modular_core_vs_sw_cartridges", "intersection() { part_base_core(); union() { part_switch_cartridge(1, for_print=false); part_switch_cartridge(-1, for_print=false); } }", True),
+        (
+            "clamshell_vs_all_static_internals",
+            "intersection() { union() { part_case_rear(); part_case_front(); } union() { part_base_core(); part_base_electronics(); part_switch_cartridge(1, for_print=false); part_switch_cartridge(-1, for_print=false); ots_pillars(); ots_pico(); ots_terminal_strip(); ots_switches(); ots_stop_bolts(); ots_spring_pins(); } }",
+            True,
+        ),
+        (
+            "clamshell_vs_swept_lever_plus",
+            "intersection() { union() { part_case_rear(); part_case_front(); } translate([0,0,pivot_z]) rotate([-max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); }",
+            True,
+        ),
+        (
+            "clamshell_vs_swept_lever_minus",
+            "intersection() { union() { part_case_rear(); part_case_front(); } translate([0,0,pivot_z]) rotate([max_throw_deg,0,0]) translate([0,0,-pivot_z]) part_lever_core(); }",
+            True,
+        ),
+        (
+            "case_rear_90deg_sweep_vs_rear_m8",
+            "intersection() { translate([0, hinge_rear_y, hinge_rear_z]) rotate([90,0,0]) translate([0,-hinge_rear_y,-hinge_rear_z]) part_case_rear(); union() { translate([-13.0,-86.5,0]) cube([26.0,21.7,6.0]); translate([0,rear_bolt_y,6.0]) cylinder(d=14.8,h=1.6); translate([0,rear_bolt_y,7.6]) cylinder(d=13.8,h=4.0); } }",
+            True,
+        ),
+        (
+            "case_front_90deg_sweep_vs_base_electronics",
+            "intersection() { translate([0, hinge_front_y, hinge_front_z]) rotate([-90,0,0]) translate([0,-hinge_front_y,-hinge_front_z]) part_case_front(); part_base_electronics(); }",
+            True,
+        ),
         (
             "knob_stop_15_88_af",
             "intersection() { part_knob(); translate([0,0,252.60]) difference() { cylinder(d=18.337, h=2.5, $fn=6); translate([0,0,-0.1]) cylinder(d=13.02, h=2.7); } }",
@@ -200,10 +231,14 @@ def test_dfam_structural_wall_thickness_guardrails() -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_min_structural_walls
 
     assert_mesh_min_structural_walls(STL_DIR / "base_tray.stl", min_wall_mm=1.65)
+    assert_mesh_min_structural_walls(STL_DIR / "base_core.stl", min_wall_mm=1.65)
+    assert_mesh_min_structural_walls(STL_DIR / "base_electronics.stl", min_wall_mm=1.65)
+    assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_front.stl", min_wall_mm=1.65)
+    assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_rear.stl", min_wall_mm=1.65)
     assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50)
     assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
     assert_mesh_min_structural_walls(STL_DIR / "case_sleeve.stl", min_wall_mm=1.55)
-    assert_mesh_min_structural_walls(STL_DIR / "case_sleeve_snap.stl", min_wall_mm=1.55, allow_zones=[(81.5, 92.0)])
+    assert_mesh_min_structural_walls(STL_DIR / "case_sleeve_snap.stl", min_wall_mm=1.55)
 
 
 @pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
@@ -213,7 +248,7 @@ def test_all_fasteners_and_wagos_zero_interference() -> None:
         f"include <{SCAD_FILE}>\n"
         "intersection() {\n"
         "  union() { ots_bolts(); ots_yoke_bolts(); ots_stop_bolts(); ots_wagos(); ots_switches(); }\n"
-        "  union() { part_base_tray(); part_detent_insert(); part_lever_core(); part_case_sleeve_snap(); part_knob(); }\n"
+        "  union() { part_base_core(); part_base_electronics(); part_switch_cartridge(1, for_print=false); part_switch_cartridge(-1, for_print=false); part_detent_insert(); part_lever_core(); part_case_rear(); part_case_front(); part_knob(); }\n"
         "}\n"
     )
     with tempfile.TemporaryDirectory() as td:

@@ -156,36 +156,21 @@
         PIVOT_Z - yL * sa + dzL * ca + 22 * ef,
       ];
     }
-    const wagoPortX = 20.95 - 3.5, wagoYf = -40.35;
-    const wagoPortZ = [39.65 + 9.8, 52.85 + 9.8, 66.05 + 9.8].map(z => z + 96 * ef);
-    const splicePos = [16.0, wagoYf + 6.0, wagoPortZ[0] + 3.6];
+    const tbWireZ = 20.565, tbYInNeg = 90.20;
     const wireSpecs = [
-      { e: [ 0.85,  0.85], laneX: 17.7, endPt: [wagoPortX, wagoYf + 0.9, wagoPortZ[1]], r: 0.82 },
-      { e: [-0.85,  0.85], laneX: 19.4, endPt: [wagoPortX, wagoYf + 0.9, wagoPortZ[2]], r: 0.82 },
-      { e: [ 0.85, -0.85], laneX: 16.8, endPt: splicePos, r: 0.82 },
-      { e: [-0.85, -0.85], laneX: 15.2, endPt: splicePos, r: 0.82 },
+      { e: [ 0.85,  0.85], tx:  7.30, z3: 22.10, r: 0.82 },
+      { e: [-0.85,  0.85], tx: -8.70, z3: 22.10, r: 0.82 },
+      { e: [ 0.85, -0.85], tx:  0.10, z3: 21.60, r: 0.82 },
+      { e: [-0.85, -0.85], tx: -1.30, z3: 21.60, r: 0.82 },
     ];
     wireSpecs.forEach((ws, idx) => {
-      const p0 = rotHubExit(ws.e[0], -27.6, ws.e[1]);
-      const p1 = rotHubExit(ws.e[0], -32.5, ws.e[1]);
-      const p2 = [ws.laneX, wagoYf + 6.5, 0.5 * (p1[2] + ws.endPt[2])];
-      const p3 = [ws.laneX, wagoYf + 4.2, ws.endPt[2]];
-      const wm = buildBezierWireMesh(p0, p1, p2, p3, ws.endPt, ws.r, 16, 6);
+      const p0 = rotHubExit(ws.e[0], 23.5, ws.e[1]);
+      const p1 = rotHubExit(ws.e[0], 40.5, ws.e[1]);
+      const wm = buildBezierWireMesh(p0, p1, [25.5 + ws.e[0], 64.5, 42.5 + ws.e[1]], [ws.tx - 0.70, 76.0, ws.z3], [ws.tx, tbYInNeg, tbWireZ], ws.r, 22, 6);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].pos); gl.bufferData(gl.ARRAY_BUFFER, wm.pos, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].nrm); gl.bufferData(gl.ARRAY_BUFFER, wm.nrm, gl.DYNAMIC_DRAW);
       flexWireBufs[idx].count = wm.count;
     });
-    const gndTail = buildBezierWireMesh(
-      [16.0, wagoYf + 6.0, wagoPortZ[0] + 5.2],
-      [16.0, wagoYf + 6.0, wagoPortZ[0] + 2.5],
-      [16.0, wagoYf + 5.0, wagoPortZ[0]],
-      [wagoPortX, wagoYf + 3.2, wagoPortZ[0]],
-      [wagoPortX, wagoYf + 0.9, wagoPortZ[0]],
-      1.15, 10, 6
-    );
-    gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[4].pos); gl.bufferData(gl.ARRAY_BUFFER, gndTail.pos, gl.DYNAMIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[4].nrm); gl.bufferData(gl.ARRAY_BUFFER, gndTail.nrm, gl.DYNAMIC_DRAW);
-    flexWireBufs[4].count = gndTail.count;
 
     const sFront = buildSpringMeshZ(kin.fLen, 19.2, 3.1, 6.5, 12);
     gl.bindBuffer(gl.ARRAY_BUFFER, frontSpringBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, sFront.pos, gl.DYNAMIC_DRAW);
@@ -199,8 +184,14 @@
 
     const sprRgb = state.retRate > 45 ? [0.86, 0.16, 0.16] : [0.18, 0.52, 0.96];
 
+    const targetOpen = state.caseOpen ? 85.0 : 0.0;
+    state.caseOpenDeg += (targetOpen - state.caseOpenDeg) * Math.min(1, dt * 7.5);
+    const rearHingeRot = m4Mul(m4Translate(0, -72.0, 6.0), m4Mul(m4RotX(state.caseOpenDeg), m4Translate(0, 72.0, -6.0)));
+    const frontHingeRot = m4Mul(m4Translate(0, 135.5, 5.5), m4Mul(m4RotX(-state.caseOpenDeg), m4Translate(0, -135.5, -5.5)));
+
     function getModelAndAlpha(m) {
-      if (m.group === "case_sleeve" && state.caseMode === "off" && ef < 0.02) {
+      const isCase = (m.group === "case_sleeve" || m.group === "case_rear" || m.group === "case_front");
+      if (isCase && state.caseMode === "off" && ef < 0.02) {
         return { model: m4Identity(), rgb: m.rgb, alpha: 0.0 };
       }
       const ev = EXPLODE_VEC[m.id] || [0,0,0];
@@ -220,10 +211,14 @@
         const hingeDeg = -(Math.atan2(dep, 8.48) * 180 / Math.PI);
         const hingeRot = m4Mul(m4Translate(-5.00, 0, 28.10), m4Mul(m4RotY(hingeDeg), m4Translate(5.00, 0, -28.10)));
         model = m4Mul(expMat, hingeRot);
+      } else if (m.group === "case_rear") {
+        model = m4Mul(expMat, rearHingeRot);
+      } else if (m.group === "case_front") {
+        model = m4Mul(expMat, frontHingeRot);
       }
       const rgb = (m.group === "btn_cap" && state.btnMm >= 1.1) ? [0.96, 0.25, 0.25] : m.rgb;
       let alpha = state.xray ? m.alphaXray : m.alpha;
-      if (m.group === "case_sleeve") {
+      if (isCase) {
         alpha = state.caseMode === "solid" ? 1.0 : (state.caseMode === "ghost" ? 0.22 : (ef > 0.02 ? 0.65 : 0.0));
       }
       return { model, rgb, alpha };
