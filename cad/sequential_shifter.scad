@@ -262,34 +262,33 @@ module part_base_tray() {
                 rbox([2.30, 14.50, 14.40], r=0.8);
 
             // On-Edge Forward-Pointing Pi Pico Vertical Card-Slot Cradle (`PCB X = -20.50..-19.50, Y = 82.00..133.00, Z = 10.50..31.50`)
-            //   - `3.25 mm` thick `-X` backing wall + `2.60 mm` rear stop + `2.45 mm` `+X` lower guide rail + `2x` top `45°` snap-hooks
-            translate([-23.80, 79.30, 0.00])
-                rbox([3.25, 53.70, 31.50], r=1.0);
-            translate([-23.80, 79.30, 0.00])
-                rbox([6.80, 2.60, 31.50], r=0.9);
-            translate([-19.45, 79.30, 10.00])
+            //   - `4.65 mm` thick `-X` backing wall (`X = -25.40..-20.75`) w/ dual `2.50 mm` solder-peak relief channels behind both header rows!
+            //   - `1.45 mm` easy-drop slot width (`-20.75..-19.30`) + `2.60 mm` rear stop + `+X` lower guide rail + `2x` top `45°` snap-hooks (0 M2 screws!)
+            translate([-25.40, 79.30, 0.00])
+                rbox([4.65, 54.40, 31.50], r=1.0);
+            translate([-25.40, 79.30, 0.00])
+                rbox([8.40, 2.30, 31.50], r=0.9);
+            translate([-19.30, 79.30, 10.00])
                 rbox([2.45, 47.70, 3.40], r=0.8);
             for (yc = [89.00, 102.00]) {
                 translate([0, yc, 0])
                     rotate([90, 0, 0])
                         linear_extrude(height=7.00, center=true)
                             polygon([
-                                [-23.80, 28.00],
-                                [-20.55, 28.00],
-                                [-20.55, 31.55],
-                                [-19.85, 32.25],
-                                [-19.85, 32.60],
-                                [-20.65, 33.45],
-                                [-23.80, 33.45]
+                                [-25.40, 30.00],
+                                [-23.25, 30.00],
+                                [-23.25, 31.55],
+                                [-19.85, 33.40],
+                                [-19.85, 33.85],
+                                [-20.65, 34.65],
+                                [-25.40, 34.65]
                             ]);
             }
-            // Front `-X` Micro-USB U-Nose & Lower Zip-Tie Strain-Relief Block (`X = -25.80..-10.70, Y = 131.00..137.75, Z = 0..27.80`)
+            // Front `-X` Solid Micro-USB Cradle Shelf & Lower Zip-Tie Strain-Relief Block (`X = -25.80..-10.70, Y = 131.00..137.75, Z = 0..14.95`, ZERO flimsy towers!)
             translate([-25.80, 131.00, 0.00])
                 rbox([15.10, 6.75, 10.40], r=1.1);
             translate([-25.80, 133.15, 0.00])
                 rbox([15.10, 4.60, 14.95], r=1.1);
-            translate([-25.80, 135.55, 0.00])
-                rbox([15.10, 2.20, 27.80], r=0.9);
         }
 
         // A. Keyed Top-Drop Center Pocket for `detent_insert.stl` with 6-sided solid bottom M3 nut walls + 2-layer stepped bridge!
@@ -434,16 +433,17 @@ module part_base_tray() {
                 cylinder(d=3.40, h=6.30, $fn=24);
         }
 
-        // K. On-Edge Pi Pico `1.10 mm` Vertical Card Slot, `4x` Horizontal M2 Teardrop Pilot Bores, Open-Top Micro-USB U-Nose, & 45°-Gabled Zip-Tie Bridge
-        translate([-20.55, pico_y_rear - 0.10, 10.45])
-            cube([1.10, 51.20, 1.45]);
-        for (yp = [pico_y_rear + 2.00, pico_y_rear + 49.00], zp = [pico_z_mid - 5.70, pico_z_mid + 5.70]) {
-            translate([-22.20, yp, zp])
-                teardrop_x(d=1.90, h=6.00);
+        // K. On-Edge Pi Pico `1.45 mm` Easy-Drop Card Slot, Dual `2.50 mm` Underside Solder-Peak Relief Channels & Zip-Tie Bridge (0 M2 holes!)
+        translate([-20.75, pico_y_rear - 0.40, 10.35])
+            cube([1.45, 51.80, 1.80]);
+        // Dual `2.50 mm` deep solder-peak relief channels behind both Pico header pin rows (`-X` underside, `2.15 mm` solid outer wall, 0 supports!)
+        // Bottom row (`Z = 10.35..14.50` w/ 45° self-supporting top bevel)
+        hull() {
+            translate([-23.25, pico_y_rear + 0.40, 10.35]) cube([2.60, 50.80, 4.15]);
+            translate([-20.85, pico_y_rear + 0.40, 10.35]) cube([0.20, 50.80, 6.55]);
         }
-        // Open-top Micro-USB U-slot (`X = -22.50..-14.00, Y = 135.45..138.45, Z = 14.95..29.05` -> vertical drop-in on-edge Pico install!)
-        translate([-22.50, 135.45, 14.95])
-            cube([8.50, 3.00, 14.10]);
+        // Top row (`Z = 27.00..31.55`, open at top behind PCB pins, cleanly below Z=31.55..34.65 snap-hooks!)
+        translate([-23.25, pico_y_rear + 0.40, 27.00]) cube([2.60, 50.80, 4.55]);
         // Lower 45°-gabled zip-tie strain-relief cross-tunnel (`Z = 3.80..8.15`, `2.10 mm` front bridge bar, wraps outside 7.0 mm USB plug!)
         hull() {
             translate([-23.60, 133.85, 3.80]) cube([10.70, 1.80, 3.20]);

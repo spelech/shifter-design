@@ -241,6 +241,43 @@ def test_dfam_structural_wall_thickness_guardrails() -> None:
     assert_mesh_min_structural_walls(STL_DIR / "case_sleeve_snap.stl", min_wall_mm=1.55)
 
 
+def test_dfam_no_flimsy_cantilever_posts(tmp_path: Path) -> None:
+    from scripts.verify_sliced_gcode_fit import assert_mesh_no_flimsy_posts
+
+    for stl_name in (
+        "base_tray.stl",
+        "base_core.stl",
+        "base_electronics.stl",
+        "switch_cartridge_front.stl",
+        "switch_cartridge_rear.stl",
+        "detent_insert.stl",
+        "lever_core.stl",
+        "case_rear.stl",
+        "case_front.stl",
+    ):
+        assert_mesh_no_flimsy_posts(STL_DIR / stl_name)
+
+    # Anti-test-theatre negative regression: a 3.3 x 2.2 x 13 mm unbraced post must fail!
+    x0, x1, y0, y1, z0, z1 = 0.0, 3.3, 0.0, 2.2, 0.0, 13.0
+    v = [
+        (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+        (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1),
+    ]
+    tris = [
+        (0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7),
+        (0, 1, 5), (0, 5, 4), (2, 3, 7), (2, 7, 6),
+        (0, 4, 7), (0, 7, 3), (1, 2, 6), (1, 6, 5),
+    ]
+    buf = bytearray(b"flimsy_post_regression".ljust(80, b"\x00"))
+    buf += struct.pack("<I", len(tris))
+    for a, b, c in tris:
+        buf += struct.pack("<12fH", 0.0, 0.0, 0.0, *v[a], *v[b], *v[c], 0)
+    bad_stl = tmp_path / "flimsy_post.stl"
+    bad_stl.write_bytes(bytes(buf))
+    with pytest.raises(AssertionError, match="Flimsy tall post"):
+        assert_mesh_no_flimsy_posts(bad_stl)
+
+
 @pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
 def test_all_fasteners_and_wagos_zero_interference() -> None:
     """Every BOM fastener (12x M3 SHCS/nuts, 1/4-20, M8, 5/16 pivot) & Wago 8904T11 clears all printed parts."""
