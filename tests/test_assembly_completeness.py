@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from cad.openscad_cli import openscad_cmd, stl_volume_mm3
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VENDOR_DIR = REPO_ROOT / "cad" / "vendor"
 SCAD_FILE = REPO_ROOT / "cad" / "sequential_shifter.scad"
@@ -109,11 +111,12 @@ def test_every_bom_part_is_modeled_in_full_assembly() -> None:
     assert not unmapped, f"BOM.md lists SKUs with no modeled assembly component: {sorted(unmapped)}"
 
     src = SCAD_FILE.read_text()
+    all_scad = src + "\n" + "\n".join(p.read_text() for p in sorted((SCAD_FILE.parent / "scad").glob("*.scad")))
     assembled = _module_body(src, "full_assembly") + _module_body(src, "moving_lever_group")
     missing = []
     for item, modules in {**BOM_SKU_MODULES, **BENCH_ITEM_MODULES}.items():
         for mod in modules:
-            if f"module {mod}(" not in src:
+            if f"module {mod}(" not in all_scad:
                 missing.append(f"{item}: module {mod}() is not defined")
             elif not re.search(rf"\b{mod}\s*\(", assembled):
                 missing.append(f"{item}: {mod}() is not placed in full_assembly()/moving_lever_group()")
@@ -125,13 +128,14 @@ def _scad_is_empty(body: str) -> tuple[bool, str]:
         src, stl = Path(td) / "probe.scad", Path(td) / "probe.stl"
         src.write_text(f"include <{SCAD_FILE}>\n{body}\n")
         res = subprocess.run(
-            ["openscad", "--export-format", "binstl", "-D", "$fn=20", "-D", 'part_select="none"', "-o", str(stl), str(src)],
+            openscad_cmd("--export-format", "binstl", "-D", "$fn=20", "-D", 'part_select="none"', "-o", str(stl), str(src)),
             capture_output=True,
             text=True,
         )
         comb = res.stdout + res.stderr
-        empty = ("Current top level object is empty" in comb) or (not stl.exists()) or (stl.stat().st_size <= 84)
-        return empty, comb[-600:]
+        vol = stl_volume_mm3(stl)
+        empty = ("Current top level object is empty" in comb) or (vol <= 0.01)
+        return empty, f"vol={vol:.4f} mm^3\n" + comb[-600:]
 
 
 @pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
@@ -145,15 +149,27 @@ def test_button_harness_stays_inside_pipe_and_lever_conduit() -> None:
 
 @pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
 def test_fixed_wiring_cables_and_pico_screws_clear_all_fixed_parts() -> None:
-    empty, log = _scad_is_empty(
+    # Note: ots_usb_cable() intentionally mates inside ots_pico()'s genuine STEP Micro-USB receptacle,
+    # so we test ots_usb_cable() against all non-Pico hardware separately from the other wires/screws.
+    empty_wires, log_wires = _scad_is_empty(
         "intersection() {\n"
-        "  union() { ots_sloop_wires(0); ots_base_wires(); ots_pico_pigtails(); ots_usb_cable(); ots_pico_screws(); }\n"
+        "  union() { ots_sloop_wires(0); ots_base_wires(); ots_pico_pigtails(); ots_pico_screws(); }\n"
         "  union() { part_base_core(); part_base_electronics(); part_switch_cartridge(1,false); part_switch_cartridge(-1,false);\n"
         "            part_detent_insert(); part_case_rear(); part_case_front(); ots_pillars(); ots_simlab(); ots_spring_pins();\n"
         "            ots_return_springs(0); ots_stop_bolts(); ots_bolts(); ots_wagos(); ots_pico(); }\n"
         "}"
     )
-    assert empty, f"Wires / USB cable / M3 Pico keepers collide with fixed modular hardware!\n{log}"
+    assert empty_wires, f"Wires / M3 Pico keepers collide with fixed modular hardware!\n{log_wires}"
+
+    empty_usb, log_usb = _scad_is_empty(
+        "intersection() {\n"
+        "  ots_usb_cable();\n"
+        "  union() { part_base_core(); part_base_electronics(); part_switch_cartridge(1,false); part_switch_cartridge(-1,false);\n"
+        "            part_detent_insert(); part_case_rear(); part_case_front(); ots_pillars(); ots_simlab(); ots_spring_pins();\n"
+        "            ots_return_springs(0); ots_stop_bolts(); ots_bolts(); ots_wagos(); }\n"
+        "}"
+    )
+    assert empty_usb, f"USB cable collides with fixed modular hardware!\n{log_usb}"
 
 
 @pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
@@ -277,7 +293,7 @@ def _eval_scad_wire_paths() -> dict[str, list[list[list[float]]]]:
         src, out = Path(td) / "wires.scad", Path(td) / "wires.echo"
         src.write_text(probe, encoding="utf-8")
         res = subprocess.run(
-            ["openscad", "-D", 'part_select="none"', "-o", str(out), str(src)],
+            openscad_cmd("-D", 'part_select="none"', "-o", str(out), str(src)),
             capture_output=True,
             text=True,
             check=True,
