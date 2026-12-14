@@ -101,7 +101,7 @@ const tpuParts: PartItem[] = [
 const cadBundles = [
   {
     file: 'sequential_shifter_colored.glb',
-    desc: 'Full color-coded 3D glTF 2.0 assembly (23 printed + OTS nodes)',
+    desc: 'Full color-coded 3D glTF 2.0 assembly (40 printed + genuine STEP-converted vendor nodes)',
     href: '/downloads/cad/sequential_shifter_colored.glb'
   },
   {
@@ -110,8 +110,18 @@ const cadBundles = [
     href: '/downloads/cad/sequential_shifter_colored_exploded.glb'
   },
   {
+    file: 'lever_core_sheet.svg',
+    desc: '4-view OpenCASCADE HLR orthographic + isometric vector drawing of lever_core (visible + dashed hidden lines)',
+    href: '/engineering_assets/lever_core_sheet.svg'
+  },
+  {
+    file: 'detent_insert_sheet.svg',
+    desc: '4-view OpenCASCADE HLR orthographic + isometric vector drawing of detent_insert (visible + dashed hidden lines)',
+    href: '/engineering_assets/detent_insert_sheet.svg'
+  },
+  {
     file: 'sequential_shifter.scad',
-    desc: 'Parametric OpenSCAD master source (all 5 rigid housings + OTS reference assembly)',
+    desc: 'Parametric OpenSCAD master source (modular cad/scad/* + native build123d B-Rep in cad/b123d/)',
     href: '/downloads/cad/sequential_shifter.scad'
   },
   {

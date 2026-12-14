@@ -109,6 +109,8 @@ def sync_public_assets() -> None:
     shutil.copy2(sim_hub if sim_hub.exists() else sim_plain, sim_dst / "index.html")
 
     n_asm = copy_tree_clean(DOCS_DIR / "assembly_assets", PUBLIC_DIR / "assembly_assets")
+    eng_src = DOCS_DIR / "engineering_assets"
+    n_eng = copy_tree_clean(eng_src, PUBLIC_DIR / "engineering_assets") if eng_src.exists() else 0
     fea_src = REPO_ROOT / "cad" / "fea"
     if fea_src.exists():
         copy_tree_clean(fea_src, PUBLIC_DIR / "fea", "*.png")
@@ -129,7 +131,7 @@ def sync_public_assets() -> None:
         if rsrc.exists():
             shutil.copy2(rsrc, renders_dst / rname)
 
-    print(f"Synced VitePress assets: {n_stl} STLs, {n_asm} assembly media, simulator & renders.")
+    print(f"Synced VitePress assets: {n_stl} STLs, {n_asm} assembly media, {n_eng} engineering assets, simulator & renders.")
 
 
 def main() -> None:
