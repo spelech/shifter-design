@@ -38,15 +38,13 @@ BOM_SKU_MODULES: dict[str, tuple[str, ...]] = {
 
 # Non-McMaster bench items from BOM.md section 3 -> modules.
 BENCH_ITEM_MODULES: dict[str, tuple[str, ...]] = {
-    "M3 SHCS + captive M3 hex nuts": ("ots_bolts", "ots_yoke_bolts"),
-    "M2 x 5 mm Pico screws": ("ots_pico_screws",),
+    "M3 SHCS + captive M3 hex nuts": ("ots_bolts", "ots_yoke_bolts", "ots_pico_screws"),
     "Raspberry Pi Pico": ("ots_pico",),
     "22 AWG switch leads": ("ots_base_wires",),
     "22 AWG lighted-button harness": ("ots_wire_harness", "ots_sloop_wires"),
     "22 AWG Pico pigtails": ("ots_pico_pigtails",),
     "Momentary (lighted) pushbutton": ("ots_top_button",),
     "Micro-USB cable": ("ots_usb_cable",),
-    "Zip ties": ("ots_zip_ties",),
     "Sim-Lab 40x80 rig arm": ("ots_simlab",),
 }
 
@@ -149,12 +147,28 @@ def test_button_harness_stays_inside_pipe_and_lever_conduit() -> None:
 def test_fixed_wiring_cables_and_pico_screws_clear_all_fixed_parts() -> None:
     empty, log = _scad_is_empty(
         "intersection() {\n"
-        "  union() { ots_sloop_wires(0); ots_base_wires(); ots_pico_pigtails(); ots_usb_cable(); ots_zip_ties(); ots_pico_screws(); }\n"
-        "  union() { part_base_tray(); part_detent_insert(); part_case_sleeve(); ots_pillars(); ots_simlab(); ots_spring_pins();\n"
+        "  union() { ots_sloop_wires(0); ots_base_wires(); ots_pico_pigtails(); ots_usb_cable(); ots_pico_screws(); }\n"
+        "  union() { part_base_core(); part_base_electronics(); part_switch_cartridge(1,false); part_switch_cartridge(-1,false);\n"
+        "            part_detent_insert(); part_case_rear(); part_case_front(); ots_pillars(); ots_simlab(); ots_spring_pins();\n"
         "            ots_return_springs(0); ots_stop_bolts(); ots_bolts(); ots_wagos(); ots_pico(); }\n"
         "}"
     )
-    assert empty, f"Wires / USB cable / zip ties / Pico screws collide with fixed hardware!\n{log}"
+    assert empty, f"Wires / USB cable / M3 Pico keepers collide with fixed modular hardware!\n{log}"
+
+
+@pytest.mark.skipif(shutil.which("openscad") is None, reason="OpenSCAD CLI not installed")
+def test_lever_spine_bolts_have_real_5_32_allen_driver_access() -> None:
+    """Enforce real 5/32\" (3.97 mm) ball-end Allen driver access (<=17 deg, well inside 25 deg ball-end spec) to both Y=+-12.70 mm spine bolts."""
+    empty, log = _scad_is_empty(
+        "intersection() {\n"
+        "  part_lever_core();\n"
+        "  for (sy = [-1, 1]) hull() {\n"
+        "    translate([0, sy * 12.70, 44.8]) sphere(d=3.97, $fn=20);\n"
+        "    translate([0, sy * 22.60, 12.0]) sphere(d=3.97, $fn=20);\n"
+        "  }\n"
+        "}"
+    )
+    assert empty, f"5/32\" Allen driver is blocked from reaching the Y=+-12.70 mm spine bolts!\n{log}"
 
 
 def _read_stl_triangles(path: Path) -> list[tuple[tuple[float, float, float], ...]]:
@@ -206,7 +220,7 @@ def test_lever_striker_pads_engage_switch_rollers_symmetrically() -> None:
     assert stl.exists(), f"Missing {stl}"
     tris = _read_stl_triangles(stl)
     pivot_z = 60.0
-    sw_roller_x, sw_y, sw_roller_z_top = -13.478, 58.60, 37.30
+    sw_roller_x, sw_y, sw_roller_z_top = -13.478, 63.40, 37.30
 
     def rot_x(deg: float) -> list[tuple[tuple[float, float, float], ...]]:
         rad = math.radians(deg)

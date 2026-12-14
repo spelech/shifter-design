@@ -21,6 +21,9 @@ EXPORT_TARGETS = [
     # 11 Rigid Printable STL files (monolithic base_tray + 4-piece MK3.5S modular base + detent_insert, lever_core, case_sleeve/snap, 19mm/24mm knobs!)
     ("base_tray", True),
     ("base_core", True),
+    ("base_core_rear", True),
+    ("base_core_center", True),
+    ("base_core_front", True),
     ("base_electronics", True),
     ("switch_cartridge_front", True),
     ("switch_cartridge_rear", True),
@@ -57,13 +60,14 @@ EXPORT_TARGETS = [
     ("ots_pico_pigtails", False),
     ("ots_pico_screws", False),
     ("ots_usb_cable", False),
-    ("ots_zip_ties", False),
 ]
 
 GLB_NODES = [
     # --- 3D-Printed Parts (5 Rigid Parts Total!) ---
-    ("base_core",              True,  "Printed_Modular_Base_Core",        "#2563EBFF", 0.05, 0.50, (0.0,   0.0,   0.0)),
-    ("base_electronics",       True,  "Printed_Modular_Base_Electronics", "#0D9488FF", 0.05, 0.50, (0.0,  22.0,   0.0)),
+    ("base_core_rear",         True,  "Printed_Modular_Base_Core_Rear",   "#2563EBFF", 0.05, 0.50, (0.0, -14.0,   0.0)),
+    ("base_core_center",       True,  "Printed_Modular_Base_Core_Center", "#7C3AEDFF", 0.05, 0.50, (0.0,   0.0,   0.0)),
+    ("base_core_front",        True,  "Printed_Modular_Base_Core_Front",  "#0891B2FF", 0.05, 0.50, (0.0,  14.0,   0.0)),
+    ("base_electronics",       True,  "Printed_Modular_Base_Electronics", "#0D9488FF", 0.05, 0.50, (0.0,  34.0,   0.0)),
     ("switch_cartridge_front", True,  "Printed_Switch_Cartridge_Front",   "#D97706FF", 0.05, 0.50, (0.0,   0.0,  18.0)),
     ("switch_cartridge_rear",  True,  "Printed_Switch_Cartridge_Rear",    "#EA580CFF", 0.05, 0.50, (0.0,   0.0,  18.0)),
     ("detent_insert",    True,  "Printed_TopDrop_Detent_Insert",      "#F97316FF", 0.05, 0.45, (0.0,   0.0,  18.0)),
@@ -97,7 +101,6 @@ GLB_NODES = [
     ("ots_pico_pigtails",  False, "OTS_22AWG_Pico_Pigtails_6x",           "#FACC15FF", 0.10, 0.55, (0.0,   0.0,   0.0)),
     ("ots_pico_screws",    False, "OTS_M2x5_Pico_Screws_4x",              "#334155FF", 0.85, 0.30, (0.0,   0.0,   0.0)),
     ("ots_usb_cable",      False, "OTS_Micro_USB_90deg_Cable",           "#18181BFF", 0.10, 0.60, (0.0,  18.0,   0.0)),
-    ("ots_zip_ties",       False, "OTS_Nylon_Zip_Ties",                  "#27272AFF", 0.05, 0.70, (0.0,   0.0,   0.0)),
 ]
 
 
