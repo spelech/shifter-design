@@ -8,13 +8,17 @@ directly from the OpenSCAD v6.0 Enclosed geometry in `sequential_shifter.scad`.
 from __future__ import annotations
 
 import base64
+from concurrent.futures import ProcessPoolExecutor
 import json
+import os
 import struct
 import subprocess
 import tempfile
 import zlib
 from pathlib import Path
 import numpy as np
+
+from cad.openscad_cli import openscad_cmd
 
 CAD_DIR = Path(__file__).resolve().parent
 SCAD_FILE = CAD_DIR / "sequential_shifter.scad"
@@ -23,11 +27,10 @@ OUT_HTML = CAD_DIR / "motion_simulator.html"
 PLUNGER_BODY_SCAD = """
 union() {
     difference() {
-        translate([0, 0, 6.50]) cylinder(d=15.875, h=25.00);
-        translate([-9.0, -0.80, 29.80]) cube([18.0, 1.60, 2.00]);
+        translate([0, 0, 5.35]) cylinder(d=15.875, h=25.00);
+        translate([-9.0, -0.80, 28.65]) cube([18.0, 1.60, 2.00]);
     }
-    translate([0, 0, 23.28]) cylinder(d=27.51, h=9.83, $fn=6);
-    translate([0, 0, 11.60]) cylinder(d=27.51, h=9.83, $fn=6);
+    translate([0, 0, 21.05]) cylinder(d=27.51, h=9.83, $fn=6);
 }
 """
 
@@ -72,7 +75,9 @@ MESH_SPECS = [
     ("tnuts",           "Free M8 Drop-In T-Nuts (6x)",       "ots_tnuts();",                   "#EAB308", 1.00, "tnuts",        0.85),
     ("pillars",         "5537T951 Anodized Cheeks (2x)",     "ots_pillars();",                 "#E2E8F0", 0.94, "pillars",      0.20),
 
-    ("base_core",       "Modular Base Core (Hinge Lugs)",     "part_base_core();",              "#2563EB", 1.00, "fixed",        0.30),
+    ("base_core_rear",  "Modular Base Core Rear (37g)",       "part_base_core_rear();",         "#2563EB", 1.00, "fixed",        0.30),
+    ("base_core_ctr",   "Modular Base Core Center (12g)",     "part_base_core_center();",       "#7C3AED", 1.00, "fixed",        0.30),
+    ("base_core_front", "Modular Base Core Front (39g)",      "part_base_core_front();",        "#0891B2", 1.00, "fixed",        0.30),
     ("base_elec",       "Front Electronics Tray (Hinge Lugs)","part_base_electronics();",       "#0D9488", 1.00, "fixed",        0.30),
     ("sw_cart_f",       "Front Switch Cartridge",             "part_switch_cartridge(1, for_print=false);",  "#D97706", 1.00, "fixed", 0.45),
     ("sw_cart_r",       "Rear Switch Cartridge",              "part_switch_cartridge(-1, for_print=false);", "#EA580C", 1.00, "fixed", 0.45),
@@ -89,7 +94,6 @@ MESH_SPECS = [
     ("pico_pigtails",   "22AWG Top-Edge Pico Jumpers",       "ots_pico_pigtails();",           "#FACC15", 1.00, "fixed",        1.00),
     ("pico_screws",     "4x M2x5 Horizontal Pico Screws",    "ots_pico_screws();",             "#334155", 1.00, "fixed",        1.00),
     ("usb_cable",       "90-deg Micro-USB Cable",            "ots_usb_cable();",               "#18181B", 1.00, "fixed",        1.00),
-    ("zip_ties",        "Front USB Nylon Zip-Tie",           "ots_zip_ties();",                "#27272A", 1.00, "fixed",        1.00),
     ("pico",            "On-Edge Raspberry Pi Pico",         "ots_pico();",                    "#16A34A", 1.00, "fixed",        0.95),
 
     ("lever_core",      "Rocker Core (Pinch Collar + Cam)",  "part_lever_core();",             "#06B6D4", 1.00, "lever",        0.44),
@@ -119,38 +123,45 @@ def load_stl_tris(p: Path) -> np.ndarray:
     return np.stack([arr["v0"], arr["v1"], arr["v2"]], axis=1).astype(np.float32)
 
 
+def _export_sim_mesh(spec: tuple[str, str, str, str, float, str, float]) -> tuple[dict, bytes]:
+    mid, label, expr, color, alpha, group, alpha_xray = spec
+    with tempfile.TemporaryDirectory() as td:
+        scad_p = Path(td) / f"{mid}.scad"
+        stl_p = Path(td) / f"{mid}.stl"
+        scad_p.write_text(f"include <{SCAD_FILE}>\n{expr}\n")
+        res = subprocess.run(
+            openscad_cmd("--export-format", "binstl", "-D", 'part_select="none"', "-D", "$fn=28", "-o", str(stl_p), str(scad_p)),
+            capture_output=True, text=True
+        )
+        if res.returncode != 0 or not stl_p.exists():
+            raise RuntimeError(f"OpenSCAD failed on {mid}: {res.stderr}")
+        tris = load_stl_tris(stl_p)
+    q = np.round(tris.reshape(-1, 3) * 50.0).astype(np.int16)
+    uniq, inv = np.unique(q, axis=0, return_inverse=True)
+    inv16 = inv.astype(np.uint16)
+    chunk = struct.pack("<II", len(uniq), len(tris)) + uniq.tobytes() + inv16.tobytes()
+    meta_item = {
+        "id": mid,
+        "label": label,
+        "color": color,
+        "alpha": alpha,
+        "alphaXray": alpha_xray,
+        "group": group,
+        "nv": int(len(uniq)),
+        "nt": int(len(tris)),
+    }
+    return meta_item, chunk
+
+
 def export_meshes() -> tuple[list[dict], str]:
     blob = bytearray()
     meta = []
-    with tempfile.TemporaryDirectory() as td:
-        for mid, label, expr, color, alpha, group, alpha_xray in MESH_SPECS:
-            scad_p = Path(td) / f"{mid}.scad"
-            stl_p = Path(td) / f"{mid}.stl"
-            scad_p.write_text(f"include <{SCAD_FILE}>\n{expr}\n")
-            res = subprocess.run(
-                ["openscad", "--export-format", "binstl", "-D", 'part_select="none"', "-D", "$fn=28", "-o", str(stl_p), str(scad_p)],
-                capture_output=True, text=True
-            )
-            if res.returncode != 0 or not stl_p.exists():
-                raise RuntimeError(f"OpenSCAD failed on {mid}: {res.stderr}")
-            tris = load_stl_tris(stl_p)
-            q = np.round(tris.reshape(-1, 3) * 50.0).astype(np.int16)
-            uniq, inv = np.unique(q, axis=0, return_inverse=True)
-            inv16 = inv.astype(np.uint16)
-            blob.extend(struct.pack("<II", len(uniq), len(tris)))
-            blob.extend(uniq.tobytes())
-            blob.extend(inv16.tobytes())
-            meta.append({
-                "id": mid,
-                "label": label,
-                "color": color,
-                "alpha": alpha,
-                "alphaXray": alpha_xray,
-                "group": group,
-                "nv": int(len(uniq)),
-                "nt": int(len(tris)),
-            })
-            print(f"Packed {mid:16s}: {len(tris):5d} tris, {len(uniq):5d} verts")
+    workers = min(8, os.cpu_count() or 4)
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        for meta_item, chunk in pool.map(_export_sim_mesh, MESH_SPECS):
+            blob.extend(chunk)
+            meta.append(meta_item)
+            print(f"Packed {meta_item['id']:16s}: {meta_item['nt']:5d} tris, {meta_item['nv']:5d} verts")
 
     comp = zlib.compress(bytes(blob), level=9)
     b64 = base64.b64encode(comp).decode("ascii")

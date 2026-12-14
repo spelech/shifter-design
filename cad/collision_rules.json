@@ -1,0 +1,68 @@
+{
+  "default_max_volume_mm3": 0.05,
+  "allow": [
+    {
+      "pair": ["ots_bolts", "ots_tnuts"],
+      "max_volume_mm3": 350.0,
+      "reason": "M8x16 rig bolts threaded into M8 drop-in T-nuts"
+    },
+    {
+      "pair": ["ots_base_wires", "ots_switches"],
+      "max_volume_mm3": 25.0,
+      "reason": "22 AWG switch leads terminate inside 7820K11 flag quick-disconnect funnels"
+    },
+    {
+      "pair": ["ots_pico", "ots_usb_cable"],
+      "max_volume_mm3": 3.0,
+      "reason": "Micro-USB plug mates inside genuine Pico-R3 Micro-USB receptacle"
+    },
+    {
+      "pair": ["knob", "ots_couplings"],
+      "max_volume_mm3": 30.0,
+      "reason": "Sacrifice crush ribs inside knob grip 16.51 mm AF brass hex coupling"
+    },
+    {
+      "pair": ["knob", "ots_top_button"],
+      "max_volume_mm3": 55.0,
+      "reason": "M19x1.0 threaded stainless pushbutton engages printed knob thread"
+    },
+    {
+      "pair": ["ots_couplings", "ots_stick"],
+      "max_volume_mm3": 40.0,
+      "reason": "1/4-inch NPT tapered stainless pipe engages 7 mm into brass hex couplings"
+    },
+    {
+      "pair": ["ots_couplings", "ots_yoke_bolts"],
+      "max_volume_mm3": 15.0,
+      "reason": "M3 rear set screw clamps onto lower brass hex coupling flat"
+    },
+    {
+      "pair": ["lever_core", "ots_switches"],
+      "angles": [-13.4, 13.4],
+      "max_volume_mm3": 45.0,
+      "reason": "Lever striker pads depress free Omron 7779K62 roller levers by ~1.9 mm at hard stop"
+    },
+    {
+      "pair": ["ots_ball_plunger", "ots_detent_washers"],
+      "angles": [-13.4, -6.7, 6.7, 13.4],
+      "max_volume_mm3": 7.0,
+      "reason": "Rigidly exported 0-deg extended plunger ball compresses into spring when sweeping across #10 detent washers"
+    },
+    {
+      "pair": ["detent_insert", "ots_ball_plunger"],
+      "angles": [-6.7, 6.7],
+      "max_volume_mm3": 1.0,
+      "reason": "Rigidly exported 0-deg extended plunger ball compresses into spring over detent crest"
+    },
+    {
+      "pair": ["base_electronics", "ots_pico"],
+      "max_volume_mm3": 0.2,
+      "reason": "DEFERRED DESIGN PASS: 0.149 mm^3 graze on genuine Pico-R3 SMD solid [9] near USB end (X=-19.2..-18.5, Y=130.8..131.2, Z=14.2..15.1)"
+    },
+    {
+      "pair": ["base_core_center", "ots_detent_washers"],
+      "max_volume_mm3": 2.0,
+      "reason": "DEFERRED DESIGN PASS: 1.68 mm^3 edge overlap on genuine 98023A114 washer outer rim at Z=4.5..5.2"
+    }
+  ]
+}

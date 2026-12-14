@@ -21,16 +21,63 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Cache OpenSCAD Nightly (Manifold backend)
+        id: cache-openscad
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/opt/openscad-nightly
+          key: openscad-nightly-2026.01.02.ai30348-x86_64
+
+      - name: Install OpenSCAD Nightly (Manifold backend)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libopengl0 libxkbcommon0 libglu1-mesa libxft2 libxcursor1 libxinerama1 libxrender1 libxfixes3 >/dev/null
+          mkdir -p ~/.local/opt/openscad-nightly ~/.local/bin
+          if [ ! -x ~/.local/opt/openscad-nightly/squashfs-root/AppRun ]; then
+            APPIMG="OpenSCAD-2026.01.02.ai30348-x86_64.AppImage"
+            curl -fsSL "https://files.openscad.org/snapshots/$APPIMG" -o "/tmp/$APPIMG"
+            chmod +x "/tmp/$APPIMG"
+            (cd ~/.local/opt/openscad-nightly && "/tmp/$APPIMG" --appimage-extract >/dev/null)
+            rm -f "/tmp/$APPIMG"
+          fi
+          printf '#!/usr/bin/env bash\nexec "$HOME/.local/opt/openscad-nightly/squashfs-root/AppRun" "$@"\n' > ~/.local/bin/openscad
+          chmod +x ~/.local/bin/openscad
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          ~/.local/bin/openscad --version
+
       - name: Install Python test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -e ".[dev,cad,fea]"
+
+      - name: Cache generated vendor STEP -> STL meshes
+        uses: actions/cache@v4
+        with:
+          path: cad/vendor_stl
+          key: vendor-stl-${{ hashFiles('cad/vendor/*.step', 'cad/build_vendor_meshes.py') }}
+
+      - name: Generate vendor STL meshes from STEP archives
+        run: python -m cad.build_vendor_meshes
 
       - name: Run Ruff linter
         run: ruff check cad/ scripts/ tests/
 
-      - name: Run Pytest CAD & Toolbelt Guardrail Suite
+      - name: Run All-Pairs & Swept 3D Collision Matrix
+        run: python -m cad.collision_check --show-allowed
+
+      - name: Run Pytest CAD, build123d B-Rep Parity & Guardrail Suite
         run: pytest -v
+
+      - name: Render 2D Engineering Cross-Section Presets
+        run: python -m scripts.inspect_section --presets
+
+      - name: Upload 2D Engineering Cross-Section Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: engineering-cross-sections
+          path: cad/sections/*.png
+          retention-days: 14
 
   gate2-site-and-layout-audit:
     name: "Gate 2: VitePress Build & Playwright Layout Audit"

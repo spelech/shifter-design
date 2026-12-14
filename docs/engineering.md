@@ -87,6 +87,40 @@ To validate real 3D stress concentrations around the `Ø9.0 mm` side-plate holes
 
 ---
 
+## 3c. Native `build123d` B-Rep Verification, Body-Fitted TET4 FEA & HLR Drawings
+
+All `14` printable housings are now authored as native OpenCASCADE B-Rep solids under [`cad/b123d/`](https://github.com/spelech/shifter-design/tree/main/cad/b123d) (verified to **`≤ 0.05 mm`** bounding-box parity against the OpenSCAD Manifold STLs), mated with real `RigidJoint` / `RevoluteJoint` constraints and checked directly against all `17` genuine vendor `.STEP` files via `BRepExtrema_DistShapeShape` clearance floors and an all-pairs swept `manifold3d` collision matrix (`-13.4°` to `+13.4°`).
+
+### Body-Fitted 3D Tetrahedral FEA (`gmsh` + `scikit-fem`)
+
+In addition to the voxel `HEX8` studies above, [`cad/b123d/fea_tet.py`](https://github.com/spelech/shifter-design/blob/main/cad/b123d/fea_tet.py) meshes native `.STEP` B-Rep solids directly into body-fitted 3D `TET4` meshes and solves linear elasticity in CI:
+
+| Study | Mesh (`Nodes / TET4`) | Peak / `99th-Pct` von Mises | Max Deflection | Safety Factor / Validation |
+| --- | --- | --- | --- | --- |
+| **Euler-Bernoulli Cantilever Benchmark** (`80 × 12 × 12 mm`, `100 N`) | `3,931 / 16,951` | — | `0.1370 mm` *(vs `0.1431 mm` exact)* | **`4.27%`** relative error (`residual 6.8e-11`) |
+| **`lever_core.step` 60 N Shift-Slam** (`CF-PLA`, `E = 5.5 GPa`, `Sy = 50 MPa`) | `5,832 / 20,322` | `1.73 / 0.48 MPa` | `0.0039 mm` | **`28.93×`** (`residual 1.2e-11`) |
+
+### Automated 2D Millimeter Cross-Sections (`scripts/inspect_section.py`)
+
+![Centerline X=0 Cross-Section at Neutral (0 deg)](/engineering_assets/centerline_x0_neutral.png)
+
+![Centerline X=0 Cross-Section at Full Throw (+13.4 deg)](/engineering_assets/centerline_x0_throw13.png)
+
+![Pivot Plane Z=60 mm Cross-Section](/engineering_assets/pivot_z60.png)
+
+![Pico Micro-USB Access Plane X=-20 mm](/engineering_assets/pico_usb_x_m20.png)
+
+![Front Microswitch Plane Y=+63 mm](/engineering_assets/switch_front_y63.png)
+
+### Native OpenCASCADE HLR Orthographic Vector Sheets (`cad/b123d/drawings.py`)
+
+Exact hidden-line-removal (visible + dashed hidden edges) vector `.SVG` / `.DXF` sheets projected directly from the native B-Rep solids:
+
+- [`lever_core_sheet.svg`](/engineering_assets/lever_core_sheet.svg) — 4-view orthographic + isometric sheet of `lever_core`
+- [`detent_insert_sheet.svg`](/engineering_assets/detent_insert_sheet.svg) — 4-view orthographic + isometric sheet of `detent_insert`
+
+---
+
 ## 4. Automated CAD-to-GitHub-Pages Verification Pipeline
 
 ```mermaid

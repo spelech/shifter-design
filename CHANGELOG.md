@@ -2,6 +2,17 @@
 
 All notable design milestones and releases of the **Sequential Sim Shifter** are documented in this file.
 
+## [v7.4] — 2026-12-14 — Native `build123d` B-Rep CAD, Genuine 17-Part Vendor `.STEP` Meshes, 3D TET4 FEA & HLR Vector Drawings
+- **OpenSCAD Nightly (`--backend=Manifold`) & Genuine `.STEP` Vendor Meshes (`cad/build_vendor_meshes.py`, `cad/scad/*`):**
+  - Migrated all `17` off-the-shelf McMaster-Carr and Raspberry Pi Pico `.STEP` assemblies into deterministic OpenCASCADE-converted `.STL` meshes (`0` hand-approximated vendor geometry in OpenSCAD or the WebGL simulator).
+  - Modularized `cad/sequential_shifter.scad` into `7` focused `cad/scad/*.scad` modules, parallelized `build_colored_assembly.py` (`--only`, `--no-glb`, ~1.3 s full rebuild), and added an all-pairs swept 3D collision matrix (`cad/collision_check.py`) plus millimeter-gridded 2D cross-section slicer (`scripts/inspect_section.py`).
+- **Full 14-Part Native `build123d` B-Rep Migration (`cad/b123d/*`):**
+  - Ported all `14` printed parts to native OpenCASCADE B-Rep (`ISO-10303-21` `.STEP` export) with `≤ 0.05 mm` bounding-box parity against OpenSCAD STLs, semantic fastener wizards (`cad/b123d/features.py`), real `RigidJoint`/`RevoluteJoint` assembly mates, and exact `BRepExtrema_DistShapeShape` clearance floors.
+- **Native Ecosystem Tools (`exporters.py`, `drawings.py`, `fea_tet.py`, `fasteners.py`):**
+  - Added direct OpenCASCADE `.GLB` & multi-body `.3MF` exporters (`cad/b123d/exporters.py`), exact HLR orthographic/isometric `.SVG` & `.DXF` engineering drawing sheets (`cad/b123d/drawings.py`), `bd_warehouse` parametric ISO 4762/4032 fasteners & ISO internal threads (`cad/b123d/fasteners.py`), and a body-fitted 3D TET4 FEA solver (`cad/b123d/fea_tet.py`, `gmsh` + `scikit-fem`: `4.27%` analytical cantilever error, `lever_core` `60 N` shift-slam `SF = 28.93`).
+- **Refreshed GitHub Pages Showcase:**
+  - Rebuilt all `16` manifold STLs, colored `.GLB` assemblies, and the interactive WebGL Motion Simulator with the genuine 17-part `.STEP` vendor meshes, and published HLR orthographic `.SVG` sheets and 2D engineering cross-sections to the docs site.
+
 ## [v7.0] — 2026-12-11 — 4-Piece MK3.5S Modular Base, On-Edge Pico + `7618K614` Euro Strip & 2-Piece Sculpted Hinged Fastback Clamshell
 - **4-Piece MK3.5S Modular Base (`base_core.stl`, `base_electronics.stl`, `switch_cartridge_front.stl`, `switch_cartridge_rear.stl`):**
   - Replaced monolithic-only chassis with a 4-piece flat-bed (`Z = 0`, `0` supports) modular base featuring `3×` full-depth dovetails (`0.18 mm` clearance), `2×` flush `-X`/`+X` `M3 × 16 mm` side-lock bolts (physically fit-tested on MK3.5S via **Ticket E** `ticket_e_base_dovetail_joint.stl`), and open-back drop-in switch cartridges clamped by the existing `4×` switch `M3 × 16 mm` bolts.

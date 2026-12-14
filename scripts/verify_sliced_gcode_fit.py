@@ -311,3 +311,82 @@ def assert_mesh_min_structural_walls(stl_path: Path, min_wall_mm: float = 1.70, 
                     f"Thin wall {t_min:.2f} mm (< {min_wall_mm:.2f} mm) in {stl_path.name} at "
                     f"({o[0]:.2f}, {o[1]:.2f}, {o[2]:.2f}) area={areas[idx]:.1f} mm^2"
                 )
+
+
+def assert_mesh_no_flimsy_posts(
+    stl_path: Path,
+    max_area_mm2: float = 16.0,
+    max_height_mm: float = 6.5,
+    max_slenderness: float = 3.5,
+    xy_step: float = 0.75,
+    z_step: float = 1.0,
+) -> None:
+    """Flag tall, unbraced slender Z-slice islands (cantilever posts prone to layer-line snap)."""
+    from cad.fea_solver import voxelize_stl
+
+    mask, (x0, y0, z0) = voxelize_stl(stl_path, (xy_step, xy_step, z_step))
+    nx, ny, nz = mask.shape
+    px_area = xy_step * xy_step
+    slender = np.zeros_like(mask)
+
+    for iz in range(nz):
+        sl = mask[:, :, iz]
+        if not sl.any():
+            continue
+        vis = np.zeros((nx, ny), dtype=bool)
+        xs, ys = np.nonzero(sl)
+        for sx, sy in zip(xs.tolist(), ys.tolist()):
+            if vis[sx, sy]:
+                continue
+            comp: list[tuple[int, int]] = []
+            stack = [(sx, sy)]
+            vis[sx, sy] = True
+            while stack:
+                cx, cy = stack.pop()
+                comp.append((cx, cy))
+                for dx in (-1, 0, 1):
+                    nx_i = cx + dx
+                    if 0 <= nx_i < nx:
+                        for dy in (-1, 0, 1):
+                            ny_i = cy + dy
+                            if 0 <= ny_i < ny and sl[nx_i, ny_i] and not vis[nx_i, ny_i]:
+                                vis[nx_i, ny_i] = True
+                                stack.append((nx_i, ny_i))
+            if len(comp) * px_area < max_area_mm2:
+                for cx, cy in comp:
+                    slender[cx, cy, iz] = True
+
+    vis3 = np.zeros_like(slender)
+    xs, ys, zs = np.nonzero(slender)
+    for sx, sy, sz in zip(xs.tolist(), ys.tolist(), zs.tolist()):
+        if vis3[sx, sy, sz]:
+            continue
+        comp3: list[tuple[int, int, int]] = []
+        stack3 = [(sx, sy, sz)]
+        vis3[sx, sy, sz] = True
+        while stack3:
+            cx, cy, cz = stack3.pop()
+            comp3.append((cx, cy, cz))
+            for dx, dy, dz in ((-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)):
+                nx_i, ny_i, nz_i = cx + dx, cy + dy, cz + dz
+                if (
+                    0 <= nx_i < nx
+                    and 0 <= ny_i < ny
+                    and 0 <= nz_i < nz
+                    and slender[nx_i, ny_i, nz_i]
+                    and not vis3[nx_i, ny_i, nz_i]
+                ):
+                    vis3[nx_i, ny_i, nz_i] = True
+                    stack3.append((nx_i, ny_i, nz_i))
+        arr = np.array(comp3, dtype=np.int32)
+        z_lo, z_hi = int(arr[:, 2].min()), int(arr[:, 2].max())
+        h_mm = (z_hi - z_lo + 1) * z_step
+        mean_area = (len(comp3) / (z_hi - z_lo + 1)) * px_area
+        slenderness = h_mm / math.sqrt(max(mean_area, 1e-6))
+        if h_mm > max_height_mm and slenderness > max_slenderness:
+            raise AssertionError(
+                f"Flimsy tall post in {stl_path.name}: height={h_mm:.1f} mm, "
+                f"area={mean_area:.1f} mm^2 (slenderness={slenderness:.2f} > {max_slenderness:.2f}) "
+                f"at X={x0 + arr[:, 0].mean() * xy_step:.1f}, Y={y0 + arr[:, 1].mean() * xy_step:.1f}, "
+                f"Z={z0 + z_lo * z_step:.1f}..{z0 + (z_hi + 1) * z_step:.1f}"
+            )

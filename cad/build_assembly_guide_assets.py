@@ -11,6 +11,8 @@ import tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
+from cad.openscad_cli import openscad_cmd
+
 REPO = Path(__file__).resolve().parent.parent
 CAD_DIR = REPO / "cad"
 SCAD_FILE = CAD_DIR / "sequential_shifter.scad"
@@ -27,15 +29,14 @@ def render_scad_snippet(scad_body: str, out_png: Path, camera: str, size: tuple[
             encoding="utf-8",
         )
         subprocess.run(
-            [
-                "openscad",
+            openscad_cmd(
                 f"--imgsize={size[0]},{size[1]}",
                 "--colorscheme=Tomorrow Night",
                 f"--camera={camera.replace(' ', '')}",
                 "--projection=p",
                 "-o", str(out_png),
                 str(sp),
-            ],
+            ),
             check=True,
             capture_output=True,
             text=True,

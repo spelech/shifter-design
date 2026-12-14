@@ -8,7 +8,7 @@ MAX_LOC = 500
 
 CHECKED_DIRS = ("cad", "scripts", "tests", "docs/.vitepress")
 CHECKED_SUFFIXES = {".py", ".ts", ".mts", ".vue", ".js", ".css"}
-SKIP_PARTS = {"node_modules", "dist", "cache", "__pycache__", ".toolbelt"}
+SKIP_PARTS = {"node_modules", "dist", "cache", "__pycache__", ".toolbelt", ".venv"}
 
 
 def test_source_files_respect_500_loc_limit() -> None:

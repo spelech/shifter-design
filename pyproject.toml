@@ -17,6 +17,18 @@ dev = [
     "pytest>=8.0.0",
     "ruff>=0.6.0",
 ]
+cad = [
+    "build123d>=0.10.0",
+    "cadquery-ocp>=7.8.0",
+    "trimesh>=4.0.0",
+    "manifold3d>=3.0.0",
+    "matplotlib>=3.8.0",
+    "bd-warehouse @ git+https://github.com/gumyr/bd_warehouse.git@bd0ad3c0de32b0e192a1dc5974ab17675be2bb21",
+]
+fea = [
+    "gmsh>=4.13.0",
+    "scikit-fem>=10.0.0",
+]
 
 [tool.setuptools]
 packages = ["cad", "scripts"]
@@ -28,7 +40,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = [".toolbelt", "node_modules", "docs/.vitepress/dist", "docs/.vitepress/cache"]
+extend-exclude = [".venv", ".toolbelt", "node_modules", "docs/.vitepress/dist", "docs/.vitepress/cache"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]
