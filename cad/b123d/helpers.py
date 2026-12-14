@@ -109,6 +109,24 @@ def metric_thread_bore(d_major: float = 19.25, pitch: float = 1.0, length: float
     return bp.part.solid()
 
 
+def dovetail_prism(w_neck: float, depth: float, h: float, ang: float = 60.0, clr: float = 0.0) -> Solid:
+    """Flat-bed sliding/drop-in dovetail along +Y matching OpenSCAD `dovetail_prism`."""
+    flare = depth / math.tan(math.radians(ang))
+    pts = [
+        (-w_neck / 2.0, -0.05),
+        (w_neck / 2.0, -0.05),
+        (w_neck / 2.0 + flare, depth),
+        (-w_neck / 2.0 - flare, depth),
+    ]
+    with bd.BuildPart() as bp:
+        with bd.BuildSketch(bd.Plane.XY):
+            bd.Polygon(pts, align=None)
+            if abs(clr) > 1e-6:
+                bd.offset(amount=clr, kind=bd.Kind.INTERSECTION)
+        bd.extrude(amount=h)
+    return bp.part.solid()
+
+
 def export_step_and_stl(
     shape: Shape,
     stem: str,

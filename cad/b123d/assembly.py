@@ -8,6 +8,16 @@ import build123d as bd
 
 from cad.b123d import params as P
 from cad.b123d.helpers import STEP_OUT_DIR, export_step_and_stl
+from cad.b123d.part_base_modular import (
+    build_base_core,
+    build_base_core_center,
+    build_base_core_front,
+    build_base_core_rear,
+    build_base_electronics,
+    build_switch_cartridge,
+)
+from cad.b123d.part_base_tray import build_base_tray
+from cad.b123d.part_case import build_case_front, build_case_rear
 from cad.b123d.part_detent_insert import build_detent_insert
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade
 from cad.b123d.part_lever import build_lever_core
@@ -49,9 +59,19 @@ def build_moving_subassembly(angle_deg: float = 0.0, dual_nut: bool = False) -> 
 
 
 def build_static_subassembly() -> bd.Compound:
-    """Static assembly (migrated printed parts + native McMaster/Pico STEP hardware)."""
+    """Complete static assembly (modular printed base + clamshell + detent + native vendor STEP hardware)."""
+    tray = build_base_tray()
+    core = build_base_core(tray)
     children = [
+        build_base_core_rear(core),
+        build_base_core_center(core),
+        build_base_core_front(core),
+        build_base_electronics(),
+        build_switch_cartridge(1.0, for_print=False, base_tray=tray),
+        build_switch_cartridge(-1.0, for_print=False, base_tray=tray),
         build_detent_insert(),
+        build_case_rear(),
+        build_case_front(),
         vendor_pillars(),
         vendor_detent_washers(),
         vendor_spring_pins(),
@@ -74,16 +94,27 @@ def build_assembly(angle_deg: float = 0.0, dual_nut: bool = False) -> bd.Compoun
 
 
 def export_all_parts(out_dir: Path = STEP_OUT_DIR) -> list[Path]:
-    """Export every migrated build123d printed part to native ISO-10303-21 STEP."""
-    builders = {
-        "detent_insert": build_detent_insert,
-        "lever_core": build_lever_core,
-        "knob": build_knob,
-        "knob_24mm_arcade": build_knob_24mm_arcade,
-    }
+    """Export all 14 build123d printed parts to native ISO-10303-21 STEP."""
+    tray = build_base_tray()
+    core = build_base_core(tray)
+    parts: list[tuple[str, bd.Solid]] = [
+        ("base_tray", tray),
+        ("base_core", core),
+        ("base_core_rear", build_base_core_rear(core)),
+        ("base_core_center", build_base_core_center(core)),
+        ("base_core_front", build_base_core_front(core)),
+        ("base_electronics", build_base_electronics()),
+        ("switch_cartridge_front", build_switch_cartridge(1.0, for_print=True, base_tray=tray)),
+        ("switch_cartridge_rear", build_switch_cartridge(-1.0, for_print=True, base_tray=tray)),
+        ("detent_insert", build_detent_insert()),
+        ("lever_core", build_lever_core()),
+        ("case_rear", build_case_rear()),
+        ("case_front", build_case_front()),
+        ("knob", build_knob()),
+        ("knob_24mm_arcade", build_knob_24mm_arcade()),
+    ]
     written: list[Path] = []
-    for stem, fn in builders.items():
-        part = fn()
+    for stem, part in parts:
         step_p, _ = export_step_and_stl(part, stem, step_dir=out_dir)
         print(f"Exported {step_p} | valid={part.is_valid} | vol={part.volume:.1f} mm^3")
         written.append(step_p)

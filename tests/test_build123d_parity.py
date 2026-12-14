@@ -9,6 +9,16 @@ trimesh = pytest.importorskip("trimesh")
 
 from cad.b123d.assembly import pivot_rotation  # noqa: E402
 from cad.b123d.helpers import bbox_and_volume, export_step_and_stl  # noqa: E402
+from cad.b123d.part_base_modular import (  # noqa: E402
+    build_base_core,
+    build_base_core_center,
+    build_base_core_front,
+    build_base_core_rear,
+    build_base_electronics,
+    build_switch_cartridge,
+)
+from cad.b123d.part_base_tray import build_base_tray  # noqa: E402
+from cad.b123d.part_case import build_case_front, build_case_rear  # noqa: E402
 from cad.b123d.part_detent_insert import build_detent_insert  # noqa: E402
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade  # noqa: E402
 from cad.b123d.part_lever import build_lever_core  # noqa: E402
@@ -25,22 +35,23 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 STL_DIR = REPO_ROOT / "cad" / "stl"
 
 
-@pytest.mark.parametrize(
-    ("name", "builder", "max_vol_pct_diff"),
-    [
-        ("detent_insert", build_detent_insert, 1.0),
-        ("knob", build_knob, 1.0),
-        ("knob_24mm_arcade", build_knob_24mm_arcade, 1.0),
-        ("lever_core", build_lever_core, 3.0),
-    ],
-)
-def test_build123d_part_is_valid_manifold_and_matches_openscad_parity(
-    name: str,
-    builder,
-    max_vol_pct_diff: float,
-    tmp_path: Path,
-) -> None:
-    part = builder()
+@pytest.fixture(scope="module")
+def built_base_parts() -> dict[str, bd.Solid]:
+    tray = build_base_tray()
+    core = build_base_core(tray)
+    return {
+        "base_tray": tray,
+        "base_core": core,
+        "base_core_center": build_base_core_center(core),
+        "base_core_front": build_base_core_front(core),
+        "base_core_rear": build_base_core_rear(core),
+        "base_electronics": build_base_electronics(),
+        "switch_cartridge_front": build_switch_cartridge(1.0, for_print=True, base_tray=tray),
+        "switch_cartridge_rear": build_switch_cartridge(-1.0, for_print=True, base_tray=tray),
+    }
+
+
+def _assert_part_parity(name: str, part: bd.Solid, max_vol_pct_diff: float, tmp_path: Path) -> None:
     assert part.is_valid, f"{name}: invalid OpenCASCADE B-Rep solid"
     assert len(part.solids()) == 1, f"{name}: expected 1 solid, found {len(part.solids())}"
 
@@ -57,7 +68,6 @@ def test_build123d_part_is_valid_manifold_and_matches_openscad_parity(
     for axis, (a, b) in enumerate(zip(bmax, ref_mesh.bounds[1], strict=True)):
         assert abs(a - float(b)) <= 0.05, f"{name}: bbox max[{axis}] mismatch {a:.3f} vs {b:.3f}"
 
-    # Verify both native STEP and watertight STL export
     step_p, stl_p = export_step_and_stl(part, name, step_dir=tmp_path, stl_path=tmp_path / f"{name}.stl")
     assert "ISO-10303-21;" in step_p.read_text(encoding="latin-1")[:512]
     assert stl_p is not None
@@ -65,12 +75,53 @@ def test_build123d_part_is_valid_manifold_and_matches_openscad_parity(
     assert tris >= 400 and bad == 0, f"{name}: exported STL has {bad} non-manifold edges ({tris} tris)"
 
 
+@pytest.mark.parametrize(
+    ("name", "max_vol_pct_diff"),
+    [
+        ("base_tray", 0.5),
+        ("base_core", 0.5),
+        ("base_core_center", 0.5),
+        ("base_core_front", 0.5),
+        ("base_core_rear", 0.5),
+        ("base_electronics", 0.5),
+        ("switch_cartridge_front", 0.5),
+        ("switch_cartridge_rear", 0.5),
+    ],
+)
+def test_build123d_base_family_parity(
+    name: str,
+    max_vol_pct_diff: float,
+    built_base_parts: dict[str, bd.Solid],
+    tmp_path: Path,
+) -> None:
+    _assert_part_parity(name, built_base_parts[name], max_vol_pct_diff, tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("name", "builder", "max_vol_pct_diff"),
+    [
+        ("detent_insert", build_detent_insert, 1.0),
+        ("knob", build_knob, 1.0),
+        ("knob_24mm_arcade", build_knob_24mm_arcade, 1.0),
+        ("lever_core", build_lever_core, 3.0),
+        ("case_rear", build_case_rear, 1.0),
+        ("case_front", build_case_front, 1.0),
+    ],
+)
+def test_build123d_part_is_valid_manifold_and_matches_openscad_parity(
+    name: str,
+    builder,
+    max_vol_pct_diff: float,
+    tmp_path: Path,
+) -> None:
+    _assert_part_parity(name, builder(), max_vol_pct_diff, tmp_path)
+
+
 def test_build123d_native_brep_clearances_against_vendor_steps() -> None:
     """Exact OpenCASCADE B-Rep boolean clearance directly against genuine McMaster .STEP solids."""
     lever = build_lever_core()
     detent = build_detent_insert()
 
-    # Static & moving-group native B-Rep clearances (no STL tessellation error!)
     for label, shape_a, shape_b in [
         ("lever_vs_6338K453_bearings", lever, vendor_bearings()),
         ("lever_vs_47065T259_yoke", lever, vendor_yoke()),
@@ -80,7 +131,6 @@ def test_build123d_native_brep_clearances_against_vendor_steps() -> None:
         vol = float(inter.volume) if inter else 0.0
         assert vol <= 0.01, f"Native B-Rep interference in {label}: {vol:.4f} mm^3"
 
-    # Kinematic sweep at full +-13.40 deg throw against genuine 5537T951 plates & 91259A617 spring pins
     pillars = vendor_pillars()
     pins = vendor_spring_pins()
     for ang in (-13.40, 13.40):
