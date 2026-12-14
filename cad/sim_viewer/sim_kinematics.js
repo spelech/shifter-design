@@ -11,7 +11,7 @@ const PL_F_INIT_LBF = 7.0;
 const PL_K_LBF_MM = (50.0 - 7.0) / 2.44;
 const MU_STEEL = 0.10;
 
-const SPR_Y = 29.0;
+const SPR_Y = 33.8;
 const SPR_SEAT_Z = 15.40;
 const SPR_TOP0_Z = 48.40;
 const KNOB_ARM_MM = 158.0;
@@ -21,6 +21,10 @@ const EXPLODE_VEC = {
   simlab: [0, 0, -28],
   tnuts: [0, 0, -18],
   pillars: [0, 0, 0],
+  base_core_rear: [0, -14, 0],
+  base_core_ctr: [0, 0, 0],
+  base_core_front: [0, 14, 0],
+  base_elec: [0, 28, 0],
   base_tray: [0, 0, 0],
   detent_insert: [0, 0, 18],
   detent_washers: [0, 0, 28],

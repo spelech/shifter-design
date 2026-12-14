@@ -23,11 +23,10 @@ OUT_HTML = CAD_DIR / "motion_simulator.html"
 PLUNGER_BODY_SCAD = """
 union() {
     difference() {
-        translate([0, 0, 6.50]) cylinder(d=15.875, h=25.00);
-        translate([-9.0, -0.80, 29.80]) cube([18.0, 1.60, 2.00]);
+        translate([0, 0, 5.35]) cylinder(d=15.875, h=25.00);
+        translate([-9.0, -0.80, 28.65]) cube([18.0, 1.60, 2.00]);
     }
-    translate([0, 0, 23.28]) cylinder(d=27.51, h=9.83, $fn=6);
-    translate([0, 0, 11.60]) cylinder(d=27.51, h=9.83, $fn=6);
+    translate([0, 0, 21.05]) cylinder(d=27.51, h=9.83, $fn=6);
 }
 """
 
@@ -72,7 +71,9 @@ MESH_SPECS = [
     ("tnuts",           "Free M8 Drop-In T-Nuts (6x)",       "ots_tnuts();",                   "#EAB308", 1.00, "tnuts",        0.85),
     ("pillars",         "5537T951 Anodized Cheeks (2x)",     "ots_pillars();",                 "#E2E8F0", 0.94, "pillars",      0.20),
 
-    ("base_core",       "Modular Base Core (Hinge Lugs)",     "part_base_core();",              "#2563EB", 1.00, "fixed",        0.30),
+    ("base_core_rear",  "Modular Base Core Rear (37g)",       "part_base_core_rear();",         "#2563EB", 1.00, "fixed",        0.30),
+    ("base_core_ctr",   "Modular Base Core Center (12g)",     "part_base_core_center();",       "#7C3AED", 1.00, "fixed",        0.30),
+    ("base_core_front", "Modular Base Core Front (39g)",      "part_base_core_front();",        "#0891B2", 1.00, "fixed",        0.30),
     ("base_elec",       "Front Electronics Tray (Hinge Lugs)","part_base_electronics();",       "#0D9488", 1.00, "fixed",        0.30),
     ("sw_cart_f",       "Front Switch Cartridge",             "part_switch_cartridge(1, for_print=false);",  "#D97706", 1.00, "fixed", 0.45),
     ("sw_cart_r",       "Rear Switch Cartridge",              "part_switch_cartridge(-1, for_print=false);", "#EA580C", 1.00, "fixed", 0.45),
@@ -89,7 +90,6 @@ MESH_SPECS = [
     ("pico_pigtails",   "22AWG Top-Edge Pico Jumpers",       "ots_pico_pigtails();",           "#FACC15", 1.00, "fixed",        1.00),
     ("pico_screws",     "4x M2x5 Horizontal Pico Screws",    "ots_pico_screws();",             "#334155", 1.00, "fixed",        1.00),
     ("usb_cable",       "90-deg Micro-USB Cable",            "ots_usb_cable();",               "#18181B", 1.00, "fixed",        1.00),
-    ("zip_ties",        "Front USB Nylon Zip-Tie",           "ots_zip_ties();",                "#27272A", 1.00, "fixed",        1.00),
     ("pico",            "On-Edge Raspberry Pi Pico",         "ots_pico();",                    "#16A34A", 1.00, "fixed",        0.95),
 
     ("lever_core",      "Rocker Core (Pinch Collar + Cam)",  "part_lever_core();",             "#06B6D4", 1.00, "lever",        0.44),

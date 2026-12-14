@@ -186,8 +186,8 @@
 
     const targetOpen = state.caseOpen ? 85.0 : 0.0;
     state.caseOpenDeg += (targetOpen - state.caseOpenDeg) * Math.min(1, dt * 7.5);
-    const rearHingeRot = m4Mul(m4Translate(0, -72.0, 6.0), m4Mul(m4RotX(state.caseOpenDeg), m4Translate(0, 72.0, -6.0)));
-    const frontHingeRot = m4Mul(m4Translate(0, 135.5, 5.5), m4Mul(m4RotX(-state.caseOpenDeg), m4Translate(0, -135.5, -5.5)));
+    const rearHingeRot = m4Mul(m4Translate(0, -76.8, 6.0), m4Mul(m4RotX(state.caseOpenDeg), m4Translate(0, 76.8, -6.0)));
+    const frontHingeRot = m4Mul(m4Translate(0, 140.3, 5.5), m4Mul(m4RotX(-state.caseOpenDeg), m4Translate(0, -140.3, -5.5)));
 
     function getModelAndAlpha(m) {
       const isCase = (m.group === "case_sleeve" || m.group === "case_rear" || m.group === "case_front");
