@@ -1,0 +1,138 @@
+"""Master STEP-verified mechanical parameters and kinematic functions (1-to-1 with cad/scad/params.scad)."""
+from __future__ import annotations
+
+import math
+
+# Print tolerances
+EPS = 0.01
+FIT_PRESS = 0.12
+FIT_SLIDE = 0.24
+
+# Side plates & chassis width
+RAIL_HALF_X = 20.0
+PILLAR_T = 6.0
+OUTER_W = RAIL_HALF_X + PILLAR_T  # 26.00 mm -> 52.00 mm flush width
+PILLAR_W = 36.0
+PILLAR_H = 156.0
+PILLAR_HOLE_D = 9.00
+PILLAR_TAB_D = 2.10
+
+# Pivot & bronze bushings
+PIVOT_Z = 60.0
+PIVOT_SH_D = 7.9375
+PIVOT_SH_L = 50.80
+BUSHING_ID = 7.976
+BUSHING_OD = 11.176
+BUSHING_L = 9.525
+BUSHING_FLG_D = 14.300
+BUSHING_FLG_T = 1.5875
+LEVER_CHEEK_X = 16.15
+
+# Aluminum spine bar (47065T259)
+SPINE_W = 22.225
+SPINE_L = 101.60
+SPINE_T = 4.775
+
+# Detent arc & #10 Grade-8 washers (98023A114)
+WASHER_TOP_Z = 4.00
+R_DET = PIVOT_Z - WASHER_TOP_Z  # 56.00 mm
+WASHER_ID = 5.588
+WASHER_OD = 12.70
+WASHER_T = 1.651
+POCKET_DEG = math.degrees(2.0 * math.atan((WASHER_OD / 2.0) / R_DET))  # 12.9385 deg
+MAX_THROW_DEG = 13.40
+GATE_SLOT_DEG = 14.15
+
+# Ball plunger (3408A87 / 3408A125)
+BALL_D = 9.525
+BALL_R = BALL_D / 2.0
+
+# Shaft & brass NPTF hex couplings (4830K138 & 50785K92)
+SHAFT_OD = 13.72
+SHAFT_ID = 9.25
+SHAFT_LEN = 152.40
+CPL_AF = 16.51
+CPL_HEX_D = CPL_AF / math.cos(math.radians(30.0))
+CPL_LEN = 22.35
+CPL_BORE = 13.02
+CPL_BOT_Z0 = 69.50
+SHAFT_Z0 = 84.85
+CPL_TOP_Z0 = 230.25
+
+# Base & springs
+D_BASE_SHIFT = 4.80
+CORE_SPLIT_Y = 22.60
+SPR_Y = 29.00 + D_BASE_SHIFT  # 33.80 mm
+PIN_Z_BOT = 9.05
+SPR_SEAT_Z = 15.40
+SPR_TOP0_Z = 48.40
+
+# Hard-stop bolts
+STOP_X = -4.10
+STOP_Y = 46.12 + D_BASE_SHIFT  # 50.92 mm
+STOP_HEAD_Z = 36.95
+
+# Detent insert bolts & rig bolts
+DET_BOLT_X = 10.20
+DET_BOLT_Y = 16.80
+REAR_BOLT_Y = -81.50 - D_BASE_SHIFT
+FRONT_BOLT_Y = 74.50 + D_BASE_SHIFT
+
+# Omron V-15G5 roller switches (7779K62)
+SW_Y = 58.60 + D_BASE_SHIFT  # 63.40 mm
+SW_Z_BOT = 12.20
+SW_X_OFF = -5.00
+SW_LEN = 27.8
+SW_H = 15.9
+SW_W = 10.3
+
+# Electronics (Pi Pico R3 & 7618K614 Euro strip)
+PICO_X_MID = -20.00
+PICO_Y_REAR = 80.65 + D_BASE_SHIFT  # 85.45 mm
+PICO_Z_MID = 21.00
+TB_XC = 11.50
+TB_YC = 96.65 + D_BASE_SHIFT  # 101.45 mm
+TB_Z0 = 11.85
+
+# Case & clamshell
+GATE_Z0 = 85.00
+GATE_H = 8.50
+CASE_WALL = 3.20
+CASE_X_EXTRA_NEG = 3.50
+CASE_X_EXTRA = 13.50
+CASE_X_NEG = OUTER_W + CASE_X_EXTRA_NEG  # 29.50 mm
+CASE_X_POS = OUTER_W + CASE_X_EXTRA      # 39.50 mm
+CASE_Y_FRONT = 137.75 + D_BASE_SHIFT
+CASE_Y_REAR = -73.20 - D_BASE_SHIFT
+CLAMSHELL_WALL = 2.40
+CLAMSHELL_ROOF = 4.00
+CLAMSHELL_Z_TOP = GATE_Z0 + CLAMSHELL_ROOF
+CLAMSHELL_FASTBACK_Y0 = 88.00 + D_BASE_SHIFT
+HINGE_REAR_Y = -72.00 - D_BASE_SHIFT
+HINGE_REAR_Z = 6.00
+HINGE_FRONT_Y = 135.50 + D_BASE_SHIFT
+HINGE_FRONT_Z = 5.50
+CASE_MAG_D = 6.20
+CASE_MAG_H = 3.20
+
+# Knob
+KNOB_Z0 = 177.00
+KNOB_H = 107.00
+BTN_MOUNT_D = 19.0
+BTN_PITCH = 1.0
+
+
+def nearest_washer_deg(ang_deg: float) -> float:
+    if abs(ang_deg) <= (POCKET_DEG / 2.0):
+        return 0.0
+    return POCKET_DEG if ang_deg > 0.0 else -POCKET_DEG
+
+
+def ball_local_z(ang_deg: float) -> float:
+    tw = nearest_washer_deg(ang_deg)
+    da = math.radians(ang_deg - tw)
+    ulat = abs(R_DET * math.tan(da))
+    a = WASHER_ID / 2.0
+    sec = R_DET * (1.0 / math.cos(da) - 1.0)
+    drop = 0.0 if ulat >= a else (BALL_R - math.sqrt(BALL_R * BALL_R - (a - ulat) ** 2))
+    return WASHER_TOP_Z + BALL_R - drop - sec
