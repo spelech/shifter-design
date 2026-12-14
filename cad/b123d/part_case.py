@@ -130,9 +130,9 @@ def _clamshell_magnet_bosses(is_front: bool) -> list[bd.Solid]:
     y0 = 0.15 if is_front else -8.15
     y0_top = 0.15 if is_front else -13.15
     bosses: list[bd.Solid] = []
-    # 3x upper bosses anchored to Z=85 roof
+    # 3x upper bosses anchored to Z=85 roof (Z=78.25 clears Z=78.00 aluminum side plates by +0.25 mm)
     for mx in (-19.50, 18.00, 31.00):
-        f_bot = _rect_xy(mx - 4.6, mx + 4.6, y0, y0 + 8.0, 78.50)
+        f_bot = _rect_xy(mx - 4.6, mx + 4.6, y0, y0 + 8.0, 78.25)
         f_mid = _rect_xy(mx - 5.2, mx + 5.2, y0_top, y0_top + 13.0, 84.50)
         f_top = _rect_xy(mx - 5.2, mx + 5.2, y0_top, y0_top + 13.0, 86.50)
         bosses.append(bd.loft([f_bot, f_mid, f_top], ruled=True).solid())
@@ -185,8 +185,8 @@ def _build_case_half(is_front: bool, local: bool = False) -> bd.Solid:
         bd.SlotOverall(2.0 * y_ch + 22.60, 22.60, rotation=90)
     body -= bd.loft([ch_b.sketch.face(), ch_t.sketch.face()], ruled=True)
 
-    # 2. 4x flush Ø6x3 mm magnet pockets facing Y = 0
-    for mx, mz in ((-19.50, 82.10), (18.00, 82.10), (31.00, 82.10), (31.00, 38.00)):
+    # 2. 4x flush Ø6x3 mm magnet pockets facing Y = 0 (Z=82.60 leaves >= 1.5 mm floor above Z=78.25 boss bottom)
+    for mx, mz in ((-19.50, 82.60), (18.00, 82.60), (31.00, 82.60), (31.00, 38.00)):
         y_start = (y_split_gap - 0.2) if is_front else -(y_split_gap + P.CASE_MAG_H)
         h_mag = P.CASE_MAG_H + 0.2
         body -= (

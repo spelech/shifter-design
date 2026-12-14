@@ -6,7 +6,6 @@ import build123d as bd
 from cad.b123d import params as P
 from cad.b123d.features import (
     m3_bottom_nut_trap,
-    m3_side_nut_pocket_x,
     m3_side_nut_pocket_y,
     subtract_feature,
 )
@@ -167,11 +166,13 @@ def build_base_mechanical_blank() -> bd.Solid:
     body += bd.Pos(20.10, -(40.50 + P.D_BASE_SHIFT), 0.00) * rbox(14.30, 81.00 + 2.0 * P.D_BASE_SHIFT, 15.60, r=1.4)
     body += bd.Pos(18.50, -(47.00 + P.D_BASE_SHIFT), 0.00) * rbox(15.90, 134.00 + 2.0 * P.D_BASE_SHIFT, 6.00, r=1.4)
 
-    # A. Keyed top-drop center pocket for detent_insert + bottom M3 nut bosses
+    # A. Keyed top-drop center pocket for detent_insert + bottom M3 nut bosses (REQ-DET-01)
+    #    Clear Z>=4.10 mm across X=±6.65, Y=±16.20 so genuine #10 Grade-8 washers have 0.000 mm^3 overlap.
     center_cut = box_at(-7.15, -20.40, -P.EPS, 14.30, 40.80, 15.5)
     for s in (-1.0, 1.0):
-        center_cut -= cylinder_z(d=11.60, h=6.30, z0=-1.0, x=s * P.DET_BOLT_X, y=s * P.DET_BOLT_Y)
+        center_cut -= cylinder_z(d=11.60, h=5.20, z0=-1.0, x=s * P.DET_BOLT_X, y=s * P.DET_BOLT_Y)
     body -= center_cut
+    body -= box_at(-6.65, -16.20, 4.10, 13.30, 32.40, 11.6)
     body -= box_at(-13.80, -20.40, 5.20, 27.60, 40.80, 10.5)
     body -= box_at(-14.80, -26.00, 7.40, 29.60, 52.00, 8.60)
     for s in (-1.0, 1.0):
@@ -196,7 +197,9 @@ def build_base_mechanical_blank() -> bd.Solid:
         body -= bd.Pos(P.STOP_X, sy * P.STOP_Y, 23.80) * hex_prism(12.94, 9.00)
         body -= cylinder_z(d=6.80, h=8.00, z0=16.50, x=P.STOP_X, y=sy * P.STOP_Y)
 
-    # E. Omron 7779K62 switch pockets + flag bays + captive M3 nut slots
+    # E. Omron 7779K62 switch pockets + flag bays + captive M3 nut slots (REQ-SW-01)
+    #    Outer switch cartridge wall (Y=68.62..71.45, 2.83 mm thick) uses a clean Ø3.4 mm M3 clearance bore
+    #    with NO through-counterbore so the Ø5.5 mm M3 SHCS head clamps solidly against the cartridge wall.
     sw_cut = (
         box_at(P.SW_X_OFF - 14.15, P.SW_Y - 5.22, P.SW_Z_BOT - 0.05, 28.30, 10.45, 21.00)
         + box_at(-3.20, P.SW_Y - 5.60, 5.50, 12.80, 11.40, P.SW_Z_BOT - 5.40)
@@ -211,36 +214,19 @@ def build_base_mechanical_blank() -> bd.Solid:
             y_nut=P.SW_Y - 8.68,
             z=mhz,
             bore_len=24.0,
-            cbore_y=P.SW_Y + 7.20,
-            cbore_len=4.20,
+            cbore_y=None,
         ).solids():
             sw_cut += s
     body -= sw_cut
     body -= sw_cut.mirror(bd.Plane.XZ)
 
-    # G. Front & rear M8 top-slot rig mounting wells
+    # G. Front & rear M8 top-slot rig mounting wells (REQ-RIG-01)
     body -= cylinder_z(d=16.00, h=29.0, z0=6.00, y=P.FRONT_BOLT_Y)
     body -= box_at(-9.5, P.FRONT_BOLT_Y - 4.5, 6.00, 19.0, 11.0, 29.0)
     body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.REAR_BOLT_Y)
     body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.FRONT_BOLT_Y)
 
-    # H. 4x side M3 locator bores & nut slots (tracked for PR 2 cleanup)
-    for sx in (-1.0, 1.0):
-        x_ex = P.CASE_X_EXTRA if sx > 0 else P.CASE_X_EXTRA_NEG
-        for yc in (-P.SPR_Y, P.SPR_Y):
-            body = subtract_feature(
-                body,
-                m3_side_nut_pocket_x(
-                    x_bore=sx * (17.2 + x_ex),
-                    x_nut=sx * (16.90 + x_ex),
-                    y=yc,
-                    z=22.0,
-                    bore_len=9.4,
-                    drop_h=12.0,
-                ),
-            )
-
-    # I. +X switch-wire raceway trough & 45-deg gabled tunnel
+    # I. +X switch-wire raceway trough & 45-deg gabled tunnel (REQ-WIRE-01)
     for yr0, ylen in (
         (-(42.0 + P.D_BASE_SHIFT), 6.2),
         (-(22.2 + P.D_BASE_SHIFT), 44.4 + 2.0 * P.D_BASE_SHIFT),

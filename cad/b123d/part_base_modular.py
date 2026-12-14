@@ -173,6 +173,8 @@ def build_base_electronics() -> bd.Solid:
             )
         bd.extrude(amount=51.34)
     body -= box_at(-20.76, 80.47, 10.35, 1.46, 51.36, 22.00)
+    # Local SMD clearance pocket for Pico-R3 front component [9] (REQ-ELEC-01: 0.000 mm^3 overlap)
+    body -= box_at(-19.40, 125.20, 13.60, 1.20, 2.20, 2.00)
     body -= pico_relief.part.solid()
     body -= box_at(-23.25, 80.47, 27.00, 2.60, 51.36, 4.55)
     body -= bd.Pos(-23.00, 105.00, 34.40) * teardrop_x(d=2.85, h=6.50)
