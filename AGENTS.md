@@ -30,11 +30,14 @@ Every CAD or simulator change must pass real geometry and browser verification (
 
 ## 3. Standard Verification & Fast Inner-Loop Commands
 
-Use the project `.venv` (Python 3.12 + `cadquery-ocp`, `manifold3d`, `trimesh`) and OpenSCAD Nightly (`--backend=Manifold`, enforced by `cad/openscad_cli.py`). Modular OpenSCAD sources live in `cad/scad/*.scad` (`params`, `parts_base`, `parts_lever`, `parts_case`, `parts_knobs`, `ots_mechanics`, `ots_electronics_and_wiring`).
+Use the project `.venv` (Python 3.12 + `build123d`, `cadquery-ocp`, `manifold3d`, `trimesh`) and OpenSCAD Nightly (`--backend=Manifold`, enforced by `cad/openscad_cli.py`). Native B-Rep Python models live in `cad/b123d/*.py` (exporting ISO-10303-21 `.STEP` to `cad/step/`); modular OpenSCAD sources live in `cad/scad/*.scad`.
 
 ```bash
 # 0. One-time (or after updating cad/vendor/*.step): generate genuine STEP -> STL vendor meshes
 .venv/bin/python -m cad.build_vendor_meshes
+
+# 1. Native build123d B-Rep STEP export (all 14 printed parts + optional --assembly)
+.venv/bin/python -m cad.b123d.assembly --assembly
 
 # 1. Fast Inner Loop (~2s): rebuild only edited part(s), run all-pairs swept collision matrix & render 2D cross-sections
 .venv/bin/python -m cad.build_colored_assembly --only lever_core --no-glb

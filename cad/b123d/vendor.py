@@ -1,0 +1,134 @@
+"""Native OpenCASCADE B-Rep loader for all 17 verified vendor .STEP models in cad/vendor/."""
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+import build123d as bd
+
+from cad.b123d import params as P
+
+VENDOR_DIR = Path(__file__).resolve().parent.parent / "vendor"
+
+
+@lru_cache(maxsize=32)
+def load_vendor_step(filename: str) -> bd.Compound:
+    """Import a vendor .STEP file natively as exact B-Rep geometry (cached)."""
+    path = VENDOR_DIR / filename
+    if not path.exists():
+        raise FileNotFoundError(f"Missing vendor STEP file: {path}")
+    shape = bd.import_step(str(path))
+    return shape if isinstance(shape, bd.Compound) else bd.Compound(children=[shape])
+
+
+def load_vendor_solid(filename: str, solid_index: int) -> bd.Solid:
+    """Extract a specific B-Rep solid by index from a multi-solid vendor .STEP assembly."""
+    solids = load_vendor_step(filename).solids()
+    return solids[solid_index]
+
+
+def vendor_pillars() -> bd.Compound:
+    """2x genuine McMaster 5537T951.step aluminum plates (solid #12) in assembly coordinates."""
+    plate = load_vendor_solid("mcmaster_5537T951.step", 12)
+    rot = bd.Rotation(0, 90, 0) * bd.Rotation(0, 0, 90)
+    parts = [plate.moved(bd.Pos(sx * 23.0, 0.0, 0.0) * rot) for sx in (-1.0, 1.0)]
+    return bd.Compound(label="OTS_5537T951_Pillars", children=parts)
+
+
+def vendor_detent_washers() -> bd.Compound:
+    """3x genuine McMaster 98023A114.step #10 SAE Grade-8 washers along the R=56 mm arc."""
+    w = load_vendor_step("mcmaster_98023A114.step")
+    parts = []
+    for wa in (-P.POCKET_DEG, 0.0, P.POCKET_DEG):
+        loc = (
+            bd.Pos(0.0, 0.0, P.PIVOT_Z)
+            * bd.Rotation(-wa, 0, 0)
+            * bd.Pos(0.0, 0.0, -P.R_DET - 0.4572)
+            * bd.Rotation(90, 0, 0)
+        )
+        parts.append(w.moved(loc))
+    return bd.Compound(label="OTS_98023A114_DetentWashers", children=parts)
+
+
+def vendor_yoke() -> bd.Compound:
+    """Genuine McMaster 47065T259.step 7/8 x 4 x 3/16 aluminum spine bar."""
+    yoke = load_vendor_step("mcmaster_47065T259.step")
+    return bd.Compound(
+        label="OTS_47065T259_Yoke",
+        children=[yoke.moved(bd.Pos(0.0, 0.0, P.SPR_TOP0_Z + P.SPINE_T / 2.0))],
+    )
+
+
+def vendor_couplings() -> bd.Compound:
+    """2x genuine McMaster 50785K92.step machined brass 1/4-inch NPTF hex couplings."""
+    cpl = load_vendor_step("mcmaster_50785K92.step")
+    rot = bd.Rotation(0, 0, 90)
+    parts = [cpl.moved(bd.Pos(0.0, 0.0, zc + P.CPL_LEN / 2.0) * rot) for zc in (P.CPL_BOT_Z0, P.CPL_TOP_Z0)]
+    return bd.Compound(label="OTS_50785K92_Couplings", children=parts)
+
+
+def vendor_stick() -> bd.Compound:
+    """Genuine McMaster 4830K138.step 1/4-inch NPT x 6-inch 304SS pipe shaft."""
+    pipe = load_vendor_step("mcmaster_4830K138.step")
+    loc = bd.Pos(0.0, 0.0, P.SHAFT_Z0 + P.SHAFT_LEN / 2.0) * bd.Rotation(0, 90, 0)
+    return bd.Compound(label="OTS_4830K138_Stick", children=[pipe.moved(loc)])
+
+
+def vendor_bearings() -> bd.Compound:
+    """2x genuine McMaster 6338K453.step flanged bronze sleeve bearings."""
+    brg = load_vendor_step("mcmaster_6338K453.step")
+    parts = []
+    for sx in (-1.0, 1.0):
+        xc = sx * (P.LEVER_CHEEK_X + 0.02 + P.BUSHING_FLG_T - P.BUSHING_L / 2.0)
+        loc = bd.Pos(xc, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90 if sx > 0 else -90, 0)
+        parts.append(brg.moved(loc))
+    return bd.Compound(label="OTS_6338K453_Bearings", children=parts)
+
+
+def vendor_spring_pins() -> bd.Compound:
+    """2x genuine McMaster 91259A617.step 3/8-inch hardened shoulder screw spring pins."""
+    pin = load_vendor_step("mcmaster_91259A617.step")
+    rot = bd.Rotation(180, 0, 0)
+    parts = [pin.moved(bd.Pos(0.0, sy * P.SPR_Y, P.PIN_Z_BOT + 6.35) * rot) for sy in (-1.0, 1.0)]
+    return bd.Compound(label="OTS_91259A617_SpringPins", children=parts)
+
+
+def vendor_pivot_bolt() -> bd.Compound:
+    """Genuine McMaster 91259A591.step 5/16 x 2 shoulder pivot screw + 95615A120 locknut."""
+    bolt = load_vendor_step("mcmaster_91259A591.step")
+    nut = load_vendor_step("mcmaster_95615A120.step")
+    b_loc = bd.Pos(-26.00, 0.0, P.PIVOT_Z) * bd.Rotation(0, -90, 0)
+    n_loc = bd.Pos(27.60 + 3.975, 0.0, P.PIVOT_Z) * bd.Rotation(0, 0, 90)
+    return bd.Compound(label="OTS_91259A591_PivotAxle", children=[bolt.moved(b_loc), nut.moved(n_loc)])
+
+
+def vendor_switches() -> bd.Compound:
+    """2x genuine McMaster 7779K62.step Omron V-15G5 roller switches."""
+    sw = load_vendor_step("mcmaster_7779K62.step")
+    rot = bd.Rotation(90, 0, 0)
+    parts = [sw.moved(bd.Pos(P.SW_X_OFF, sy * P.SW_Y, P.SW_Z_BOT + P.SW_H / 2.0) * rot) for sy in (-1.0, 1.0)]
+    return bd.Compound(label="OTS_7779K62_Switches", children=parts)
+
+
+def vendor_pico() -> bd.Compound:
+    """Genuine raspberry_pi_pico_r3.step mounted on-edge with USB facing +Y."""
+    pico = load_vendor_step("raspberry_pi_pico_r3.step")
+    loc = bd.Pos(P.PICO_X_MID, P.PICO_Y_REAR, P.PICO_Z_MID + 10.50) * bd.Rotation(90, 0, 0) * bd.Rotation(0, 0, -90)
+    return bd.Compound(label="OTS_RaspberryPi_Pico_R3", children=[pico.moved(loc)])
+
+
+def vendor_plunger_and_jam_nut(dual_nut: bool = False) -> bd.Compound:
+    """Genuine McMaster 3408A125.step ball plunger + 94846A213.step thin hex jam nut(s)."""
+    plunger = load_vendor_step("mcmaster_3408A125.step")
+    nut = load_vendor_step("mcmaster_94846A213.step")
+    # 3408A125.step: Y=[-12.4968..+14.9352] (ball at +Y), rotate -90 around X puts ball at -Z
+    # Wait: match exact assembly Z (body Z=5.35..30.34, ball nose down to Z=2.91)
+    p_loc = bd.Pos(0.0, 0.0, 5.35 + 12.4968) * bd.Rotation(-90, 0, 0)
+    n_rot = bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)
+    children = [
+        plunger.moved(p_loc),
+        nut.moved(bd.Pos(0.0, 0.0, 21.05 + 4.915) * n_rot),
+    ]
+    if dual_nut:
+        children.append(nut.moved(bd.Pos(0.0, 0.0, 9.20 + 4.915) * n_rot))
+    return bd.Compound(label="OTS_3408A125_Plunger", children=children)

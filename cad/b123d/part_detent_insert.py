@@ -1,0 +1,48 @@
+"""Native build123d B-Rep model for Part 2: Top-Drop Bolt-In Curved 3-Washer Detent Insert."""
+from __future__ import annotations
+
+import build123d as bd
+
+from cad.b123d import params as P
+from cad.b123d.helpers import box_at, cylinder_z, export_step_and_stl, rbox
+
+
+def build_detent_insert() -> bd.Solid:
+    """Build the curved R=56 mm 3-washer detent insert matching `part_detent_insert()` in OpenSCAD."""
+    # 1. Center keel with bottom corner reliefs around base_tray M3 nut bosses
+    keel = bd.Pos(-7.00, -20.20, 0.00) * rbox(14.00, 40.40, 7.20, r=1.4)
+    for s in (-1.0, 1.0):
+        keel -= cylinder_z(d=12.00, h=5.85, z0=-0.50, x=s * P.DET_BOLT_X, y=s * P.DET_BOLT_Y)
+
+    # 2. Side shoulders keying into base pocket + 2x diagonal M3x8 mounting bosses
+    shoulders = bd.Pos(-13.25, -20.20, 5.25) * rbox(26.50, 40.40, 2.30, r=1.6)
+    body = keel + shoulders
+    for s in (-1.0, 1.0):
+        body += cylinder_z(d=7.80, h=5.95, z0=5.25, x=s * P.DET_BOLT_X, y=s * P.DET_BOLT_Y)
+
+    # 3. Precision R = 56.00 mm pivot-concentric concave detent track
+    arc_cut = bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=P.R_DET, height=16.40)
+    body -= arc_cut
+
+    # 4. 3x #10 Grade-8 washer seats + CA-glue relief grooves
+    for wa in (-P.POCKET_DEG, 0.0, P.POCKET_DEG):
+        frame = bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(-wa, 0, 0) * bd.Pos(0.0, 0.0, -P.R_DET - P.WASHER_T - 0.03)
+        seat = cylinder_z(d=P.WASHER_OD + P.FIT_SLIDE, h=P.WASHER_T + 4.00, z0=0.0)
+        groove_x = box_at(-4.8, -0.75, -0.50, 9.6, 1.50, 0.60)
+        groove_y = box_at(-0.75, -4.8, -0.50, 1.50, 9.6, 0.60)
+        body -= (seat + groove_x + groove_y).moved(frame)
+
+    # 5. 2x diagonal M3x8 SHCS through-bores + flush counterbores
+    for s in (-1.0, 1.0):
+        body -= cylinder_z(d=3.40, h=6.80, z0=4.80, x=s * P.DET_BOLT_X, y=s * P.DET_BOLT_Y)
+        body -= cylinder_z(d=6.20, h=3.30, z0=8.15, x=s * P.DET_BOLT_X, y=s * P.DET_BOLT_Y)
+
+    solid = body.solid()
+    solid.label = "detent_insert"
+    return solid
+
+
+if __name__ == "__main__":
+    part = build_detent_insert()
+    step_p, _ = export_step_and_stl(part, "detent_insert")
+    print(f"Built {step_p} | valid={part.is_valid} | vol={part.volume:.2f} mm^3")
