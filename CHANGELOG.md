@@ -2,6 +2,16 @@
 
 All notable design milestones and releases of the **Sequential Sim Shifter** are documented in this file.
 
+## [v8.0] — 2026-12-14 — Pure `build123d` CAD Cutover, Mechanical Audit Fixes, Fastener Bearing Guardrail & `REQ-*` Traceability
+- **Pure `build123d` Single Source of Truth (PR #36):**
+  - Retired OpenSCAD (`cad/sequential_shifter.scad`, `cad/scad/*`, `cad/tpu_addons.scad`, `cad/fit_tickets.scad`) and superseded v6/v7 parts (`base_tray.stl`, `case_sleeve*.stl`, `fit_tickets/*`); ported both TPU dampers to `cad/b123d/part_tpu.py` and decoupled standalone `base_core` (with 3-piece dovetailed `rear`/`center`/`front` + `switch_cartridge_*` sliced directly from it).
+- **Mechanical Audit Fixes (PR #37):**
+  - **Fixed (`switch_cartridge_front/rear` SHCS pass-through bug):** Removed the through-wall `Ø6.2 mm` counterbore so `Ø5.5 mm` `M3 × 16 mm` SHCS heads clamp squarely on the `2.83 mm` outer cartridge wall (`Ø3.4 mm` clearance bore).
+  - **Fixed (`base_core_center × #10` detent washers & `base_electronics × Pico-R3`):** Relieved the `Z = 4.1..5.2 mm` detent window rim and added a `+0.9 mm` SMD pocket for Pico component `[9]` — **`0.000 mm³` overlap** (removed all deferred-design-pass allowlists from `cad/collision_rules.json`).
+  - **Cleaned (`base_core` orphaned bores & `case_rear/front` magnet bosses):** Removed the `4×` orphaned `case_sleeve` side M3 bores from `base_core` and thickened the `3×` upper clamshell magnet boss floors (`0.92 mm -> 1.66+ mm`, clearing `Z = 78.0 mm` side plates by `+0.25 mm`). Preserved snug MK3.5S dovetail tolerances (`MOD_DT_CLR = 0.18 mm`).
+- **New Automated Guardrails & Traceability (`REQUIREMENTS.md`, `tests/test_fastener_bearing_and_reqs.py`):**
+  - Added an automated **Fastener Head Bearing Audit** verifying solid axial head-bearing shoulders on switch cartridges, `detent_insert`, and M8 rig terraces, extended DfAM wall-thickness checks to `case_rear.stl` and `case_front.stl`, and added a `REQ-*` Requirements Traceability Matrix.
+
 ## [v7.4] — 2026-12-14 — Native `build123d` B-Rep CAD, Genuine 17-Part Vendor `.STEP` Meshes, 3D TET4 FEA & HLR Vector Drawings
 - **OpenSCAD Nightly (`--backend=Manifold`) & Genuine `.STEP` Vendor Meshes (`cad/build_vendor_meshes.py`, `cad/scad/*`):**
   - Migrated all `17` off-the-shelf McMaster-Carr and Raspberry Pi Pico `.STEP` assemblies into deterministic OpenCASCADE-converted `.STL` meshes (`0` hand-approximated vendor geometry in OpenSCAD or the WebGL simulator).

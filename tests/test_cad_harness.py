@@ -157,6 +157,8 @@ def test_dfam_structural_wall_thickness_guardrails() -> None:
     # Lower plunger/jam-nut floor web (Z=20.5..23.0 mm) tracked in v8.0 PR 2 design pass.
     assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50, allow_zones=[(20.5, 23.0)])
     assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
+    assert_mesh_min_structural_walls(STL_DIR / "case_rear.stl", min_wall_mm=1.20)
+    assert_mesh_min_structural_walls(STL_DIR / "case_front.stl", min_wall_mm=1.20)
 
 
 def test_dfam_no_flimsy_cantilever_posts(tmp_path: Path) -> None:
