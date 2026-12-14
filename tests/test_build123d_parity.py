@@ -8,7 +8,7 @@ bd = pytest.importorskip("build123d")
 trimesh = pytest.importorskip("trimesh")
 
 from cad.b123d.assembly import pivot_rotation  # noqa: E402
-from cad.b123d.helpers import bbox_and_volume, export_step_and_stl  # noqa: E402
+from cad.b123d.helpers import bbox_and_volume, export_step_and_stl, min_brep_distance_mm  # noqa: E402
 from cad.b123d.part_base_modular import (  # noqa: E402
     build_base_core,
     build_base_core_center,
@@ -25,6 +25,7 @@ from cad.b123d.part_lever import build_lever_core  # noqa: E402
 from cad.b123d.vendor import (  # noqa: E402
     vendor_bearings,
     vendor_detent_washers,
+    vendor_pico,
     vendor_pillars,
     vendor_spring_pins,
     vendor_yoke,
@@ -176,3 +177,12 @@ def test_build123d_kinematic_joints_and_local_origins(built_base_parts: dict[str
     inter = case_f & elec
     vol = float(inter.volume) if inter else 0.0
     assert vol <= 0.01, f"case_front@90° open interferes with base_electronics: {vol:.4f} mm^3"
+
+
+def test_build123d_minimum_running_clearances() -> None:
+    """SolidWorks-style BRepExtrema minimum-clearance floors on critical moving & USB interfaces."""
+    lever = build_lever_core()
+    pillars = vendor_pillars()
+    assert min_brep_distance_mm(lever, pillars) >= 3.50, "lever_core cheek clearance to 5537T951 plates shrunk below 3.50 mm"
+    assert min_brep_distance_mm(vendor_bearings(), pillars) >= 2.20, "bronze bushing flange clearance to 5537T951 plates below 2.20 mm"
+    assert min_brep_distance_mm(build_case_front(), vendor_pico()) >= 2.50, "case_front clearance to genuine Pico-R3 STEP below 2.50 mm"

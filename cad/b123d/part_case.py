@@ -220,7 +220,8 @@ def _build_case_half(is_front: bool, local: bool = False) -> bd.Solid:
             body -= box_at(lx, P.CASE_Y_REAR - 6.0, -P.EPS, 8.15, 14.0, 12.20)
         body -= box_at(-18.50, P.CASE_Y_REAR - 2.0, -P.EPS, 5.50, 6.0, 12.20)
     else:
-        body -= box_at(-25.90, P.CASE_Y_FRONT - 5.5, -P.EPS, 15.55, 7.0, 28.15)
+        # Derived Micro-USB overmold arch (anchored to PICO_X_MID / PICO_Z_MID in params.py)
+        body -= box_at(P.USB_ARCH_X0, P.CASE_Y_FRONT - 5.5, -P.EPS, P.USB_ARCH_W, 7.0, P.USB_ARCH_Z_TOP)
         body -= box_at(-26.05, P.CASE_Y_FRONT - 4.0, -P.EPS, 62.10, 6.0, 6.20)
         for lx in (-26.05, 27.90):
             body -= box_at(lx, P.CASE_Y_FRONT - 7.5, -P.EPS, 8.15, 13.5, 15.50)

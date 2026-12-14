@@ -63,8 +63,21 @@ jobs:
       - name: Run Ruff linter
         run: ruff check cad/ scripts/ tests/
 
-      - name: Run Pytest CAD & Toolbelt Guardrail Suite
+      - name: Run All-Pairs & Swept 3D Collision Matrix
+        run: python -m cad.collision_check --show-allowed
+
+      - name: Run Pytest CAD, build123d B-Rep Parity & Guardrail Suite
         run: pytest -v
+
+      - name: Render 2D Engineering Cross-Section Presets
+        run: python -m scripts.inspect_section --presets
+
+      - name: Upload 2D Engineering Cross-Section Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: engineering-cross-sections
+          path: cad/sections/*.png
+          retention-days: 14
 
   gate2-site-and-layout-audit:
     name: "Gate 2: VitePress Build & Playwright Layout Audit"

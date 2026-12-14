@@ -90,6 +90,18 @@ SW_W = 10.3
 PICO_X_MID = -20.00
 PICO_Y_REAR = 80.65 + D_BASE_SHIFT  # 85.45 mm
 PICO_Z_MID = 21.00
+PICO_PCB_T = 1.00
+PICO_PCB_L = 51.00
+PICO_PCB_W = 21.00
+
+# Derived Micro-USB overmold arch in case_front (anchored to PICO_X_MID / PICO_Z_MID)
+USB_ARCH_CLR_NEG_X = 5.90  # extends to PICO_X_MID - 5.90 = -25.90 mm
+USB_ARCH_CLR_POS_X = 9.65  # extends to PICO_X_MID + 9.65 = -10.35 mm (15.55 mm total width)
+USB_ARCH_TOP_CLR_Z = 7.15  # extends to PICO_Z_MID + 7.15 = 28.15 mm
+USB_ARCH_X0 = PICO_X_MID - USB_ARCH_CLR_NEG_X
+USB_ARCH_W = USB_ARCH_CLR_NEG_X + USB_ARCH_CLR_POS_X
+USB_ARCH_Z_TOP = PICO_Z_MID + USB_ARCH_TOP_CLR_Z
+
 TB_XC = 11.50
 TB_YC = 96.65 + D_BASE_SHIFT  # 101.45 mm
 TB_Z0 = 11.85
