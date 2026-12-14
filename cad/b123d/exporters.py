@@ -17,7 +17,7 @@ from cad.b123d.part_base_modular import (
     build_base_electronics,
     build_switch_cartridge,
 )
-from cad.b123d.part_base_tray import build_base_tray
+from cad.b123d.part_base_common import build_base_mechanical_blank
 from cad.b123d.part_case import build_case_front, build_case_rear
 from cad.b123d.part_detent_insert import build_detent_insert
 from cad.b123d.part_knobs import build_knob
@@ -183,15 +183,15 @@ def layout_parts_on_plate(
 
 def build_base_and_mech_plate_parts() -> list[bd.Solid]:
     """Build the 8 modular base, switch cartridge, detent, and lever printable parts."""
-    tray = build_base_tray()
-    core = build_base_core(tray)
+    blank = build_base_mechanical_blank()
+    core = build_base_core(blank)
     return [
         build_base_core_rear(core),
         build_base_core_center(core),
         build_base_core_front(core),
         build_base_electronics(),
-        build_switch_cartridge(1.0, for_print=True, base_tray=tray),
-        build_switch_cartridge(-1.0, for_print=True, base_tray=tray),
+        build_switch_cartridge(1.0, for_print=True, mech_blank=blank),
+        build_switch_cartridge(-1.0, for_print=True, mech_blank=blank),
         build_detent_insert(),
         build_lever_core(),
     ]

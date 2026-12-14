@@ -66,18 +66,12 @@ def sync_public_assets() -> None:
         shutil.copy2(icon_src, PUBLIC_DIR / "icon.svg")
 
     n_stl = copy_tree_clean(REPO_ROOT / "cad" / "stl", PUBLIC_DIR / "downloads" / "stl", "*.stl")
-    fit_dir = REPO_ROOT / "cad" / "stl" / "fit_tickets"
-    if fit_dir.exists():
-        copy_tree_clean(fit_dir, PUBLIC_DIR / "downloads" / "stl" / "fit_tickets", "*.stl")
 
     cad_dl = PUBLIC_DIR / "downloads" / "cad"
     if cad_dl.exists():
         shutil.rmtree(cad_dl)
     cad_dl.mkdir(parents=True, exist_ok=True)
     for fname in (
-        "sequential_shifter.scad",
-        "tpu_addons.scad",
-        "fit_tickets.scad",
         "sequential_shifter_colored.glb",
         "sequential_shifter_colored_exploded.glb",
     ):

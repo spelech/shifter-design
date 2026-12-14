@@ -15,7 +15,6 @@ import build123d as bd
 
 from cad.b123d.assembly import build_assembly
 from cad.b123d.part_base_modular import build_base_core, build_base_electronics
-from cad.b123d.part_base_tray import build_base_tray
 from cad.b123d.part_case import build_case_front, build_case_rear
 from cad.b123d.part_detent_insert import build_detent_insert
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade
@@ -42,7 +41,6 @@ VIEW_PRESETS: dict[str, ViewPreset] = {
 }
 
 PART_BUILDERS: dict[str, Callable[[], bd.Shape]] = {
-    "base_tray": build_base_tray,
     "base_core": build_base_core,
     "base_electronics": build_base_electronics,
     "detent_insert": build_detent_insert,

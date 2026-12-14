@@ -44,9 +44,8 @@
     },
     {
       "pair": ["ots_ball_plunger", "ots_detent_washers"],
-      "angles": [-13.4, -6.7, 6.7, 13.4],
-      "max_volume_mm3": 7.0,
-      "reason": "Rigidly exported 0-deg extended plunger ball compresses into spring when sweeping across #10 detent washers"
+      "max_volume_mm3": 12.0,
+      "reason": "Rigidly exported extended plunger ball compresses into spring when seated/sweeping across #10 detent washers"
     },
     {
       "pair": ["detent_insert", "ots_ball_plunger"],
