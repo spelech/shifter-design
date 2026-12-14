@@ -111,11 +111,12 @@ def test_every_bom_part_is_modeled_in_full_assembly() -> None:
     assert not unmapped, f"BOM.md lists SKUs with no modeled assembly component: {sorted(unmapped)}"
 
     src = SCAD_FILE.read_text()
+    all_scad = src + "\n" + "\n".join(p.read_text() for p in sorted((SCAD_FILE.parent / "scad").glob("*.scad")))
     assembled = _module_body(src, "full_assembly") + _module_body(src, "moving_lever_group")
     missing = []
     for item, modules in {**BOM_SKU_MODULES, **BENCH_ITEM_MODULES}.items():
         for mod in modules:
-            if f"module {mod}(" not in src:
+            if f"module {mod}(" not in all_scad:
                 missing.append(f"{item}: module {mod}() is not defined")
             elif not re.search(rf"\b{mod}\s*\(", assembled):
                 missing.append(f"{item}: {mod}() is not placed in full_assembly()/moving_lever_group()")

@@ -28,18 +28,28 @@ Every CAD or simulator change must pass real geometry and browser verification (
 
 ---
 
-## 3. Standard Verification Commands
+## 3. Standard Verification & Fast Inner-Loop Commands
+
+Use the project `.venv` (Python 3.12 + `cadquery-ocp`, `manifold3d`, `trimesh`) and OpenSCAD Nightly (`--backend=Manifold`, enforced by `cad/openscad_cli.py`). Modular OpenSCAD sources live in `cad/scad/*.scad` (`params`, `parts_base`, `parts_lever`, `parts_case`, `parts_knobs`, `ots_mechanics`, `ots_electronics_and_wiring`).
 
 ```bash
-# 1. Lint & Deterministic Guardrail + CAD Manifold/Bundle Tests
-ruff check cad/ scripts/ tests/
-pytest
+# 0. One-time (or after updating cad/vendor/*.step): generate genuine STEP -> STL vendor meshes
+.venv/bin/python -m cad.build_vendor_meshes
 
-# 2. Rebuild Parametric STLs, GLBs & Standalone WebGL Motion Simulator
-python3 cad/build_colored_assembly.py
-python3 cad/build_motion_simulator.py
+# 1. Fast Inner Loop (~2s): rebuild only edited part(s), run all-pairs swept collision matrix & render 2D cross-sections
+.venv/bin/python -m cad.build_colored_assembly --only lever_core --no-glb
+.venv/bin/python -m cad.collision_check
+.venv/bin/python -m scripts.inspect_section --presets
 
-# 3. Sync Root Assets & Build GitHub Pages VitePress Showcase
+# 2. Lint & Deterministic Guardrail + CAD Manifold/Bundle Tests
+.venv/bin/ruff check cad/ scripts/ tests/
+.venv/bin/python -m pytest
+
+# 3. Full Release Rebuild (parallel STLs, GLBs & Standalone WebGL Motion Simulator)
+.venv/bin/python -m cad.build_colored_assembly
+.venv/bin/python -m cad.build_motion_simulator
+
+# 4. Sync Root Assets & Build GitHub Pages VitePress Showcase
 npm run docs:sync
 npm run docs:build
 ```
