@@ -15,7 +15,7 @@ from cad.b123d.helpers import (
     rbox,
     teardrop_x,
 )
-from cad.b123d.part_base_tray import base_hinge_lug, build_base_tray, monolithic_pico_cradle
+from cad.b123d.part_base_common import base_hinge_lug, build_base_mechanical_blank, monolithic_pico_cradle
 
 MOD_DT_CLR = 0.18
 MOD_ELEC_Y = 84.20 + P.D_BASE_SHIFT
@@ -61,9 +61,9 @@ def _core_end_partition(sy: float = 1.0, clr: float = 0.0) -> bd.Solid:
     return solid.mirror(bd.Plane.XZ) if sy < 0 else solid
 
 
-def build_base_core(base_tray: bd.Solid | None = None) -> bd.Solid:
-    """Build the unified structural mechanical core matching `part_base_core()`."""
-    body = (base_tray if base_tray is not None else build_base_tray())
+def build_base_core(mech_blank: bd.Solid | None = None) -> bd.Solid:
+    """Build the unified structural mechanical core (1-piece printable + parent for 3-piece split)."""
+    body = mech_blank if mech_blank is not None else build_base_mechanical_blank()
     body += base_hinge_lug(-25.80, -18.30, P.HINGE_REAR_Y, P.HINGE_REAR_Z, -65.50 - P.D_BASE_SHIFT, z_top=11.0)
     body += bd.Pos(18.50, -66.80 - P.D_BASE_SHIFT, 0.00) * rbox(17.30, 22.00, 6.00, r=1.4)
     body += base_hinge_lug(28.30, 35.80, P.HINGE_REAR_Y, P.HINGE_REAR_Z, -65.50 - P.D_BASE_SHIFT, z_top=11.0)
@@ -130,9 +130,9 @@ def build_base_core_rear(base_core: bd.Solid | None = None) -> bd.Solid:
     return solid
 
 
-def build_switch_cartridge(sy: float = 1.0, for_print: bool = True, base_tray: bd.Solid | None = None) -> bd.Solid:
-    tray = base_tray if base_tray is not None else build_base_tray()
-    part = (tray & _mod_sw_cartridge_vol(sy, clr=0.0)).solid()
+def build_switch_cartridge(sy: float = 1.0, for_print: bool = True, mech_blank: bd.Solid | None = None) -> bd.Solid:
+    blank = mech_blank if mech_blank is not None else build_base_mechanical_blank()
+    part = (blank & _mod_sw_cartridge_vol(sy, clr=0.0)).solid()
     if for_print:
         part = part.moved(bd.Pos(0.0, 0.0, -MOD_SW_Z0))
     part.label = "switch_cartridge_front" if sy > 0 else "switch_cartridge_rear"

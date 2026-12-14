@@ -1,4 +1,4 @@
-"""Native build123d B-Rep model for Part 1: Unified Flat-Bed Base Tray, Pico U-Cradle & Hinge Lugs."""
+"""Shared native build123d B-Rep primitives for the modular base, Pico U-cradle, and hinge lugs."""
 from __future__ import annotations
 
 import build123d as bd
@@ -31,7 +31,6 @@ def _hull_xy(height: float, z0: float, shapes_fn) -> bd.Solid:
 
 def monolithic_pico_cradle(inc_hinge: bool = True) -> bd.Solid:
     """Monolithic billet-style on-edge Pi Pico U-cradle (in unshifted local coordinates)."""
-    # 1. Rear full-height 2D U-extrusion (Z = 0..31.50)
     def _u1() -> None:
         with bd.Locations((-25.80 + 1.40, 78.80 + 1.40)):
             bd.Circle(1.40)
@@ -60,7 +59,6 @@ def monolithic_pico_cradle(inc_hinge: bool = True) -> bd.Solid:
         -20.75, 80.48, -0.5, 3.95, 10.00, 32.5
     )
 
-    # 2. Front lower monolithic U-retainer (Z = 9.50..15.10)
     def _f1() -> None:
         with bd.Locations((-21.50 + 1.20, 131.78 + 0.86)):
             bd.Rectangle(2.40, 1.72)
@@ -81,7 +79,6 @@ def monolithic_pico_cradle(inc_hinge: bool = True) -> bd.Solid:
 
     front_u = _hull_xy(5.60, 9.50, _f1) + _hull_xy(5.60, 9.50, _f2)
 
-    # 3. Sculpted -X side plate (X = -25.80..-20.75) in YZ plane
     with bd.BuildPart() as side_main:
         with bd.BuildSketch(bd.Plane.YZ.offset(-25.80)):
             bd.Polygon(
@@ -140,15 +137,20 @@ def base_hinge_lug(
     return lug.solid()
 
 
-def build_base_tray() -> bd.Solid:
-    """Build the unified flat-bed base tray matching `part_base_tray()` in OpenSCAD."""
+def build_base_mechanical_blank() -> bd.Solid:
+    """Build the standalone mechanical base blank from which `base_core` and `switch_cartridge_*` are derived."""
     tray_x = 20.90
     y_rear = -66.8 - P.D_BASE_SHIFT
     y_front = 84.2 + P.D_BASE_SHIFT
 
-    # 1. Base floor plate + rear M8 ear
+    # 1. Base floor plate + rear M8 ear + front transition shoulder for base_electronics dovetails
     body = bd.Pos(-tray_x, y_rear, 0.00) * rbox(tray_x * 2.0, y_front - y_rear, 11.80, r=1.8)
     body += bd.Pos(-13.00, y_rear - 19.70, 0.00) * rbox(26.00, 21.70, 6.00, r=2.0)
+    front_stub = (
+        bd.Pos(-24.40, 80.00, 0.00) * rbox(58.80, 16.00, 11.80, r=1.8)
+        + bd.Pos(-24.40, 66.80, 0.00) * rbox(14.00, 17.20, 11.80, r=1.6)
+    ) - box_at(-15.42, 78.80, -0.50, 1.45, 1.45, 13.00)
+    body += front_stub.moved(bd.Pos(0.0, P.D_BASE_SHIFT, 0.0))
 
     # 2. Front & rear spring cups + switch flanks + side locator blocks
     for sy in (-1.0, 1.0):
@@ -164,13 +166,6 @@ def build_base_tray() -> bd.Solid:
     # 3. +X low-profile switch-wire raceway
     body += bd.Pos(20.10, -(40.50 + P.D_BASE_SHIFT), 0.00) * rbox(14.30, 81.00 + 2.0 * P.D_BASE_SHIFT, 15.60, r=1.4)
     body += bd.Pos(18.50, -(47.00 + P.D_BASE_SHIFT), 0.00) * rbox(15.90, 134.00 + 2.0 * P.D_BASE_SHIFT, 6.00, r=1.4)
-
-    # 4. Front electronics deck + monolithic Pico U-cradle (shifted +d_base_shift)
-    deck = (
-        bd.Pos(-24.40, 80.00, 0.00) * rbox(58.80, 53.50, 11.80, r=1.8)
-        + bd.Pos(-24.40, 66.80, 0.00) * rbox(14.00, 17.20, 11.80, r=1.6)
-    ) - box_at(-15.42, 78.80, -0.50, 1.45, 1.45, 13.00)
-    body += (deck + monolithic_pico_cradle(inc_hinge=False)).moved(bd.Pos(0.0, P.D_BASE_SHIFT, 0.0))
 
     # A. Keyed top-drop center pocket for detent_insert + bottom M3 nut bosses
     center_cut = box_at(-7.15, -20.40, -P.EPS, 14.30, 40.80, 15.5)
@@ -229,7 +224,7 @@ def build_base_tray() -> bd.Solid:
     body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.REAR_BOLT_Y)
     body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.FRONT_BOLT_Y)
 
-    # H. 4x side M3 case-sleeve retaining bores & nut slots (via semantic feature wizard)
+    # H. 4x side M3 locator bores & nut slots (tracked for PR 2 cleanup)
     for sx in (-1.0, 1.0):
         x_ex = P.CASE_X_EXTRA if sx > 0 else P.CASE_X_EXTRA_NEG
         for yc in (-P.SPR_Y, P.SPR_Y):
@@ -261,25 +256,4 @@ def build_base_tray() -> bd.Solid:
         bd.extrude(amount=84.00 + 2.0 * P.D_BASE_SHIFT)
     body -= rw_bp.part.solid()
 
-    # J. Euro terminal strip 2x M3x20 bores + bottom captive M3 hex nuts (via semantic feature wizard)
-    for xt in (P.TB_XC - 16.00, P.TB_XC + 16.00):
-        body = subtract_feature(body, m3_bottom_nut_trap(xt, P.TB_YC, nut_depth=5.56, bore_depth=6.30))
-
-    # K. On-edge Pi Pico card slot + relief + keeper screw pilot bores (shifted +d_base_shift)
-    with bd.BuildPart() as pico_relief:
-        with bd.BuildSketch(bd.Plane.XZ.offset(-(80.47 + 51.36))):
-            bd.Polygon(
-                [(-23.25, 10.35), (-20.65, 10.35), (-20.65, 16.90), (-20.85, 16.90), (-23.25, 14.50)],
-                align=None,
-            )
-        bd.extrude(amount=51.36)
-    shift = bd.Pos(0.0, P.D_BASE_SHIFT, 0.0)
-    body -= box_at(-20.76, 80.47, 10.35, 1.46, 51.36, 22.00).moved(shift)
-    body -= pico_relief.part.solid().moved(shift)
-    body -= box_at(-23.25, 80.47, 27.00, 2.60, 51.36, 4.55).moved(shift)
-    body -= (bd.Pos(-23.00, 105.00, 34.40) * teardrop_x(d=2.85, h=6.50)).moved(shift)
-    body -= (bd.Pos(-15.40, 83.80, 21.00) * teardrop_x(d=2.85, h=4.50)).moved(shift)
-
-    solid = body.solid()
-    solid.label = "base_tray"
-    return solid
+    return body.solid()

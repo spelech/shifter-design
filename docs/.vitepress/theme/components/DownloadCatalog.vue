@@ -13,31 +13,67 @@ interface PartItem {
 
 const rigidParts: PartItem[] = [
   {
-    file: 'case_sleeve.stl',
-    title: '1-Pc Motorsport Case Sleeve + Pico Roof, Wago Holster & Ceiling Wire Clips (M2 Screws)',
-    material: 'CF-PLA / Matte PLA',
-    orientation: 'Flip 180° on flat roof (0 supports)',
-    settings: '4 walls · 35% gyroid',
-    tris: '3,984 tris',
-    href: '/downloads/stl/case_sleeve.stl'
-  },
-  {
-    file: 'case_sleeve_snap.stl',
-    title: '1-Pc Motorsport Case Sleeve (Screwless Snap-In Pico + Wago Holster & Ceiling Clips)',
-    material: 'CF-PLA / Matte PLA / PETG',
-    orientation: 'Flip 180° on flat roof (0 supports)',
-    settings: '4 walls · 35% gyroid',
-    tris: '3,888 tris',
-    href: '/downloads/stl/case_sleeve_snap.stl'
-  },
-  {
-    file: 'base_tray.stl',
-    title: 'Flat-Bed Unified Base + Steel-Stop Pedestals (Zero Wire Tunnels)',
+    file: 'base_core.stl',
+    title: '1-Pc Mechanical Core (Unsplit 187.5 mm Option for Larger Beds)',
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '6,702 tris',
-    href: '/downloads/stl/base_tray.stl'
+    tris: '13,078 tris',
+    href: '/downloads/stl/base_core.stl'
+  },
+  {
+    file: 'base_core_rear.stl',
+    title: 'Modular Base Core — Rear Section (MK3.5S Split · Rear Hinge Lugs)',
+    material: 'CF-PLA / PETG',
+    orientation: 'Flat on bed (0 supports)',
+    settings: '4 walls · 40% gyroid',
+    tris: '5,768 tris',
+    href: '/downloads/stl/base_core_rear.stl'
+  },
+  {
+    file: 'base_core_center.stl',
+    title: 'Modular Base Core — Center Detent Frame (MK3.5S Split)',
+    material: 'CF-PLA / PETG',
+    orientation: 'Flat on bed (0 supports)',
+    settings: '4 walls · 40% gyroid',
+    tris: '1,476 tris',
+    href: '/downloads/stl/base_core_center.stl'
+  },
+  {
+    file: 'base_core_front.stl',
+    title: 'Modular Base Core — Front Section (MK3.5S Split)',
+    material: 'CF-PLA / PETG',
+    orientation: 'Flat on bed (0 supports)',
+    settings: '4 walls · 40% gyroid',
+    tris: '6,194 tris',
+    href: '/downloads/stl/base_core_front.stl'
+  },
+  {
+    file: 'base_electronics.stl',
+    title: 'Front Electronics Tray (On-Edge Pico Cradle + 7618K614 Euro Strip + Front Hinge)',
+    material: 'CF-PLA / PETG',
+    orientation: 'Flat on bed (0 supports)',
+    settings: '4 walls · 35% gyroid',
+    tris: '4,104 tris',
+    href: '/downloads/stl/base_electronics.stl'
+  },
+  {
+    file: 'switch_cartridge_front.stl',
+    title: 'Front Drop-In Omron Switch Cartridge',
+    material: 'CF-PLA / PETG',
+    orientation: 'Flat on bed (0 supports)',
+    settings: '4 walls · 40% gyroid',
+    tris: '780 tris',
+    href: '/downloads/stl/switch_cartridge_front.stl'
+  },
+  {
+    file: 'switch_cartridge_rear.stl',
+    title: 'Rear Drop-In Omron Switch Cartridge',
+    material: 'CF-PLA / PETG',
+    orientation: 'Flat on bed (0 supports)',
+    settings: '4 walls · 40% gyroid',
+    tris: '748 tris',
+    href: '/downloads/stl/switch_cartridge_rear.stl'
   },
   {
     file: 'detent_insert.stl',
@@ -45,17 +81,35 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PA-CF',
     orientation: 'Upright (0.15 mm layers · CA-glue relief grooves)',
     settings: '5 walls · 80% gyroid',
-    tris: '1,884 tris',
+    tris: '3,750 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {
     file: 'lever_core.stl',
     title: 'Bronze Bushing Rocker + Flat Striker Pads & Slotted M3 Hex Pinch Collar',
     material: 'CF-PLA / PA-CF',
-    orientation: 'Lay coplanar -X cheek flat on bed (--rotate-y -90 · organic supports)',
+    orientation: 'Lay coplanar -X cheek flat on bed (organic supports)',
     settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '7,002 tris',
+    tris: '18,122 tris',
     href: '/downloads/stl/lever_core.stl'
+  },
+  {
+    file: 'case_rear.stl',
+    title: '2-Pc Hinged Fastback Clamshell — Rear Half (90°+ Swing Open)',
+    material: 'CF-PLA / Matte PLA',
+    orientation: 'Flip 180° on flat roof (0 supports)',
+    settings: '4 walls · 35% gyroid',
+    tris: '6,016 tris',
+    href: '/downloads/stl/case_rear.stl'
+  },
+  {
+    file: 'case_front.stl',
+    title: '2-Pc Hinged Fastback Clamshell — Front Fastback Half (90°+ Swing Open)',
+    material: 'CF-PLA / Matte PLA',
+    orientation: 'Flip 180° on flat roof (0 supports)',
+    settings: '4 walls · 35% gyroid',
+    tris: '6,254 tris',
+    href: '/downloads/stl/case_front.stl'
   },
   {
     file: 'knob.stl',
@@ -63,7 +117,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Weighted PLA',
     orientation: 'Upright (0 supports · 45° cone)',
     settings: '5 walls · 50%+ gyroid',
-    tris: '23,416 tris',
+    tris: '6,816 tris',
     href: '/downloads/stl/knob.stl'
   },
   {
@@ -72,7 +126,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Weighted PLA',
     orientation: 'Upright (0 supports · coarse M24x2.0)',
     settings: '5 walls · 50%+ gyroid',
-    tris: '18,424 tris',
+    tris: '6,312 tris',
     href: '/downloads/stl/knob_24mm_arcade.stl'
   }
 ]
@@ -101,7 +155,7 @@ const tpuParts: PartItem[] = [
 const cadBundles = [
   {
     file: 'sequential_shifter_colored.glb',
-    desc: 'Full color-coded 3D glTF 2.0 assembly (40 printed + genuine STEP-converted vendor nodes)',
+    desc: 'Full color-coded 3D glTF 2.0 assembly (35 build123d printed + genuine STEP vendor nodes)',
     href: '/downloads/cad/sequential_shifter_colored.glb'
   },
   {
@@ -118,33 +172,13 @@ const cadBundles = [
     file: 'detent_insert_sheet.svg',
     desc: '4-view OpenCASCADE HLR orthographic + isometric vector drawing of detent_insert (visible + dashed hidden lines)',
     href: '/engineering_assets/detent_insert_sheet.svg'
-  },
-  {
-    file: 'sequential_shifter.scad',
-    desc: 'Parametric OpenSCAD master source (modular cad/scad/* + native build123d B-Rep in cad/b123d/)',
-    href: '/downloads/cad/sequential_shifter.scad'
-  },
-  {
-    file: 'tpu_addons.scad',
-    desc: 'Parametric OpenSCAD source for optional 95A & 85A TPU upgrades',
-    href: '/downloads/cad/tpu_addons.scad'
-  },
-  {
-    file: 'all_plate.stl',
-    desc: '4-in-1 Pre-Flight Fit Tickets (~18 g: Snap-Pico/Wago sleeve, lever_core hub, M24x2.0 arcade knob rings & switch/flag bay)',
-    href: '/downloads/stl/fit_tickets/all_plate.stl'
-  },
-  {
-    file: 'fit_tickets.scad',
-    desc: 'Parametric OpenSCAD fit-ticket coupons inheriting live geometry from sequential_shifter.scad',
-    href: '/downloads/cad/fit_tickets.scad'
   }
 ]
 </script>
 
 <template>
   <div>
-    <h2>1. Core Printable Parts (7 Rigid CF-PLA STLs · Incl. Snap-Pico &amp; 24 mm Knob Variants)</h2>
+    <h2>1. Core Printable Parts (13 Rigid CF-PLA STLs · Modular Base, Clamshell &amp; 19/24 mm Knobs)</h2>
     <div class="dl-grid">
       <div v-for="p in rigidParts" :key="p.file" class="dl-card">
         <div class="dl-top">
