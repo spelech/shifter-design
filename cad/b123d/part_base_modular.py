@@ -4,11 +4,14 @@ from __future__ import annotations
 import build123d as bd
 
 from cad.b123d import params as P
+from cad.b123d.features import (
+    m3_bottom_nut_trap,
+    m3_side_nut_pocket_x,
+    subtract_feature,
+)
 from cad.b123d.helpers import (
     box_at,
-    cylinder_z,
     dovetail_prism,
-    hex_prism,
     rbox,
     teardrop_x,
 )
@@ -69,16 +72,20 @@ def build_base_core(base_tray: bd.Solid | None = None) -> bd.Solid:
     body -= _mod_sw_cartridge_vol(1.0, clr=0.12)
     body -= _mod_sw_cartridge_vol(-1.0, clr=0.12)
 
-    # Horizontal -X & +X M3x16 side-lock bores & captive M3 nuts for base_electronics
+    # Horizontal -X & +X M3x16 side-lock bores & captive M3 nuts for base_electronics (via feature wizard)
     y_l = 74.60 + P.D_BASE_SHIFT
     y_r = 87.80 + P.D_BASE_SHIFT
-    body -= bd.Pos(-19.50, y_l, 5.90) * teardrop_x(d=3.40, h=12.00)
-    body -= bd.Pos(-23.85, y_l, 5.90) * teardrop_x(d=6.20, h=5.20)
-    body -= bd.Pos(-16.10, y_l, 5.90) * bd.Rotation(0, 90, 0) * hex_prism(6.60, 2.75, center_z=True)
-    body -= box_at(-17.48, y_l - 2.95, 5.90, 2.76, 5.90, 20.00)
-    body -= bd.Pos(24.50, y_r, 5.90) * teardrop_x(d=3.40, h=12.00)
-    body -= bd.Pos(21.50, y_r, 5.90) * bd.Rotation(0, 90, 0) * hex_prism(6.60, 2.70, center_z=True)
-    body -= box_at(20.15, y_r - 2.92, 5.90, 2.70, 5.84, 20.00)
+    body = subtract_feature(
+        body,
+        m3_side_nut_pocket_x(
+            x_bore=-19.50, x_nut=-16.10, y=y_l, z=5.90, bore_len=12.00,
+            nut_w=2.76, nut_slot_y=5.90, cbore_x=-23.85, cbore_len=5.20,
+        ),
+    )
+    body = subtract_feature(
+        body,
+        m3_side_nut_pocket_x(x_bore=24.50, x_nut=21.50, y=y_r, z=5.90, bore_len=12.00),
+    )
 
     # Re-drill rear hinge bores
     body -= bd.Pos(-22.05, P.HINGE_REAR_Y, P.HINGE_REAR_Z) * teardrop_x(d=2.85, h=11.00)
@@ -86,6 +93,19 @@ def build_base_core(base_tray: bd.Solid | None = None) -> bd.Solid:
 
     solid = body.solid()
     solid.label = "base_core"
+    bd.RevoluteJoint(
+        "main_pivot",
+        to_part=solid,
+        axis=bd.Axis((0.0, 0.0, P.PIVOT_Z), (1.0, 0.0, 0.0)),
+        angular_range=(-P.MAX_THROW_DEG, P.MAX_THROW_DEG),
+    )
+    bd.RevoluteJoint(
+        "rear_hinge",
+        to_part=solid,
+        axis=bd.Axis((0.0, P.HINGE_REAR_Y, P.HINGE_REAR_Z), (1.0, 0.0, 0.0)),
+        angular_range=(0.0, 95.0),
+    )
+    bd.RigidJoint("detent_pocket", to_part=solid, joint_location=bd.Location((0.0, 0.0, 0.0)))
     return solid
 
 
@@ -140,11 +160,9 @@ def build_base_electronics() -> bd.Solid:
     body += base_hinge_lug(-25.80, -18.30, 135.50, P.HINGE_FRONT_Z, 133.50, z_top=11.80)
     body += base_hinge_lug(28.30, 35.80, 135.50, P.HINGE_FRONT_Z, 133.50, z_top=11.80)
 
-    # A. Euro terminal strip 2x M3x20 bores + captive nuts
+    # A. Euro terminal strip 2x M3x20 bores + captive nuts (via feature wizard)
     for xt in (P.TB_XC - 16.00, P.TB_XC + 16.00):
-        body -= bd.Pos(xt, 96.65, -P.EPS) * hex_prism(6.55, 5.56, rot_z_deg=30.0)
-        body -= box_at(xt - 1.70, 96.65 - 2.85, 5.55, 3.40, 5.70, 0.24)
-        body -= cylinder_z(d=3.40, h=6.30, z0=5.75, x=xt, y=96.65)
+        body = subtract_feature(body, m3_bottom_nut_trap(xt, 96.65, nut_depth=5.56, bore_depth=6.30))
 
     # B. On-edge Pico card slot + relief + keeper bores
     with bd.BuildPart() as pico_relief:
@@ -160,12 +178,13 @@ def build_base_electronics() -> bd.Solid:
     body -= bd.Pos(-23.00, 105.00, 34.40) * teardrop_x(d=2.85, h=6.50)
     body -= bd.Pos(-15.40, 83.80, 21.00) * teardrop_x(d=2.85, h=4.50)
 
-    # C. Dovetail side-lock M3x16 bores & DT0 top-drop nut slot
+    # C. Dovetail side-lock M3x16 bores & DT0 top-drop nut slot (via feature wizard)
     body -= bd.Pos(28.50, 87.80, 5.90) * teardrop_x(d=3.40, h=13.00)
     body -= bd.Pos(34.45, 87.80, 5.90) * teardrop_x(d=6.20, h=6.20)
-    body -= bd.Pos(-18.80, 74.60, 5.90) * teardrop_x(d=3.40, h=10.00)
-    body -= bd.Pos(-16.10, 74.60, 5.90) * bd.Rotation(0, 90, 0) * hex_prism(6.60, 2.70, center_z=True)
-    body -= box_at(-17.45, 74.60 - 2.92, 5.90, 2.70, 5.84, 20.00)
+    body = subtract_feature(
+        body,
+        m3_side_nut_pocket_x(x_bore=-18.80, x_nut=-16.10, y=74.60, z=5.90, bore_len=10.00),
+    )
 
     # D. Front fixed-axle M3 hinge pilot bores
     body -= bd.Pos(-22.05, 135.50, P.HINGE_FRONT_Z) * teardrop_x(d=2.85, h=10.50)
@@ -173,4 +192,10 @@ def build_base_electronics() -> bd.Solid:
 
     solid = body.moved(bd.Pos(0.0, P.D_BASE_SHIFT, 0.0)).solid()
     solid.label = "base_electronics"
+    bd.RevoluteJoint(
+        "front_hinge",
+        to_part=solid,
+        axis=bd.Axis((0.0, P.HINGE_FRONT_Y, P.HINGE_FRONT_Z), (1.0, 0.0, 0.0)),
+        angular_range=(-95.0, 0.0),
+    )
     return solid

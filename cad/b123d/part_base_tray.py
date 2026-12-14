@@ -4,13 +4,18 @@ from __future__ import annotations
 import build123d as bd
 
 from cad.b123d import params as P
+from cad.b123d.features import (
+    m3_bottom_nut_trap,
+    m3_side_nut_pocket_x,
+    m3_side_nut_pocket_y,
+    subtract_feature,
+)
 from cad.b123d.helpers import (
     box_at,
     cylinder_z,
     hex_prism,
     rbox,
     teardrop_x,
-    teardrop_y,
 )
 
 
@@ -177,9 +182,7 @@ def build_base_tray() -> bd.Solid:
     for s in (-1.0, 1.0):
         bx, by = s * P.DET_BOLT_X, s * P.DET_BOLT_Y
         body -= cylinder_z(d=8.10, h=4.0, z0=5.20, x=bx, y=by)
-        body -= bd.Pos(bx, by, -P.EPS) * hex_prism(6.55, 2.56, rot_z_deg=30.0)
-        body -= box_at(bx - 1.70, by - 2.85, 2.55, 3.40, 5.70, 0.24)
-        body -= cylinder_z(d=3.40, h=3.10, z0=2.75, x=bx, y=by)
+        body = subtract_feature(body, m3_bottom_nut_trap(bx, by, nut_depth=2.56, bore_depth=3.10))
 
     # C. Side clearance reliefs for 5537T951 pillars + Slot-8 bosses
     for sx in (-1.0, 1.0):
@@ -207,10 +210,16 @@ def build_base_tray() -> bd.Solid:
         + box_at(11.00, P.SW_Y - 17.00, 5.50, 11.00, 11.80, 27.50)
     )
     for mhx, mhz in ((P.SW_X_OFF - 11.10, P.SW_Z_BOT + 2.80), (P.SW_X_OFF + 11.10, P.SW_Z_BOT + 13.10)):
-        sw_cut += bd.Pos(mhx, P.SW_Y, mhz) * teardrop_y(d=3.35, h=24.0)
-        sw_cut += bd.Pos(mhx, P.SW_Y + 7.20, mhz) * teardrop_y(d=6.20, h=4.20)
-        sw_cut += bd.Pos(mhx, P.SW_Y - 8.68, mhz) * bd.Rotation(90, 0, 0) * hex_prism(6.60, 2.65, rot_z_deg=30.0, center_z=True)
-        sw_cut += box_at(mhx - 2.90, P.SW_Y - 10.00, mhz, 5.80, 2.65, 18.0)
+        for s in m3_side_nut_pocket_y(
+            x=mhx,
+            y_bore=P.SW_Y,
+            y_nut=P.SW_Y - 8.68,
+            z=mhz,
+            bore_len=24.0,
+            cbore_y=P.SW_Y + 7.20,
+            cbore_len=4.20,
+        ).solids():
+            sw_cut += s
     body -= sw_cut
     body -= sw_cut.mirror(bd.Plane.XZ)
 
@@ -220,14 +229,21 @@ def build_base_tray() -> bd.Solid:
     body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.REAR_BOLT_Y)
     body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.FRONT_BOLT_Y)
 
-    # H. 4x side M3 case-sleeve retaining bores & nut slots
+    # H. 4x side M3 case-sleeve retaining bores & nut slots (via semantic feature wizard)
     for sx in (-1.0, 1.0):
         x_ex = P.CASE_X_EXTRA if sx > 0 else P.CASE_X_EXTRA_NEG
-        xn = (15.55 + x_ex) if sx > 0 else -(18.25 + x_ex)
         for yc in (-P.SPR_Y, P.SPR_Y):
-            body -= bd.Pos(sx * (17.2 + x_ex), yc, 22.0) * teardrop_x(d=3.4, h=9.4)
-            body -= bd.Pos(sx * (16.90 + x_ex), yc, 22.0) * bd.Rotation(0, 90, 0) * hex_prism(6.60, 2.70, center_z=True)
-            body -= box_at(xn, yc - 2.92, 22.0, 2.70, 5.84, 12.0)
+            body = subtract_feature(
+                body,
+                m3_side_nut_pocket_x(
+                    x_bore=sx * (17.2 + x_ex),
+                    x_nut=sx * (16.90 + x_ex),
+                    y=yc,
+                    z=22.0,
+                    bore_len=9.4,
+                    drop_h=12.0,
+                ),
+            )
 
     # I. +X switch-wire raceway trough & 45-deg gabled tunnel
     for yr0, ylen in (
@@ -245,11 +261,9 @@ def build_base_tray() -> bd.Solid:
         bd.extrude(amount=84.00 + 2.0 * P.D_BASE_SHIFT)
     body -= rw_bp.part.solid()
 
-    # J. Euro terminal strip 2x M3x20 bores + bottom captive M3 hex nuts
+    # J. Euro terminal strip 2x M3x20 bores + bottom captive M3 hex nuts (via semantic feature wizard)
     for xt in (P.TB_XC - 16.00, P.TB_XC + 16.00):
-        body -= bd.Pos(xt, P.TB_YC, -P.EPS) * hex_prism(6.55, 5.56, rot_z_deg=30.0)
-        body -= box_at(xt - 1.70, P.TB_YC - 2.85, 5.55, 3.40, 5.70, 0.24)
-        body -= cylinder_z(d=3.40, h=6.30, z0=5.75, x=xt, y=P.TB_YC)
+        body = subtract_feature(body, m3_bottom_nut_trap(xt, P.TB_YC, nut_depth=5.56, bore_depth=6.30))
 
     # K. On-edge Pi Pico card slot + relief + keeper screw pilot bores (shifted +d_base_shift)
     with bd.BuildPart() as pico_relief:

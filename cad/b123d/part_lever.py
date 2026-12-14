@@ -6,6 +6,7 @@ import math
 import build123d as bd
 
 from cad.b123d import params as P
+from cad.b123d.features import nyloc_chute_x, x_axis_joint_loc
 from cad.b123d.helpers import (
     box_at,
     cone_z,
@@ -177,8 +178,8 @@ def _wire_conduit_cutout() -> bd.Solid:
     return bp.part.solid()
 
 
-def build_lever_core() -> bd.Solid:
-    """Build the moving rocker core matching `part_lever_core()` in OpenSCAD."""
+def build_lever_core(local: bool = False) -> bd.Solid:
+    """Build the moving rocker core. `local=True` places origin at pivot axis (0,0,0) with named Joints."""
     # 1. Central hub
     hub = _loft_rboxes(
         -P.LEVER_CHEEK_X, -18.50, 45.50, 2.0 * P.LEVER_CHEEK_X, 37.00, 3.00, 2.2,
@@ -226,16 +227,7 @@ def build_lever_core() -> bd.Solid:
         body -= cylinder_z(d=6.60, h=17.0, z0=46.0, x=0.0, y=yc)
         body -= _gabled_slot_cut(yc, 41.35, 7.07, yc + sy * 8.0, 38.55, 9.87)
         body -= _gabled_slot_cut(yc + sy * 3.6, 32.00, 16.42, yc + sy * 8.8, 22.00, 26.42)
-        # +X open-top nyloc chute
-        with bd.BuildPart() as chute_bp:
-            with bd.BuildSketch(bd.Plane.XY.offset(53.25)):
-                with bd.Locations((0.0, yc)):
-                    bd.RegularPolygon(radius=13.05 / 2.0, side_count=6, major_radius=True)
-                with bd.Locations((22.0, yc + sy * 1.5)):
-                    bd.RegularPolygon(radius=13.05 / 2.0, side_count=6, major_radius=True)
-                bd.make_hull()
-            bd.extrude(amount=9.00)
-        body -= chute_bp.part.solid()
+        body -= nyloc_chute_x(yc=yc, z0=53.25, h=9.00, y_exit_off=sy * 1.5)
 
     # C. 6338K453 flanged bronze bushing seats + 45-deg internal cones + pivot bore
     for sx in (-1.0, 1.0):
@@ -289,7 +281,15 @@ def build_lever_core() -> bd.Solid:
     body -= box_at(0.0, -12.08, 21.05, 18.00, 24.16, 10.00)
 
     solid = body.solid()
+    z_off = -P.PIVOT_Z if local else 0.0
+    if local:
+        solid = solid.moved(bd.Pos(0.0, 0.0, z_off))
     solid.label = "lever_core"
+    bd.RigidJoint("pivot", to_part=solid, joint_location=x_axis_joint_loc(0.0, 0.0, P.PIVOT_Z + z_off))
+    bd.RigidJoint("upper_coupling_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, P.CPL_TOP_Z0 + z_off)))
+    bd.RigidJoint("lower_coupling_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, P.CPL_BOT_Z0 + z_off)))
+    bd.RigidJoint("yoke_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, P.SPR_TOP0_Z + z_off)))
+    bd.RigidJoint("plunger_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, 19.03 + z_off)))
     return solid
 
 
