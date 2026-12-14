@@ -4,14 +4,13 @@ from __future__ import annotations
 import build123d as bd
 
 from cad.b123d import params as P
+from cad.b123d.features import m3_side_nut_pocket_y, subtract_feature
 from cad.b123d.helpers import (
-    box_at,
     cone_z,
     cylinder_z,
     export_step_and_stl,
     hex_prism,
     metric_thread_bore,
-    teardrop_y,
 )
 
 
@@ -41,14 +40,34 @@ def _hex_chimney_with_crush_ribs(z_cpl_top: float) -> bd.Solid:
 
 def _rear_m3_lock_cutout() -> bd.Compound:
     """Flush rear M3 SHCS axial lock-screw bore + captive M3 hex nut slot @ Z = 241.40 mm."""
-    bore = bd.Pos(0.0, -13.0, 241.40) * teardrop_y(d=3.4, h=14.0)
-    cbore = bd.Pos(0.0, -16.8, 241.40) * teardrop_y(d=6.2, h=4.4)
-    nut_slot = box_at(-2.85, -13.2, 238.00, 5.70, 2.60, 9.40)
-    return bore + cbore + nut_slot
+    return m3_side_nut_pocket_y(
+        x=0.0,
+        y_bore=-13.0,
+        y_nut=-11.90,
+        z=241.40,
+        bore_len=14.0,
+        bore_d=3.40,
+        nut_w=2.60,
+        nut_slot_x=5.70,
+        drop_h=9.40,
+        cbore_y=-16.8,
+        cbore_len=4.4,
+        include_hex=False,
+        slot_z0=238.00,
+    )
 
 
-def build_knob() -> bd.Solid:
-    """Build the 19 mm motorsport barrel knob matching `part_knob()` in OpenSCAD."""
+def _attach_knob_joints(solid: bd.Solid, height: float, local: bool) -> bd.Solid:
+    z_off = -P.KNOB_Z0 if local else 0.0
+    if local:
+        solid = solid.moved(bd.Pos(0.0, 0.0, z_off))
+    bd.RigidJoint("coupling_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, P.CPL_TOP_Z0 + z_off)))
+    bd.RigidJoint("button_mount", to_part=solid, joint_location=bd.Location((0.0, 0.0, P.KNOB_Z0 + height - 2.8 + z_off)))
+    return solid
+
+
+def build_knob(local: bool = False) -> bd.Solid:
+    """Build the 19 mm motorsport barrel knob. `local=True` sets Z=0 at knob base with RigidJoints."""
     bezel_seat_d = P.BTN_MOUNT_D + 3.6
     dish_top_d = max(26.8, bezel_seat_d + 4.2)
     z_cpl_top = P.CPL_TOP_Z0 + P.CPL_LEN + 0.10
@@ -59,26 +78,23 @@ def build_knob() -> bd.Solid:
         + cylinder_z(36.5, 65.0, z0=P.KNOB_Z0 + 30.0)
         + cone_z(36.5, 31.5, 12.0, z0=P.KNOB_Z0 + 95.0)
     )
-    # Top dish + M19x1.0 internal thread bore
     body -= cone_z(bezel_seat_d, dish_top_d, 2.9, z0=P.KNOB_Z0 + P.KNOB_H - 2.8)
     body -= bd.Pos(0.0, 0.0, P.KNOB_Z0 + P.KNOB_H - 9.8) * metric_thread_bore(
         d_major=P.BTN_MOUNT_D + 0.25, pitch=P.BTN_PITCH, length=7.3
     )
-    # Internal button chamber + 45-deg hourglass stop funnel
     body -= cylinder_z(23.0, 14.65, z0=259.75)
     body -= cone_z(14.20, 23.0, 4.40, z0=255.40)
     body -= cone_z(19.50, 14.20, 2.75, z0=z_cpl_top - 0.05)
-    # Multi-lot hex chimney + rear M3 lock
     body -= _hex_chimney_with_crush_ribs(z_cpl_top)
-    body -= _rear_m3_lock_cutout()
+    body = subtract_feature(body, _rear_m3_lock_cutout())
 
-    solid = body.solid()
+    solid = _attach_knob_joints(body.solid(), P.KNOB_H, local=local)
     solid.label = "knob"
     return solid
 
 
-def build_knob_24mm_arcade() -> bd.Solid:
-    """Build the 24 mm arcade pushbutton barrel knob matching `part_knob_24mm_arcade()` in OpenSCAD."""
+def build_knob_24mm_arcade(local: bool = False) -> bd.Solid:
+    """Build the 24 mm arcade pushbutton barrel knob. `local=True` sets Z=0 at knob base with RigidJoints."""
     knob_h_24 = 116.00
     z_cpl_top = P.CPL_TOP_Z0 + P.CPL_LEN + 0.10
 
@@ -96,9 +112,9 @@ def build_knob_24mm_arcade() -> bd.Solid:
     body -= cone_z(14.20, 25.20, 5.55, z0=255.40)
     body -= cone_z(19.50, 14.20, 2.75, z0=z_cpl_top - 0.05)
     body -= _hex_chimney_with_crush_ribs(z_cpl_top)
-    body -= _rear_m3_lock_cutout()
+    body = subtract_feature(body, _rear_m3_lock_cutout())
 
-    solid = body.solid()
+    solid = _attach_knob_joints(body.solid(), knob_h_24, local=local)
     solid.label = "knob_24mm_arcade"
     return solid
 

@@ -6,6 +6,7 @@ import math
 import build123d as bd
 
 from cad.b123d import params as P
+from cad.b123d.features import x_axis_joint_loc
 from cad.b123d.helpers import box_at, teardrop_x
 
 
@@ -143,7 +144,7 @@ def _clamshell_magnet_bosses(is_front: bool) -> list[bd.Solid]:
     return bosses
 
 
-def _build_case_half(is_front: bool) -> bd.Solid:
+def _build_case_half(is_front: bool, local: bool = False) -> bd.Solid:
     y_split_gap = 0.15
     hy = P.HINGE_FRONT_Y if is_front else P.HINGE_REAR_Y
     hz = P.HINGE_FRONT_Z if is_front else P.HINGE_REAR_Z
@@ -219,7 +220,8 @@ def _build_case_half(is_front: bool) -> bd.Solid:
             body -= box_at(lx, P.CASE_Y_REAR - 6.0, -P.EPS, 8.15, 14.0, 12.20)
         body -= box_at(-18.50, P.CASE_Y_REAR - 2.0, -P.EPS, 5.50, 6.0, 12.20)
     else:
-        body -= box_at(-25.90, P.CASE_Y_FRONT - 5.5, -P.EPS, 15.55, 7.0, 28.15)
+        # Derived Micro-USB overmold arch (anchored to PICO_X_MID / PICO_Z_MID in params.py)
+        body -= box_at(P.USB_ARCH_X0, P.CASE_Y_FRONT - 5.5, -P.EPS, P.USB_ARCH_W, 7.0, P.USB_ARCH_Z_TOP)
         body -= box_at(-26.05, P.CASE_Y_FRONT - 4.0, -P.EPS, 62.10, 6.0, 6.20)
         for lx in (-26.05, 27.90):
             body -= box_at(lx, P.CASE_Y_FRONT - 7.5, -P.EPS, 8.15, 13.5, 15.50)
@@ -239,13 +241,18 @@ def _build_case_half(is_front: bool) -> bd.Solid:
     body -= box_at(-50.0, -120.0, -15.0, 110.0, 300.0, 15.20)
 
     solid = body.solid()
+    if local:
+        solid = solid.moved(bd.Pos(0.0, -hy, -hz))
+        bd.RigidJoint("hinge", to_part=solid, joint_location=x_axis_joint_loc(0.0, 0.0, 0.0))
+    else:
+        bd.RigidJoint("hinge", to_part=solid, joint_location=x_axis_joint_loc(0.0, hy, hz))
     solid.label = "case_front" if is_front else "case_rear"
     return solid
 
 
-def build_case_rear() -> bd.Solid:
-    return _build_case_half(is_front=False)
+def build_case_rear(local: bool = False) -> bd.Solid:
+    return _build_case_half(is_front=False, local=local)
 
 
-def build_case_front() -> bd.Solid:
-    return _build_case_half(is_front=True)
+def build_case_front(local: bool = False) -> bd.Solid:
+    return _build_case_half(is_front=True, local=local)

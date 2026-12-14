@@ -145,6 +145,17 @@ def export_step_and_stl(
     return step_path, stl_path
 
 
+def min_brep_distance_mm(shape_a: Shape, shape_b: Shape) -> float:
+    """Exact OpenCASCADE B-Rep minimum Euclidean distance (mm) between two shapes (0.0 if touching/overlapping)."""
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+
+    dist = BRepExtrema_DistShapeShape(shape_a.wrapped, shape_b.wrapped)
+    dist.Perform()
+    if not dist.IsDone():
+        raise RuntimeError("OpenCASCADE BRepExtrema_DistShapeShape failed to converge")
+    return float(dist.Value())
+
+
 def bbox_and_volume(shape: Shape) -> tuple[tuple[float, float, float], tuple[float, float, float], float]:
     """Return ((xmin, ymin, zmin), (xmax, ymax, zmax), volume_mm3) from exact B-Rep."""
     bb = shape.bounding_box()

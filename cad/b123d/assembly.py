@@ -1,4 +1,4 @@
-"""Native build123d multi-part B-Rep assembly with kinematic articulation and STEP export."""
+"""Native build123d multi-part B-Rep assembly driven by RigidJoint & RevoluteJoint mates."""
 from __future__ import annotations
 
 import argparse
@@ -41,37 +41,45 @@ def pivot_rotation(angle_deg: float) -> bd.Location:
     return bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(-angle_deg, 0, 0) * bd.Pos(0.0, 0.0, -P.PIVOT_Z)
 
 
-def build_moving_subassembly(angle_deg: float = 0.0, dual_nut: bool = False) -> bd.Compound:
-    """Articulated moving lever group (printed lever_core + knob + native McMaster STEP hardware)."""
-    children = [
-        build_lever_core(),
-        build_knob(),
-        vendor_yoke(),
-        vendor_couplings(),
-        vendor_stick(),
-        vendor_bearings(),
-        vendor_plunger_and_jam_nut(dual_nut=dual_nut),
-    ]
-    sub = bd.Compound(label="Moving_Lever_Group", children=children)
-    if abs(angle_deg) > 1e-9:
-        sub = sub.moved(pivot_rotation(angle_deg))
-    return sub
+def build_assembly(
+    angle_deg: float = 0.0,
+    open_deg: float = 0.0,
+    dual_nut: bool = False,
+) -> bd.Compound:
+    """Full native OpenCASCADE B-Rep assembly mated via RigidJoint & RevoluteJoint.
 
-
-def build_static_subassembly() -> bd.Compound:
-    """Complete static assembly (modular printed base + clamshell + detent + native vendor STEP hardware)."""
+    - `base_core.joints["detent_pocket"]` -> `detent_insert.joints["mount_seat"]`
+    - `base_core.joints["main_pivot"]` -> `lever_core(local=True).joints["pivot"]` (`angle=-angle_deg`)
+    - `lever_core.joints["upper_coupling_seat"]` -> `knob(local=True).joints["coupling_seat"]`
+    - `base_core.joints["rear_hinge"]` -> `case_rear(local=True).joints["hinge"]` (`angle=+open_deg`)
+    - `base_electronics.joints["front_hinge"]` -> `case_front(local=True).joints["hinge"]` (`angle=-open_deg`)
+    """
     tray = build_base_tray()
     core = build_base_core(tray)
-    children = [
+    elec = build_base_electronics()
+    detent = build_detent_insert()
+    lever = build_lever_core(local=True)
+    knob = build_knob(local=True)
+    case_r = build_case_rear(local=True)
+    case_f = build_case_front(local=True)
+
+    # Mate printed sub-assemblies via real build123d kinematic joints
+    core.joints["detent_pocket"].attach(detent.joints["mount_seat"])
+    core.joints["main_pivot"].attach(lever.joints["pivot"], angle=-angle_deg)
+    lever.joints["upper_coupling_seat"].attach(knob.joints["coupling_seat"])
+    core.joints["rear_hinge"].attach(case_r.joints["hinge"], angle=open_deg)
+    elec.joints["front_hinge"].attach(case_f.joints["hinge"], angle=-open_deg)
+
+    static_children = [
         build_base_core_rear(core),
         build_base_core_center(core),
         build_base_core_front(core),
-        build_base_electronics(),
+        elec,
         build_switch_cartridge(1.0, for_print=False, base_tray=tray),
         build_switch_cartridge(-1.0, for_print=False, base_tray=tray),
-        build_detent_insert(),
-        build_case_rear(),
-        build_case_front(),
+        detent,
+        case_r,
+        case_f,
         vendor_pillars(),
         vendor_detent_washers(),
         vendor_spring_pins(),
@@ -79,16 +87,25 @@ def build_static_subassembly() -> bd.Compound:
         vendor_switches(),
         vendor_pico(),
     ]
-    return bd.Compound(label="Static_Chassis_Group", children=children)
 
+    moving_ots = bd.Compound(
+        label="Moving_OTS_Hardware",
+        children=[
+            vendor_yoke(),
+            vendor_couplings(),
+            vendor_stick(),
+            vendor_bearings(),
+            vendor_plunger_and_jam_nut(dual_nut=dual_nut),
+        ],
+    )
+    if abs(angle_deg) > 1e-9:
+        moving_ots = moving_ots.moved(pivot_rotation(angle_deg))
 
-def build_assembly(angle_deg: float = 0.0, dual_nut: bool = False) -> bd.Compound:
-    """Full native OpenCASCADE B-Rep assembly at the specified lever throw angle."""
     return bd.Compound(
         label="Sequential_Sim_Shifter_B123D",
         children=[
-            build_static_subassembly(),
-            build_moving_subassembly(angle_deg=angle_deg, dual_nut=dual_nut),
+            bd.Compound(label="Static_Chassis_Group", children=static_children),
+            bd.Compound(label="Moving_Lever_Group", children=[lever, knob, moving_ots]),
         ],
     )
 
@@ -122,15 +139,16 @@ def export_all_parts(out_dir: Path = STEP_OUT_DIR) -> list[Path]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build & export native build123d STEP parts and assembly.")
+    parser = argparse.ArgumentParser(description="Build & export native build123d STEP parts and joint-mated assembly.")
     parser.add_argument("--angle", type=float, default=0.0, help="Lever throw angle in degrees (default: 0.0).")
+    parser.add_argument("--open-deg", type=float, default=0.0, help="Clamshell hinge open angle in degrees (default: 0.0).")
     parser.add_argument("--assembly", action="store_true", help="Also export the full multi-part STEP assembly.")
     args = parser.parse_args()
 
     export_all_parts()
     if args.assembly:
-        asm = build_assembly(angle_deg=args.angle)
-        step_p, _ = export_step_and_stl(asm, f"sequential_shifter_b123d_a{args.angle:+.1f}")
+        asm = build_assembly(angle_deg=args.angle, open_deg=args.open_deg)
+        step_p, _ = export_step_and_stl(asm, f"sequential_shifter_b123d_a{args.angle:+.1f}_o{args.open_deg:.0f}")
         print(f"Exported full B-Rep assembly: {step_p}")
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 import build123d as bd
 
 from cad.b123d import params as P
+from cad.b123d.features import m3_counterbored_hole_z, subtract_feature
 from cad.b123d.helpers import box_at, cylinder_z, export_step_and_stl, rbox
 
 
@@ -32,13 +33,16 @@ def build_detent_insert() -> bd.Solid:
         groove_y = box_at(-0.75, -4.8, -0.50, 1.50, 9.6, 0.60)
         body -= (seat + groove_x + groove_y).moved(frame)
 
-    # 5. 2x diagonal M3x8 SHCS through-bores + flush counterbores
+    # 5. 2x diagonal M3x8 SHCS through-bores + flush counterbores (via semantic feature wizard)
     for s in (-1.0, 1.0):
-        body -= cylinder_z(d=3.40, h=6.80, z0=4.80, x=s * P.DET_BOLT_X, y=s * P.DET_BOLT_Y)
-        body -= cylinder_z(d=6.20, h=3.30, z0=8.15, x=s * P.DET_BOLT_X, y=s * P.DET_BOLT_Y)
+        body = subtract_feature(
+            body,
+            m3_counterbored_hole_z(s * P.DET_BOLT_X, s * P.DET_BOLT_Y, z_bot=4.80, total_h=6.80, cbore_z=8.15, cbore_h=3.30),
+        )
 
     solid = body.solid()
     solid.label = "detent_insert"
+    bd.RigidJoint("mount_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, 0.0)))
     return solid
 
 
