@@ -150,6 +150,7 @@ function ball_local_z(ang) =
 
 use <vendor/mcmaster_7618K614_mesh.scad>
 use <vendor/mcmaster_3408A125_mesh.scad>
+use <vendor_stl/vendor_meshes.scad>
 
 // Self-supporting +X-peaked (45 deg when printed -X down!) 3D polyline conduit sweep — ZERO round ceiling overhangs!
 module teardrop_x_conduit(pts, d=6.20) {
@@ -1555,19 +1556,18 @@ module ots_tnuts() {
 }
 
 module ots_pillars() {
-    // Exact `5537T951.step` geometry: 156 x 36 x 6.0 mm plate + 4x backside 7.8 x 5.0 x 2.10 mm Slot-8 bosses + Ø9.00 mm holes!
+    // Genuine `mcmaster_5537T951.step` aluminum plate (36 x 156 x 6.0 mm, solid #12) + 4x backside 7.8 x 5.0 x 2.10 mm Slot-8 tabs!
     color([0.82, 0.85, 0.90])
     for (sx = [-1, 1]) {
-        xp = sx > 0 ? 20.0 : -26.0;
         xb = sx > 0 ? (20.0 - pillar_tab_d) : -20.0;
+        translate([sx * 23.0, 0, 0])
+            rotate([0, 90, 0])
+            rotate([0, 0, 90])
+            vendor_mcmaster_5537T951_plate();
         difference() {
-            union() {
-                translate([xp, -pillar_w/2, -78.0])
-                    cube([pillar_t, pillar_w, pillar_h]);
-                for (zh = [-60.0, -20.0, 20.0, 60.0]) {
-                    translate([xb, -3.90, zh - 2.50])
-                        cube([pillar_tab_d, 7.80, 5.00]);
-                }
+            for (zh = [-60.0, -20.0, 20.0, 60.0]) {
+                translate([xb, -3.90, zh - 2.50])
+                    cube([pillar_tab_d, 7.80, 5.00]);
             }
             for (zh = [-60.0, -20.0, 20.0, 60.0]) {
                 translate([sx * 21.95, 0, zh])
@@ -1579,29 +1579,22 @@ module ots_pillars() {
 }
 
 module ots_detent_washers() {
+    // Genuine `mcmaster_98023A114.step` #10 SAE Grade-8 washers (Ø12.70 OD x Ø5.59 ID x 0.914 mm)
     color([0.92, 0.74, 0.24])
     for (wa = [-pocket_deg, 0.0, pocket_deg]) {
         translate([0, 0, pivot_z])
             rotate([-wa, 0, 0])
-            translate([0, 0, -r_det - washer_t])
-            difference() {
-                cylinder(d=washer_od, h=washer_t, $fn=48);
-                translate([0, 0, -0.1]) cylinder(d=washer_id, h=washer_t + 0.2, $fn=36);
-            }
+            translate([0, 0, -r_det - 0.4572])
+            rotate([90, 0, 0])
+            vendor_mcmaster_98023A114();
     }
 }
 
 module ots_yoke() {
-    // Exact `47065T259.step` geometry: 7/8" (22.225 mm) x 4.00" (101.60 mm) x 3/16" (4.775 mm), 4x Ø6.53 mm holes
+    // Genuine `mcmaster_47065T259.step` geometry: 7/8" (22.225 mm) x 4.00" (101.60 mm) x 3/16" (4.775 mm), 4x Ø6.53 mm holes
     color([0.62, 0.68, 0.76])
-    translate([0, 0, spr_top0_z])
-    linear_extrude(height=spine_t)
-    difference() {
-        translate([-spine_w/2, -spine_l/2]) square([spine_w, spine_l]);
-        for (yh = [-38.1, -12.7, 12.7, 38.1]) {
-            translate([0.0, yh]) circle(d=6.53);
-        }
-    }
+    translate([0, 0, spr_top0_z + spine_t / 2])
+        vendor_mcmaster_47065T259();
 }
 
 module ots_ball_plunger(ang=0, dual_nut=false) {
@@ -1622,39 +1615,31 @@ module ots_ball_plunger(ang=0, dual_nut=false) {
 }
 
 module ots_couplings() {
-    // 2x `McMaster 50785K92.step`: Machined Brass 1/4" NPTF Hex Couplings (`16.51 mm` AF / `19.064 mm` corners x `22.35 mm` L, `Ø13.02 mm` bore)
+    // 2x Genuine `mcmaster_50785K92.step`: Machined Brass 1/4" NPTF Hex Couplings (`16.51 mm` AF x `22.35 mm` L)
     color([0.85, 0.68, 0.22])
     for (zc = [cpl_bot_z0, cpl_top_z0]) {
-        translate([0, 0, zc])
-        difference() {
-            cylinder(d=cpl_hex_d, h=cpl_len, $fn=6);
-            translate([0, 0, -0.2])
-                cylinder(d=cpl_bore, h=cpl_len + 0.4);
-        }
+        translate([0, 0, zc + cpl_len / 2])
+            rotate([0, 0, 90])
+            vendor_mcmaster_50785K92();
     }
 }
 
 module ots_spring_pins() {
-    // 2x `McMaster 91259A617.step`: Black-Oxide Alloy Steel Shoulder Screws (`3/8"` [9.53 mm] Shoulder x `3/8"` [9.53 mm] L, `28.58 mm` OAL)
+    // 2x Genuine `mcmaster_91259A617.step`: Black-Oxide Alloy Steel Shoulder Screws (`3/8"` Shoulder x `3/8"` L, `28.58 mm` OAL)
     color([0.20, 0.22, 0.26])
     for (sy = [-1, 1]) {
-        translate([0, sy * spr_y, pin_z_bot]) {
-            cylinder(d=14.29, h=6.35);
-            translate([0, 0, 6.35])
-                cylinder(d=9.53, h=9.525);
-            translate([0, 0, 15.875])
-                cylinder(d=7.95, h=12.70);
-        }
+        translate([0, sy * spr_y, pin_z_bot + 6.35])
+            rotate([180, 0, 0])
+            vendor_mcmaster_91259A617();
     }
 }
 
 module ots_stick() {
+    // Genuine `mcmaster_4830K138.step`: 1/4" NPT x 6" 304 Stainless Pipe Shaft
     color([0.88, 0.91, 0.95])
-    translate([0, 0, shaft_z0])
-    difference() {
-        cylinder(d=shaft_od, h=shaft_len);
-        translate([0, 0, -0.2]) cylinder(d=shaft_id, h=shaft_len + 0.4);
-    }
+    translate([0, 0, shaft_z0 + shaft_len / 2])
+        rotate([0, 90, 0])
+        vendor_mcmaster_4830K138();
 }
 
 // ============================================================================
@@ -1875,40 +1860,27 @@ module ots_zip_ties() {
 }
 
 module ots_bearings() {
-    // 2x `McMaster 6338K453`: SAE 841 Oil-Embedded Sintered Bronze Flanged Sleeve Bearings
-    //   - 5/16" (7.94 mm) ID x 7/16" (11.11 mm) OD x 3/8" (9.53 mm) L, 9/16" (14.29 mm) Flange OD x 1/16" (1.59 mm) thick
-    //   - Flange seats flush against `lever_core` cheek (`|X| = 16.15 mm`), outer bronze face @ `|X| = 17.74 mm`!
+    // 2x Genuine `mcmaster_6338K453.step`: SAE 841 Oil-Embedded Sintered Bronze Flanged Sleeve Bearings
+    //   - Flange seats flush against `lever_core` cheek (`|X| = 16.17..17.76 mm`, +0.02 mm clear of cheek face)
     color([0.78, 0.56, 0.24])
     for (sx = [-1, 1]) {
-        barrel_l = bushing_l - bushing_flg_t;
-        difference() {
-            union() {
-                // Bronze barrel inside lever_core (`|X| = 8.21..16.15 mm`)
-                translate([sx * (lever_cheek_x - barrel_l / 2), 0, pivot_z])
-                    rotate([0, 90, 0])
-                    cylinder(d=bushing_od, h=barrel_l, center=true);
-                // Bronze thrust flange outside lever_core (`|X| = 16.17..17.76 mm`, +0.02 mm clear of cheek face)
-                translate([sx * (lever_cheek_x + 0.02 + bushing_flg_t / 2), 0, pivot_z])
-                    rotate([0, 90, 0])
-                    cylinder(d=bushing_flg_d, h=bushing_flg_t, center=true);
-            }
-            translate([sx * (lever_cheek_x - barrel_l / 2 + bushing_flg_t / 2), 0, pivot_z])
-                rotate([0, 90, 0])
-                cylinder(d=bushing_id, h=bushing_l + 1.0, center=true);
-        }
+        x_center = sx * (lever_cheek_x + 0.02 + bushing_flg_t - bushing_l / 2);
+        translate([x_center, 0, pivot_z])
+            rotate([0, sx > 0 ? 90 : -90, 0])
+            vendor_mcmaster_6338K453();
     }
 }
 
 module ots_return_springs(ang=0) {
+    // 2x Genuine `mcmaster_9573K32.step` die springs, compressed dynamically to live height `h_sp`
     color([0.16, 0.48, 0.92])
     for (sy = [-1, 1]) {
         dz = sy * spr_y * sin(-ang);
         h_sp = max(24.0, (spr_top0_z + dz) - spr_seat_z);
-        translate([0, sy * spr_y, spr_seat_z])
-        difference() {
-            cylinder(d=18.8, h=h_sp);
-            translate([0, 0, -0.5]) cylinder(d=10.7, h=h_sp + 1.0);
-        }
+        translate([0, sy * spr_y, spr_seat_z + h_sp / 2])
+            scale([1, 1, h_sp / 38.10])
+            rotate([90, 0, 0])
+            vendor_mcmaster_9573K32();
     }
 }
 
@@ -1918,7 +1890,7 @@ module ots_yoke_bolts() {
         for (yc = [-12.70, 12.70]) {
             translate([0, yc, 48.4]) cylinder(d=6.35, h=12.7);
             translate([0, yc, 45.2]) cylinder(d=13.5, h=3.2);
-            translate([0, yc, 54.05]) cylinder(d=12.88, h=7.67, $fn=6);
+            translate([0, yc, 54.05 + 3.975]) rotate([0, 0, 90]) rotate([90, 0, 0]) vendor_mcmaster_95615A120();
         }
         // 2. 1x `M3 x 12 mm` SHCS + 1x Captive M3 Hex Nut (`lever_core` rear `-Y` set screw @ `X = 0, Y = -15.20, Z = 75.60`)
         translate([0, -16.20, 75.60])
@@ -1944,8 +1916,8 @@ module ots_stop_bolts() {
     //   - Domed `Ø13.5 mm` steel head sits at `Z = 37.07 mm` so `47065T259` lands steel-on-aluminum at `±13.40°`!
     for (sy = [-1, 1]) {
         color([0.92, 0.68, 0.16])
-            translate([stop_x, sy * stop_y, 23.85])
-            cylinder(d=12.88, h=7.67, $fn=6);
+            translate([stop_x, sy * stop_y, 23.85 + 3.975])
+            rotate([0, 0, 90]) rotate([90, 0, 0]) vendor_mcmaster_95615A120();
         color([0.78, 0.82, 0.88]) {
             translate([stop_x, sy * stop_y, stop_head_z - 3.20 - 12.70])
                 cylinder(d=6.35, h=12.70);
@@ -1972,20 +1944,14 @@ module ots_bolts() {
             translate([0, ym,  6.05]) cylinder(d=14.8, h=1.56);
             translate([0, ym,  7.61]) cylinder(d=13.8, h=3.30);
         }
-        // Precision Ground Alloy-Steel Socket Head Shoulder Screw (`McMaster 91259A591`, 5/16" x 2" shoulder, 1/4"-20 thread)
-        //   - Head (`Ø11.11 x 5.56 mm`) flush against left plate (`X = -26.00 mm`);
-        //   - Ground 5/16" (`7.94 mm`) shoulder spans `X = -26.00 .. +24.80 mm` (stops 1.20 mm inside right plate);
-        //   - 1/4"-20 thread + 1/4" flat washer + `95615A120` locknut clamp solidly on right plate (`X = +26.00 mm`)!
+        // Precision Ground Alloy-Steel Socket Head Shoulder Screw (`mcmaster_91259A591.step`, 5/16" x 2" shoulder, 1/4"-20 thread)
+        //   + 1/4" flat washer + Genuine `mcmaster_95615A120.step` locknut clamping solidly on right plate (`X = +26.00 mm`)!
         translate([-26.00, 0, pivot_z])
-            rotate([0, 90, 0]) cylinder(d=pivot_sh_d, h=pivot_sh_l);
-        translate([-26.00 - 5.56, 0, pivot_z])
-            rotate([0, 90, 0]) cylinder(d=11.11, h=5.56);
-        translate([-26.00 + pivot_sh_l, 0, pivot_z])
-            rotate([0, 90, 0]) cylinder(d=6.35, h=11.11);
+            rotate([0, -90, 0]) vendor_mcmaster_91259A591();
         translate([26.00, 0, pivot_z])
             rotate([0, 90, 0]) cylinder(d=15.88, h=1.60);
-        translate([27.60, 0, pivot_z])
-            rotate([0, 90, 0]) cylinder(d=12.88, h=7.67, $fn=6);
+        translate([27.60 + 3.975, 0, pivot_z])
+            rotate([0, 0, 90]) vendor_mcmaster_95615A120();
 
         // 4x Fixed-Axle M3x16 SHCS Clamshell Hinge Bolts (flush `-28.70` / `+38.70` clevis ears!)
         for (hp = [[hinge_rear_y, hinge_rear_z], [hinge_front_y, hinge_front_z]]) {
@@ -2064,34 +2030,21 @@ sw_flag_mouth     = sw_tab_x0 + 2.00;                     // 7820K11 mouth on +X
 sw_com_flag_mouth = -1.59 + 2.00;                         // 7820K11 mouth on bottom COM tab seats 2.0 mm off down leg (X = 0.41)
 
 module flag_7820K11(sy, x_mouth=sw_flag_mouth) {
-    // STEP-verified 7820K11 envelope: 15.24 mm housing along the tab, 9.8 wide, 3.5 thick; Ø6.0 wire funnel
-    // perpendicular to the tab, pointing toward the shifter center (-sy * Y)
-    translate([x_mouth, -4.90, -1.75]) cube([15.24, 9.80, 3.50]);
-    translate([x_mouth + 7.62 + 5.19, 0, 0]) rotate([sy > 0 ? 90 : -90, 0, 0]) cylinder(d=6.0, h=9.97, $fn=24);
+    // Genuine `mcmaster_7820K11.step` 90-deg insulated flag quick-disconnect (wire funnel pointing toward -sy * Y)
+    translate([x_mouth + 7.62, 0, 0])
+        rotate([sy > 0 ? 90 : -90, 0, 0])
+        rotate([0, 0, -90])
+        vendor_mcmaster_7820K11();
 }
 
 module ots_sw_base() {
-    // STEP-verified Omron V-15G5-1C25-K (mcmaster_7779K62.step, 10 B-Rep solids):
-    //   body 27.80 x 10.30 x 15.90; stamped hinge lever (6.08 wide) hinged at (X = -5.00, Z = 26.20);
-    //   roller Ø4.80 x 4.80 at (X = -13.478, Z = 34.90) free; COM/NO .187" tabs (10.0 mm long x 0.76 mm thick, 7.72 mm base shoulder)
-    //   at Z = 16.48 / 22.22; bottom bent NC terminal (7779K62_11: X = -2.35..+7.65, width = 7.72/4.75, Z = sw_z_bot - 2.64).
+    // Genuine `mcmaster_7779K62.step` (Omron V-15G5-1C25-K, 11 B-Rep solids) + 2x `7820K11` 90-deg flag boots
     for (sy = [-1, 1]) {
         yc = sy * sw_y;
-        color([0.12, 0.12, 0.14])
-            translate([sw_x_off - sw_len/2, yc - sw_w/2, sw_z_bot]) cube([sw_len, sw_w, sw_h]);
-        color([0.75, 0.78, 0.82]) {
-            hull() {                                           // stamped hinge lever (7779K62_1): hinge X=-5.0 -> roller axle
-                translate([sw_x_off - 0.60, yc - 3.04, sw_z_bot + sw_h]) cube([3.40, 6.08, 0.80]);
-                translate([sw_roller_x - 0.60, yc - 3.04, sw_roller_z - 0.40]) cube([1.20, 6.08, 0.80]);
-            }
-            translate([sw_roller_x, yc, sw_roller_z]) rotate([90, 0, 0]) cylinder(d=sw_roller_d, h=4.80, center=true);
-        }
-        color([0.85, 0.72, 0.30]) {
-            for (tz = sw_tab_z)
-                translate([sw_tab_x0, yc - 2.375, tz - 0.38]) cube([10.00, 4.75, 0.76]);
-            translate([-2.35, yc - 3.86, sw_z_bot - 2.64]) cube([0.76, 7.72, 2.64]);     // 7779K62_11 NC tab: 7.72 mm wide down leg
-            translate([-2.35, yc - 2.375, sw_z_bot - 2.64]) cube([10.00, 4.75, 0.76]);   // 7779K62_11 NC tab: 10.0 mm bent foot (to X=+7.65)
-        }
+        color([0.16, 0.16, 0.18])
+            translate([sw_x_off, yc, sw_z_bot + sw_h / 2])
+            rotate([90, 0, 0])
+            vendor_mcmaster_7779K62();
         color([0.86, 0.66, 0.58, 0.9]) {
             translate([0, yc, sw_com_z])    flag_7820K11(sy, sw_com_flag_mouth);  // bottom COM flag
             translate([0, yc, sw_tab_z[0]]) flag_7820K11(sy, sw_flag_mouth);      // lower +X NO flag (upper NC unused)
@@ -2104,30 +2057,12 @@ module ots_switches() {
 }
 
 module ots_pico() {
-    // Official `Pico-R3.step` ON-EDGE forward-pointing mount on `base_tray` (`51.0 x 21.0 x 1.0 mm`, components `+X`, USB facing `+Y`!):
-    //   - PCB: `X = -20.50..-19.50 mm`, `Y = +79.50..+130.50 mm`, `Z = 10.50..31.50 mm` (`Pins 1-20` accessible on top @ `Z = 29.89 mm`)
-    //   - Micro-USB shell: `X = -19.75..-16.73 mm`, `Y = +126.20..+131.80 mm`, `Z = 16.96..25.04 mm`
-    //   - `BOOTSEL` tactile button (`SW1`): `X = -19.50..-17.00 mm`, `Y = +116.40..+120.65 mm`, `Z = 22.90..26.10 mm`
+    // Genuine `raspberry_pi_pico_r3.step` ON-EDGE forward-pointing mount (`51.0 x 21.0 x 1.0 mm`, components `+X`, USB facing `+Y`)
     color([0.08, 0.50, 0.24])
-        difference() {
-            translate([pico_x_mid - 0.50, pico_y_rear, pico_z_mid - 10.50])
-                cube([1.00, 51.00, 21.00]);
-            for (yp = [pico_y_rear + 2.00, pico_y_rear + 49.00], zp = [pico_z_mid - 5.70, pico_z_mid + 5.70])
-                translate([pico_x_mid, yp, zp]) rotate([0, 90, 0]) cylinder(d=2.10, h=2.00, center=true, $fn=16);
-        }
-    color([0.78, 0.80, 0.84])
-        difference() {
-            translate([pico_x_mid + 0.25, pico_y_rear + 46.70, pico_z_mid - 4.04])
-                cube([3.02, 5.60, 8.08]);
-            translate([pico_x_mid + 0.80, pico_y_rear + 47.45, pico_z_mid - 3.55])
-                cube([1.95, 4.40, 7.10]);
-        }
-    color([0.95, 0.95, 0.95])
-        translate([pico_x_mid + 0.50, pico_y_rear + 36.90, pico_z_mid + 1.90])
-            cube([2.50, 4.25, 3.20]);
-    color([0.14, 0.15, 0.17])
-        translate([pico_x_mid + 0.50, pico_y_rear + 22.00, pico_z_mid - 3.50])
-            cube([0.90, 7.00, 7.00]);
+    translate([pico_x_mid, pico_y_rear, pico_z_mid + 10.50])
+        rotate([90, 0, 0])
+        rotate([0, 0, -90])
+        vendor_raspberry_pi_pico_r3();
 }
 
 // ============================================================================

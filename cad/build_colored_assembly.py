@@ -6,11 +6,16 @@ color-coded multi-part .glb assemblies for Sequential Shifter v6.0
 """
 from __future__ import annotations
 
+import argparse
+from concurrent.futures import ProcessPoolExecutor
 import json
+import os
 import struct
 import subprocess
 from pathlib import Path
 import numpy as np
+
+from cad.openscad_cli import openscad_cmd
 
 CAD_DIR = Path(__file__).resolve().parent
 SCAD_FILE = CAD_DIR / "sequential_shifter.scad"
@@ -115,14 +120,13 @@ def hex_to_rgba(h: str) -> tuple[float, float, float, float]:
 
 def export_stl(part_select: str, out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [
-        "openscad",
+    cmd = openscad_cmd(
         "--export-format", "binstl",
         "-D", "$fn=48",
         "-o", str(out_path),
         "-D", f'part_select="{part_select}"',
         str(SCAD_FILE),
-    ]
+    )
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0 or not out_path.exists():
         raise RuntimeError(f"OpenSCAD failed for {part_select}:\n{res.stderr}\n{res.stdout}")
@@ -152,12 +156,16 @@ def load_binary_stl(path: Path) -> tuple[np.ndarray, np.ndarray]:
 def check_manifold(stl_path: Path) -> tuple[int, int]:
     pos, _ = load_binary_stl(stl_path)
     _, inv = np.unique(pos, axis=0, return_inverse=True)
-    tris = inv.reshape(-1, 3)
-    directed: dict[tuple[int, int], int] = {}
-    for a, b, c in tris:
-        for u, v in ((int(a), int(b)), (int(b), int(c)), (int(c), int(a))):
-            directed[(u, v)] = directed.get((u, v), 0) + 1
-    bad = sum(1 for (u, v), cnt in directed.items() if directed.get((v, u), 0) != cnt)
+    tris = inv.reshape(-1, 3).astype(np.int64)
+    n_verts = int(tris.max()) + 1 if len(tris) else 1
+    u = np.concatenate([tris[:, 0], tris[:, 1], tris[:, 2]])
+    v = np.concatenate([tris[:, 1], tris[:, 2], tris[:, 0]])
+    fwd = u * n_verts + v
+    rev = v * n_verts + u
+    fwd_keys, fwd_cnt = np.unique(fwd, return_counts=True)
+    rev_keys, rev_cnt = np.unique(rev, return_counts=True)
+    rev_map = dict(zip(rev_keys.tolist(), rev_cnt.tolist(), strict=False))
+    bad = sum(1 for k, c in zip(fwd_keys.tolist(), fwd_cnt.tolist(), strict=False) if rev_map.get(k, 0) != c)
     return len(tris), bad
 
 
@@ -173,7 +181,7 @@ def build_glb(out_glb: Path, exploded: bool = False) -> None:
         stl_path = (STL_DIR if is_printed else OTS_DIR) / f"{stem}.stl"
         pos_zup, nrm_zup = load_binary_stl(stl_path)
         if stem.startswith("switch_cartridge_"):
-            pos_zup = pos_zup + np.array([0.0, 0.0, 5.50], dtype=np.float32)
+            pos_zup = pos_zup + np.array([0.0, 0.0, 6.02], dtype=np.float32)
         if exploded:
             pos_zup = pos_zup + np.array(exp_vec, dtype=np.float32)
 
@@ -268,28 +276,53 @@ def build_glb(out_glb: Path, exploded: bool = False) -> None:
     out_glb.write_bytes(header + json_hdr + json_bytes + bin_hdr + bytes(bin_chunks))
 
 
+def _export_one(args: tuple[str, bool]) -> tuple[str, bool, int, int]:
+    part_sel, is_printed = args
+    stl_path = (STL_DIR if is_printed else OTS_DIR) / f"{part_sel}.stl"
+    export_stl(part_sel, stl_path)
+    if is_printed:
+        nt, bad = check_manifold(stl_path)
+        return (part_sel, True, nt, bad)
+    return (part_sel, False, 0, 0)
+
+
 def main() -> None:
-    for d in (STL_DIR, OTS_DIR):
-        if d.exists():
-            for f in d.glob("*.stl"):
-                if not f.name.startswith("tpu_"):
-                    f.unlink()
+    parser = argparse.ArgumentParser(description="Export OpenSCAD STLs in parallel and pack colored GLB assemblies.")
+    parser.add_argument("--only", nargs="+", help="Rebuild only the specified part_select names (keeps other STLs).")
+    parser.add_argument("--no-glb", action="store_true", help="Skip packing the 11 MB colored GLB assemblies.")
+    parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4), help="Parallel OpenSCAD workers.")
+    args = parser.parse_args()
 
-    for part_sel, is_printed in EXPORT_TARGETS:
-        stl_path = (STL_DIR if is_printed else OTS_DIR) / f"{part_sel}.stl"
-        export_stl(part_sel, stl_path)
-        if is_printed:
-            nt, bad = check_manifold(stl_path)
-            print(f"Printed {stl_path.name:22s}: {nt:6d} tris | non-manifold edges: {bad}")
-        else:
-            print(f"OTS     {stl_path.name:24s}: exported")
+    valid_names = {name for name, _ in EXPORT_TARGETS}
+    if args.only:
+        unknown = set(args.only) - valid_names
+        if unknown:
+            raise SystemExit(f"Unknown --only part(s): {sorted(unknown)}")
+        targets = [(name, is_p) for name, is_p in EXPORT_TARGETS if name in set(args.only)]
+    else:
+        targets = list(EXPORT_TARGETS)
+        for d in (STL_DIR, OTS_DIR):
+            if d.exists():
+                for f in d.glob("*.stl"):
+                    if not f.name.startswith("tpu_"):
+                        f.unlink()
 
-    glb_asm = CAD_DIR / "sequential_shifter_colored.glb"
-    glb_exp = CAD_DIR / "sequential_shifter_colored_exploded.glb"
-    build_glb(glb_asm, exploded=False)
-    build_glb(glb_exp, exploded=True)
-    print(f"Wrote {glb_asm} ({glb_asm.stat().st_size // 1024} KB)")
-    print(f"Wrote {glb_exp} ({glb_exp.stat().st_size // 1024} KB)")
+    with ProcessPoolExecutor(max_workers=max(1, min(args.workers, len(targets)))) as pool:
+        for part_sel, is_printed, nt, bad in pool.map(_export_one, targets):
+            if is_printed:
+                print(f"Printed {part_sel + '.stl':24s}: {nt:6d} tris | non-manifold edges: {bad}")
+                if bad != 0:
+                    raise RuntimeError(f"Non-manifold mesh in {part_sel}.stl ({bad} bad edges)")
+            else:
+                print(f"OTS     {part_sel + '.stl':24s}: exported")
+
+    if not args.no_glb:
+        glb_asm = CAD_DIR / "sequential_shifter_colored.glb"
+        glb_exp = CAD_DIR / "sequential_shifter_colored_exploded.glb"
+        build_glb(glb_asm, exploded=False)
+        build_glb(glb_exp, exploded=True)
+        print(f"Wrote {glb_asm} ({glb_asm.stat().st_size // 1024} KB)")
+        print(f"Wrote {glb_exp} ({glb_exp.stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":

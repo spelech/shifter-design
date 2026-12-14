@@ -8,13 +8,17 @@ directly from the OpenSCAD v6.0 Enclosed geometry in `sequential_shifter.scad`.
 from __future__ import annotations
 
 import base64
+from concurrent.futures import ProcessPoolExecutor
 import json
+import os
 import struct
 import subprocess
 import tempfile
 import zlib
 from pathlib import Path
 import numpy as np
+
+from cad.openscad_cli import openscad_cmd
 
 CAD_DIR = Path(__file__).resolve().parent
 SCAD_FILE = CAD_DIR / "sequential_shifter.scad"
@@ -119,38 +123,45 @@ def load_stl_tris(p: Path) -> np.ndarray:
     return np.stack([arr["v0"], arr["v1"], arr["v2"]], axis=1).astype(np.float32)
 
 
+def _export_sim_mesh(spec: tuple[str, str, str, str, float, str, float]) -> tuple[dict, bytes]:
+    mid, label, expr, color, alpha, group, alpha_xray = spec
+    with tempfile.TemporaryDirectory() as td:
+        scad_p = Path(td) / f"{mid}.scad"
+        stl_p = Path(td) / f"{mid}.stl"
+        scad_p.write_text(f"include <{SCAD_FILE}>\n{expr}\n")
+        res = subprocess.run(
+            openscad_cmd("--export-format", "binstl", "-D", 'part_select="none"', "-D", "$fn=28", "-o", str(stl_p), str(scad_p)),
+            capture_output=True, text=True
+        )
+        if res.returncode != 0 or not stl_p.exists():
+            raise RuntimeError(f"OpenSCAD failed on {mid}: {res.stderr}")
+        tris = load_stl_tris(stl_p)
+    q = np.round(tris.reshape(-1, 3) * 50.0).astype(np.int16)
+    uniq, inv = np.unique(q, axis=0, return_inverse=True)
+    inv16 = inv.astype(np.uint16)
+    chunk = struct.pack("<II", len(uniq), len(tris)) + uniq.tobytes() + inv16.tobytes()
+    meta_item = {
+        "id": mid,
+        "label": label,
+        "color": color,
+        "alpha": alpha,
+        "alphaXray": alpha_xray,
+        "group": group,
+        "nv": int(len(uniq)),
+        "nt": int(len(tris)),
+    }
+    return meta_item, chunk
+
+
 def export_meshes() -> tuple[list[dict], str]:
     blob = bytearray()
     meta = []
-    with tempfile.TemporaryDirectory() as td:
-        for mid, label, expr, color, alpha, group, alpha_xray in MESH_SPECS:
-            scad_p = Path(td) / f"{mid}.scad"
-            stl_p = Path(td) / f"{mid}.stl"
-            scad_p.write_text(f"include <{SCAD_FILE}>\n{expr}\n")
-            res = subprocess.run(
-                ["openscad", "--export-format", "binstl", "-D", 'part_select="none"', "-D", "$fn=28", "-o", str(stl_p), str(scad_p)],
-                capture_output=True, text=True
-            )
-            if res.returncode != 0 or not stl_p.exists():
-                raise RuntimeError(f"OpenSCAD failed on {mid}: {res.stderr}")
-            tris = load_stl_tris(stl_p)
-            q = np.round(tris.reshape(-1, 3) * 50.0).astype(np.int16)
-            uniq, inv = np.unique(q, axis=0, return_inverse=True)
-            inv16 = inv.astype(np.uint16)
-            blob.extend(struct.pack("<II", len(uniq), len(tris)))
-            blob.extend(uniq.tobytes())
-            blob.extend(inv16.tobytes())
-            meta.append({
-                "id": mid,
-                "label": label,
-                "color": color,
-                "alpha": alpha,
-                "alphaXray": alpha_xray,
-                "group": group,
-                "nv": int(len(uniq)),
-                "nt": int(len(tris)),
-            })
-            print(f"Packed {mid:16s}: {len(tris):5d} tris, {len(uniq):5d} verts")
+    workers = min(8, os.cpu_count() or 4)
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        for meta_item, chunk in pool.map(_export_sim_mesh, MESH_SPECS):
+            blob.extend(chunk)
+            meta.append(meta_item)
+            print(f"Packed {meta_item['id']:16s}: {meta_item['nt']:5d} tris, {meta_item['nv']:5d} verts")
 
     comp = zlib.compress(bytes(blob), level=9)
     b64 = base64.b64encode(comp).decode("ascii")

@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from cad.build_colored_assembly import check_manifold
+from cad.openscad_cli import openscad_cmd
 
 CAD_DIR = Path(__file__).resolve().parent
 FIT_SCAD = CAD_DIR / "fit_tickets.scad"
@@ -171,8 +172,7 @@ def main() -> None:
     for name in TICKETS:
         out_stl = OUT_DIR / f"{name}.stl"
         res = subprocess.run(
-            [
-                "openscad",
+            openscad_cmd(
                 "--export-format",
                 "binstl",
                 "-D",
@@ -182,7 +182,7 @@ def main() -> None:
                 "-o",
                 str(out_stl),
                 str(FIT_SCAD),
-            ],
+            ),
             capture_output=True,
             text=True,
         )
