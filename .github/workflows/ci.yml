@@ -31,6 +31,8 @@ jobs:
       - name: Install OpenSCAD Nightly (Manifold backend)
         run: |
           set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libopengl0 libxkbcommon0 libglu1-mesa >/dev/null
           mkdir -p ~/.local/opt/openscad-nightly ~/.local/bin
           if [ ! -x ~/.local/opt/openscad-nightly/squashfs-root/AppRun ]; then
             APPIMG="OpenSCAD-2026.01.02.ai30348-x86_64.AppImage"
