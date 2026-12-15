@@ -20,7 +20,7 @@ def box_at(x0: float, y0: float, z0: float, sx: float, sy: float, sz: float) -> 
 
 
 def rbox(sx: float, sy: float, sz: float, r: float = 2.0, center: bool = False) -> Solid:
-    """Z-extruded rounded rectangle matching OpenSCAD `rbox([sx, sy, sz], r, center)`."""
+    """Z-extruded rounded rectangle with clamped corner radius."""
     r_clamped = min(r, sx / 2.0 - 1e-3, sy / 2.0 - 1e-3)
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.XY):
@@ -33,7 +33,7 @@ def rbox(sx: float, sy: float, sz: float, r: float = 2.0, center: bool = False) 
 
 
 def hex_prism(corner_diameter: float, height: float, rot_z_deg: float = 0.0, center_z: bool = False) -> Solid:
-    """Regular 6-sided prism matching OpenSCAD `cylinder(d=corner_diameter, h=height, $fn=6)`."""
+    """Regular 6-sided prism defined by corner-to-corner major diameter."""
     radius = corner_diameter / 2.0
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.XY):
@@ -46,13 +46,13 @@ def hex_prism(corner_diameter: float, height: float, rot_z_deg: float = 0.0, cen
 
 
 def cylinder_z(d: float, h: float, z0: float = 0.0, x: float = 0.0, y: float = 0.0, center_z: bool = False) -> Solid:
-    """Vertical Z-axis cylinder matching OpenSCAD `translate([x, y, z0]) cylinder(d=d, h=h)`."""
+    """Vertical Z-axis cylinder spanning [z0..z0+h] (or centered on z0 when center_z=True)."""
     z_mid = z0 if center_z else (z0 + h / 2.0)
     return bd.Pos(x, y, z_mid) * bd.Cylinder(radius=d / 2.0, height=h)
 
 
 def cone_z(d1: float, d2: float, h: float, z0: float = 0.0, x: float = 0.0, y: float = 0.0) -> Solid:
-    """Vertical Z-axis frustum matching OpenSCAD `translate([x, y, z0]) cylinder(d1=d1, d2=d2, h=h)`."""
+    """Vertical Z-axis frustum spanning [z0..z0+h] from bottom diameter d1 to top diameter d2."""
     return bd.Pos(x, y, z0 + h / 2.0) * bd.Cone(bottom_radius=d1 / 2.0, top_radius=d2 / 2.0, height=h)
 
 
@@ -110,7 +110,7 @@ def metric_thread_bore(d_major: float = 19.25, pitch: float = 1.0, length: float
 
 
 def dovetail_prism(w_neck: float, depth: float, h: float, ang: float = 60.0, clr: float = 0.0) -> Solid:
-    """Flat-bed sliding/drop-in dovetail along +Y matching OpenSCAD `dovetail_prism`."""
+    """Flat-bed sliding/drop-in dovetail prism along +Y with optional clearance offset."""
     flare = depth / math.tan(math.radians(ang))
     pts = [
         (-w_neck / 2.0, -0.05),
@@ -154,6 +154,16 @@ def min_brep_distance_mm(shape_a: Shape, shape_b: Shape) -> float:
     if not dist.IsDone():
         raise RuntimeError("OpenCASCADE BRepExtrema_DistShapeShape failed to converge")
     return float(dist.Value())
+
+
+def clone_solid(solid: Solid, label: str | None = None) -> Solid:
+    """Return an isolated location-wrapped Solid clone (10 us, fresh joints dict, zero B-Rep recompute)."""
+    cloned = bd.Solid(solid.moved(bd.Location()).wrapped)
+    if label is not None:
+        cloned.label = label
+    elif solid.label:
+        cloned.label = solid.label
+    return cloned
 
 
 def bbox_and_volume(shape: Shape) -> tuple[tuple[float, float, float], tuple[float, float, float], float]:

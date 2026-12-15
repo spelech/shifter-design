@@ -6,6 +6,8 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
+pytestmark = pytest.mark.slow
+
 pytest.importorskip("build123d")
 
 from cad.b123d.drawings import (  # noqa: E402

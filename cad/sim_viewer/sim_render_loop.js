@@ -186,11 +186,17 @@
 
     const targetOpen = state.caseOpen ? 85.0 : 0.0;
     state.caseOpenDeg += (targetOpen - state.caseOpenDeg) * Math.min(1, dt * 7.5);
-    const rearHingeRot = m4Mul(m4Translate(0, -76.8, 6.0), m4Mul(m4RotX(state.caseOpenDeg), m4Translate(0, 76.8, -6.0)));
-    const frontHingeRot = m4Mul(m4Translate(0, 140.3, 5.5), m4Mul(m4RotX(-state.caseOpenDeg), m4Translate(0, -140.3, -5.5)));
+    const rearHingeRot = m4Mul(
+      m4Translate(0, HINGE_REAR_Y, HINGE_REAR_Z),
+      m4Mul(m4RotX(state.caseOpenDeg), m4Translate(0, -HINGE_REAR_Y, -HINGE_REAR_Z))
+    );
+    const frontHingeRot = m4Mul(
+      m4Translate(0, HINGE_FRONT_Y, HINGE_FRONT_Z),
+      m4Mul(m4RotX(-state.caseOpenDeg), m4Translate(0, -HINGE_FRONT_Y, -HINGE_FRONT_Z))
+    );
 
     function getModelAndAlpha(m) {
-      const isCase = (m.group === "case_sleeve" || m.group === "case_rear" || m.group === "case_front");
+      const isCase = (m.group === "case_rear" || m.group === "case_front");
       if (isCase && state.caseMode === "off" && ef < 0.02) {
         return { model: m4Identity(), rgb: m.rgb, alpha: 0.0 };
       }
@@ -206,10 +212,13 @@
       } else if (m.group === "btn_cap") {
         model = m4Mul(leverRot, m4Mul(expMat, m4Translate(0, 0, -state.btnMm)));
       } else if (m.group === "sw_roller_f" || m.group === "sw_roller_r") {
-        const active = (m.group === "sw_roller_f" && state.angle > 10.55) || (m.group === "sw_roller_r" && state.angle < -10.55);
+        const active = (m.group === "sw_roller_f" && state.angle > SW_ENGAGE_DEG) || (m.group === "sw_roller_r" && state.angle < -SW_ENGAGE_DEG);
         const dep = active ? kin.swDepMm : 0.0;
-        const hingeDeg = -(Math.atan2(dep, 8.48) * 180 / Math.PI);
-        const hingeRot = m4Mul(m4Translate(-5.00, 0, 28.10), m4Mul(m4RotY(hingeDeg), m4Translate(5.00, 0, -28.10)));
+        const hingeDeg = -(Math.atan2(dep, SW_ROLLER_ARM) * 180 / Math.PI);
+        const hingeRot = m4Mul(
+          m4Translate(SW_X_OFF, 0, SW_ROLLER_HINGE_Z),
+          m4Mul(m4RotY(hingeDeg), m4Translate(-SW_X_OFF, 0, -SW_ROLLER_HINGE_Z))
+        );
         model = m4Mul(expMat, hingeRot);
       } else if (m.group === "case_rear") {
         model = m4Mul(expMat, rearHingeRot);
@@ -237,7 +246,7 @@
     angleVal.textContent = `${state.angle >= 0 ? "+" : ""}${state.angle.toFixed(1)}\u00b0`;
     btnVal.textContent = state.btnMm >= 1.1 ? `PRESSED (-${state.btnMm.toFixed(1)} mm)` : `Released (-${state.btnMm.toFixed(1)} mm)`;
 
-    const swUp = state.angle <= -11.40, swDown = state.angle >= 11.40, swAlt = state.btnMm >= 1.1;
+    const swUp = state.angle <= -SW_FIRE_DEG, swDown = state.angle >= SW_FIRE_DEG, swAlt = state.btnMm >= 1.1;
     document.getElementById("swUp").classList.toggle("on", swUp);
     document.getElementById("swDown").classList.toggle("on", swDown);
     document.getElementById("swRev").classList.toggle("on", swAlt);

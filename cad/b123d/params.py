@@ -1,4 +1,4 @@
-"""Master STEP-verified mechanical parameters and kinematic functions (1-to-1 with cad/scad/params.scad)."""
+"""Master STEP-verified mechanical parameters and kinematic functions (Single Source of Truth)."""
 from __future__ import annotations
 
 import math
@@ -78,13 +78,30 @@ DET_BOLT_Y = 16.80
 REAR_BOLT_Y = -81.50 - D_BASE_SHIFT
 FRONT_BOLT_Y = 74.50 + D_BASE_SHIFT
 
-# Omron V-15G5 roller switches (7779K62)
+# Omron V-15G5 roller switches (7779K62) & lever striker kinematics
 SW_Y = 58.60 + D_BASE_SHIFT  # 63.40 mm
 SW_Z_BOT = 12.20
 SW_X_OFF = -5.00
 SW_LEN = 27.8
 SW_H = 15.9
 SW_W = 10.3
+SW_ROLLER_D = 4.80
+SW_ROLLER_ARM = 8.478
+SW_ROLLER_X = SW_X_OFF - SW_ROLLER_ARM  # -13.478 mm
+SW_ROLLER_Z = SW_Z_BOT + 22.70  # 34.90 mm
+SW_ROLLER_Z_TOP = SW_ROLLER_Z + SW_ROLLER_D / 2.0  # 37.30 mm
+SW_ROLLER_HINGE_Z = SW_Z_BOT + SW_H  # 28.10 mm
+SW_PAD_DEP = 2.00
+SW_ENGAGE_DEG = 10.55
+SW_FIRE_DEG = 11.40
+
+# Modular base dovetail split & drop-in switch cartridge planes
+MOD_DT_CLR = 0.18
+MOD_ELEC_Y = 84.20 + D_BASE_SHIFT
+MOD_PICO_Y = 78.80 + D_BASE_SHIFT
+MOD_SW_Y0 = 53.38 + D_BASE_SHIFT
+MOD_SW_Y1 = 66.80 + D_BASE_SHIFT
+MOD_SW_Z0 = 6.02
 
 # Electronics (Pi Pico R3 & 7618K614 Euro strip)
 PICO_X_MID = -20.00
@@ -127,11 +144,19 @@ HINGE_FRONT_Z = 5.50
 CASE_MAG_D = 6.20
 CASE_MAG_H = 3.20
 
-# Knob
+# Knob & swept ROM simulation parameters
 KNOB_Z0 = 177.00
 KNOB_H = 107.00
+KNOB_ARM_MM = 158.0
 BTN_MOUNT_D = 19.0
 BTN_PITCH = 1.0
+SWEEP_ANGLES_DEG: tuple[float, ...] = (
+    -MAX_THROW_DEG,
+    -MAX_THROW_DEG / 2.0,
+    0.0,
+    MAX_THROW_DEG / 2.0,
+    MAX_THROW_DEG,
+)
 
 
 def nearest_washer_deg(ang_deg: float) -> float:
@@ -148,3 +173,32 @@ def ball_local_z(ang_deg: float) -> float:
     sec = R_DET * (1.0 / math.cos(da) - 1.0)
     drop = 0.0 if ulat >= a else (BALL_R - math.sqrt(BALL_R * BALL_R - (a - ulat) ** 2))
     return WASHER_TOP_Z + BALL_R - drop - sec
+
+
+def sim_kinematics_payload() -> dict[str, float]:
+    """Export master geometric and kinematic constants for the WebGL motion simulator."""
+    return {
+        "PIVOT_Z": PIVOT_Z,
+        "WASHER_TOP_Z": WASHER_TOP_Z,
+        "R_DET": R_DET,
+        "BALL_R": BALL_R,
+        "HOLE_A": WASHER_ID / 2.0,
+        "WASHER_R_OUT": WASHER_OD / 2.0,
+        "POCKET_DEG": round(POCKET_DEG, 6),
+        "MAX_THROW_DEG": MAX_THROW_DEG,
+        "SPR_Y": SPR_Y,
+        "SPR_SEAT_Z": SPR_SEAT_Z,
+        "SPR_TOP0_Z": SPR_TOP0_Z,
+        "KNOB_ARM_MM": KNOB_ARM_MM,
+        "SW_Y": SW_Y,
+        "SW_X_OFF": SW_X_OFF,
+        "SW_ROLLER_HINGE_Z": SW_ROLLER_HINGE_Z,
+        "SW_ROLLER_ARM": SW_ROLLER_ARM,
+        "SW_PAD_DEP": SW_PAD_DEP,
+        "SW_ENGAGE_DEG": SW_ENGAGE_DEG,
+        "SW_FIRE_DEG": SW_FIRE_DEG,
+        "HINGE_REAR_Y": HINGE_REAR_Y,
+        "HINGE_REAR_Z": HINGE_REAR_Z,
+        "HINGE_FRONT_Y": HINGE_FRONT_Y,
+        "HINGE_FRONT_Z": HINGE_FRONT_Z,
+    }

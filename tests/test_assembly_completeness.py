@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from cad.b123d import params as P
 from cad.b123d.registry import _ots_builders
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -143,8 +144,8 @@ def test_lever_striker_pads_engage_switch_rollers_symmetrically() -> None:
     stl = REPO_ROOT / "cad" / "stl" / "lever_core.stl"
     assert stl.exists(), f"Missing {stl}"
     tris = _read_stl_triangles(stl)
-    pivot_z = 60.0
-    sw_roller_x, sw_y, sw_roller_z_top = -13.478, 63.40, 37.30
+    pivot_z = P.PIVOT_Z
+    sw_roller_x, sw_y, sw_roller_z_top = P.SW_ROLLER_X, P.SW_Y, P.SW_ROLLER_Z_TOP
 
     def rot_x(deg: float) -> list[tuple[tuple[float, float, float], ...]]:
         rad = math.radians(deg)
@@ -162,7 +163,7 @@ def test_lever_striker_pads_engage_switch_rollers_symmetrically() -> None:
             assert z is None or z > sw_roller_z_top + 0.8, f"Lever touches sy={sy} roller at neutral (Z={z:.2f})"
 
     deps: dict[int, float] = {}
-    for sy, angle in ((1, -13.4), (-1, 13.4)):
+    for sy, angle in ((1, -P.MAX_THROW_DEG), (-1, P.MAX_THROW_DEG)):
         rtris = rot_x(angle)
         yc = sy * sw_y
         sample_deps = []

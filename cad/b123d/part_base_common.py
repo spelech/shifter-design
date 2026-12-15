@@ -1,6 +1,8 @@
 """Shared native build123d B-Rep primitives for the modular base, Pico U-cradle, and hinge lugs."""
 from __future__ import annotations
 
+from functools import lru_cache
+
 import build123d as bd
 
 from cad.b123d import params as P
@@ -11,6 +13,7 @@ from cad.b123d.features import (
 )
 from cad.b123d.helpers import (
     box_at,
+    clone_solid,
     cylinder_z,
     hex_prism,
     rbox,
@@ -136,8 +139,9 @@ def base_hinge_lug(
     return lug.solid()
 
 
-def build_base_mechanical_blank() -> bd.Solid:
-    """Build the standalone mechanical base blank from which `base_core` and `switch_cartridge_*` are derived."""
+@lru_cache(maxsize=1)
+def _cached_base_mechanical_blank() -> bd.Solid:
+    """Build and cache the standalone mechanical base blank."""
     tray_x = 20.90
     y_rear = -66.8 - P.D_BASE_SHIFT
     y_front = 84.2 + P.D_BASE_SHIFT
@@ -243,3 +247,8 @@ def build_base_mechanical_blank() -> bd.Solid:
     body -= rw_bp.part.solid()
 
     return body.solid()
+
+
+def build_base_mechanical_blank() -> bd.Solid:
+    """Return an isolated B-Rep solid of the mechanical base blank."""
+    return clone_solid(_cached_base_mechanical_blank(), label="base_mechanical_blank")

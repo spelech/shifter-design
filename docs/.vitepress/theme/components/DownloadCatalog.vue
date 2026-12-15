@@ -216,7 +216,7 @@ const cadBundles = [
       </div>
     </div>
 
-    <h2>3. Full 3D Assemblies (.GLB) &amp; Parametric OpenSCAD Sources</h2>
+    <h2>3. Full 3D Assemblies (.GLB) &amp; OpenCASCADE HLR Drawings (.SVG)</h2>
     <div class="dl-grid">
       <div v-for="c in cadBundles" :key="c.file" class="dl-card">
         <code>{{ c.file }}</code>
@@ -255,7 +255,7 @@ const cadBundles = [
         </div>
         <h3>Complete MK3.5S Print &amp; Filament Bundle</h3>
         <ul class="dl-specs">
-          <li><strong>Print Presets:</strong> Base Tray (4W 30% Cubic) · Lever/Detent (5W 50% Cubic) · Case Sleeve (4W 35% Gyroid) · Knob (0.15 mm)</li>
+          <li><strong>Print Presets:</strong> Modular Base (4W 30% Cubic) · Lever/Detent (5W 50% Cubic) · Hinged Clamshell (4W 35% Gyroid) · Knob (0.15 mm)</li>
           <li><strong>Filaments:</strong> CF-PLA (228°C / 55°C), Inland PETG+ (240°C / 80°C), Weighted Steel-PLA (230°C)</li>
         </ul>
         <a :href="withBase('/downloads/slicer/mk35s/shifter_mk35s_bundle.ini')" download="shifter_mk35s_bundle.ini" class="dl-btn">
@@ -283,7 +283,7 @@ const cadBundles = [
         </div>
         <h3>Inland PETG+ &amp; Weighted Steel-PLA Presets</h3>
         <ul class="dl-specs">
-          <li><strong>PETG+ (Case Sleeve):</strong> 240°C nozzle · 80°C textured/satin sheet</li>
+          <li><strong>PETG+ (Clamshell):</strong> 240°C nozzle · 80°C textured/satin sheet</li>
           <li><strong>Steel-PLA (Knob):</strong> 230°C nozzle · 55°C bed for weighted feel</li>
         </ul>
         <a :href="withBase('/downloads/slicer/mk35s/filament/Shifter Inland PETG+ (240C) @MK3.5.ini')" download="Shifter Inland PETG+ (240C) @MK3.5.ini" class="dl-btn dl-btn-alt">

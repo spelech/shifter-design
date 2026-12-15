@@ -1,15 +1,8 @@
 #!/usr/bin/env python3
 """SolidWorks-style all-pairs & swept-angle 3D collision matrix using manifold3d.
 
-Checks:
-  1. Static x Static (all pairs)
-  2. Moving x Moving (all pairs, at 0 deg)
-  3. Moving x Static (all pairs, swept across [-13.40, -6.70, 0.0, +6.70, +13.40] deg)
-
-Any pair whose boolean intersection volume exceeds ``default_max_volume_mm3`` (0.05 mm^3)
-must be explicitly justified in ``cad/collision_rules.json`` with a volume ceiling and
-engineering reason; otherwise the check fails and prints the exact pair, angle, volume,
-and 3D bounding box of the clash.
+Driven strictly by `cad.b123d.params` and `cad.b123d.manifest` (Single Source of Truth).
+Supports `--only <part> [<part> ...]` for sub-second inner-loop verification of edited parts.
 """
 from __future__ import annotations
 
@@ -19,57 +12,28 @@ import json
 import math
 from pathlib import Path
 import struct
+import time
 from typing import Any
 
 import manifold3d
 import numpy as np
+
+from cad.b123d import params as P
+from cad.b123d.manifest import PART_TARGETS
 
 CAD_DIR = Path(__file__).resolve().parent
 STL_DIR = CAD_DIR / "stl"
 OTS_DIR = CAD_DIR / "ots_stl"
 RULES_PATH = CAD_DIR / "collision_rules.json"
 
-PIVOT_Z = 60.0
-SWEEP_ANGLES_DEG = (-13.40, -6.70, 0.0, 6.70, 13.40)
+PIVOT_Z = P.PIVOT_Z
+SWEEP_ANGLES_DEG = P.SWEEP_ANGLES_DEG
 
-# (part_id, is_printed, z_offset_mm)
 STATIC_PARTS: list[tuple[str, bool, float]] = [
-    ("base_core_rear", True, 0.0),
-    ("base_core_center", True, 0.0),
-    ("base_core_front", True, 0.0),
-    ("base_electronics", True, 0.0),
-    ("switch_cartridge_front", True, 6.02),
-    ("switch_cartridge_rear", True, 6.02),
-    ("detent_insert", True, 0.0),
-    ("case_rear", True, 0.0),
-    ("case_front", True, 0.0),
-    ("ots_simlab", False, 0.0),
-    ("ots_tnuts", False, 0.0),
-    ("ots_pillars", False, 0.0),
-    ("ots_detent_washers", False, 0.0),
-    ("ots_spring_pins", False, 0.0),
-    ("ots_stop_bolts", False, 0.0),
-    ("ots_bolts", False, 0.0),
-    ("ots_switches", False, 0.0),
-    ("ots_wagos", False, 0.0),
-    ("ots_pico", False, 0.0),
-    ("ots_pico_pigtails", False, 0.0),
-    ("ots_pico_screws", False, 0.0),
-    ("ots_usb_cable", False, 0.0),
-    ("ots_base_wires", False, 0.0),
+    (t.name, t.is_printed, t.asm_z_offset) for t in PART_TARGETS if t.kinematic_group == "static"
 ]
-
 MOVING_PARTS: list[tuple[str, bool, float]] = [
-    ("lever_core", True, 0.0),
-    ("knob", True, 0.0),
-    ("ots_yoke", False, 0.0),
-    ("ots_ball_plunger", False, 0.0),
-    ("ots_couplings", False, 0.0),
-    ("ots_stick", False, 0.0),
-    ("ots_top_button", False, 0.0),
-    ("ots_wire_harness", False, 0.0),
-    ("ots_bearings", False, 0.0),
-    ("ots_yoke_bolts", False, 0.0),
+    (t.name, t.is_printed, t.asm_z_offset) for t in PART_TARGETS if t.kinematic_group == "moving"
 ]
 
 
@@ -102,7 +66,6 @@ def _load_manifold(stl_path: Path, z_offset: float = 0.0) -> manifold3d.Manifold
     pts = np.stack([arr["v0"], arr["v1"], arr["v2"]], axis=1).reshape(-1, 3).astype(np.float64)
     if z_offset != 0.0:
         pts[:, 2] += z_offset
-    # Quantize to 1e-4 mm for clean vertex welding
     q = np.round(pts * 10000.0).astype(np.int64)
     _, unique_idx, inv = np.unique(q, axis=0, return_index=True, return_inverse=True)
     verts = pts[unique_idx].astype(np.float32)
@@ -117,7 +80,6 @@ def _rotate_around_pivot(m: manifold3d.Manifold, angle_deg: float) -> manifold3d
         return m
     rad = math.radians(-angle_deg)
     c, s = math.cos(rad), math.sin(rad)
-    # 3x4 affine matrix: translate(0,0,-pivot_z) -> rotate_x(-ang) -> translate(0,0,+pivot_z)
     ty = PIVOT_Z * s
     tz = PIVOT_Z * (1.0 - c)
     mat = np.array([
@@ -151,18 +113,33 @@ def _load_rules(rules_path: Path) -> tuple[float, dict[tuple[str, str], dict[str
 def run_collision_matrix(
     angles: tuple[float, ...] = SWEEP_ANGLES_DEG,
     rules_path: Path = RULES_PATH,
+    only_parts: set[str] | None = None,
 ) -> tuple[list[CollisionHit], list[CollisionHit]]:
     """Run all-pairs static, moving, and swept checks. Returns (failures, allowed_hits)."""
     default_max, rules = _load_rules(rules_path)
+    all_valid = {pid for pid, _, _ in STATIC_PARTS} | {pid for pid, _, _ in MOVING_PARTS}
+    if only_parts:
+        unknown = only_parts - all_valid
+        if unknown:
+            raise ValueError(f"Unknown collision matrix part(s): {sorted(unknown)}")
+
+    need_all_static = only_parts is None or bool(only_parts & {pid for pid, _, _ in MOVING_PARTS})
+    need_all_moving = only_parts is None or bool(only_parts & {pid for pid, _, _ in STATIC_PARTS})
 
     static_m: dict[str, tuple[manifold3d.Manifold, tuple[float, ...]]] = {}
     for pid, is_p, zoff in STATIC_PARTS:
+        if not need_all_static and only_parts is not None and pid not in only_parts:
+            if not any(other in only_parts for other, _, _ in STATIC_PARTS):
+                continue
         p = (STL_DIR if is_p else OTS_DIR) / f"{pid}.stl"
         m = _load_manifold(p, zoff)
         static_m[pid] = (m, m.bounding_box())
 
     moving_m: dict[str, manifold3d.Manifold] = {}
     for pid, is_p, zoff in MOVING_PARTS:
+        if not need_all_moving and only_parts is not None and pid not in only_parts:
+            if not any(other in only_parts for other, _, _ in MOVING_PARTS):
+                continue
         p = (STL_DIR if is_p else OTS_DIR) / f"{pid}.stl"
         moving_m[pid] = _load_manifold(p, zoff)
 
@@ -178,6 +155,8 @@ def run_collision_matrix(
         bb_b: tuple[float, ...],
         angle_deg: float | None,
     ) -> None:
+        if only_parts is not None and id_a not in only_parts and id_b not in only_parts:
+            return
         if not _aabb_overlaps(bb_a, bb_b):
             return
         inter = m_a ^ m_b
@@ -224,10 +203,11 @@ def run_collision_matrix(
             check_pair(a, moving_m[a], m_bbs[a], b, moving_m[b], m_bbs[b], 0.0)
 
     # 3. Moving x Static (swept across ROM angles)
+    active_m_ids = [k for k in m_ids if only_parts is None or k in only_parts or any(s in only_parts for s in s_ids)]
     for ang in angles:
-        rot_m = {k: _rotate_around_pivot(moving_m[k], ang) for k in m_ids}
-        rot_bb = {k: rot_m[k].bounding_box() for k in m_ids}
-        for mid in m_ids:
+        rot_m = {k: _rotate_around_pivot(moving_m[k], ang) for k in active_m_ids}
+        rot_bb = {k: rot_m[k].bounding_box() for k in active_m_ids}
+        for mid in active_m_ids:
             for sid in s_ids:
                 check_pair(mid, rot_m[mid], rot_bb[mid], sid, static_m[sid][0], static_m[sid][1], ang)
 
@@ -246,9 +226,13 @@ def _fmt_hit(h: CollisionHit) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run all-pairs & swept-angle 3D collision matrix.")
     parser.add_argument("--show-allowed", action="store_true", help="Also print allowlisted intentional contacts.")
+    parser.add_argument("--only", nargs="+", help="Check only pairs involving the specified part ID(s).")
     args = parser.parse_args()
 
-    failures, allowed = run_collision_matrix()
+    t0 = time.perf_counter()
+    only_set = set(args.only) if args.only else None
+    failures, allowed = run_collision_matrix(only_parts=only_set)
+    dt = time.perf_counter() - t0
     if args.show_allowed and allowed:
         print(f"Allowlisted contacts ({len(allowed)}):")
         for h in allowed:
@@ -258,7 +242,8 @@ def main() -> None:
         for h in failures:
             print(_fmt_hit(h))
         raise SystemExit(1)
-    print(f"All-pairs + swept collision matrix PASSED (0 unexpected collisions, {len(allowed)} allowlisted contacts).")
+    scope = f"--only {sorted(only_set)}" if only_set else "all-pairs + swept"
+    print(f"Collision matrix ({scope}) PASSED in {dt:.2f}s (0 unexpected collisions, {len(allowed)} allowlisted contacts).")
 
 
 if __name__ == "__main__":

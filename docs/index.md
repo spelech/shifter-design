@@ -33,8 +33,8 @@ features:
     details: "Adjustable 1/4\"-20 steel stop bolts arrest heavy shifts metal-on-aluminum at ±13.4°, while pivot-concentric cam profiles actuate both roller microswitches without over-travel."
   - title: "Zero-Twist Thumb-Button Wiring"
     details: "Button leads pass straight down the hollow Ø9.25 mm stainless pipe; the barrel knob slides axially over an upper brass hex coupling and locks with a flush rear M3 SHCS into a captive hex nut."
-  - title: "Press-Free Home Assembly"
-    details: "Every M3 socket-head cap screw clamps metal-on-metal into a captive M3 hex nut (zero M3 threads in plastic), bronze bushings draw in smoothly by hand or bolt, and base_tray prints 100% flat with zero supports."
+  - title: "Press-Free Modular Assembly"
+    details: "Every structural M3 socket-head cap screw clamps onto a solid shoulder into a captive M3 hex nut, bronze bushings draw in smoothly by hand or bolt, the modular base prints 100% flat with zero supports, and the 2-piece clamshell swings 90°+ open clear of the knob."
 ---
 
 ## Key Mechanical Specifications
@@ -53,12 +53,12 @@ features:
     <span>Adjustable Ball-Detent Snap</span>
   </div>
   <div class="stat-pill">
-    <strong>6 + 2</strong>
+    <strong>13 + 2</strong>
     <span>Rigid CF-PLA + Optional TPU STLs</span>
   </div>
   <div class="stat-pill">
-    <strong>12x M3</strong>
-    <span>Captive Hex-Nut SHCS Joints</span>
+    <strong>90°+</strong>
+    <span>Hinged Magnetic Clamshell</span>
   </div>
 </div>
 
