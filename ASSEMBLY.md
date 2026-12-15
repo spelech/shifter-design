@@ -31,8 +31,6 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
 | [`cad/stl/case_rear.stl`](cad/stl/case_rear.stl) & [`case_front.stl`](cad/stl/case_front.stl) *(2-Pc Hinged Clamshell)* | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat `Z = 89 mm` roof (**`0` supports**, `<= 45°` sculpted fastback; pivots `90°+` on `4x` `M3 x 16 mm` fixed-axle bolts + `8x` `Ø6 x 3 mm` magnets) | `4` walls, `35%` gyroid |
 | [`cad/stl/knob.stl`](cad/stl/knob.stl) *(Option A · 19 mm)* | CF-PLA / Weighted PLA | Upright (**`0` supports**), `0.15–0.20 mm` layer height | `5` walls, `50%+` gyroid |
 | [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(Option B · 24 mm Arcade)* | CF-PLA / Weighted PLA | Upright (**`0` supports**, coarse `M24 × 2.0` threads for `26 mm` deep arcade button) | `5` walls, `50%+` gyroid |
-| [`cad/stl/tpu_stop_caps_95a.stl`](cad/stl/tpu_stop_caps_95a.stl) *(Optional)* | **Black `95A` TPU** | Flat impact face on bed (**`0` supports**) | `100%` concentric |
-| [`cad/stl/tpu_spring_shims_85a.stl`](cad/stl/tpu_spring_shims_85a.stl) *(Optional)* | **Clear `85A` NinjaFlex** | Flat on bed (**`0` supports**) | `100%` concentric |
 
 ---
 
@@ -47,11 +45,9 @@ Complete bench-to-rig build guide for the **52 mm Enclosed All-Metal Sequential 
    - Press **`2x` `M3` hex nuts** into the bottom diagonal pockets under `base_core_center` (`(±10.20, ±16.80)`) and **`2x` `M3` hex nuts** into the bottom Euro-strip pockets under `base_electronics` (`X = -4.5, +27.5 mm, Y = +101.45 mm`) — once bolted to the `40x80` extrusion, all `4` nuts are permanently trapped.
 2. **Install the Two Adjustable Steel Hard-Stop Pedestals (`X = -4.10, Y = ±50.92 mm`):**
    - Press **`2x` `1/4"-20` nylon-insert locknuts** (`nylon collar facing UP`) into the top hex wells at `Y = ±50.92 mm`.
-   - Thread **`2x` `1/4"-20 x 1/2"` steel flanged button-head screws** (included with the `4"` aluminum rocker bracket) down through those locknuts using a **`5/32"` Allen key**:
-     - **Bare steel stops:** set the screw head crown to `Z = 36.95 mm` (`~5.1 mm` above the pedestal deck).
-     - **With `95A` TPU Cushion Caps (`tpu_stop_caps_95a.stl`):** snap the black `95A` caps over both screw heads and turn each screw **`1.0 full turn` deeper** (`5/32"` hex key passes straight through the `Ø4.8 mm` center hole).
+   - Thread **`2x` `1/4"-20 x 1/2"` steel flanged button-head screws** (included with the `4"` aluminum rocker bracket) down through those locknuts using a **`5/32"` Allen key**, setting the screw head crown to `Z = 36.95 mm` (`~5.1 mm` above the pedestal deck).
 3. **Drop in the `3/8"` Steel Spring Guide Pins & Clamp Both Drop-In Switch Cartridges (`Y = ±63.40 mm`):**
-   - Drop **`2x` `3/8" x 3/8"` alloy-steel shoulder screws (`head facing DOWN`)** into the bottom seats of both `Y = ±33.80 mm` spring cups (plus optional `85A` NinjaFlex shims `tpu_spring_shims_85a.stl`).
+   - Drop **`2x` `3/8" x 3/8"` alloy-steel shoulder screws (`head facing DOWN`)** into the bottom seats of both `Y = ±33.80 mm` spring cups (`Z = 12.90 mm` spring seat floor, leaving room for optional rigid preload rings if desired).
    - Slide `switch_cartridge_front.stl` and `switch_cartridge_rear.stl` into their dovetail bays, drop `4x` `M3` hex nuts into the inner nut slots, attach `7820K11` `90°` flag leads onto both Omron `7779K62` roller microswitches, and clamp each switch + cartridge solidly with **`2x` `M3 x 16 mm` SHCS** (**both stainless rollers facing inward `-X`**). Route the rear switch leads forward along the `+X` covered raceway trough.
 
 ---

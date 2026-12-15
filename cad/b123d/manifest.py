@@ -36,7 +36,7 @@ class SimMeshSpec:
 
 
 PART_TARGETS: tuple[PartTargetSpec, ...] = (
-    # 13 Rigid CF-PLA + 2 Optional TPU Printable STLs (15 total)
+    # 13 Rigid CF-PLA Printable STLs
     PartTargetSpec("base_core", True, 0.0, "standalone", None, "#2563EBFF", 0.05, 0.50, (0.0, 0.0, 0.0)),
     PartTargetSpec("base_core_rear", True, 0.0, "static", "Printed_Modular_Base_Core_Rear", "#2563EBFF", 0.05, 0.50, (0.0, -14.0, 0.0)),
     PartTargetSpec("base_core_center", True, 0.0, "static", "Printed_Modular_Base_Core_Center", "#7C3AEDFF", 0.05, 0.50, (0.0, 0.0, 0.0)),
@@ -50,8 +50,6 @@ PART_TARGETS: tuple[PartTargetSpec, ...] = (
     PartTargetSpec("case_front", True, 0.0, "static", "Printed_Clamshell_Front_Fastback", "#1E3A5FFF", 0.08, 0.42, (0.0, 34.0, 62.0)),
     PartTargetSpec("knob", True, 0.0, "moving", "Printed_Clean_Barrel_Knob_NPT", "#EF4444FF", 0.05, 0.40, (0.0, 0.0, 150.0)),
     PartTargetSpec("knob_24mm_arcade", True, 0.0, "standalone", None, "#EF4444FF", 0.05, 0.40, (0.0, 0.0, 150.0)),
-    PartTargetSpec("tpu_stop_caps_95a", True, 0.0, "standalone", None, "#18181BFF", 0.05, 0.80, (0.0, 0.0, 12.0)),
-    PartTargetSpec("tpu_spring_shims_85a", True, 0.0, "standalone", None, "#E2E8F0AA", 0.05, 0.70, (0.0, 0.0, 8.0)),
     # 24 Assembly OTS Hardware & Wire Harness STLs (GLB + Collision + Sectioning)
     PartTargetSpec("ots_simlab", False, 0.0, "static", "OTS_SimLab_40x80_Slot8_Arm", "#33415566", 0.60, 0.40, (0.0, 0.0, -28.0)),
     PartTargetSpec("ots_tnuts", False, 0.0, "static", "OTS_Free_M8_DropIn_TNuts_6x", "#D4AF37FF", 0.85, 0.25, (0.0, 0.0, -18.0)),

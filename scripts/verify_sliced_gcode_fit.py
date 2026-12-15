@@ -187,12 +187,12 @@ def verify_base_core_sliced(gcode_path: Path, stl_path: Path | None = None) -> d
 
     hw_checks = {
         "spring_pin_heads_91259A617": np.vstack([
-            sample_cylinder_z(0.0, -P.SPR_Y, 14.29 / 2 - 0.12, 9.35, 15.10),
-            sample_cylinder_z(0.0, P.SPR_Y, 14.29 / 2 - 0.12, 9.35, 15.10),
+            sample_cylinder_z(0.0, -P.SPR_Y, 14.29 / 2 - 0.12, P.PIN_Z_BOT + 0.30, P.SPR_SEAT_Z - 0.30),
+            sample_cylinder_z(0.0, P.SPR_Y, 14.29 / 2 - 0.12, P.PIN_Z_BOT + 0.30, P.SPR_SEAT_Z - 0.30),
         ]),
         "die_springs_9573K32": np.vstack([
-            sample_cylinder_z(0.0, -P.SPR_Y, 18.80 / 2 - 0.10, 15.80, 33.00),
-            sample_cylinder_z(0.0, P.SPR_Y, 18.80 / 2 - 0.10, 15.80, 33.00),
+            sample_cylinder_z(0.0, -P.SPR_Y, 18.80 / 2 - 0.10, P.SPR_SEAT_Z + 0.40, 33.00),
+            sample_cylinder_z(0.0, P.SPR_Y, 18.80 / 2 - 0.10, P.SPR_SEAT_Z + 0.40, 33.00),
         ]),
         "microswitches_7779K62": np.vstack([
             sample_box(-18.80, 8.80, P.SW_Y - 5.05, P.SW_Y + 5.05, 12.50, 28.00),

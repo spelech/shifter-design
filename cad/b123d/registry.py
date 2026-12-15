@@ -18,7 +18,6 @@ from cad.b123d.part_case import build_case_front, build_case_rear
 from cad.b123d.part_detent_insert import build_detent_insert
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade
 from cad.b123d.part_lever import build_lever_core
-from cad.b123d.part_tpu import build_tpu_spring_shims_85a, build_tpu_stop_caps_95a
 from cad.b123d.vendor import (
     vendor_bearings,
     vendor_couplings,
@@ -55,7 +54,7 @@ from cad.b123d.vendor_aux import (
 
 
 def printed_builders() -> dict[str, Callable[[], bd.Shape]]:
-    """Return the canonical name -> builder mapping for all 15 v8.0 printable parts."""
+    """Return the canonical name -> builder mapping for all 13 v8.0 printable parts."""
     return {
         "base_core": build_base_core,
         "base_core_rear": build_base_core_rear,
@@ -70,8 +69,6 @@ def printed_builders() -> dict[str, Callable[[], bd.Shape]]:
         "case_front": build_case_front,
         "knob": build_knob,
         "knob_24mm_arcade": build_knob_24mm_arcade,
-        "tpu_stop_caps_95a": build_tpu_stop_caps_95a,
-        "tpu_spring_shims_85a": build_tpu_spring_shims_85a,
     }
 
 
