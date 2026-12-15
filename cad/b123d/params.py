@@ -166,7 +166,9 @@ CF_PLA_MAT: dict[str, str | float] = {"name": "CF-PLA (3D Printed)", "E": 5500.0
 
 
 def sim_kinematics_payload() -> dict[str, float]:
-    """Export master geometric and kinematic constants for the WebGL motion simulator."""
+    """Export master geometric, kinematic, and electrical-port constants for the WebGL motion simulator."""
+    from cad.b123d.electrical import sim_flex_wire_targets
+
     return {
         "PIVOT_Z": PIVOT_Z,
         "WASHER_TOP_Z": WASHER_TOP_Z,
@@ -193,4 +195,5 @@ def sim_kinematics_payload() -> dict[str, float]:
         "HINGE_FRONT_Z": HINGE_FRONT_Z,
         "TB_YC": TB_YC,
         "TB_Z0": TB_Z0,
+        **sim_flex_wire_targets(),
     }

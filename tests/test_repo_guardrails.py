@@ -206,3 +206,54 @@ def test_docs_media_manifest_matches_live_stls() -> None:
     )
     missing = [rel for rel in manifest.get("outputs", []) if not (REPO_ROOT / rel).is_file() or (REPO_ROOT / rel).stat().st_size == 0]
     assert not missing, f"Missing or empty media outputs listed in docs/media_manifest.json: {missing}"
+
+
+def test_engineering_md_fea_table_and_hashes_match_fea_results_json() -> None:
+    import json
+
+    from cad.run_fea_studies import fea_stl_hashes
+
+    fea = json.loads((REPO_ROOT / "cad" / "fea" / "fea_results.json").read_text(encoding="utf-8"))
+    live_fea_hashes = fea_stl_hashes()
+    recorded = fea.get("stl_sha256", {})
+    stale = [k for k, v in live_fea_hashes.items() if recorded.get(k) != v]
+    assert not stale, f"cad/fea/fea_results.json is stale vs cad/stl/ (run `python -m cad.run_fea_studies`): {stale}"
+
+    eng_md = (REPO_ROOT / "docs" / "engineering.md").read_text(encoding="utf-8")
+    for study in (
+        "side_plate_50lbf_slam",
+        "side_plate_torsion_naked",
+        "side_plate_torsion_braced",
+        "rocker_spine_15lbf",
+        "lever_core_15lbf",
+        "base_core_front_50lbf_slam",
+        "base_core_50lbf_slam",
+        "detent_insert_50lbf",
+        "case_clamshell_torsion",
+    ):
+        elems = f"`{fea[study]['elements']:,}`"
+        assert elems in eng_md, f"docs/engineering.md FEA table missing element count {elems} for {study}"
+
+
+def test_bom_md_matches_vendor_manifest_skus_and_prices() -> None:
+    import re
+
+    manifest_txt = (REPO_ROOT / "cad" / "vendor" / "vendor_manifest.yaml").read_text(encoding="utf-8")
+    bom_txt = (REPO_ROOT / "BOM.md").read_text(encoding="utf-8")
+    for m in re.finditer(r"^\s*-\s*sku:\s*(\S+)\s*\n(?:\s+\w+:\s*[^\n]+\n)*?\s+list_price_usd:\s*([0-9.]+)", manifest_txt, flags=re.M):
+        sku, price = m.group(1), float(m.group(2))
+        if sku == "SC0915":
+            continue  # Raspberry Pi Pico is listed in Bench-Stock section without MSRP column
+        assert f"**{sku}**" in bom_txt, f"vendor_manifest.yaml SKU {sku} missing from BOM.md"
+        assert f"${price:.2f}" in bom_txt, f"vendor_manifest.yaml MSRP ${price:.2f} for {sku} missing from BOM.md"
+
+
+def test_firmware_source_hash_matches_manifest() -> None:
+    import json
+
+    from scripts.rebuild_docs_media import MANIFEST_PATH, compute_firmware_source_hash
+
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    assert manifest.get("firmware_source_sha256") == compute_firmware_source_hash(), (
+        "firmware/*.{c,h} changed without rebuilding firmware/prebuilt/shifter_pico.uf2 and updating docs/media_manifest.json"
+    )

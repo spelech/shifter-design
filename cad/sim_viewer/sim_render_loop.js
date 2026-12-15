@@ -168,12 +168,12 @@
         PIVOT_Z - yL * sa + dzL * ca + 22 * ef,
       ];
     }
-    const tbWireZ = TB_Z0 + 8.715, tbYInNeg = TB_YC - 11.25;
+    const tbWireZ = TB_WIRE_Z, tbYInNeg = TB_WIRE_Y_NEG;
     const wireSpecs = [
-      { e: [ 0.85,  0.85], tx:  7.30, z3: 22.10, r: 0.82 },
-      { e: [-0.85,  0.85], tx: -8.70, z3: 22.10, r: 0.82 },
-      { e: [ 0.85, -0.85], tx:  0.10, z3: 21.60, r: 0.82 },
-      { e: [-0.85, -0.85], tx: -1.30, z3: 21.60, r: 0.82 },
+      { e: [ 0.85,  0.85], tx: TB_P2_X,       z3: 22.10, r: 0.82 },
+      { e: [-0.85,  0.85], tx: TB_P0_X,       z3: 22.10, r: 0.82 },
+      { e: [ 0.85, -0.85], tx: TB_P1_X + 0.7, z3: 21.60, r: 0.82 },
+      { e: [-0.85, -0.85], tx: TB_P1_X - 0.7, z3: 21.60, r: 0.82 },
     ];
     wireSpecs.forEach((ws, idx) => {
       const p0 = rotHubExit(ws.e[0], 23.5, ws.e[1]);

@@ -17,6 +17,7 @@
     "tpu_spring_shims_85a.stl": "5bb9f2d57d2c0b1fe193c036faea7e8392abab04c5078693870bf9fed927d0de",
     "tpu_stop_caps_95a.stl": "472a4967c0a38782ae590cf01481e2de13f48de4243b2c85187c6e92c8a7b0a0"
   },
+  "firmware_source_sha256": "7b0763569661c92eef734fc566f1574b28793f85db98016055e063997e0eef79",
   "outputs": [
     "cad/renders/v8_enclosed_iso.png",
     "cad/renders/v8_xray_case.png",

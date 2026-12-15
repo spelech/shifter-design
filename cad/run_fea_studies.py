@@ -6,6 +6,7 @@ stress heatmap renders (`cad/fea/*.png`) for the documentation showcase.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -447,6 +448,19 @@ def run_case_clamshell_study() -> dict:
     }
 
 
+FEA_STL_INPUTS: tuple[str, ...] = (
+    "lever_core.stl",
+    "base_core_front.stl",
+    "base_core.stl",
+    "detent_insert.stl",
+    "case_front.stl",
+)
+
+
+def fea_stl_hashes() -> dict[str, str]:
+    return {name: hashlib.sha256((CAD_DIR / "stl" / name).read_bytes()).hexdigest() for name in FEA_STL_INPUTS}
+
+
 def main() -> None:
     FEA_DIR.mkdir(parents=True, exist_ok=True)
     results = {}
@@ -457,6 +471,7 @@ def main() -> None:
     results.update(run_base_core_study())
     results.update(run_detent_insert_study())
     results.update(run_case_clamshell_study())
+    results["stl_sha256"] = fea_stl_hashes()
     out_json = FEA_DIR / "fea_results.json"
     out_json.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(results, indent=2))

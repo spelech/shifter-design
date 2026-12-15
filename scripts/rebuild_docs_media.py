@@ -78,6 +78,17 @@ def _run_webgl_renderer(gif_tmp: Path) -> None:
             nm_link.unlink()
 
 
+def compute_firmware_source_hash() -> str:
+    """Return a single SHA-256 digest over firmware C/H/CMake sources."""
+    h = hashlib.sha256()
+    fw_dir = REPO_ROOT / "firmware"
+    for p in sorted(fw_dir.glob("*")):
+        if p.is_file() and p.suffix in {".c", ".h"} or p.name == "CMakeLists.txt":
+            h.update(p.name.encode("utf-8"))
+            h.update(p.read_bytes())
+    return h.hexdigest()
+
+
 def rebuild_all_docs_media() -> Path:
     """Regenerate every visual asset in cad/renders/, docs/assembly_assets/, and docs/engineering_assets/."""
     # 1. Ensure motion_simulator.html reflects the latest STLs & __SIM_API__
@@ -104,6 +115,7 @@ def rebuild_all_docs_media() -> Path:
     manifest = {
         "schema_version": 1,
         "stl_sha256": compute_stl_hashes(),
+        "firmware_source_sha256": compute_firmware_source_hash(),
         "outputs": [
             "cad/renders/v8_enclosed_iso.png",
             "cad/renders/v8_xray_case.png",
