@@ -82,3 +82,62 @@ def test_slicer_bundle_and_presets_pin_explicit_layer_heights() -> None:
         )
     bundle = (slicer_dir / "shifter_mk35s_bundle.ini").read_text(encoding="utf-8")
     assert bundle.count("layer_height =") >= 4 and bundle.count("first_layer_height =") >= 4
+
+
+def test_version_lockstep_between_pyproject_and_package_json() -> None:
+    import json
+    import tomllib
+
+    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    pkg_json = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))
+    assert pyproject["project"]["version"] == pkg_json["version"], (
+        f"Version drift: pyproject.toml={pyproject['project']['version']} vs package.json={pkg_json['version']}"
+    )
+
+
+def test_mcmaster_quick_order_widget_matches_bom_skus() -> None:
+    import re
+
+    bom_skus = set(re.findall(r"\|\s*\*\*([0-9]{3,5}[A-Z][0-9]{1,4})\*\*\s*\|", (REPO_ROOT / "BOM.md").read_text(encoding="utf-8")))
+    vue_txt = (REPO_ROOT / "docs" / ".vitepress" / "theme" / "components" / "McmasterQuickOrder.vue").read_text(encoding="utf-8")
+    m = re.search(r"const FULL_KIT\s*=\s*\[(.*?)\]", vue_txt, re.S)
+    assert m, "Could not locate FULL_KIT array in McmasterQuickOrder.vue"
+    widget_skus = set(re.findall(r"'([0-9]{3,5}[A-Z][0-9]{1,4})\s+\d+'", m.group(1)))
+    assert widget_skus == bom_skus, (
+        f"McmasterQuickOrder.vue FULL_KIT drift vs BOM.md: missing={sorted(bom_skus - widget_skus)}, extra={sorted(widget_skus - bom_skus)}"
+    )
+
+
+def test_no_retired_openscad_or_legacy_part_drift() -> None:
+    import re
+
+    banned_re = re.compile(
+        r"(sequential_shifter\.scad|tpu_addons\.scad|fit_tickets|base_tray|case_sleeve|8904T11|openscad_cli|build_vendor_meshes|OpenSCAD)",
+    )
+    checked_files = [
+        REPO_ROOT / "AGENTS.md",
+        REPO_ROOT / "GEMINI.md",
+        REPO_ROOT / "CLAUDE.md",
+        REPO_ROOT / "ARCHITECTURE.md",
+        REPO_ROOT / "README.md",
+        REPO_ROOT / "BOM.md",
+        REPO_ROOT / "ASSEMBLY.md",
+        REPO_ROOT / "docs" / "index.md",
+        REPO_ROOT / "docs" / "simulator.md",
+        REPO_ROOT / "docs" / "engineering.md",
+    ]
+    for rel_dir in ("cad", "scripts", "docs/.vitepress"):
+        base = REPO_ROOT / rel_dir
+        for p in sorted(base.rglob("*")):
+            if not p.is_file() or any(part in SKIP_PARTS for part in p.parts):
+                continue
+            if p.suffix in {".py", ".js", ".ts", ".vue", ".md", ".ini", ".json"} and p.name != "motion_simulator.html":
+                checked_files.append(p)
+
+    offenders: list[str] = []
+    for path in checked_files:
+        txt = path.read_text(encoding="utf-8", errors="ignore")
+        m = banned_re.search(txt)
+        if m:
+            offenders.append(f"{path.relative_to(REPO_ROOT)}: matched retired reference {m.group(0)!r}")
+    assert not offenders, "Retired legacy CAD/SKU reference detected:\n" + "\n".join(offenders)

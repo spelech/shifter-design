@@ -1,105 +1,30 @@
 #!/usr/bin/env python3
-"""
-Export all 15 v8.0 build123d printable STLs + OTS hardware STLs in parallel
-and pack color-coded multi-part .glb assemblies (zero OpenSCAD dependency).
-"""
+"""Export all build123d printable STLs + OTS hardware STLs in parallel and pack color-coded .glb assemblies."""
 from __future__ import annotations
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 import json
 import os
-import struct
 from pathlib import Path
+import struct
+import time
 
 import numpy as np
 
+from cad.b123d.manifest import PART_TARGETS, PART_TARGETS_BY_NAME
 from cad.b123d.registry import export_named_stl
 
 CAD_DIR = Path(__file__).resolve().parent
 STL_DIR = CAD_DIR / "stl"
 OTS_DIR = CAD_DIR / "ots_stl"
 
-EXPORT_TARGETS: list[tuple[str, bool]] = [
-    # 13 Rigid CF-PLA + 2 Optional TPU Printable STLs
-    ("base_core", True),
-    ("base_core_rear", True),
-    ("base_core_center", True),
-    ("base_core_front", True),
-    ("base_electronics", True),
-    ("switch_cartridge_front", True),
-    ("switch_cartridge_rear", True),
-    ("detent_insert", True),
-    ("lever_core", True),
-    ("case_rear", True),
-    ("case_front", True),
-    ("knob", True),
-    ("knob_24mm_arcade", True),
-    ("tpu_stop_caps_95a", True),
-    ("tpu_spring_shims_85a", True),
-    # 24 OTS Hardware & Wire Harness STLs for GLB assembly / collision / sectioning
-    ("ots_simlab", False),
-    ("ots_tnuts", False),
-    ("ots_pillars", False),
-    ("ots_detent_washers", False),
-    ("ots_yoke", False),
-    ("ots_ball_plunger", False),
-    ("ots_couplings", False),
-    ("ots_spring_pins", False),
-    ("ots_stick", False),
-    ("ots_top_button", False),
-    ("ots_wire_harness", False),
-    ("ots_sloop_wires", False),
-    ("ots_base_wires", False),
-    ("ots_bearings", False),
-    ("ots_return_springs", False),
-    ("ots_yoke_bolts", False),
-    ("ots_stop_bolts", False),
-    ("ots_bolts", False),
-    ("ots_switches", False),
-    ("ots_wagos", False),
-    ("ots_pico", False),
-    ("ots_pico_pigtails", False),
-    ("ots_pico_screws", False),
-    ("ots_usb_cable", False),
-]
+EXPORT_TARGETS: list[tuple[str, bool]] = [(t.name, t.is_printed) for t in PART_TARGETS]
 
-GLB_NODES = [
-    ("base_core_rear",         True,  "Printed_Modular_Base_Core_Rear",   "#2563EBFF", 0.05, 0.50, (0.0, -14.0,   0.0)),
-    ("base_core_center",       True,  "Printed_Modular_Base_Core_Center", "#7C3AEDFF", 0.05, 0.50, (0.0,   0.0,   0.0)),
-    ("base_core_front",        True,  "Printed_Modular_Base_Core_Front",  "#0891B2FF", 0.05, 0.50, (0.0,  14.0,   0.0)),
-    ("base_electronics",       True,  "Printed_Modular_Base_Electronics", "#0D9488FF", 0.05, 0.50, (0.0,  34.0,   0.0)),
-    ("switch_cartridge_front", True,  "Printed_Switch_Cartridge_Front",   "#D97706FF", 0.05, 0.50, (0.0,   0.0,  18.0)),
-    ("switch_cartridge_rear",  True,  "Printed_Switch_Cartridge_Rear",    "#EA580CFF", 0.05, 0.50, (0.0,   0.0,  18.0)),
-    ("detent_insert",          True,  "Printed_TopDrop_Detent_Insert",    "#F97316FF", 0.05, 0.45, (0.0,   0.0,  18.0)),
-    ("lever_core",             True,  "Printed_Rocker_Bronze_Pinch_Collar", "#06B6D4FF", 0.05, 0.45, (0.0, 0.0,  32.0)),
-    ("case_rear",              True,  "Printed_Clamshell_Rear_Half",      "#1E293BFF", 0.08, 0.42, (0.0, -34.0,  62.0)),
-    ("case_front",             True,  "Printed_Clamshell_Front_Fastback", "#1E3A5FFF", 0.08, 0.42, (0.0,  34.0,  62.0)),
-    ("knob",                   True,  "Printed_Clean_Barrel_Knob_NPT",    "#EF4444FF", 0.05, 0.40, (0.0,   0.0, 150.0)),
-    ("ots_simlab",         False, "OTS_SimLab_40x80_Slot8_Arm",          "#33415566", 0.60, 0.40, (0.0,   0.0, -28.0)),
-    ("ots_tnuts",          False, "OTS_Free_M8_DropIn_TNuts_6x",         "#D4AF37FF", 0.85, 0.25, (0.0,   0.0, -18.0)),
-    ("ots_pillars",        False, "OTS_McMaster_5537T951_Pillars_2x",    "#E2E8F0EE", 0.90, 0.20, (0.0,   0.0,   0.0)),
-    ("ots_detent_washers", False, "OTS_Grade8_10SAE_Washers_3x",         "#EAB308FF", 0.90, 0.20, (0.0,   0.0,  28.0)),
-    ("ots_yoke",           False, "OTS_McMaster_47065T259_7in8x4_Spine",  "#94A3B8FF", 0.90, 0.20, (0.0,   0.0,  32.0)),
-    ("ots_ball_plunger",   False, "OTS_McMaster_3408A87_5in8_Plunger",    "#CBD5E1FF", 0.92, 0.18, (0.0,   0.0,  32.0)),
-    ("ots_couplings",      False, "OTS_McMaster_50785K92_Brass_Couplings", "#D97706FF", 0.88, 0.22, (0.0, 0.0,  44.0)),
-    ("ots_spring_pins",    False, "OTS_McMaster_91259A617_Shoulder_Pins", "#334155FF", 0.90, 0.25, (0.0,  0.0,   6.0)),
-    ("ots_stick",          False, "OTS_McMaster_4830K138_1in4_NPTx6_304", "#F1F5F9EE", 0.92, 0.16, (0.0,  0.0,  58.0)),
-    ("ots_top_button",     False, "OTS_19mm_Flush_Stainless_Button",     "#E2E8F0FF", 0.90, 0.18, (0.0,   0.0, 182.0)),
-    ("ots_wire_harness",   False, "OTS_20AWG_Stick_Conduit_Pair",        "#EF4444FF", 0.10, 0.55, (0.0,   0.0,  58.0)),
-    ("ots_sloop_wires",    False, "OTS_20AWG_Side_Corridor_Flex_Loop",   "#FB7185FF", 0.10, 0.55, (0.0,   0.0,  10.0)),
-    ("ots_base_wires",     False, "OTS_20AWG_Raceway_Switch_Trunk",      "#38BDF8FF", 0.10, 0.55, (0.0,   0.0,   0.0)),
-    ("ots_bearings",       False, "OTS_McMaster_6338K453_Bronze_Bushings", "#C88A3BFF", 0.88, 0.24, (0.0, 0.0,  32.0)),
-    ("ots_return_springs", False, "OTS_Vertical_Die_Springs_2x",         "#2563EBFF", 0.50, 0.35, (0.0,   0.0,   0.0)),
-    ("ots_yoke_bolts",     False, "OTS_1in4_20_Spine_Bolts_2x",          "#334155FF", 0.85, 0.30, (0.0,   0.0,  22.0)),
-    ("ots_stop_bolts",     False, "OTS_1in4_20_Steel_HardStop_Bolts_2x", "#F59E0BFF", 0.88, 0.25, (0.0,   0.0,  12.0)),
-    ("ots_bolts",          False, "OTS_Free_M8_Rig_And_Pivot_Bolts",     "#334155FF", 0.85, 0.30, (0.0,   0.0,   0.0)),
-    ("ots_switches",       False, "OTS_V156_Roller_Switches_2x",         "#18181BFF", 0.10, 0.65, (0.0,   0.0,   0.0)),
-    ("ots_wagos",          False, "OTS_McMaster_7618K614_Euro_Strip_6P", "#F1F5F9FF", 0.10, 0.45, (0.0,   0.0,   0.0)),
-    ("ots_pico",           False, "OTS_Raspberry_Pi_Pico_OnEdge",        "#15803DFF", 0.15, 0.50, (0.0,   0.0,   0.0)),
-    ("ots_pico_pigtails",  False, "OTS_22AWG_Pico_Pigtails_6x",          "#FACC15FF", 0.10, 0.55, (0.0,   0.0,   0.0)),
-    ("ots_pico_screws",    False, "OTS_M3x8_Pico_Keeper_Screws_2x",      "#334155FF", 0.85, 0.30, (0.0,   0.0,   0.0)),
-    ("ots_usb_cable",      False, "OTS_Micro_USB_Straight_Cable",        "#18181BFF", 0.10, 0.60, (0.0,  18.0,   0.0)),
+GLB_NODES: list[tuple[str, bool, str, str, float, float, tuple[float, float, float]]] = [
+    (t.name, t.is_printed, t.glb_node_name, t.hex_rgba, t.metallic, t.roughness, t.explode_xyz)
+    for t in PART_TARGETS
+    if t.glb_node_name is not None
 ]
 
 
@@ -158,8 +83,9 @@ def build_glb(out_glb: Path, exploded: bool = False) -> None:
     for idx, (stem, is_printed, name, hex_col, metallic, roughness, exp_vec) in enumerate(GLB_NODES):
         stl_path = (STL_DIR if is_printed else OTS_DIR) / f"{stem}.stl"
         pos_zup, nrm_zup = load_binary_stl(stl_path)
-        if stem.startswith("switch_cartridge_"):
-            pos_zup = pos_zup + np.array([0.0, 0.0, 6.02], dtype=np.float32)
+        z_off = PART_TARGETS_BY_NAME[stem].asm_z_offset
+        if z_off != 0.0:
+            pos_zup = pos_zup + np.array([0.0, 0.0, z_off], dtype=np.float32)
         if exploded:
             pos_zup = pos_zup + np.array(exp_vec, dtype=np.float32)
 
@@ -258,6 +184,7 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4), help="Parallel worker count.")
     args = parser.parse_args()
 
+    t0 = time.perf_counter()
     valid_names = {name for name, _ in EXPORT_TARGETS}
     if args.only:
         unknown = set(args.only) - valid_names
@@ -271,14 +198,18 @@ def main() -> None:
                 for f in d.glob("*.stl"):
                     f.unlink()
 
-    with ProcessPoolExecutor(max_workers=max(1, min(args.workers, len(targets)))) as pool:
-        for part_sel, is_printed, nt, bad in pool.map(_export_one, targets):
-            if is_printed:
-                print(f"Printed {part_sel + '.stl':24s}: {nt:6d} tris | non-manifold edges: {bad}")
-                if bad != 0:
-                    raise RuntimeError(f"Non-manifold mesh in {part_sel}.stl ({bad} bad edges)")
-            else:
-                print(f"OTS     {part_sel + '.stl':24s}: exported")
+    if len(targets) == 1:
+        results = [_export_one(targets[0])]
+    else:
+        with ProcessPoolExecutor(max_workers=max(1, min(args.workers, len(targets)))) as pool:
+            results = list(pool.map(_export_one, targets))
+    for part_sel, is_printed, nt, bad in results:
+        if is_printed:
+            print(f"Printed {part_sel + '.stl':24s}: {nt:6d} tris | non-manifold edges: {bad}")
+            if bad != 0:
+                raise RuntimeError(f"Non-manifold mesh in {part_sel}.stl ({bad} bad edges)")
+        else:
+            print(f"OTS     {part_sel + '.stl':24s}: exported")
 
     if not args.no_glb:
         glb_asm = CAD_DIR / "sequential_shifter_colored.glb"
@@ -287,6 +218,7 @@ def main() -> None:
         build_glb(glb_exp, exploded=True)
         print(f"Wrote {glb_asm} ({glb_asm.stat().st_size // 1024} KB)")
         print(f"Wrote {glb_exp} ({glb_exp.stat().st_size // 1024} KB)")
+    print(f"Completed {len(targets)} target(s) in {time.perf_counter() - t0:.2f}s.")
 
 
 if __name__ == "__main__":

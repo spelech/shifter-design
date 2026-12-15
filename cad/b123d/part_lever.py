@@ -1,6 +1,7 @@
 """Native build123d B-Rep model for Part 3: Moving Rocker (`lever_core`)."""
 from __future__ import annotations
 
+from functools import lru_cache
 import math
 
 import build123d as bd
@@ -9,23 +10,24 @@ from cad.b123d import params as P
 from cad.b123d.features import nyloc_chute_x, x_axis_joint_loc
 from cad.b123d.helpers import (
     box_at,
+    clone_solid,
     cone_z,
     cylinder_z,
     export_step_and_stl,
     hex_prism,
 )
 
-SW_ROLLER_D = 4.80
-SW_ROLLER_X = P.SW_X_OFF - 8.478
-SW_ROLLER_Z = P.SW_Z_BOT + 22.70
-SW_PAD_DEP = 2.00
+SW_ROLLER_D = P.SW_ROLLER_D
+SW_ROLLER_X = P.SW_ROLLER_X
+SW_ROLLER_Z = P.SW_ROLLER_Z
+SW_PAD_DEP = P.SW_PAD_DEP
 
 
 def _loft_rboxes(
     x0_a: float, y0_a: float, z0_a: float, sx_a: float, sy_a: float, sz_a: float, ra: float,
     x0_b: float, y0_b: float, z0_b: float, sx_b: float, sy_b: float, sz_b: float, rb: float,
 ) -> bd.Solid:
-    """Exact B-Rep equivalent of OpenSCAD `hull() { translate(a) rbox(sa, ra); translate(b) rbox(sb, rb); }`."""
+    """Ruled B-Rep loft bridging two rounded-rectangle slabs across Z or XY."""
     # Bottom slab at A, lofted transition from top of A to bottom of B (or full span), top slab at B
     cx_a, cy_a = x0_a + sx_a / 2.0, y0_a + sy_a / 2.0
     cx_b, cy_b = x0_b + sx_b / 2.0, y0_b + sy_b / 2.0
@@ -128,7 +130,7 @@ def _striker_pad_with_gusset(sy: float) -> bd.Solid:
 
 
 def _gabled_slot_cut(yc_a: float, z0_a: float, h_a: float, yc_b: float, z0_b: float, h_b: float) -> bd.Solid:
-    """45-deg +X-gabled circular counterbore slot matching OpenSCAD 4-cylinder hull."""
+    """45-deg +X-gabled circular counterbore slot bridged via ruled loft."""
     r = 7.20
     pts_a = [
         (0.0, yc_a - r),
@@ -178,8 +180,9 @@ def _wire_conduit_cutout() -> bd.Solid:
     return bp.part.solid()
 
 
-def build_lever_core(local: bool = False) -> bd.Solid:
-    """Build the moving rocker core. `local=True` places origin at pivot axis (0,0,0) with named Joints."""
+@lru_cache(maxsize=1)
+def _cached_lever_core() -> bd.Solid:
+    """Build and cache the moving rocker core in assembly coordinates."""
     # 1. Central hub
     hub = _loft_rboxes(
         -P.LEVER_CHEEK_X, -18.50, 45.50, 2.0 * P.LEVER_CHEEK_X, 37.00, 3.00, 2.2,
@@ -280,7 +283,12 @@ def build_lever_core(local: bool = False) -> bd.Solid:
     body -= bd.Pos(0.0, 0.0, 26.05) * hex_prism(27.90, 10.00, center_z=True)
     body -= box_at(0.0, -12.08, 21.05, 18.00, 24.16, 10.00)
 
-    solid = body.solid()
+    return body.solid()
+
+
+def build_lever_core(local: bool = False) -> bd.Solid:
+    """Return an isolated moving rocker core. `local=True` places origin at pivot axis (0,0,0) with named Joints."""
+    solid = clone_solid(_cached_lever_core(), label="lever_core")
     z_off = -P.PIVOT_Z if local else 0.0
     if local:
         solid = solid.moved(bd.Pos(0.0, 0.0, z_off))

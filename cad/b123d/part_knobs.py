@@ -1,11 +1,14 @@
 """Native build123d B-Rep models for Part 5: 19 mm Motorsport Barrel Knob & 24 mm Arcade Knob."""
 from __future__ import annotations
 
+from functools import lru_cache
+
 import build123d as bd
 
 from cad.b123d import params as P
 from cad.b123d.features import m3_side_nut_pocket_y, subtract_feature
 from cad.b123d.helpers import (
+    clone_solid,
     cone_z,
     cylinder_z,
     export_step_and_stl,
@@ -66,8 +69,8 @@ def _attach_knob_joints(solid: bd.Solid, height: float, local: bool) -> bd.Solid
     return solid
 
 
-def build_knob(local: bool = False) -> bd.Solid:
-    """Build the 19 mm motorsport barrel knob. `local=True` sets Z=0 at knob base with RigidJoints."""
+@lru_cache(maxsize=1)
+def _cached_knob() -> bd.Solid:
     bezel_seat_d = P.BTN_MOUNT_D + 3.6
     dish_top_d = max(26.8, bezel_seat_d + 4.2)
     z_cpl_top = P.CPL_TOP_Z0 + P.CPL_LEN + 0.10
@@ -87,14 +90,18 @@ def build_knob(local: bool = False) -> bd.Solid:
     body -= cone_z(19.50, 14.20, 2.75, z0=z_cpl_top - 0.05)
     body -= _hex_chimney_with_crush_ribs(z_cpl_top)
     body = subtract_feature(body, _rear_m3_lock_cutout())
+    return body.solid()
 
-    solid = _attach_knob_joints(body.solid(), P.KNOB_H, local=local)
+
+def build_knob(local: bool = False) -> bd.Solid:
+    """Build the 19 mm motorsport barrel knob. `local=True` sets Z=0 at knob base with RigidJoints."""
+    solid = _attach_knob_joints(clone_solid(_cached_knob()), P.KNOB_H, local=local)
     solid.label = "knob"
     return solid
 
 
-def build_knob_24mm_arcade(local: bool = False) -> bd.Solid:
-    """Build the 24 mm arcade pushbutton barrel knob. `local=True` sets Z=0 at knob base with RigidJoints."""
+@lru_cache(maxsize=1)
+def _cached_knob_24mm_arcade() -> bd.Solid:
     knob_h_24 = 116.00
     z_cpl_top = P.CPL_TOP_Z0 + P.CPL_LEN + 0.10
 
@@ -113,8 +120,12 @@ def build_knob_24mm_arcade(local: bool = False) -> bd.Solid:
     body -= cone_z(19.50, 14.20, 2.75, z0=z_cpl_top - 0.05)
     body -= _hex_chimney_with_crush_ribs(z_cpl_top)
     body = subtract_feature(body, _rear_m3_lock_cutout())
+    return body.solid()
 
-    solid = _attach_knob_joints(body.solid(), knob_h_24, local=local)
+
+def build_knob_24mm_arcade(local: bool = False) -> bd.Solid:
+    """Build the 24 mm arcade pushbutton barrel knob. `local=True` sets Z=0 at knob base with RigidJoints."""
+    solid = _attach_knob_joints(clone_solid(_cached_knob_24mm_arcade()), 116.00, local=local)
     solid.label = "knob_24mm_arcade"
     return solid
 

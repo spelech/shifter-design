@@ -124,7 +124,7 @@ def main() -> None:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sequential Sim Shifter v6.3 — Illustrated Assembly Manual</title>
+<title>Sequential Sim Shifter v8.0 — Illustrated Assembly Manual</title>
 <style>
   :root {{
     --bg: #0b1120; --panel: #111827; --border: #1f2937; --text: #e5e7eb;
@@ -175,7 +175,7 @@ def main() -> None:
 </head>
 <body>
 <div class="topbar">
-  <strong>Sequential Sim Shifter v6.3 &middot; Step-by-Step Assembly Manual</strong>
+  <strong>Sequential Sim Shifter v8.0 &middot; Step-by-Step Assembly Manual</strong>
   <div class="navlinks">
     <a href="/shifter-sim/">3D WebGL Simulator &rarr;</a>
     <a href="/shifter-bom/">Ordered McMaster BOM &rarr;</a>

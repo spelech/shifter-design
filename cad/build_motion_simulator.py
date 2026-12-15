@@ -1,110 +1,96 @@
 #!/usr/bin/env python3
-"""
-Builds the self-contained interactive 3D WebGL Motion Simulator
-(`cad/motion_simulator.html` & `cad/motion_simulator_hub/index.html`)
-directly from the native `build123d` B-Rep geometry (zero OpenSCAD dependency).
+"""Build the self-contained interactive 3D WebGL Motion Simulator directly from build123d.
+
+Packs all 37 articulated mesh groups from cached `cad/stl/*.stl` and `cad/ots_stl/*.stl` in < 0.5s
+(automatically exporting any missing STL or rebuilding fresh when `--rebuild-stl` is passed) and
+injects `SIM_PARAMS` + `EXPLODE_VEC` straight from `cad.b123d.params` & `cad.b123d.manifest`.
 """
 from __future__ import annotations
 
+import argparse
 import base64
 from concurrent.futures import ProcessPoolExecutor
 import json
 import os
-import struct
-import tempfile
-import zlib
 from pathlib import Path
+import struct
+import time
+import zlib
 
 import numpy as np
 
+from cad.b123d.manifest import (
+    PART_TARGETS_BY_NAME,
+    SIM_EXPLODE_VECTORS,
+    SIM_MESH_SPECS,
+    SimMeshSpec,
+)
+from cad.b123d.params import sim_kinematics_payload
 from cad.b123d.registry import export_named_stl
 
 CAD_DIR = Path(__file__).resolve().parent
+STL_DIR = CAD_DIR / "stl"
+OTS_DIR = CAD_DIR / "ots_stl"
 OUT_HTML = CAD_DIR / "motion_simulator.html"
 VIEWER_DIR = CAD_DIR / "sim_viewer"
 
-# (id, label, registry_name, is_printed, color, alpha, group, alpha_xray)
-MESH_SPECS: list[tuple[str, str, str, bool, str, float, str, float]] = [
-    ("simlab",          "Sim-Lab 40x80 Slot-8 Arm",          "ots_simlab",                 False, "#475569", 0.38, "rig",          0.16),
-    ("tnuts",           "Free M8 Drop-In T-Nuts (6x)",       "ots_tnuts",                  False, "#EAB308", 1.00, "tnuts",        0.85),
-    ("pillars",         "5537T951 Anodized Cheeks (2x)",     "ots_pillars",                False, "#E2E8F0", 0.94, "pillars",      0.20),
-    ("base_core_rear",  "Modular Base Core Rear (37g)",      "base_core_rear",             True,  "#2563EB", 1.00, "fixed",        0.30),
-    ("base_core_ctr",   "Modular Base Core Center (12g)",    "base_core_center",           True,  "#7C3AED", 1.00, "fixed",        0.30),
-    ("base_core_front", "Modular Base Core Front (39g)",     "base_core_front",            True,  "#0891B2", 1.00, "fixed",        0.30),
-    ("base_elec",       "Front Electronics Tray (Hinge Lugs)", "base_electronics",         True,  "#0D9488", 1.00, "fixed",        0.30),
-    ("sw_cart_f",       "Front Switch Cartridge",            "switch_cartridge_front_asm", True,  "#D97706", 1.00, "fixed",        0.45),
-    ("sw_cart_r",       "Rear Switch Cartridge",             "switch_cartridge_rear_asm",  True,  "#EA580C", 1.00, "fixed",        0.45),
-    ("detent_insert",   "Top-Drop Bolt-In Detent Insert",    "detent_insert",              True,  "#F97316", 1.00, "cassette",     0.78),
-    ("detent_washers",  "3x #10 SAE Grade-8 Washers",        "ots_detent_washers",         False, "#FACC15", 1.00, "cassette_w",   1.00),
-    ("spring_pins",     "Hardened 3/8\" Steel Spring Pins",  "ots_spring_pins",            False, "#334155", 1.00, "fixed",        1.00),
-    ("stop_bolts",      "2x 1/4\"-20 Steel Hard-Stop Bolts", "ots_stop_bolts",             False, "#F59E0B", 1.00, "fixed",        1.00),
-    ("fixed_bolts",     "Rig, Shoulder Pivot & M3 SHCS",     "ots_bolts",                  False, "#334155", 1.00, "fixed",        0.88),
-    ("sw_base",         "Omron V-15G5 Switch Bodies & Flags", "ots_switches",              False, "#18181B", 1.00, "fixed",        1.00),
-    ("sw_roller_f",     "Front Switch Hinged Roller Lever",  "ots_sw_roller_f",            False, "#CBD5E1", 1.00, "sw_roller_f",  1.00),
-    ("sw_roller_r",     "Rear Switch Hinged Roller Lever",   "ots_sw_roller_r",            False, "#CBD5E1", 1.00, "sw_roller_r",  1.00),
-    ("raceway_wires",   "22AWG Base Switch Leads",           "ots_base_wires",             False, "#38BDF8", 1.00, "fixed",        1.00),
-    ("wagos",           "7618K614 6-Circuit Euro Strip",     "ots_wagos",                  False, "#F1F5F9", 1.00, "fixed",        0.95),
-    ("pico_pigtails",   "22AWG Top-Edge Pico Jumpers",       "ots_pico_pigtails",          False, "#FACC15", 1.00, "fixed",        1.00),
-    ("pico_screws",     "2x M3x8 Horizontal Pico Keepers",   "ots_pico_screws",            False, "#334155", 1.00, "fixed",        1.00),
-    ("usb_cable",       "Micro-USB Straight Cable",          "ots_usb_cable",              False, "#18181B", 1.00, "fixed",        1.00),
-    ("pico",            "On-Edge Raspberry Pi Pico",         "ots_pico",                   False, "#16A34A", 1.00, "fixed",        0.95),
-    ("lever_core",      "Rocker Core (Pinch Collar + Cam)",  "lever_core",                 True,  "#06B6D4", 1.00, "lever",        0.44),
-    ("yoke_plates",     "Anodized Aluminum Spine Bar",       "ots_yoke",                   False, "#94A3B8", 0.95, "plate_lever",  0.34),
-    ("plunger_body",    "5/8\"-11 Steel/440C Ball Plunger",  "ots_plunger_body",           False, "#CBD5E1", 1.00, "lever",        1.00),
-    ("plunger_ball",    "Ø3/8\" 440C Hardened Ball",         "ots_plunger_ball",           False, "#F8FAFC", 1.00, "ball",         1.00),
-    ("couplings",       "Brass 1/4\" NPTF Hex Couplings",    "ots_couplings",              False, "#D97706", 1.00, "lever",        0.96),
-    ("stick",           "1/4\" NPTx6\" 304SS Pipe Shaft",    "ots_stick",                  False, "#E2E8F0", 1.00, "shaft",        0.30),
-    ("wire_harness",    "20AWG Internal Stick Conduit Pair", "ots_wire_harness",           False, "#EF4444", 1.00, "wires",        1.00),
-    ("bearings",        "Flanged Bronze Bushings (2x)",      "ots_bearings",               False, "#C88A3B", 1.00, "lever",        0.95),
-    ("yoke_bolts",      "1/4\"-20 Spine Clamp Bolts",        "ots_yoke_bolts",             False, "#334155", 1.00, "lever",        0.90),
-    ("knob",            "Clean Barrel Knob (1/4\" NPT)",     "knob",                       True,  "#EF4444", 1.00, "knob",         0.38),
-    ("btn_bezel",       "19mm Flush Stainless Switch",       "ots_btn_bezel",              False, "#CBD5E1", 1.00, "btn_body",     0.92),
-    ("btn_cap",         "Momentary Thumb Cap",               "ots_btn_cap",                False, "#38BDF8", 1.00, "btn_cap",      1.00),
-    ("case_rear",       "Hinged Clamshell Rear Half",        "case_rear",                  True,  "#1E293B", 1.00, "case_rear",    0.22),
-    ("case_front",      "Hinged Clamshell Front Fastback",   "case_front",                 True,  "#1E3A5F", 1.00, "case_front",   0.22),
-]
+MESH_SPECS = SIM_MESH_SPECS
 
 
-def load_stl_tris(p: Path) -> np.ndarray:
+def load_stl_tris(p: Path, z_offset: float = 0.0) -> np.ndarray:
     data = p.read_bytes()
     n = struct.unpack("<I", data[80:84])[0]
     dt = np.dtype([("n", "<f4", 3), ("v0", "<f4", 3), ("v1", "<f4", 3), ("v2", "<f4", 3), ("a", "<u2")])
     arr = np.frombuffer(data, dtype=dt, count=n, offset=84)
-    return np.stack([arr["v0"], arr["v1"], arr["v2"]], axis=1).astype(np.float32)
+    tris = np.stack([arr["v0"], arr["v1"], arr["v2"]], axis=1).astype(np.float32)
+    if z_offset != 0.0:
+        tris[:, :, 2] += np.float32(z_offset)
+    return tris
 
 
-def _export_sim_mesh(spec: tuple[str, str, str, bool, str, float, str, float]) -> tuple[dict, bytes]:
-    mid, label, reg_name, _is_printed, color, alpha, group, alpha_xray = spec
-    with tempfile.TemporaryDirectory() as td:
-        stl_p = Path(td) / f"{mid}.stl"
-        export_named_stl(reg_name, stl_p, is_printed=False)
-        tris = load_stl_tris(stl_p)
+def _pack_sim_mesh(task: tuple[SimMeshSpec, bool]) -> tuple[dict, bytes]:
+    spec, rebuild_stl = task
+    target = PART_TARGETS_BY_NAME[spec.target_name]
+    stl_p = (STL_DIR if target.is_printed else OTS_DIR) / f"{target.name}.stl"
+    if rebuild_stl or not stl_p.exists():
+        export_named_stl(target.name, stl_p, is_printed=target.is_printed)
+    tris = load_stl_tris(stl_p, z_offset=target.asm_z_offset)
     q = np.round(tris.reshape(-1, 3) * 50.0).astype(np.int16)
     uniq, inv = np.unique(q, axis=0, return_inverse=True)
     inv16 = inv.astype(np.uint16)
     chunk = struct.pack("<II", len(uniq), len(tris)) + uniq.tobytes() + inv16.tobytes()
     meta_item = {
-        "id": mid,
-        "label": label,
-        "color": color,
-        "alpha": alpha,
-        "alphaXray": alpha_xray,
-        "group": group,
+        "id": spec.sim_id,
+        "label": spec.label,
+        "color": spec.color,
+        "alpha": spec.alpha,
+        "alphaXray": spec.alpha_xray,
+        "group": spec.group,
         "nv": int(len(uniq)),
         "nt": int(len(tris)),
     }
     return meta_item, chunk
 
 
-def export_meshes() -> tuple[list[dict], str]:
+def export_meshes(*, rebuild_stl: bool = False) -> tuple[list[dict], str]:
     blob = bytearray()
-    meta = []
-    workers = min(8, os.cpu_count() or 4)
-    with ProcessPoolExecutor(max_workers=workers) as pool:
-        for meta_item, chunk in pool.map(_export_sim_mesh, MESH_SPECS):
-            blob.extend(chunk)
-            meta.append(meta_item)
-            print(f"Packed {meta_item['id']:16s}: {meta_item['nt']:5d} tris, {meta_item['nv']:5d} verts")
+    meta: list[dict] = []
+    tasks = [(spec, rebuild_stl) for spec in SIM_MESH_SPECS]
+    need_pool = rebuild_stl or any(
+        not ((STL_DIR if PART_TARGETS_BY_NAME[s.target_name].is_printed else OTS_DIR) / f"{s.target_name}.stl").exists()
+        for s in SIM_MESH_SPECS
+    )
+    if need_pool:
+        workers = min(8, os.cpu_count() or 4)
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_pack_sim_mesh, tasks))
+    else:
+        results = [_pack_sim_mesh(t) for t in tasks]
+
+    for meta_item, chunk in results:
+        blob.extend(chunk)
+        meta.append(meta_item)
+        print(f"Packed {meta_item['id']:16s}: {meta_item['nt']:5d} tris, {meta_item['nv']:5d} verts")
 
     comp = zlib.compress(bytes(blob), level=9)
     b64 = base64.b64encode(comp).decode("ascii")
@@ -117,9 +103,13 @@ def render_simulator_html(meta: list[dict], geom_b64: str) -> str:
     kin_js = (VIEWER_DIR / "sim_kinematics.js").read_text(encoding="utf-8")
     ctrl_js = (VIEWER_DIR / "sim_controls.js").read_text(encoding="utf-8")
     loop_js = (VIEWER_DIR / "sim_render_loop.js").read_text(encoding="utf-8")
+    sim_params_json = json.dumps(sim_kinematics_payload(), separators=(",", ":"))
+    explode_json = json.dumps(SIM_EXPLODE_VECTORS, separators=(",", ":"))
     return (
         tpl.replace("__META_JSON__", json.dumps(meta))
         .replace("__GEOM_B64__", geom_b64)
+        .replace("__SIM_PARAMS_JSON__", sim_params_json)
+        .replace("__EXPLODE_VEC_JSON__", explode_json)
         .replace("// __SIM_KINEMATICS_JS__", kin_js)
         .replace("// __SIM_CONTROLS_JS__", ctrl_js)
         .replace("// __SIM_RENDER_LOOP_JS__", loop_js)
@@ -153,7 +143,16 @@ HUB_CSS = """
 
 
 def main() -> None:
-    meta, b64 = export_meshes()
+    parser = argparse.ArgumentParser(description="Pack the interactive 3D WebGL Motion Simulator HTML.")
+    parser.add_argument(
+        "--rebuild-stl",
+        action="store_true",
+        help="Force fresh OpenCASCADE B-Rep -> STL tessellation instead of reading cached cad/{stl,ots_stl}/*.stl.",
+    )
+    args = parser.parse_args()
+
+    t0 = time.perf_counter()
+    meta, b64 = export_meshes(rebuild_stl=args.rebuild_stl)
     html = render_simulator_html(meta, b64)
     OUT_HTML.write_text(html, encoding="utf-8")
     print(f"Wrote {OUT_HTML} ({OUT_HTML.stat().st_size // 1024} KB)")
@@ -162,14 +161,16 @@ def main() -> None:
     hub_dir.mkdir(parents=True, exist_ok=True)
     hub_hdr = (
         '<div class="hub-hdr">'
-        '<h1>Sequential Sim Shifter &mdash; Interactive 3D Kinematics &amp; Force Explorer</h1>'
-        '<span>All-Metal Load Path &middot; Ball-Plunger Steel Detent &middot; Chrome-Silicon Die-Spring Centering</span>'
-        '</div>'
+        "<h1>Sequential Sim Shifter &mdash; Interactive 3D Kinematics &amp; Force Explorer</h1>"
+        "<span>All-Metal Load Path &middot; Ball-Plunger Steel Detent &middot; Chrome-Silicon Die-Spring Centering</span>"
+        "</div>"
     )
-    hub_html = html.replace("</head>", HUB_CSS + "\n</head>").replace('<div class="sim-root">', hub_hdr + '\n<div class="sim-root">', 1)
+    hub_html = html.replace("</head>", HUB_CSS + "\n</head>").replace(
+        '<div class="sim-root">', hub_hdr + '\n<div class="sim-root">', 1
+    )
     hub_index = hub_dir / "index.html"
     hub_index.write_text(hub_html, encoding="utf-8")
-    print(f"Wrote {hub_index} ({hub_index.stat().st_size // 1024} KB)")
+    print(f"Wrote {hub_index} ({hub_index.stat().st_size // 1024} KB) in {time.perf_counter() - t0:.2f}s.")
 
 
 if __name__ == "__main__":

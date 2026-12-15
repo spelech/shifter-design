@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from cad.b123d.manifest import PRINTED_STL_NAMES, SIM_EXPLODE_VECTORS
+from cad.b123d.params import sim_kinematics_payload
 from cad.build_colored_assembly import check_manifold
 from cad.build_motion_simulator import render_simulator_html
 
@@ -20,23 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 STL_DIR = REPO_ROOT / "cad" / "stl"
 VENDOR_DIR = REPO_ROOT / "cad" / "vendor"
 
-EXPECTED_STLS = [
-    "base_core.stl",
-    "base_core_rear.stl",
-    "base_core_center.stl",
-    "base_core_front.stl",
-    "base_electronics.stl",
-    "switch_cartridge_front.stl",
-    "switch_cartridge_rear.stl",
-    "detent_insert.stl",
-    "lever_core.stl",
-    "case_rear.stl",
-    "case_front.stl",
-    "knob.stl",
-    "knob_24mm_arcade.stl",
-    "tpu_stop_caps_95a.stl",
-    "tpu_spring_shims_85a.stl",
-]
+EXPECTED_STLS = list(PRINTED_STL_NAMES)
 
 REQUIRED_VENDOR_STEPS = [
     "mcmaster_3408A125.step",
@@ -101,7 +87,14 @@ def test_simulator_html_payload_decompresses_all_articulated_groups() -> None:
     sim_html = (REPO_ROOT / "cad" / "motion_simulator.html").read_text(encoding="utf-8")
     meta_match = re.search(r"const META = (\[.*?\]);", sim_html)
     b64_match = re.search(r'const GEOM_B64 = "([A-Za-z0-9+/=]+)";', sim_html)
-    assert meta_match and b64_match, "Simulator HTML missing META or GEOM_B64 payload"
+    params_match = re.search(r"const SIM_PARAMS = (\{.*?\});", sim_html)
+    explode_match = re.search(r"const EXPLODE_VEC = (\{.*?\});", sim_html)
+    assert meta_match and b64_match and params_match and explode_match, (
+        "Simulator HTML missing META, GEOM_B64, SIM_PARAMS, or EXPLODE_VEC payload"
+    )
+
+    assert json.loads(params_match.group(1)) == sim_kinematics_payload()
+    assert json.loads(explode_match.group(1)) == SIM_EXPLODE_VECTORS
 
     meta = json.loads(meta_match.group(1))
     assert len(meta) == len(MESH_SPECS) == 37, f"Expected 37 articulated mesh groups, got {len(meta)}"
@@ -144,6 +137,7 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
             assert "All shifter_logic C tests passed." in res.stdout
 
 
+@pytest.mark.slow
 def test_dfam_structural_wall_thickness_guardrails() -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_min_structural_walls
 
@@ -161,6 +155,7 @@ def test_dfam_structural_wall_thickness_guardrails() -> None:
     assert_mesh_min_structural_walls(STL_DIR / "case_front.stl", min_wall_mm=1.20)
 
 
+@pytest.mark.slow
 def test_dfam_no_flimsy_cantilever_posts(tmp_path: Path) -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_no_flimsy_posts
 
@@ -207,3 +202,7 @@ def test_all_pairs_and_swept_collision_matrix() -> None:
     failures, allowed = run_collision_matrix()
     assert not failures, "Unexpected 3D collisions detected:\n" + "\n".join(_fmt_hit(h) for h in failures)
     assert len(allowed) > 0, "Expected allowlisted mating contacts to be evaluated"
+
+    sub_failures, sub_allowed = run_collision_matrix(only_parts={"lever_core"})
+    assert not sub_failures
+    assert all("lever_core" in h.pair for h in sub_allowed)

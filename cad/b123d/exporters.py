@@ -9,6 +9,7 @@ import build123d as bd
 
 from cad.b123d.assembly import build_assembly
 from cad.b123d.helpers import STEP_OUT_DIR
+from cad.b123d.manifest import B123D_PART_STYLES as PART_STYLES
 from cad.b123d.part_base_modular import (
     build_base_core,
     build_base_core_center,
@@ -25,37 +26,6 @@ from cad.b123d.part_lever import build_lever_core
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
-
-# (hex_rgba, explode_xyz_mm) matching cad/build_colored_assembly.py GLB_NODES.
-PART_STYLES: dict[str, tuple[str, tuple[float, float, float]]] = {
-    # 3D-printed parts
-    "base_tray": ("#2563EBFF", (0.0, 0.0, 0.0)),
-    "base_core": ("#2563EBFF", (0.0, 0.0, 0.0)),
-    "base_core_rear": ("#2563EBFF", (0.0, -14.0, 0.0)),
-    "base_core_center": ("#7C3AEDFF", (0.0, 0.0, 0.0)),
-    "base_core_front": ("#0891B2FF", (0.0, 14.0, 0.0)),
-    "base_electronics": ("#0D9488FF", (0.0, 34.0, 0.0)),
-    "switch_cartridge_front": ("#D97706FF", (0.0, 0.0, 18.0)),
-    "switch_cartridge_rear": ("#EA580CFF", (0.0, 0.0, 18.0)),
-    "detent_insert": ("#F97316FF", (0.0, 0.0, 18.0)),
-    "lever_core": ("#06B6D4FF", (0.0, 0.0, 32.0)),
-    "case_rear": ("#1E293BFF", (0.0, -34.0, 62.0)),
-    "case_front": ("#1E3A5FFF", (0.0, 34.0, 62.0)),
-    "knob": ("#EF4444FF", (0.0, 0.0, 150.0)),
-    "knob_24mm_arcade": ("#EF4444FF", (0.0, 0.0, 150.0)),
-    # Off-the-shelf (OTS) vendor hardware
-    "OTS_5537T951_Pillars": ("#E2E8F0EE", (0.0, 0.0, 0.0)),
-    "OTS_98023A114_DetentWashers": ("#EAB308FF", (0.0, 0.0, 28.0)),
-    "OTS_47065T259_Yoke": ("#94A3B8FF", (0.0, 0.0, 32.0)),
-    "OTS_3408A125_Plunger": ("#CBD5E1FF", (0.0, 0.0, 32.0)),
-    "OTS_50785K92_Couplings": ("#D97706FF", (0.0, 0.0, 44.0)),
-    "OTS_91259A617_SpringPins": ("#334155FF", (0.0, 0.0, 6.0)),
-    "OTS_4830K138_Stick": ("#F1F5F9EE", (0.0, 0.0, 58.0)),
-    "OTS_6338K453_Bearings": ("#C88A3BFF", (0.0, 0.0, 32.0)),
-    "OTS_91259A591_PivotAxle": ("#334155FF", (0.0, 0.0, 0.0)),
-    "OTS_7779K62_Switches": ("#18181BFF", (0.0, 0.0, 0.0)),
-    "OTS_RaspberryPi_Pico_R3": ("#15803DFF", (0.0, 0.0, 0.0)),
-}
 
 
 def _apply_color_recursive(shape: bd.Shape, color: bd.Color) -> None:

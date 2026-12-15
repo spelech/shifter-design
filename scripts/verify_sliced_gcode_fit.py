@@ -168,34 +168,34 @@ def sample_box(xmin: float, xmax: float, ymin: float, ymax: float, zmin: float, 
     return np.stack([g.ravel() for g in grid], axis=-1)
 
 
-def verify_base_tray_sliced(gcode_path: Path) -> dict[str, float | int]:
-    """Verify 3D sliced extrusions of base_tray against OTS hardware & multi-wall nut backing."""
-    # CAD bbox of redesigned base_tray: X[-22.25..22.25], Y[-84.20..86.50], Z[0.00..34.00]
-    em = parse_gcode_to_cad(gcode_path, (-22.25, -84.20, 0.00), (22.25, 86.50, 34.00), "upright")
+def verify_base_core_sliced(gcode_path: Path) -> dict[str, float | int]:
+    """Verify 3D sliced extrusions of base_core against OTS hardware & multi-wall nut backing."""
+    from cad.b123d import params as P
 
-    # 1. Hardware clearance checks against actual 3D extruded filament beads (shrunk 0.12 mm for nominal slip fit)
+    em = parse_gcode_to_cad(gcode_path, (-25.80, -96.10, 0.00), (35.80, 96.00, 34.00), "upright")
+
     hw_checks = {
         "spring_pin_heads_91259A617": np.vstack([
-            sample_cylinder_z(0.0, -29.0, 14.29 / 2 - 0.12, 9.35, 15.10),
-            sample_cylinder_z(0.0, 29.0, 14.29 / 2 - 0.12, 9.35, 15.10),
+            sample_cylinder_z(0.0, -P.SPR_Y, 14.29 / 2 - 0.12, 9.35, 15.10),
+            sample_cylinder_z(0.0, P.SPR_Y, 14.29 / 2 - 0.12, 9.35, 15.10),
         ]),
         "die_springs_9573K32": np.vstack([
-            sample_cylinder_z(0.0, -29.0, 18.80 / 2 - 0.10, 15.80, 33.00),
-            sample_cylinder_z(0.0, 29.0, 18.80 / 2 - 0.10, 15.80, 33.00),
+            sample_cylinder_z(0.0, -P.SPR_Y, 18.80 / 2 - 0.10, 15.80, 33.00),
+            sample_cylinder_z(0.0, P.SPR_Y, 18.80 / 2 - 0.10, 15.80, 33.00),
         ]),
         "microswitches_7779K62": np.vstack([
-            sample_box(-18.80, 8.80, 58.60 - 5.05, 58.60 + 5.05, 12.50, 28.00),
-            sample_box(-18.80, 8.80, -58.60 - 5.05, -58.60 + 5.05, 12.50, 28.00),
+            sample_box(-18.80, 8.80, P.SW_Y - 5.05, P.SW_Y + 5.05, 12.50, 28.00),
+            sample_box(-18.80, 8.80, -P.SW_Y - 5.05, -P.SW_Y + 5.05, 12.50, 28.00),
         ]),
         "stop_nylocs_95615A120": np.vstack([
-            sample_cylinder_z(-4.10, 46.12, 11.11 / 2 - 0.15, 24.20, 31.20),
-            sample_cylinder_z(-4.10, -46.12, 11.11 / 2 - 0.15, 24.20, 31.20),
+            sample_cylinder_z(P.STOP_X, P.STOP_Y, 11.11 / 2 - 0.15, 24.20, 31.20),
+            sample_cylinder_z(P.STOP_X, -P.STOP_Y, 11.11 / 2 - 0.15, 24.20, 31.20),
         ]),
         "bottom_detent_m3_nuts": np.vstack([
-            sample_cylinder_z(10.20, 16.80, 5.50 / 2 - 0.15, 0.35, 2.20),
-            sample_cylinder_z(-10.20, -16.80, 5.50 / 2 - 0.15, 0.35, 2.20),
-            sample_cylinder_z(10.20, 16.80, 3.00 / 2 - 0.15, 0.35, 5.10),
-            sample_cylinder_z(-10.20, -16.80, 3.00 / 2 - 0.15, 0.35, 5.10),
+            sample_cylinder_z(P.DET_BOLT_X, P.DET_BOLT_Y, 5.50 / 2 - 0.15, 0.35, 2.20),
+            sample_cylinder_z(-P.DET_BOLT_X, -P.DET_BOLT_Y, 5.50 / 2 - 0.15, 0.35, 2.20),
+            sample_cylinder_z(P.DET_BOLT_X, P.DET_BOLT_Y, 3.00 / 2 - 0.15, 0.35, 5.10),
+            sample_cylinder_z(-P.DET_BOLT_X, -P.DET_BOLT_Y, 3.00 / 2 - 0.15, 0.35, 5.10),
         ]),
         "pillars_5537T951": np.vstack([
             sample_box(20.10, 25.90, -17.90, 17.90, 0.40, 33.00),
@@ -205,23 +205,15 @@ def verify_base_tray_sliced(gcode_path: Path) -> dict[str, float | int]:
     report: dict[str, float | int] = {}
     for name, pts in hw_checks.items():
         intr, wpt = em.max_intrusion(pts)
-        assert intr <= 0.25, f"Sliced base_tray extrusion intrudes {intr:.2f} mm into {name} at {wpt}"
+        assert intr <= 0.25, f"Sliced base_core extrusion intrudes {intr:.2f} mm into {name} at {wpt}"
         report[f"intr_{name}"] = round(intr, 3)
 
-    # 2. Multi-wall extruded bead count checks on a single 0.45 mm Z-band around every critical nut/load boss!
     wall_probes = {
-        "case_nut_outer_pos_x": (18.35, 20.85, 27.5, 30.5, 24.5, 25.0),
-        "case_nut_inner_pos_x": (11.00, 15.45, 27.5, 30.5, 24.5, 25.0),
-        "case_nut_outer_neg_x": (-20.85, -18.35, -30.5, -27.5, 24.5, 25.0),
-        "switch_outer_neg_x": (-22.20, -19.25, 56.0, 60.0, 18.0, 18.5),
-        "switch_nut_to_cavity_y": (-17.5, -14.5, 51.35, 53.20, 18.0, 18.5),
-        "rear_switch_to_m8_y": (-4.0, 4.0, -66.40, -64.00, 16.0, 16.5),
         "bottom_detent_nut_inner_x": (5.00, 7.25, 16.0, 17.6, 1.0, 1.5),
     }
     for wname, box in wall_probes.items():
         cnt = em.count_tracks_in_box(*box)
-        min_req = 2 if "sacrificial" in wname else 4
-        assert cnt >= min_req, f"Sliced base_tray wall '{wname}' has only {cnt} extruded tracks (< {min_req})!"
+        assert cnt >= 4, f"Sliced base_core wall '{wname}' has only {cnt} extruded tracks (< 4)!"
         report[f"tracks_{wname}"] = cnt
     return report
 

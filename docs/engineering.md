@@ -1,8 +1,8 @@
-# Mechanical Design & Structural Verification
+# Mechanical Design & Structural Verification (`v8.0`)
 
 Most DIY 3D-printed sequential shifters fail in the same three places: **printed threads strip** under repeated 20–50 lbf slam shifts, **plastic detent ramps wear smooth** within weeks, and **microswitch levers get crushed** when forced to act as mechanical end stops.
 
-This design eliminates all three failure modes by putting **standard off-the-shelf metal hardware** in every high-stress, wear, and thread-engagement role, while using **5 compact CF-PLA housings** strictly in compression and multi-flat capture—fastened throughout with **`12x` flush `M3` socket-head cap screws into captive `M3` hex nuts** (zero `M3` threads in bare plastic).
+This design eliminates all three failure modes by putting **standard off-the-shelf metal hardware** in every high-stress, wear, and thread-engagement role, while authoring all **`15` printable housings (`13` rigid CF-PLA + `2` optional TPU)** natively as OpenCASCADE B-Rep solids in [`cad/b123d/`](https://github.com/spelech/shifter-design/tree/main/cad/b123d) driven by a single declarative parameter and manifest source of truth ([`params.py`](https://github.com/spelech/shifter-design/blob/main/cad/b123d/params.py) + [`manifest.py`](https://github.com/spelech/shifter-design/blob/main/cad/b123d/manifest.py)).
 
 ---
 
@@ -12,12 +12,12 @@ This design eliminates all three failure modes by putting **standard off-the-she
 flowchart TD
     Hand["Driver Shift Input (15-50 lbf)<br/>±13.4° Throw at Grip"] --> Knob["Barrel Knob + Upper Brass Hex Coupling<br/>Zero-Wire-Twist Socket + Flush M3 SHCS"]
     Knob --> Shaft["Hollow 1/4 NPT Stainless Pipe Shaft (6 in)<br/>Rigid Lever + Internal Button Wire Conduit"]
-    Shaft --> BotCpl["Lower Brass 1/4 NPTF Hex Coupling<br/>Slotted M3 SHCS Pinch Collar (Press-Free)"]
+    Shaft --> BotCpl["Lower Brass 1/4 NPTF Hex Coupling<br/>Hex Socket + Rear M3 Set Screw"]
     BotCpl --> Spine["3/16 in Anodized Aluminum Rocker Bar<br/>Flanged Bronze Bushings on 5/16 in Shoulder Screw"]
     Spine --> Plunger["5/8-11 Stainless Ball-Nose Spring Plunger<br/>Adjustable 7-50 lbf Tactile Snap"]
     Spine --> Springs["Dual 3/4 in Chrome-Silicon Die Springs<br/>Solid Flat-Bed Pads + 3/8 in Steel Guide Pins"]
     Spine --> Stops["Dual 1/4-20 Steel Hard-Stop Pedestals<br/>Metal-on-Aluminum Over-Travel Limit @ ±13.4°"]
-    Spine --> Cams["Concentric R = 61.65 mm Dwell Cams<br/>Roller Microswitches -> Raspberry Pi Pico USB"]
+    Spine --> Cams["Flat Lever Striker Pads (2.00 mm Dep.)<br/>Omron Roller Microswitches -> 7618K614 -> Pi Pico USB"]
     Plunger --> Insert["Top-Drop Bolt-In Curved R = 56 mm Insert<br/>Three CA-Bonded #10 Grade-8 Steel Washers"]
 ```
 
@@ -25,51 +25,39 @@ flowchart TD
 
 ### Core Subsystem Roles
 
-- **Precision Bronze Bushing Pivot:** A ground `5/16" × 2"` alloy-steel socket-head shoulder screw rides inside `2x` SAE 841 oil-embedded sintered bronze flanged sleeve bearings (`5/16"` ID × `7/16"` OD × `3/8"` L). Because the `50.80 mm` shoulder stops `1.20 mm` inside the `52.00 mm` aluminum side-plate span, tightening the `1/4"-20` locknut clamps the axle rigidly without ever pinching the moving rocker (`+0.16 mm` oil-film clearance per bronze flange).
-- **Press-Free Slotted Hex Collar & Zero-Twist Knob Couplings:** Rather than threading steel pipe into plastic or hammering couplings into blind sockets, both ends of the hollow `1/4" NPT x 6"` stainless steel shaft thread `~7.0 mm` wrench-tight into machined brass `1/4" NPTF` hex couplings. At the base, `lever_core.stl` clamps any `5/8"` (`15.88 mm`) to `16.51 mm` brass lot by hand via a slotted rear `M3` SHCS pinch collar + captive `M3` hex nut. At the top, `knob.stl` slides straight down over the upper brass hex without spinning—preventing the internal thumb-button wires from twisting—and locks with a flush rear `M3` SHCS into a captive `M3` hex nut.
-- **Flat-Bed Base Tray & Top-Drop Bolt-In Detent Insert:** Eliminating the horizontal cassette tunnel allows `base_tray.stl` to print **100% flat on the bed (`Z = 0`, zero supports)** with solid `9.05 mm` compression pads directly beneath both `3/4"` Chrome-Silicon die springs. The swappable `~7 g` curved `R = 56 mm` `detent_insert.stl` drops into a precision-keyed pocket, holds `3x` CA-bonded `#10` Grade-8 steel washers over bottom glue-relief grooves, and bolts down with `2x` diagonal flush `M3 × 8 mm` SHCS into bottom-entry captive `M3` hex nuts.
-- **Metal-on-Metal Hard Stops & Constant-Dwell Cams:** At `±13.40°`, the underside of the `3/16"` aluminum rocker bar lands directly on two adjustable `1/4"-20` steel flanged button-head screws seated over captive locknuts. Meanwhile, the roller microswitches are actuated at `±11.4°` by pivot-concentric `R = 61.65 mm` cam arcs that hold a constant `2.06 mm` plunger depression across the rest of the stroke—making switch over-compression physically impossible.
+- **Precision Bronze Bushing Pivot:** A ground `5/16" × 2"` alloy-steel socket-head shoulder screw (`91259A591`) rides inside `2x` SAE 841 oil-embedded sintered bronze flanged sleeve bearings (`6338K453`, `5/16"` ID × `7/16"` OD × `3/8"` L). Because the `50.80 mm` shoulder stops `1.20 mm` inside the `52.00 mm` aluminum side-plate span, tightening the `1/4"-20` locknut clamps the axle rigidly without ever pinching the moving rocker (`+0.16 mm` oil-film clearance per bronze flange).
+- **Multi-Lot Hex Couplings & Zero-Twist Knob:** Both ends of the hollow `1/4" NPT x 6"` stainless steel shaft (`4830K138`) thread `~7.0 mm` wrench-tight into machined brass `1/4" NPTF` hex couplings (`50785K92`). At the top, `knob.stl` (`19 mm`) and `knob_24mm_arcade.stl` (`24 mm`) use `6x` tapered sacrifice crush ribs (`16.02–16.85 mm` AF) so both `15.88 mm` and `16.51 mm` brass hex lots seat axially without rotating—preventing internal button wires from twisting.
+- **Flat-Bed Modular Base, Drop-In Switch Cartridges & Top-Drop Detent Insert:** `base_core` (`187.5 mm` 1-piece or 3 MK3.5S dovetailed sections `rear`/`center`/`front`), `base_electronics`, and `2x` drop-in Omron switch cartridges all print **100% flat on `Z = 0` with zero supports**. The swappable curved `R = 56 mm` `detent_insert.stl` seats `3x` CA-bonded `#10` Grade-8 steel washers (`0.000 mm³` base overlap) and bolts down with `2x` diagonal flush `M3 × 8 mm` SHCS.
+- **2-Piece Hinged Fastback Clamshell:** `case_rear.stl` and `case_front.stl` pivot `90°+` open on `4x` `M3 × 16 mm` fixed-axle hinge bolts (`Y = -76.8` & `+140.3 mm`) and snap shut magnetically via `8x` `Ø6 × 3 mm` neodymium disc magnets without ever removing the shift knob.
 
 ---
 
-## 2. Multi-Lot Hardware Tolerance & Fastening Discipline
+## 2. Multi-Lot Hardware Tolerance & Fastener Bearing Discipline
 
-Standard brass `1/4" NPTF` hex couplings vary across bar-stock suppliers: nominal `5/8"` hex stock measures **`15.88 mm`** across flats, whereas heavy-hex lots measure up to **`16.51 mm` (`0.650"`)** across flats—a **`0.63 mm`** spread before accounting for FDM seam tolerances.
+Standard brass `1/4" NPTF` hex couplings vary across bar-stock suppliers (`15.88 mm` nominal `5/8"` AF up to `16.51 mm` measured `.STEP` AF):
 
-- **Slotted Pinch Collar (`lever_core.stl`):** Uses an open `16.85 mm` AF hex bore with a `1.80 mm` rear relief slit so *any* brass hex lot drops in freely by hand and clamps solid with `1x` flush `M3 × 12 mm` SHCS + captive `M3` hex nut (zero press or hammering required).
-- **Multi-Lot Crush-Rib Chimney (`knob.stl`):** Uses a `16.85 mm` AF chimney with `6` tapered sacrifice crush ribs (`16.02 mm` AF) and a support-free `45°` hourglass axial-stop neck (`19.50 → Ø14.20 → Ø23.0 mm`) so both `15.88 mm` and `16.51 mm` lots seat solidly and lock with a flush rear `M3 × 10 mm` SHCS + captive `M3` hex nut.
-- **100% Captive `M3` Hex Nuts (`Zero` M3 Threads in Plastic):** Every structural `M3` joint (`4x` case sleeve, `4x` microswitches, `2x` detent insert, `1x` hex pinch collar, `1x` knob lock) uses flush `Ø6.2 mm` SHCS counterbores clamping into captive `M3` hex nuts (`5.5 mm` AF). Only the four low-load Raspberry Pi Pico PCB standoffs self-tap `M2` screws.
-
----
-
-## 3. Structural Stress & Safety-Factor Audit
-
-Evaluated at both **crisp race shifting (`15 lbf` / `66.7 N` at the knob)** and **full `50 lbf` (`222.4 N`) panic slam**:
-
-| Component | Critical Section | Peak Stress @ `15 lbf` | Safety Factor (`15 lbf`) | Safety Factor (`50 lbf` Slam) |
-| --- | --- | --- | --- | --- |
-| **Hollow `304SS` `1/4" NPT` Pipe Shaft** | Thread root above lower brass coupling (`M = 9.8 N·m`) | `31.0 MPa` (`vs 215 MPa yield`) | **`6.93x`** | **`2.08x`** *(elastic)* |
-| **Machined Brass `1/4" NPTF` Hex Coupling** | `3.1 mm` brass wall across hex flats (`M = 9.8 N·m`) | `10.1 MPa` (`vs 260 MPa yield`) | **`25.7x`** | **`7.7x`** |
-| **`lever_core.stl` CF-PLA Hex Turret** | `26.5 mm` OD collar around `15 mm`-deep hex socket | `2.45 MPa` bearing (`vs 50 MPa`) | **`20.4x`** | **`6.1x`** |
-| **Anodized `6063-T6` Aluminum Rocker Bar** | `Y = ±12.7 mm` bolt net section against `Y = ±46.2 mm` steel stop | `43.5 MPa` (`vs 145 MPa yield`) | **`3.33x`** | **`1.00x`** *(right at yield @ 50 lbf)* |
-| **Ground `3/8"` Alloy-Steel Shoulder Pin** | `9.53 mm` (`140 ksi`) spring guide post | `< 5 MPa` lateral guide load | **`> 100x`** | **`> 38x`** |
+- **Multi-Lot Crush-Rib Chimney (`knob.stl` & `knob_24mm_arcade.stl`):** `16.85 mm` AF chimney with `6` tapered sacrifice crush ribs (`16.02 mm` AF) + flush rear `M3 × 10 mm` SHCS lock into a captive `M3` hex nut.
+- **Verified Fastener Head Bearing (`tests/test_fastener_bearing_and_reqs.py`):** Every structural bolt (`4x` switch-cartridge `M3 × 16` SHCS, `2x` detent-insert `M3 × 8` SHCS, `2x` top `M8` rig bolts, `2x` Euro-strip `M3 × 20` SHCS) is verified via annular B-Rep probe rings to clamp onto a solid bearing shoulder (`0` pass-through counterbores).
 
 ---
 
-## 3b. 3D Finite Element Analysis (`HEX8` Linear-Elastic FEA)
+## 3. Structural Stress & 3D Finite Element Analysis (`HEX8` + Body-Fitted `TET4`)
 
-To validate real 3D stress concentrations around the `Ø9.0 mm` side-plate holes, `Ø6.53 mm` rocker-spine clamp holes, and the slotted CF-PLA hex pinch collar—including **yaw torsion on the inline side-plate holes**—we solved each exported `.stl` solid directly using an 8-node isoparametric hexahedral (`HEX8`) linear-elastic FEA solver ([`cad/fea_solver.py`](https://github.com/spelech/shifter-design/blob/main/cad/fea_solver.py) & [`cad/run_fea_studies.py`](https://github.com/spelech/shifter-design/blob/main/cad/run_fea_studies.py), relative CG residual `< 1e-6`):
+### Voxel `HEX8` Linear-Elastic FEA (`cad/fea_solver.py` & `cad/run_fea_studies.py`)
+
+Solved directly on the exported `.stl` solids (`relative CG residual < 1e-6`):
 
 | FEA Study | Material (`Sy`) | `HEX8` Elements | `99th-Pct / Peak` von Mises | Max Deflection | Safety Factor | Key Takeaway |
 | --- | --- | --- | --- | --- | --- | --- |
-| **1A · Side Plate (`50 lbf` Panic Slam)** | `6063-T6` (`145 MPa`) | `4,032` | `6.1 / 8.0 MPa` | `0.010 mm` | **`23.9x`** | Negligible deflection (`10 µm`) under full `50 lbf` slam |
-| **1B · Side Plate Yaw Torsion (Naked Frame)** | `6063-T6` (`145 MPa`) | `4,032` | `9.8 / 12.5 MPa` | `0.122 mm` | **`14.8x`** | Stress concentrates around `Z=+20 mm` hole; still `14.8x` below yield |
-| **1B · Side Plate Yaw Torsion (Case-Braced)** | `6063-T6` (`145 MPa`) | `4,032` | `0.9 / 1.5 MPa` | `0.0008 mm` | **`157x`** | `case_sleeve.stl` closes the torsion box (`150x` stiffer!) |
-| **2 · Rocker Spine (`15 lbf` Hard-Stop)** | `6063-T6` (`145 MPa`) | `3,308` | `53.4 / 59.3 MPa` | `0.189 mm` | **`2.72x`** | Real `1.23x` hole `Kt` captured; mechanical fuse sits near `~40 lbf` |
-| **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `4,726` | `9.0 / 15.0 MPa` | `0.085 mm` | **`5.53x`** | Slotted `M3` pinch collar carries `9.8 N·m` cleanly (`1.66x` @ `50 lbf`) |
-| **4 · `base_tray.stl` Flat-Bed Chassis (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,825` | `4.1 / 12.6 MPa` | `0.045 mm` | **`12.2x`** | Solid flat-bed floor carries `915 N` stop + `320 N` spring in compression |
-| **5 · `detent_insert.stl` Puck (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `1,551` | `1.7 / 4.3 MPa` | `0.007 mm` | **`29.3x`** | Extrusion-backed center keel keeps deflection to `7 µm` at max preload |
-| **6 · `case_sleeve.stl` Torsion Box (`2.5 N·m`)** | CF-PLA (`50 MPa`) | `4,249` | `1.8 / 4.9 MPa` | `0.261 mm` | **`27.7x`** | Roof + side saddles brace both aluminum plates cleanly with `27.7x` margin |
+| **1A · Side Plate (`50 lbf` Panic Slam)** | `6063-T6` (`145 MPa`) | `4,028` | `6.1 / 8.0 MPa` | `0.010 mm` | **`23.7x`** | Negligible deflection (`10 µm`) under full `50 lbf` slam |
+| **1B · Side Plate Yaw Torsion (Naked Frame)** | `6063-T6` (`145 MPa`) | `4,028` | `9.8 / 12.5 MPa` | `0.122 mm` | **`14.7x`** | Stress concentrates around `Z=+20 mm` hole; `14.7x` below yield |
+| **1B · Side Plate Yaw Torsion (Case-Braced)** | `6063-T6` (`145 MPa`) | `4,028` | `0.9 / 1.5 MPa` | `0.0008 mm` | **`157.5x`** | Clamshell + base saddle bracing cuts yaw deflection `150x` |
+| **2 · Rocker Spine (`15 lbf` Hard-Stop)** | `6063-T6` (`145 MPa`) | `3,312` | `53.4 / 59.3 MPa` | `0.189 mm` | **`2.72x`** | Real hole `Kt` captured; mechanical fuse sits near `~40 lbf` |
+| **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `5,905` | `10.6 / 25.6 MPa` | `0.160 mm` | **`4.70x`** | Upper hex turret carries `9.8 N·m` bending couple cleanly |
+| **4 · `base_core_front.stl` Split Section (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,401` | `3.5 / 4.6 MPa` | `0.019 mm` | **`14.5x`** | MK3.5S front split carries `915 N` stop + `320 N` spring in compression |
+| **5 · `detent_insert.stl` Puck (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `1,409` | `2.9 / 6.4 MPa` | `0.038 mm` | **`17.3x`** | Extrusion-backed center keel holds `38 µm` max deflection at `50 lbf` |
+| **6 · `case_front.stl` Fastback Clamshell Brace** | CF-PLA (`50 MPa`) | `4,292` | `0.5 / 0.9 MPa` | `0.014 mm` | **`103.9x`** | Hinge ears + magnetic seam + side saddles brace front plate cleanly |
+| **7 · `base_core.stl` Unified Core (`50 lbf`)** | CF-PLA (`50 MPa`) | `6,046` | `3.2 / 9.9 MPa` | `0.031 mm` | **`15.6x`** | Full dovetailed core carries `50 lbf` slam with `15.6x` margin |
 
 ![FEA Study 1A — Aluminum Side Plate 50 lbf Panic Slam](/fea/fea_01_side_plate_slam.png)
 
@@ -77,23 +65,25 @@ To validate real 3D stress concentrations around the `Ø9.0 mm` side-plate holes
 
 ![FEA Study 2 — Aluminum Rocker Spine Hard-Stop Impact](/fea/fea_03_rocker_spine_stop.png)
 
-![FEA Study 3 — CF-PLA Lever Core Slotted Hex Collar](/fea/fea_04_lever_core_collar.png)
+![FEA Study 3 — CF-PLA Lever Core Hex Collar](/fea/fea_04_lever_core_collar.png)
 
-![FEA Study 4 — CF-PLA Flat-Bed Base Tray 50 lbf Panic Slam](/fea/fea_05_base_tray_slam.png)
+![FEA Study 4 — CF-PLA Modular Base Core Front Split 50 lbf Panic Slam](/fea/fea_05_base_core_front_slam.png)
 
 ![FEA Study 5 — CF-PLA Top-Drop Detent Insert 50 lbf Plunger Load](/fea/fea_06_detent_insert_snap.png)
 
-![FEA Study 6 — CF-PLA Case Sleeve Torsion Box Bracing](/fea/fea_07_case_sleeve_torsion.png)
+![FEA Study 6 — CF-PLA Fastback Clamshell Yaw Bracing](/fea/fea_07_case_clamshell_torsion.png)
+
+![FEA Study 7 — CF-PLA Unified Modular Base Core 50 lbf Panic Slam](/fea/fea_08_base_core_slam.png)
 
 ---
 
-## 3c. Native `build123d` B-Rep Verification, Body-Fitted TET4 FEA & HLR Drawings
+## 3b. Native `build123d` B-Rep Verification, Body-Fitted `TET4` FEA & HLR Drawings
 
-All `14` printable housings are now authored as native OpenCASCADE B-Rep solids under [`cad/b123d/`](https://github.com/spelech/shifter-design/tree/main/cad/b123d) (verified to **`≤ 0.05 mm`** bounding-box parity against the OpenSCAD Manifold STLs), mated with real `RigidJoint` / `RevoluteJoint` constraints and checked directly against all `17` genuine vendor `.STEP` files via `BRepExtrema_DistShapeShape` clearance floors and an all-pairs swept `manifold3d` collision matrix (`-13.4°` to `+13.4°`).
+All `15` printable housings are authored directly as native OpenCASCADE B-Rep solids under [`cad/b123d/`](https://github.com/spelech/shifter-design/tree/main/cad/b123d), mated with real `RigidJoint` / `RevoluteJoint` kinematic constraints, and verified directly against all `17` genuine vendor `.STEP` files via `BRepExtrema_DistShapeShape` clearance floors and an all-pairs swept `manifold3d` collision matrix (`-13.4°` to `+13.4°`).
 
 ### Body-Fitted 3D Tetrahedral FEA (`gmsh` + `scikit-fem`)
 
-In addition to the voxel `HEX8` studies above, [`cad/b123d/fea_tet.py`](https://github.com/spelech/shifter-design/blob/main/cad/b123d/fea_tet.py) meshes native `.STEP` B-Rep solids directly into body-fitted 3D `TET4` meshes and solves linear elasticity in CI:
+[`cad/b123d/fea_tet.py`](https://github.com/spelech/shifter-design/blob/main/cad/b123d/fea_tet.py) meshes native `.STEP` B-Rep solids directly into body-fitted 3D `TET4` meshes and solves linear elasticity in CI:
 
 | Study | Mesh (`Nodes / TET4`) | Peak / `99th-Pct` von Mises | Max Deflection | Safety Factor / Validation |
 | --- | --- | --- | --- | --- |
@@ -110,7 +100,7 @@ In addition to the voxel `HEX8` studies above, [`cad/b123d/fea_tet.py`](https://
 
 ![Pico Micro-USB Access Plane X=-20 mm](/engineering_assets/pico_usb_x_m20.png)
 
-![Front Microswitch Plane Y=+63 mm](/engineering_assets/switch_front_y63.png)
+![Front Microswitch Plane Y=+63.4 mm](/engineering_assets/switch_front_y63.png)
 
 ### Native OpenCASCADE HLR Orthographic Vector Sheets (`cad/b123d/drawings.py`)
 
@@ -121,42 +111,42 @@ Exact hidden-line-removal (visible + dashed hidden edges) vector `.SVG` / `.DXF`
 
 ---
 
-## 4. Automated CAD-to-GitHub-Pages Verification Pipeline
+## 4. Automated `build123d`-to-GitHub-Pages Verification Pipeline
 
 ```mermaid
 flowchart LR
-    subgraph Source["Single Source of Truth"]
-        SCAD["cad/sequential_shifter.scad<br/>cad/tpu_addons.scad"]
-        STEP["cad/vendor/*.step<br/>Reference STEP B-Reps"]
-        DOCS["BOM.md · ASSEMBLY.md<br/>CHANGELOG.md"]
+    subgraph Source["Single Source of Truth (build123d)"]
+        B123D["cad/b123d/params.py + manifest.py<br/>Native OpenCASCADE B-Rep Parts & Joints"]
+        STEP["cad/vendor/*.step<br/>17 Verified STEP B-Reps"]
+        DOCS["BOM.md · ASSEMBLY.md<br/>REQUIREMENTS.md · CHANGELOG.md"]
     end
     subgraph Build["Deterministic Generators (<=500 LOC)"]
-        EXP["build_colored_assembly.py<br/>8 STLs + 2 GLBs"]
-        SIM["build_motion_simulator.py<br/>Three.js WebGL Bundle"]
-        FEA["run_fea_studies.py<br/>3D HEX8 FEA Heatmaps"]
-        SYNC["scripts/sync_site_assets.py<br/>Zero-Dup Asset Stage"]
+        EXP["build_colored_assembly.py<br/>15 Printed + 30 OTS STLs & 2 GLBs"]
+        SIM["build_motion_simulator.py<br/>37-Group WebGL Bundle (0.4s Cached)"]
+        FEA["run_fea_studies.py + fea_tet.py<br/>3D HEX8 & Gmsh TET4 FEA"]
+        SYNC["scripts/sync_site_assets.py<br/>Zero-Dup VitePress Stage"]
     end
     subgraph Gate["Pytest + CI Gates"]
-        MAN["0 Non-Manifold Half-Edges<br/>HEX8 FEA & CSG Fit Suite"]
+        MAN["0 Non-Manifold Half-Edges<br/>Swept Collision Matrix & REQ-* Suite"]
         PLAY["Playwright Layout Audit<br/>Desktop + Mobile Fit"]
     end
     subgraph Pub["GitHub Pages (VitePress)"]
-        SITE["spelech.github.io/shifter-design/<br/>3D Sim · BOM · Build Guide · STLs"]
+        SITE["spelech.github.io/shifter-design/<br/>3D Sim · BOM · Build Guide · STLs/SVGs"]
     end
-    SCAD & STEP --> EXP & SIM
-    EXP --> FEA
+    B123D & STEP --> EXP --> SIM & FEA
     EXP & SIM & FEA & DOCS --> SYNC --> SITE
     EXP & SIM & FEA --> MAN
     SITE --> PLAY
 ```
 
-[Short Diagram Link](https://da.gd/CqiTeP) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNp9VGtvlEAU_SsTPhir7iMaY2OqCQuUbcI-Ujba6hoyMBcYCzM4D5tN0__uHfZhqKZ8IMy59577mHN58ArJwPtIvLKR90VNlSHJ9VYQfLTNK0W7mqTSqgK-b72Ui6qBw5nIkmyUNfXW-7EPcE8a-CF6FpRNNPyyIAynTaZrXhpQY434Ra4mn53ddDajjEmhe3xIs4nWB5rfIJhUk1djbaDrg6-hBAUCS3BuZDa6hk4PwsNVkGL4bLUYt4xs7XSafyB-mkaLWXKLUE8TzP1lHCWrGIFTNCZ70v3M8oYhWQjYQcsF14YXJAYBihqpNHl58en9dEqSVXA2KCK6cS3kLjwrZCMVsIxqDW3e7Mbdrq_hHFtINHlN3pI4mQ2bSK8Wp_hWGi5FpnlrG5f1GL-pFcD4pyZfIY8TrFWwBgYsl5GPLMqKrASaaWMZB30MfxeSeXRz7pzIHKhp6ZNBprfLAMN1oXhn9ETvRIFFGOgbMSeeb6DkKLQd8R1MUkMreGakMTVOTuudAW2w-eCqh4apF_4SfaZkKcVoQQUvZcPInDblKGIV6D7vqfgXJEhjcskxt8XyBkTrxL912Rq6u1e8qlHhdCetIT7OwvQ8Ieg7IzssZSFzjhJHpmfqX9scCWNu5jYna-wVRfAF064VaH325BI3kRtgBw0U9bjiprb5mMvJYSVGDDSvxOR4HSlvj3pF9Z4-nQhIbDmDI-R082-Jbv1wGP1ejEafnQbd8WqxN7ujg3Fkf4Heju_9HN3q9D7u6vcf2ML_vZ0Vr-mQGt16xM3be0O8FteFcoY_lwfP1ND2vxlG1Z33iFZqjUxRTggaZQER2zEUQcgpDrk9wI9_AFYXbAY=)
+[Interactive Mermaid Studio](https://preview.wileyriley.com/m-shifter-v8-arch/) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNp9VGlv2kAQ_Ssjf6hy1EAupYrSSGAcJxVXY5omLRVaewe8iu219kiKovz3zppDhVbxB8BvZ9--ffOGVy-VHL0L8Ga5fEkzpgz07iYl0KNtMlesyiCWVqX4c-LFopznuHoHOYOxsiaDvcSKnB8dn_D9ifdrudk9HYK6tC1lvJm45WbFFCt0o1rAIRSsFDPUht4uE9W8GjAjnhGGFZZBOw7a3RA6_h1WMCJRGj7AFylKo7dOiMfhaHXAM5ZcquZBQxusasKjc7hHJWYCeV24pNsm6A6DmAg6w36j4DCxrVZyDu04Dvud3iNBNdFd-PXb7V3YDwfj-K-y4KY9iMLeMCJsQ0oqdtzrOHPojC4aVIUohTYihQhLVMxIpWHv8vNZqwW9YbBtX_jg7lZ7O01lLhXyKdMaiyRfrE07OoORIlvoiodw0oLhOKa79pxdxxD1Ojt23fY3jIU0QpZTLQqbOx1rxpNzP1LSVvAdk6hH6ktOLd9rNU41BCzNcKfJ12GbOJUtpzNkU20sF7jqsAMMbhp80oWb8OETSYsKncE4HJ-63dsKHwcB0elUicropl6UKUk0WF_c6DXVD1TS75LIe1obKdQaYsPm-E4bImZchEcLQ5kjccFtDW0b1G8PqKYFA1n6fZdPmXO4YfnMD_kcdX12_IKVgUDmudDkIPSZUeI33Ypi4h9AbEnSFumo1350J-ds8aLEPKMJYwtpDbTJK1NzdlE_GVmRrL5MBPl9Lcw7dxnZhAgjYW5sQuNBymBv48T-TsvHoTO0whzTrDEXJrNJQ8imzsSMAulz1GJeNtcdikWxzjcNxeaniwxEVnBcQy5lzfg-0v_qrOeeDKmHzvevXJLrb8ofwa7n5SrgrmoN0qcbx2Ul5WC1ZRz-v9qtUr-Wi66sRpzZ3kfwCpo1Jrj7Z3udeCbDgppyAROPM_U08d5cDbNGxpQwwo2ySIitOGWiKxj5XKzgtz8Y3ZFU)
 
-Every commit runs `pytest` (`tests/test_cad_harness.py`, `tests/test_fea_solver.py`, & `tests/test_repo_guardrails.py`) verifying:
-- **`0` non-manifold directed half-edges** across all `8` `.stl` meshes (`6` rigid incl. `19 mm` & `24 mm` knob variants + `2` optional TPU)
-- Valid `glTF 2.0` binary headers & node graphs on both `.glb` assemblies
-- Valid `ISO-10303-21` B-Rep solids across all `13` archived reference `.step` models (including `91259A591`, `6338K453`, `7820K11`, & official `Pico-R3`)
-- Zlib decompression integrity across all `25` articulated simulator mesh groups
-- 3D `HEX8` FEA analytical cantilever convergence and structural safety factor bounds across all `6` metal + plastic studies
-- OpenSCAD Boolean clearances (`0` button-barrel clash on `knob.stl` & `knob_24mm_arcade.stl`, `0` shoulder-pin clash, `0` detent-insert vs. base-tray clash, `0` bronze-bushing clash, `0` Pi Pico / Micro-USB / `BOOTSEL` / rear `M8` rig-bolt clash, and positive axial stop on both `15.88 mm` and `16.51 mm` brass hex lots)
+Every commit runs `pytest` (`tests/test_*.py`) and Playwright (`tests/e2e/site.spec.ts`) verifying:
+- **`0` non-manifold directed half-edges** across all `15` printable `.stl` meshes (`13` rigid CF-PLA + `2` optional TPU)
+- Valid `glTF 2.0` binary headers & node graphs on both `.glb` assemblies (`35` nodes)
+- SHA-256 checksum & `ISO-10303-21` B-Rep product identity across all `17` archived vendor `.step` models (`16/16` McMaster BOM SKUs + `Pico-R3`)
+- Zlib decompression integrity & Python-to-WebGL `SIM_PARAMS` parity across all `37` articulated simulator mesh groups
+- All-pairs static, moving & swept (`-13.4°..+13.4°`) `manifold3d` 3D collision matrix (`0` unexpected collisions)
+- Exact OpenCASCADE B-Rep clearances (`0.000 mm³` Pico R3 & `#10` washer overlap, `BRepExtrema` running clearance floors, and annular fastener head bearing shoulders)
+- 3D `HEX8` voxel FEA + Gmsh/scikit-fem body-fitted `TET4` STEP FEA analytical cantilever convergence and structural safety factor bounds
 - Compiled RP2040 TinyUSB HID `.uf2` validation (`firmware/prebuilt/shifter_pico.uf2`) + host C unit tests (`shifter_logic.c`)

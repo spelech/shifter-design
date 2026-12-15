@@ -1,63 +1,33 @@
 
-const PIVOT_Z = 60.0;
-const WASHER_TOP_Z = 4.00;
-const R_DET = PIVOT_Z - WASHER_TOP_Z;
-const BALL_R = 4.7625;
-const HOLE_A = 2.794;
-const WASHER_R_OUT = 6.35;
-const POCKET_DEG = 2 * Math.atan(WASHER_R_OUT / R_DET) * 180 / Math.PI;
-const MAX_THROW_DEG = 13.40;
+const {
+  PIVOT_Z,
+  WASHER_TOP_Z,
+  R_DET,
+  BALL_R,
+  HOLE_A,
+  WASHER_R_OUT,
+  POCKET_DEG,
+  MAX_THROW_DEG,
+  SPR_Y,
+  SPR_SEAT_Z,
+  SPR_TOP0_Z,
+  KNOB_ARM_MM,
+  SW_Y,
+  SW_X_OFF,
+  SW_ROLLER_HINGE_Z,
+  SW_ROLLER_ARM,
+  SW_PAD_DEP,
+  SW_ENGAGE_DEG,
+  SW_FIRE_DEG,
+  HINGE_REAR_Y,
+  HINGE_REAR_Z,
+  HINGE_FRONT_Y,
+  HINGE_FRONT_Z,
+} = SIM_PARAMS;
 const PL_F_INIT_LBF = 7.0;
 const PL_K_LBF_MM = (50.0 - 7.0) / 2.44;
 const MU_STEEL = 0.10;
-
-const SPR_Y = 33.8;
-const SPR_SEAT_Z = 15.40;
-const SPR_TOP0_Z = 48.40;
-const KNOB_ARM_MM = 158.0;
 const WIRE_CORRIDOR_X = 16.0;
-
-const EXPLODE_VEC = {
-  simlab: [0, 0, -28],
-  tnuts: [0, 0, -18],
-  pillars: [0, 0, 0],
-  base_core_rear: [0, -14, 0],
-  base_core_ctr: [0, 0, 0],
-  base_core_front: [0, 14, 0],
-  base_elec: [0, 28, 0],
-  base_tray: [0, 0, 0],
-  detent_insert: [0, 0, 18],
-  detent_washers: [0, 0, 28],
-  spring_pins: [0, 0, 12],
-  stop_bolts: [0, 0, 10],
-  fixed_bolts: [0, 0, 0],
-  sw_base: [0, 0, 0],
-  sw_roller_f: [0, 0, 0],
-  sw_roller_r: [0, 0, 0],
-  raceway_wires: [0, 0, 0],
-  wagos: [0, 0, 0],
-  pico_pigtails: [0, 0, 0],
-  pico_screws: [0, 0, 0],
-  usb_cable: [0, 18, 0],
-  zip_ties: [0, 0, 0],
-  pico: [0, 0, 0],
-  lever_core: [0, 0, 22],
-  yoke_plates: [0, 0, 22],
-  plunger_body: [0, 0, 22],
-  plunger_ball: [0, 0, 22],
-  couplings: [0, 0, 34],
-  stick: [0, 0, 48],
-  wire_harness: [0, 0, 48],
-  bearings: [0, 0, 22],
-  yoke_bolts: [0, 0, 22],
-  case_sleeve: [0, 0, 96],
-  case_rear: [0, -34, 62],
-  case_front: [0, 34, 62],
-  knob: [0, 0, 150],
-  btn_body: [0, 0, 182],
-  btn_bezel: [0, 0, 182],
-  btn_cap: [0, 0, 186],
-};
 
 // caseMode: "solid" | "ghost" | "off"
 const state = {
@@ -215,9 +185,9 @@ function getKinematics(angDeg) {
   const retAtShiftLbf = (state.retRate * (state.retPreload + SPR_Y * Math.sin(pRad)) / 4.44822) * (SPR_Y * Math.cos(pRad) / KNOB_ARM_MM);
   const safetyFactor = holdKnobLbf > 0.05 ? (retAtShiftLbf / holdKnobLbf) : 9.9;
 
-  const swDepMm = uDeg <= 10.55 ? 0.0 : Math.min(2.00, ((uDeg - 10.55) / (MAX_THROW_DEG - 10.55)) * 2.00);
+  const swDepMm = uDeg <= SW_ENGAGE_DEG ? 0.0 : Math.min(SW_PAD_DEP, ((uDeg - SW_ENGAGE_DEG) / (MAX_THROW_DEG - SW_ENGAGE_DEG)) * SW_PAD_DEP);
   const swRollerForceN = swDepMm <= 0.0 ? 0.0 : (0.55 + 0.85 * Math.min(1.0, swDepMm / 1.40) + 0.35 * swDepMm);
-  const swKnobN = sgn * swRollerForceN * (58.60 / KNOB_ARM_MM);
+  const swKnobN = sgn * swRollerForceN * (SW_Y / KNOB_ARM_MM);
 
   return {
     zDrop, fnLbf, fLen, rLen, activeComp, retKnobN, detKnobN, swDepMm,

@@ -1,7 +1,7 @@
 """Auxiliary OTS hardware, fasteners, springs, switches, and visual wiring in native build123d.
 
 Complements `cad/b123d/vendor.py` so `build_colored_assembly.py`, `build_motion_simulator.py`,
-`collision_check.py`, and `inspect_section.py` run 100% natively in `build123d` with zero OpenSCAD.
+`collision_check.py`, and `inspect_section.py` run 100% natively from `cad/b123d/`.
 """
 from __future__ import annotations
 

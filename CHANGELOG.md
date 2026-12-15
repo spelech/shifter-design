@@ -9,6 +9,10 @@ All notable design milestones and releases of the **Sequential Sim Shifter** are
   - **Fixed (`switch_cartridge_front/rear` SHCS pass-through bug):** Removed the through-wall `Ø6.2 mm` counterbore so `Ø5.5 mm` `M3 × 16 mm` SHCS heads clamp squarely on the `2.83 mm` outer cartridge wall (`Ø3.4 mm` clearance bore).
   - **Fixed (`base_core_center × #10` detent washers & `base_electronics × Pico-R3`):** Relieved the `Z = 4.1..5.2 mm` detent window rim and added a `+0.9 mm` SMD pocket for Pico component `[9]` — **`0.000 mm³` overlap** (removed all deferred-design-pass allowlists from `cad/collision_rules.json`).
   - **Cleaned (`base_core` orphaned bores & `case_rear/front` magnet bosses):** Removed the `4×` orphaned `case_sleeve` side M3 bores from `base_core` and thickened the `3×` upper clamshell magnet boss floors (`0.92 mm -> 1.66+ mm`, clearing `Z = 78.0 mm` side plates by `+0.25 mm`). Preserved snug MK3.5S dovetail tolerances (`MOD_DT_CLR = 0.18 mm`).
+- **Repository-Wide `build123d` Single Source of Truth Homogenization:**
+  - Unified all printable targets, OTS targets, GLB styles, collision-matrix roles, and 37 articulated WebGL simulator meshes into [`cad/b123d/manifest.py`](cad/b123d/manifest.py) + [`cad/b123d/params.py`](cad/b123d/params.py) (`sim_kinematics_payload()` injected directly into `sim_viewer/`, fixing stale JS `SW_Y` and hinge offsets).
+  - Added `10 µs` `clone_solid()` `@lru_cache` isolation across all B-Rep part builders, `< 0.9 s` cached STL simulator packing (`cad/build_motion_simulator.py`), `< 0.9 s` `--only` targeted collision checks (`cad/collision_check.py`), and `< 5 s` `pytest -m "not slow"` inner-loop testing.
+  - Migrated `cad/run_fea_studies.py` (`base_core_front` & `case_front` studies), `McmasterQuickOrder.vue` (`7618K614`), MK3.5S slicer presets, and all living docs (`AGENTS.md`, `ARCHITECTURE.md`, `README.md`, `BOM.md`, `ASSEMBLY.md`, `docs/*`) to 100% `v8.0` `build123d` parity with automated anti-drift guardrails.
 - **New Automated Guardrails & Traceability (`REQUIREMENTS.md`, `tests/test_fastener_bearing_and_reqs.py`):**
   - Added an automated **Fastener Head Bearing Audit** verifying solid axial head-bearing shoulders on switch cartridges, `detent_insert`, and M8 rig terraces, extended DfAM wall-thickness checks to `case_rear.stl` and `case_front.stl`, and added a `REQ-*` Requirements Traceability Matrix.
 
@@ -80,7 +84,7 @@ All notable design milestones and releases of the **Sequential Sim Shifter** are
 ## [v6.2] — 2026-11-30 — All-Metal Hard-Stop Pedestals, Uncrushable Dwell Cams & Optional TPU Pack
 - **Added**: Dual adjustable `1/4"-20` steel hard-stop pedestals (`Y = ±46.20 mm`) using the `2x` spare flanged screws included free with `47065T259` so over-travel slams steel-on-aluminum at `±13.40°`.
 - **Added**: Pivot-concentric `R = 61.65 mm` constant-dwell switch cams preventing Omron `7779K62` microswitch bottoming regardless of throw.
-- **Added**: Optional drop-in TPU upgrade pack ([`cad/tpu_addons.scad`](cad/tpu_addons.scad): `95A` damped stop caps + `85A` NinjaFlex spring anti-ring shims).
+- **Added**: Optional drop-in TPU upgrade pack (`cad/tpu_addons.scad`, superseded in v8.0 by [`cad/b123d/part_tpu.py`](cad/b123d/part_tpu.py): `95A` damped stop caps + `85A` NinjaFlex spring anti-ring shims).
 
 ## [v6.1] — 2026-11-30 — STEP-Verified 52 mm Enclosed Motorsport Case Sleeve
 - **Added**: Audited every critical interface against official McMaster-Carr `.STEP` B-Rep files (`5537T951`, `47065T259`, `3408A87`, `4830K138`, `9573K32`, `9584K32`, `7779K62`) inside a `52 mm`-wide enclosed motorsport case sleeve (`6` rigid printed parts).
