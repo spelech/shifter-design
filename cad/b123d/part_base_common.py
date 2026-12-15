@@ -1,6 +1,8 @@
 """Shared native build123d B-Rep primitives for the modular base, Pico U-cradle, and hinge lugs."""
 from __future__ import annotations
 
+from functools import lru_cache
+
 import build123d as bd
 
 from cad.b123d import params as P
@@ -11,6 +13,7 @@ from cad.b123d.features import (
 )
 from cad.b123d.helpers import (
     box_at,
+    clone_solid,
     cylinder_z,
     hex_prism,
     rbox,
@@ -96,7 +99,8 @@ def monolithic_pico_cradle(inc_hinge: bool = True) -> bd.Solid:
     if inc_hinge:
         with bd.BuildPart() as side_hinge:
             with bd.BuildSketch(bd.Plane.YZ.offset(-25.80)):
-                with bd.Locations((P.HINGE_FRONT_Y, P.HINGE_FRONT_Z)):
+                # Built in unshifted local frame; part_base_modular shifts by +D_BASE_SHIFT
+                with bd.Locations((P.HINGE_FRONT_Y - P.D_BASE_SHIFT, P.HINGE_FRONT_Z)):
                     bd.Circle(5.50)
                 with bd.Locations((128.00 + 7.25 / 2.0, 15.10 / 2.0)):
                     bd.Rectangle(7.25, 15.10)
@@ -136,8 +140,9 @@ def base_hinge_lug(
     return lug.solid()
 
 
-def build_base_mechanical_blank() -> bd.Solid:
-    """Build the standalone mechanical base blank from which `base_core` and `switch_cartridge_*` are derived."""
+@lru_cache(maxsize=1)
+def _cached_base_mechanical_blank() -> bd.Solid:
+    """Build and cache the standalone mechanical base blank."""
     tray_x = 20.90
     y_rear = -66.8 - P.D_BASE_SHIFT
     y_front = 84.2 + P.D_BASE_SHIFT
@@ -189,7 +194,7 @@ def build_base_mechanical_blank() -> bd.Solid:
 
     # D. Spring cups, swing bay & 1/4"-20 hard-stop pedestals
     body -= box_at(-16.60, -26.20, 15.65, 33.20, 52.40, 19.00)
-    body -= box_at(-9.90, -P.SPR_Y, 15.40, 19.80, 2.0 * P.SPR_Y, 19.50)
+    body -= box_at(-9.90, -P.SPR_Y, P.SPR_SEAT_Z, 19.80, 2.0 * P.SPR_Y, 19.50)
     body -= box_at(-5.50, -(P.SPR_Y - 3.0), P.PIN_Z_BOT, 11.00, 2.0 * (P.SPR_Y - 3.0), P.SPR_SEAT_Z - P.PIN_Z_BOT + 0.20)
     for sy in (-1.0, 1.0):
         body -= cylinder_z(d=19.80, h=19.50, z0=P.SPR_SEAT_Z, y=sy * P.SPR_Y)
@@ -243,3 +248,8 @@ def build_base_mechanical_blank() -> bd.Solid:
     body -= rw_bp.part.solid()
 
     return body.solid()
+
+
+def build_base_mechanical_blank() -> bd.Solid:
+    """Return an isolated B-Rep solid of the mechanical base blank."""
+    return clone_solid(_cached_base_mechanical_blank(), label="base_mechanical_blank")

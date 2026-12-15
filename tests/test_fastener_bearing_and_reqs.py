@@ -36,6 +36,7 @@ def _annulus_z(x: float, y: float, z0: float, id_mm: float, od_mm: float, length
     return (outer - inner).solid()
 
 
+@pytest.mark.slow
 def test_switch_cartridge_m3_shcs_heads_bear_on_solid_wall() -> None:
     """REQ-SW-01: M3 SHCS Ø5.5 mm heads must clamp solidly against switch cartridge outer wall (never pass through)."""
     for sy in (1.0, -1.0):
@@ -56,6 +57,7 @@ def test_switch_cartridge_m3_shcs_heads_bear_on_solid_wall() -> None:
             )
 
 
+@pytest.mark.slow
 def test_detent_insert_and_rig_bolts_have_solid_head_bearing() -> None:
     """REQ-DET-01 & REQ-RIG-01: M3 detent bolts and M8 rig bolts must seat on solid bearing shoulders."""
     detent = build_detent_insert()
@@ -72,6 +74,7 @@ def test_detent_insert_and_rig_bolts_have_solid_head_bearing() -> None:
         assert vol >= 120.0, f"base_core M8 rig bolt at Y={ym} lacks solid 6 mm terrace bearing ({vol:.1f} mm^3)"
 
 
+@pytest.mark.slow
 def test_zero_brep_overlap_on_pico_and_detent_washers() -> None:
     """REQ-DET-01 & REQ-ELEC-01: Zero B-Rep interference against genuine Pico-R3 and #10 Grade-8 washers."""
     bcc = build_base_core_center()
@@ -81,6 +84,17 @@ def test_zero_brep_overlap_on_pico_and_detent_washers() -> None:
     be = build_base_electronics()
     inter_p = be & vendor_pico()
     assert inter_p.volume <= 0.001, f"base_electronics overlaps Pico-R3 by {inter_p.volume:.4f} mm^3"
+
+
+def test_base_electronics_hinge_boss_envelope_matches_front_hinge_datum() -> None:
+    """REQ-ELEC-01 & REQ-CASE-01: base_electronics front hinge boss must not double-shift past HINGE_FRONT_Y + 5.5 mm."""
+    be = build_base_electronics()
+    bb = be.bounding_box()
+    expected_max_y = P.HINGE_FRONT_Y + 5.50
+    assert bb.max.Y <= expected_max_y + 0.05, (
+        f"base_electronics max Y = {bb.max.Y:.2f} mm exceeds front hinge knuckle datum "
+        f"HINGE_FRONT_Y + 5.50 = {expected_max_y:.2f} mm (double-shifted boss?)"
+    )
 
 
 def test_requirements_traceability_matrix_is_complete() -> None:

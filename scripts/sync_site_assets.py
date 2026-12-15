@@ -31,8 +31,7 @@ def rewrite_common_links(md: str) -> str:
         ("(ASSEMBLY.md)", "(./assembly)"),
         ("(ARCHITECTURE.md)", "(https://github.com/spelech/shifter-design/blob/main/ARCHITECTURE.md)"),
         ("(cad/vendor/vendor_manifest.yaml)", "(https://github.com/spelech/shifter-design/blob/main/cad/vendor/vendor_manifest.yaml)"),
-        ("(cad/tpu_addons.scad)", "(/downloads/cad/tpu_addons.scad)"),
-        ("(cad/fit_tickets.scad)", "(/downloads/cad/fit_tickets.scad)"),
+        ("(cad/b123d/", "(https://github.com/spelech/shifter-design/tree/main/cad/b123d/"),
         ("(cad/fea_solver.py)", "(https://github.com/spelech/shifter-design/blob/main/cad/fea_solver.py)"),
         ("(cad/run_fea_studies.py)", "(https://github.com/spelech/shifter-design/blob/main/cad/run_fea_studies.py)"),
         ("(firmware/prebuilt/shifter_pico.uf2)", "(/downloads/firmware/shifter_pico.uf2)"),
@@ -114,12 +113,8 @@ def sync_public_assets() -> None:
         shutil.rmtree(renders_dst)
     renders_dst.mkdir(parents=True, exist_ok=True)
     for rname in (
-        "v6_enclosed_iso.png",
-        "v6_xray_case.png",
-        "v6_exploded.png",
-        "v6_2_tpu_addons.png",
-        "v5_cassette_closeup.png",
-        "v5_pivot_conduit_closeup.png",
+        "v8_enclosed_iso.png",
+        "v8_xray_case.png",
     ):
         rsrc = REPO_ROOT / "cad" / "renders" / rname
         if rsrc.exists():

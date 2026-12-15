@@ -1,6 +1,6 @@
 async function init() {
   const glCanvas = document.getElementById("glCanvas");
-  const gl = glCanvas.getContext("webgl", { antialias: true, alpha: true });
+  const gl = glCanvas.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: true });
   if (!gl) return;
 
   const vsSrc = `
@@ -327,7 +327,7 @@ async function init() {
         for (const p of allParts) if (p.printed || p.group === "rig") state.hiddenParts.add(p.id);
       } else if (preset === "nocase") {
         for (const p of allParts) {
-          if (["case_rear", "case_front", "case_sleeve", "rig"].includes(p.group)) state.hiddenParts.add(p.id);
+          if (["case_rear", "case_front", "rig"].includes(p.group)) state.hiddenParts.add(p.id);
         }
       }
       renderPartsList();

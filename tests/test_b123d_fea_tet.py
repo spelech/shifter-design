@@ -5,6 +5,8 @@ import math
 
 import pytest
 
+pytestmark = pytest.mark.slow
+
 pytest.importorskip("gmsh")
 pytest.importorskip("skfem")
 pytest.importorskip("build123d")

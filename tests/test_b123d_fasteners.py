@@ -5,6 +5,8 @@ import inspect
 
 import pytest
 
+pytestmark = pytest.mark.slow
+
 pytest.importorskip("build123d")
 pytest.importorskip("bd_warehouse")
 
@@ -113,20 +115,27 @@ def test_detent_insert_fasteners_brep_clearance() -> None:
 
 def test_all_metric_fasteners_zero_brep_interference_against_printed_parts() -> None:
     """Dynamically verify every build_*_fasteners group has <= 0.5 mm^3 B-Rep overlap with all printed parts."""
+    from cad.b123d.manifest import PART_TARGETS_BY_NAME
     from cad.b123d.registry import build_named_shape
 
     printed_names = (
         "base_core",
         "base_electronics",
-        "switch_cartridge_front_asm",
-        "switch_cartridge_rear_asm",
+        "switch_cartridge_front",
+        "switch_cartridge_rear",
         "detent_insert",
         "case_rear",
         "case_front",
         "lever_core",
         "knob",
     )
-    printed = [(name, build_named_shape(name)) for name in printed_names]
+    printed = []
+    for name in printed_names:
+        shape = build_named_shape(name)
+        z_off = PART_TARGETS_BY_NAME[name].asm_z_offset
+        if z_off != 0.0:
+            shape = shape.moved(bd.Pos(0.0, 0.0, z_off))
+        printed.append((name, shape))
     printed_bbs = [(name, shape, shape.bounding_box()) for name, shape in printed]
 
     interferences: list[str] = []

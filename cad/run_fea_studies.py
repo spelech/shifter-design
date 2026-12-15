@@ -6,21 +6,23 @@ stress heatmap renders (`cad/fea/*.png`) for the documentation showcase.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from cad.b123d import params as P
 from cad.fea_solver import FEAResult, build_voxel_mesh, solve_hex8_fea, voxelize_stl
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CAD_DIR = REPO_ROOT / "cad"
 FEA_DIR = CAD_DIR / "fea"
 
-# Material properties (MPa)
-ALU_6063_T6 = {"name": "6063-T6 Aluminum", "E": 69000.0, "nu": 0.33, "sy": 145.0}
-CF_PLA = {"name": "CF-PLA (3D Printed)", "E": 5500.0, "nu": 0.35, "sy": 50.0}
+# Material properties (MPa) sourced from cad.b123d.params (SSoT)
+ALU_6063_T6 = P.ALU_6063_T6_MAT
+CF_PLA = P.CF_PLA_MAT
 
 
 def turbo_colormap(t: np.ndarray) -> np.ndarray:
@@ -179,8 +181,8 @@ def run_side_plate_studies() -> dict:
     fixed_nodes = np.nonzero(coords[:, 2] <= 0.5)[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
-    # Load nodes around Ø9.0 mm pivot bore (Y=0, Z=60, r <= 7.0 mm)
-    r_piv = np.hypot(coords[:, 1], coords[:, 2] - 60.0)
+    # Load nodes around Ø9.0 mm pivot bore (Y=0, Z=PIVOT_Z, r <= 7.0 mm)
+    r_piv = np.hypot(coords[:, 1], coords[:, 2] - P.PIVOT_Z)
     piv_nodes = np.nonzero((r_piv <= 7.2) & (coords[:, 0] >= 19.5))[0]
 
     # 1A: 50 lbf panic slam -> 111.2 N fore-aft shear (+Y) + 457.5 N downward (-Z) per plate
@@ -198,13 +200,13 @@ def run_side_plate_studies() -> dict:
     # 1B: 15 lbf lateral slap (33.4 N in +X) + 2.5 N*m yaw twist couple at Z=+60 mm (Naked vs Case-Braced)
     f_lat = np.zeros(3 * len(coords))
     f_lat[3 * piv_nodes + 0] = 33.4 / len(piv_nodes)
-    front_piv = np.nonzero((coords[:, 1] >= 10.0) & (np.abs(coords[:, 2] - 60.0) <= 6.0))[0]
-    rear_piv = np.nonzero((coords[:, 1] <= -10.0) & (np.abs(coords[:, 2] - 60.0) <= 6.0))[0]
+    front_piv = np.nonzero((coords[:, 1] >= 10.0) & (np.abs(coords[:, 2] - P.PIVOT_Z) <= 6.0))[0]
+    rear_piv = np.nonzero((coords[:, 1] <= -10.0) & (np.abs(coords[:, 2] - P.PIVOT_Z) <= 6.0))[0]
     f_lat[3 * front_piv + 0] += (2500.0 / 28.0) / len(front_piv)
     f_lat[3 * rear_piv + 0] -= (2500.0 / 28.0) / len(rear_piv)
 
     res_naked = solve_hex8_fea(coords, elems, centers, spacing, ALU_6063_T6["E"], ALU_6063_T6["nu"], fixed_dofs, f_lat)
-    # Case-braced: case_sleeve & base_tray restrain Y = ±18 mm edges laterally (X-DOF) up to Z=78 mm
+    # Case-braced: hinged clamshell & base_core restrain Y = ±18 mm edges laterally (X-DOF) up to Z=78 mm
     brace_nodes = np.nonzero((coords[:, 2] > 0.5) & (np.abs(coords[:, 1]) >= 17.5))[0]
     braced_dofs = np.unique(np.concatenate([fixed_dofs, 3 * brace_nodes + 0]))
     res_braced = solve_hex8_fea(coords, elems, centers, spacing, ALU_6063_T6["E"], ALU_6063_T6["nu"], braced_dofs, f_lat)
@@ -279,8 +281,8 @@ def run_lever_core_study() -> dict:
     mask, origin = voxelize_stl(CAD_DIR / "stl" / "lever_core.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
-    # Supported at bronze bushing bores (Z=60, r<=7.5) & aluminum spine slot (Z=48..54)
-    r_bush = np.hypot(coords[:, 1], coords[:, 2] - 60.0)
+    # Supported at bronze bushing bores (Z=PIVOT_Z, r<=7.5) & aluminum spine slot (Z=48..54)
+    r_bush = np.hypot(coords[:, 1], coords[:, 2] - P.PIVOT_Z)
     fixed_nodes = np.nonzero(
         ((r_bush <= 7.8) & (np.abs(coords[:, 0]) >= 8.0))
         | ((coords[:, 2] >= 47.5) & (coords[:, 2] <= 54.5) & (np.abs(coords[:, 1]) <= 22.0))
@@ -312,36 +314,36 @@ def run_lever_core_study() -> dict:
     }
 
 
-def run_base_tray_study() -> dict:
-    """Study 4: base_tray.stl CF-PLA under 50 lbf panic slam (915 N stop + 320 N spring cup)."""
-    spacing = (2.8, 2.8, 2.4)
-    mask, origin = voxelize_stl(CAD_DIR / "stl" / "base_tray.stl", spacing)
+def run_base_core_front_study() -> dict:
+    """Study 4: base_core_front.stl MK3.5S modular front section under 50 lbf panic slam (915 N stop + 320 N spring cup)."""
+    spacing = (2.4, 2.4, 2.2)
+    mask, origin = voxelize_stl(CAD_DIR / "stl" / "base_core_front.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
     # Bottom flat-bed face rests solidly on 40x80 aluminum extrusion (Z <= 0.8 mm)
     fixed_nodes = np.nonzero(coords[:, 2] <= 0.8)[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
-    # 915 N downward (-Z) on front Y=+46.2 mm hard-stop pedestal + 320 N on front Y=+29.0 mm spring seat
-    stop_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - 46.2) <= 9.0) & (coords[:, 2] >= 22.0))[0]
-    spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - 29.0) <= 10.5) & (coords[:, 2] >= 8.0) & (coords[:, 2] <= 16.5))[0]
+    # 915 N downward (-Z) on front Y=STOP_Y hard-stop pedestal + 320 N on front Y=SPR_Y spring seat
+    stop_nodes = np.nonzero((np.hypot(coords[:, 0] - P.STOP_X, coords[:, 1] - P.STOP_Y) <= 9.0) & (coords[:, 2] >= 22.0))[0]
+    spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 10.5) & (coords[:, 2] >= 8.0) & (coords[:, 2] <= 16.5))[0]
     f_vec = np.zeros(3 * len(coords))
     f_vec[3 * stop_nodes + 2] -= 915.0 / len(stop_nodes)
     f_vec[3 * spr_nodes + 2] -= 320.0 / len(spr_nodes)
 
-    res_bt = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
+    res_bf = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
     render_fea_heatmap(
-        res_bt, spacing,
-        "FEA Study 4 · base_tray.stl CF-PLA Flat-Bed Chassis (50 lbf Panic Slam)",
+        res_bf, spacing,
+        "FEA Study 4 · base_core_front.stl MK3.5S Split Section (50 lbf Panic Slam)",
         "Fixed: Extrusion Contact (Z=0)  |  Load: 915 N Hard-Stop Pedestal + 320 N Die-Spring Cup Compression",
-        CF_PLA, FEA_DIR / "fea_05_base_tray_slam.png", yaw_deg=-38.0, pitch_deg=26.0, disp_scale=100.0,
+        CF_PLA, FEA_DIR / "fea_05_base_core_front_slam.png", yaw_deg=-38.0, pitch_deg=26.0, disp_scale=100.0,
     )
     return {
-        "base_tray_50lbf_slam": {
-            "elements": len(elems), "p99_vm_mpa": round(res_bt.p99_vm_mpa, 2),
-            "max_vm_mpa": round(res_bt.max_vm_mpa, 2), "max_disp_mm": round(res_bt.max_disp_mm, 4),
-            "safety_factor": round(CF_PLA["sy"] / res_bt.p99_vm_mpa, 2),
-            "rel_residual": res_bt.rel_residual,
+        "base_core_front_50lbf_slam": {
+            "elements": len(elems), "p99_vm_mpa": round(res_bf.p99_vm_mpa, 2),
+            "max_vm_mpa": round(res_bf.max_vm_mpa, 2), "max_disp_mm": round(res_bf.max_disp_mm, 4),
+            "safety_factor": round(CF_PLA["sy"] / res_bf.p99_vm_mpa, 2),
+            "rel_residual": res_bf.rel_residual,
         }
     }
 
@@ -354,8 +356,8 @@ def run_base_core_study() -> dict:
 
     fixed_nodes = np.nonzero(coords[:, 2] <= 0.8)[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
-    stop_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - 46.2) <= 9.0) & (coords[:, 2] >= 22.0))[0]
-    spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - 29.0) <= 10.5) & (coords[:, 2] >= 8.0) & (coords[:, 2] <= 16.5))[0]
+    stop_nodes = np.nonzero((np.hypot(coords[:, 0] - P.STOP_X, coords[:, 1] - P.STOP_Y) <= 9.0) & (coords[:, 2] >= 22.0))[0]
+    spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 10.5) & (coords[:, 2] >= 8.0) & (coords[:, 2] <= 16.5))[0]
     f_vec = np.zeros(3 * len(coords))
     f_vec[3 * stop_nodes + 2] -= 915.0 / len(stop_nodes)
     f_vec[3 * spr_nodes + 2] -= 320.0 / len(spr_nodes)
@@ -384,8 +386,8 @@ def run_detent_insert_study() -> dict:
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
     # Supported on extrusion-resting center keel (Z <= 0.6) + 2x diagonal M3x8 SHCS clamp pads
-    m3_pos = (np.hypot(coords[:, 0] - 9.3, coords[:, 1] - 17.4) <= 4.2) & (coords[:, 2] <= 5.2)
-    m3_neg = (np.hypot(coords[:, 0] + 9.3, coords[:, 1] + 17.4) <= 4.2) & (coords[:, 2] <= 5.2)
+    m3_pos = (np.hypot(coords[:, 0] - P.DET_BOLT_X, coords[:, 1] - P.DET_BOLT_Y) <= 4.2) & (coords[:, 2] <= 5.2)
+    m3_neg = (np.hypot(coords[:, 0] + P.DET_BOLT_X, coords[:, 1] + P.DET_BOLT_Y) <= 4.2) & (coords[:, 2] <= 5.2)
     fixed_nodes = np.nonzero((coords[:, 2] <= 0.6) | m3_pos | m3_neg)[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
@@ -412,33 +414,32 @@ def run_detent_insert_study() -> dict:
     }
 
 
-def run_case_sleeve_study() -> dict:
-    """Study 6: case_sleeve.stl CF-PLA under 2.5 N*m side-plate yaw-torsion bracing load."""
-    spacing = (3.2, 3.2, 3.2)
-    mask, origin = voxelize_stl(CAD_DIR / "stl" / "case_sleeve.stl", spacing)
+def run_case_clamshell_study() -> dict:
+    """Study 6: case_front.stl hinged fastback clamshell under 1.25 N*m half-shell side-plate yaw bracing load."""
+    spacing = (3.0, 3.0, 3.0)
+    mask, origin = voxelize_stl(CAD_DIR / "stl" / "case_front.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
-    # Fixed at 4x flush M3x10 SHCS side bosses (Y = ±29 mm, Z = 22 mm) + bottom rim
-    m3_pads = (np.abs(np.abs(coords[:, 1]) - 29.0) <= 6.5) & (np.abs(coords[:, 2] - 22.0) <= 6.5) & (np.abs(coords[:, 0]) >= 20.0)
-    fixed_nodes = np.nonzero(m3_pads | (coords[:, 2] <= 2.5))[0]
+    # Fixed at front M3 hinge ears + base rim + Y=0 magnetic split seam
+    hinge_ears = (np.abs(coords[:, 1] - P.HINGE_FRONT_Y) <= 7.0) & (coords[:, 2] <= 16.0)
+    seam_bosses = (coords[:, 1] <= 8.5) & (coords[:, 2] >= 33.0)
+    fixed_nodes = np.nonzero(hinge_ears | seam_bosses | (coords[:, 2] <= 3.5))[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
-    # 89.3 N opposing lateral bracing couple (2.5 N*m yaw) at Y = ±18.15 mm plate saddle edges (Z = 45..78 mm)
-    f_edge = np.nonzero((np.abs(coords[:, 1] - 18.15) <= 4.0) & (coords[:, 2] >= 45.0) & (coords[:, 2] <= 78.5) & (coords[:, 0] >= 18.0))[0]
-    r_edge = np.nonzero((np.abs(coords[:, 1] + 18.15) <= 4.0) & (coords[:, 2] >= 45.0) & (coords[:, 2] <= 78.5) & (coords[:, 0] >= 18.0))[0]
+    # 89.3 N lateral bracing load at Y = +18.15 mm front plate saddle edge (Z = 45..78 mm)
+    f_edge = np.nonzero((np.abs(coords[:, 1] - 18.15) <= 5.0) & (coords[:, 2] >= 45.0) & (coords[:, 2] <= 78.5) & (np.abs(coords[:, 0]) >= 22.0))[0]
     f_vec = np.zeros(3 * len(coords))
     f_vec[3 * f_edge + 0] += 89.3 / len(f_edge)
-    f_vec[3 * r_edge + 0] -= 89.3 / len(r_edge)
 
     res_cs = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
     render_fea_heatmap(
         res_cs, spacing,
-        "FEA Study 6 · case_sleeve.stl CF-PLA Torsion Box (2.5 N·m Side-Plate Yaw Brace)",
-        "Fixed: 4x M3x10 Side Bosses + Base Rim  |  Load: ±89 N Opposing Yaw Bracing Couple @ Plate Saddles",
-        CF_PLA, FEA_DIR / "fea_07_case_sleeve_torsion.png", yaw_deg=-42.0, pitch_deg=22.0, disp_scale=80.0,
+        "FEA Study 6 · case_front.stl Fastback Clamshell (Side-Plate Yaw Brace)",
+        "Fixed: Front M3 Hinge Ears + Base Rim + Magnetic Seam  |  Load: 89 N Lateral Plate-Saddle Bracing Load",
+        CF_PLA, FEA_DIR / "fea_07_case_clamshell_torsion.png", yaw_deg=-42.0, pitch_deg=22.0, disp_scale=80.0,
     )
     return {
-        "case_sleeve_torsion": {
+        "case_clamshell_torsion": {
             "elements": len(elems), "p99_vm_mpa": round(res_cs.p99_vm_mpa, 2),
             "max_vm_mpa": round(res_cs.max_vm_mpa, 2), "max_disp_mm": round(res_cs.max_disp_mm, 4),
             "safety_factor": round(CF_PLA["sy"] / res_cs.p99_vm_mpa, 2),
@@ -447,16 +448,30 @@ def run_case_sleeve_study() -> dict:
     }
 
 
+FEA_STL_INPUTS: tuple[str, ...] = (
+    "lever_core.stl",
+    "base_core_front.stl",
+    "base_core.stl",
+    "detent_insert.stl",
+    "case_front.stl",
+)
+
+
+def fea_stl_hashes() -> dict[str, str]:
+    return {name: hashlib.sha256((CAD_DIR / "stl" / name).read_bytes()).hexdigest() for name in FEA_STL_INPUTS}
+
+
 def main() -> None:
     FEA_DIR.mkdir(parents=True, exist_ok=True)
     results = {}
     results.update(run_side_plate_studies())
     results.update(run_rocker_spine_study())
     results.update(run_lever_core_study())
-    results.update(run_base_tray_study())
+    results.update(run_base_core_front_study())
     results.update(run_base_core_study())
     results.update(run_detent_insert_study())
-    results.update(run_case_sleeve_study())
+    results.update(run_case_clamshell_study())
+    results["stl_sha256"] = fea_stl_hashes()
     out_json = FEA_DIR / "fea_results.json"
     out_json.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(results, indent=2))

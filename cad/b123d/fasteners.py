@@ -1,8 +1,7 @@
 """Parametric ISO metric fasteners & internal threads via `bd_warehouse` for `cad/b123d/`.
 
 Provides real ISO 4762 socket-head cap screws, ISO 4032 hex nuts, and ISO 68-1 internal
-helical threads (`IsoThread`), plus assembly-positioned metric fastener groups matching
-`cad/scad/ots_electronics_and_wiring.scad` 1-to-1.
+helical threads (`IsoThread`), plus assembly-positioned metric fastener groups driven by `params.py`.
 """
 from __future__ import annotations
 

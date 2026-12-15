@@ -18,7 +18,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '13,078 tris',
+    tris: '10,886 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
@@ -27,7 +27,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '5,768 tris',
+    tris: '4,664 tris',
     href: '/downloads/stl/base_core_rear.stl'
   },
   {
@@ -36,7 +36,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '1,476 tris',
+    tris: '1,508 tris',
     href: '/downloads/stl/base_core_center.stl'
   },
   {
@@ -45,7 +45,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '6,194 tris',
+    tris: '5,090 tris',
     href: '/downloads/stl/base_core_front.stl'
   },
   {
@@ -54,7 +54,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '4,104 tris',
+    tris: '3,974 tris',
     href: '/downloads/stl/base_electronics.stl'
   },
   {
@@ -63,7 +63,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '780 tris',
+    tris: '764 tris',
     href: '/downloads/stl/switch_cartridge_front.stl'
   },
   {
@@ -72,7 +72,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '748 tris',
+    tris: '732 tris',
     href: '/downloads/stl/switch_cartridge_rear.stl'
   },
   {
@@ -131,27 +131,6 @@ const rigidParts: PartItem[] = [
   }
 ]
 
-const tpuParts: PartItem[] = [
-  {
-    file: 'tpu_stop_caps_95a.stl',
-    title: 'Damped Hard-Stop Cushion Caps (2x)',
-    material: 'Black 95A TPU (Optional)',
-    orientation: 'Flat on bed (0 supports)',
-    settings: '100% concentric',
-    tris: '1,518 tris',
-    href: '/downloads/stl/tpu_stop_caps_95a.stl'
-  },
-  {
-    file: 'tpu_spring_shims_85a.stl',
-    title: 'Die-Spring Anti-Ring Isolators (2x)',
-    material: 'Clear 85A NinjaFlex (Optional)',
-    orientation: 'Flat on bed (0 supports)',
-    settings: '100% concentric',
-    tris: '868 tris',
-    href: '/downloads/stl/tpu_spring_shims_85a.stl'
-  }
-]
-
 const cadBundles = [
   {
     file: 'sequential_shifter_colored.glb',
@@ -197,26 +176,7 @@ const cadBundles = [
       </div>
     </div>
 
-    <h2>2. Optional TPU Acoustic Damping Pack (2 STLs)</h2>
-    <div class="dl-grid">
-      <div v-for="p in tpuParts" :key="p.file" class="dl-card dl-card-tpu">
-        <div class="dl-top">
-          <code>{{ p.file }}</code>
-          <span class="dl-badge">Manifold ✓ · {{ p.tris }}</span>
-        </div>
-        <h3>{{ p.title }}</h3>
-        <ul class="dl-specs">
-          <li><strong>Material:</strong> {{ p.material }}</li>
-          <li><strong>Orientation:</strong> {{ p.orientation }}</li>
-          <li><strong>Slicer:</strong> {{ p.settings }}</li>
-        </ul>
-        <a :href="withBase(p.href)" :download="p.file" class="dl-btn dl-btn-alt">
-          Download {{ p.file }}
-        </a>
-      </div>
-    </div>
-
-    <h2>3. Full 3D Assemblies (.GLB) &amp; Parametric OpenSCAD Sources</h2>
+    <h2>2. Full 3D Assemblies (.GLB) &amp; OpenCASCADE HLR Drawings (.SVG)</h2>
     <div class="dl-grid">
       <div v-for="c in cadBundles" :key="c.file" class="dl-card">
         <code>{{ c.file }}</code>
@@ -227,7 +187,7 @@ const cadBundles = [
       </div>
     </div>
 
-    <h2>4. Raspberry Pi Pico 1000 Hz USB HID Firmware (.UF2)</h2>
+    <h2>3. Raspberry Pi Pico 1000 Hz USB HID Firmware (.UF2)</h2>
     <div class="dl-grid">
       <div class="dl-card">
         <div class="dl-top">
@@ -246,7 +206,7 @@ const cadBundles = [
       </div>
     </div>
 
-    <h2>5. Prusa MK3.5S (0.4 mm Hardened) Slicer Profiles &amp; Filament Presets</h2>
+    <h2>4. Prusa MK3.5S (0.4 mm Hardened) Slicer Profiles &amp; Filament Presets</h2>
     <div class="dl-grid">
       <div class="dl-card">
         <div class="dl-top">
@@ -255,7 +215,7 @@ const cadBundles = [
         </div>
         <h3>Complete MK3.5S Print &amp; Filament Bundle</h3>
         <ul class="dl-specs">
-          <li><strong>Print Presets:</strong> Base Tray (4W 30% Cubic) · Lever/Detent (5W 50% Cubic) · Case Sleeve (4W 35% Gyroid) · Knob (0.15 mm)</li>
+          <li><strong>Print Presets:</strong> Modular Base (4W 30% Cubic) · Lever/Detent (5W 50% Cubic) · Hinged Clamshell (4W 35% Gyroid) · Knob (0.15 mm)</li>
           <li><strong>Filaments:</strong> CF-PLA (228°C / 55°C), Inland PETG+ (240°C / 80°C), Weighted Steel-PLA (230°C)</li>
         </ul>
         <a :href="withBase('/downloads/slicer/mk35s/shifter_mk35s_bundle.ini')" download="shifter_mk35s_bundle.ini" class="dl-btn">
@@ -283,11 +243,14 @@ const cadBundles = [
         </div>
         <h3>Inland PETG+ &amp; Weighted Steel-PLA Presets</h3>
         <ul class="dl-specs">
-          <li><strong>PETG+ (Case Sleeve):</strong> 240°C nozzle · 80°C textured/satin sheet</li>
+          <li><strong>PETG+ (Clamshell):</strong> 240°C nozzle · 80°C textured/satin sheet</li>
           <li><strong>Steel-PLA (Knob):</strong> 230°C nozzle · 55°C bed for weighted feel</li>
         </ul>
         <a :href="withBase('/downloads/slicer/mk35s/filament/Shifter Inland PETG+ (240C) @MK3.5.ini')" download="Shifter Inland PETG+ (240C) @MK3.5.ini" class="dl-btn dl-btn-alt">
           Download PETG+ Preset
+        </a>
+        <a :href="withBase('/downloads/slicer/mk35s/filament/Shifter Steel-PLA Weighted (230C) @MK3.5.ini')" download="Shifter Steel-PLA Weighted (230C) @MK3.5.ini" class="dl-btn dl-btn-alt" style="margin-top: 8px;">
+          Download Weighted Steel-PLA Preset
         </a>
       </div>
     </div>

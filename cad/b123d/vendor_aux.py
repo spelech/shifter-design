@@ -1,7 +1,7 @@
 """Auxiliary OTS hardware, fasteners, springs, switches, and visual wiring in native build123d.
 
 Complements `cad/b123d/vendor.py` so `build_colored_assembly.py`, `build_motion_simulator.py`,
-`collision_check.py`, and `inspect_section.py` run 100% natively in `build123d` with zero OpenSCAD.
+`collision_check.py`, and `inspect_section.py` run 100% natively from `cad/b123d/`.
 """
 from __future__ import annotations
 
@@ -63,12 +63,12 @@ def vendor_tnuts() -> bd.Compound:
 
 
 def vendor_euro_strip() -> bd.Compound:
-    """Genuine McMaster 7618K614.step (Molex M800-01-06-5-M1) 6-pole Euro terminal strip, screws UP (+Z)."""
+    """Genuine McMaster 7618K614.step (Molex M800-01-06-5-M1) 6-pole Euro strip, upright (screws +Z)."""
     strip = load_vendor_step("mcmaster_7618K614.step").moved(bd.Rotation(-90, 0, 0))
     bb = strip.bounding_box()
     return bd.Compound(
         label="OTS_7618K614_EuroStrip",
-        children=[strip.moved(bd.Pos(P.TB_XC, P.TB_YC, P.TB_Z0 - bb.min.Z))],
+        children=[strip.moved(bd.Pos(P.TB_XC - bb.center().X, P.TB_YC - bb.center().Y, P.TB_Z0 - bb.min.Z))],
     )
 
 
@@ -192,76 +192,46 @@ def vendor_usb_cable() -> bd.Compound:
     return bd.Compound(label="OTS_USBCable", children=parts)
 
 
+def wire_harness_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
+    """Return (wire_id, od_mm, waypoints) for the 4x 22 AWG shaft conduit leads."""
+    return [
+        (f"shaft_lead_{idx}", 1.50, [(sx * 1.4, sy * 1.4, 255.0), (sx * 1.4, sy * 1.4, 71.0)])
+        for idx, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1)))
+    ]
+
+
 def vendor_wire_harness() -> bd.Compound:
     """4x 22 AWG thumb-button leads routed down the hollow 1/4-in NPT stainless shaft."""
-    wires = [
-        _wire_tube([(sx * 1.4, sy * 1.4, 255.0), (sx * 1.4, sy * 1.4, 71.0)], d=1.50)
-        for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1))
-    ]
+    wires = [_wire_tube(pts, d=od) for _, od, pts in wire_harness_paths()]
     return bd.Compound(label="OTS_WireHarness", children=wires)
+
+
+def sloop_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
+    """Return (wire_id, od_mm, waypoints) for the static pivot-height flexible loop."""
+    return [
+        (
+            "sloop_bundle",
+            2.00,
+            [(12.5, 23.0, 58.0), (24.0, 34.0, 32.0), (30.2, 42.0, 12.5), (30.2, 82.0, 12.5)],
+        ),
+    ]
 
 
 def vendor_sloop_wires() -> bd.Compound:
     """Pivot-height flexible loop bridging the moving lever into the +X raceway."""
-    return _wire_tube([(12.5, 23.0, 58.0), (24.0, 34.0, 32.0), (30.2, 42.0, 12.5), (30.2, 82.0, 12.5)], d=2.0)
+    _, od, pts = sloop_wire_paths()[0]
+    return _wire_tube(pts, d=od)
 
 
 def vendor_base_wires() -> bd.Compound:
-    """4x 22 AWG switch trunk leads: bottom COM straight spades (Pole 4) + upper +X NO 7820K11 flags (Poles 3 & 5)."""
-    y_tb = 92.31
-    z_tb = 20.565
-    wires = [
-        # Rear switch (-Y) bottom COM -> +X raceway -> Euro strip Pole 4 (X=23.5)
-        _wire_tube(
-            [(15.0, -P.SW_Y, 10.88), (22.0, -56.0, 11.4), (29.4, -50.5, 11.8), (29.4, 82.0, 11.8), (23.5, y_tb, z_tb)],
-            d=1.5,
-        ),
-        # Rear switch (-Y) upper NO 7820K11 flag (funnel opening X=21.18, Y=-53.43, Z=22.22) -> Pole 5 (X=31.5)
-        _wire_tube(
-            [(21.18, -53.43, 22.22), (21.18, -49.5, 20.0), (31.0, -49.5, 13.4), (31.0, 82.0, 13.4), (31.5, y_tb, z_tb)],
-            d=1.5,
-        ),
-        # Front switch (+Y) bottom COM -> +X raceway -> Euro strip Pole 4 (X=23.5)
-        _wire_tube(
-            [(15.0, P.SW_Y, 10.88), (22.0, 56.0, 11.4), (29.4, 50.5, 11.8), (29.4, 82.0, 11.8), (23.5, y_tb, z_tb)],
-            d=1.5,
-        ),
-        # Front switch (+Y) upper NO 7820K11 flag (funnel opening X=21.18, Y=+53.43, Z=22.22) -> Pole 3 (X=15.5)
-        _wire_tube(
-            [(21.18, 53.43, 22.22), (21.18, 49.5, 20.0), (31.0, 49.5, 13.4), (31.0, 82.0, 13.4), (15.5, y_tb, z_tb)],
-            d=1.5,
-        ),
-    ]
-    return bd.Compound(label="OTS_BaseWires", children=wires)
+    """4x 22 AWG microswitch trunk leads anchored to 7779K62 tabs & 7618K614 Poles 3-5."""
+    from cad.b123d.electrical import build_base_wires_compound
+
+    return build_base_wires_compound()
 
 
 def vendor_pico_pigtails() -> bd.Compound:
-    """6x 22 AWG jumper pigtails mapping all 6 Euro strip +Y poles (0..5) 1-to-1 to Pico Pins 3..8."""
-    # Exact BOM.md / ASSEMBLY.md pinout: (pole_x, pico_pin_y, lane_y)
-    # Pole 0 (-8.5): Button LED+  -> Pin 7 (GP5, Y=119.60)
-    # Pole 1 (-0.5): Button GND   -> Pin 8 (GND, Y=117.06)
-    # Pole 2 (+7.5): Button NO    -> Pin 6 (GP4, Y=122.14)
-    # Pole 3 (+15.5): Front NO    -> Pin 5 (GP3, Y=124.68)
-    # Pole 4 (+23.5): Switch GND  -> Pin 3 (GND, Y=129.76)
-    # Pole 5 (+31.5): Rear NO     -> Pin 4 (GP2, Y=127.22)
-    routes = (
-        (-8.5, 119.60, 114.5),
-        (-0.5, 117.06, 113.5),
-        (7.5, 122.14, 115.8),
-        (15.5, 124.68, 117.2),
-        (23.5, 129.76, 120.0),
-        (31.5, 127.22, 118.6),
-    )
-    wires = [
-        _wire_tube(
-            [
-                (px, 110.59, 20.56),
-                (px, lane_y, 22.5),
-                (-12.0, pin_y, 28.5),
-                (-19.2, pin_y, 29.89),
-            ],
-            d=1.4,
-        )
-        for px, pin_y, lane_y in routes
-    ]
-    return bd.Compound(label="OTS_PicoPigtails", children=wires)
+    """6x 22 AWG jumper bundle anchored to Pico Pins 3-8 & 7618K614 Poles 0-5 (+Y side)."""
+    from cad.b123d.electrical import build_pico_pigtails_compound
+
+    return build_pico_pigtails_compound()

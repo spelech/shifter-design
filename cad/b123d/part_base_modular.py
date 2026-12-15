@@ -1,6 +1,8 @@
 """Native build123d B-Rep models for Modular 4-Piece Base (base_core, splits, base_electronics, switch cartridges)."""
 from __future__ import annotations
 
+from functools import lru_cache
+
 import build123d as bd
 
 from cad.b123d import params as P
@@ -11,18 +13,19 @@ from cad.b123d.features import (
 )
 from cad.b123d.helpers import (
     box_at,
+    clone_solid,
     dovetail_prism,
     rbox,
     teardrop_x,
 )
 from cad.b123d.part_base_common import base_hinge_lug, build_base_mechanical_blank, monolithic_pico_cradle
 
-MOD_DT_CLR = 0.18
-MOD_ELEC_Y = 84.20 + P.D_BASE_SHIFT
-MOD_PICO_Y = 78.80 + P.D_BASE_SHIFT
-MOD_SW_Y0 = 53.38 + P.D_BASE_SHIFT
-MOD_SW_Y1 = 66.80 + P.D_BASE_SHIFT
-MOD_SW_Z0 = 6.02
+MOD_DT_CLR = P.MOD_DT_CLR
+MOD_ELEC_Y = P.MOD_ELEC_Y
+MOD_PICO_Y = P.MOD_PICO_Y
+MOD_SW_Y0 = P.MOD_SW_Y0
+MOD_SW_Y1 = P.MOD_SW_Y1
+MOD_SW_Z0 = P.MOD_SW_Z0
 
 
 def _mod_elec_partition(clr: float = 0.0) -> bd.Solid:
@@ -61,9 +64,8 @@ def _core_end_partition(sy: float = 1.0, clr: float = 0.0) -> bd.Solid:
     return solid.mirror(bd.Plane.XZ) if sy < 0 else solid
 
 
-def build_base_core(mech_blank: bd.Solid | None = None) -> bd.Solid:
-    """Build the unified structural mechanical core (1-piece printable + parent for 3-piece split)."""
-    body = mech_blank if mech_blank is not None else build_base_mechanical_blank()
+def _build_base_core_raw(mech_blank: bd.Solid) -> bd.Solid:
+    body = mech_blank
     body += base_hinge_lug(-25.80, -18.30, P.HINGE_REAR_Y, P.HINGE_REAR_Z, -65.50 - P.D_BASE_SHIFT, z_top=11.0)
     body += bd.Pos(18.50, -66.80 - P.D_BASE_SHIFT, 0.00) * rbox(17.30, 22.00, 6.00, r=1.4)
     body += base_hinge_lug(28.30, 35.80, P.HINGE_REAR_Y, P.HINGE_REAR_Z, -65.50 - P.D_BASE_SHIFT, z_top=11.0)
@@ -90,9 +92,18 @@ def build_base_core(mech_blank: bd.Solid | None = None) -> bd.Solid:
     # Re-drill rear hinge bores
     body -= bd.Pos(-22.05, P.HINGE_REAR_Y, P.HINGE_REAR_Z) * teardrop_x(d=2.85, h=11.00)
     body -= bd.Pos(32.05, P.HINGE_REAR_Y, P.HINGE_REAR_Z) * teardrop_x(d=2.85, h=11.00)
+    return body.solid()
 
-    solid = body.solid()
-    solid.label = "base_core"
+
+@lru_cache(maxsize=1)
+def _cached_base_core() -> bd.Solid:
+    return _build_base_core_raw(build_base_mechanical_blank())
+
+
+def build_base_core(mech_blank: bd.Solid | None = None) -> bd.Solid:
+    """Build the unified structural mechanical core (1-piece printable + parent for 3-piece split)."""
+    raw = _cached_base_core() if mech_blank is None else _build_base_core_raw(mech_blank)
+    solid = clone_solid(raw, label="base_core")
     bd.RevoluteJoint(
         "main_pivot",
         to_part=solid,
@@ -109,37 +120,59 @@ def build_base_core(mech_blank: bd.Solid | None = None) -> bd.Solid:
     return solid
 
 
+@lru_cache(maxsize=3)
+def _cached_base_core_split(section: str) -> bd.Solid:
+    core = _cached_base_core()
+    if section == "center":
+        return (core - _core_end_partition(1.0, MOD_DT_CLR) - _core_end_partition(-1.0, MOD_DT_CLR)).solid()
+    if section == "front":
+        return (core & _core_end_partition(1.0, 0.0)).solid()
+    return (core & _core_end_partition(-1.0, 0.0)).solid()
+
+
 def build_base_core_center(base_core: bd.Solid | None = None) -> bd.Solid:
-    core = base_core if base_core is not None else build_base_core()
-    solid = (core - _core_end_partition(1.0, MOD_DT_CLR) - _core_end_partition(-1.0, MOD_DT_CLR)).solid()
+    if base_core is None:
+        return clone_solid(_cached_base_core_split("center"), label="base_core_center")
+    solid = (base_core - _core_end_partition(1.0, MOD_DT_CLR) - _core_end_partition(-1.0, MOD_DT_CLR)).solid()
     solid.label = "base_core_center"
     return solid
 
 
 def build_base_core_front(base_core: bd.Solid | None = None) -> bd.Solid:
-    core = base_core if base_core is not None else build_base_core()
-    solid = (core & _core_end_partition(1.0, 0.0)).solid()
+    if base_core is None:
+        return clone_solid(_cached_base_core_split("front"), label="base_core_front")
+    solid = (base_core & _core_end_partition(1.0, 0.0)).solid()
     solid.label = "base_core_front"
     return solid
 
 
 def build_base_core_rear(base_core: bd.Solid | None = None) -> bd.Solid:
-    core = base_core if base_core is not None else build_base_core()
-    solid = (core & _core_end_partition(-1.0, 0.0)).solid()
+    if base_core is None:
+        return clone_solid(_cached_base_core_split("rear"), label="base_core_rear")
+    solid = (base_core & _core_end_partition(-1.0, 0.0)).solid()
     solid.label = "base_core_rear"
     return solid
 
 
+@lru_cache(maxsize=2)
+def _cached_switch_cartridge_asm(is_front: bool) -> bd.Solid:
+    sy = 1.0 if is_front else -1.0
+    return (build_base_mechanical_blank() & _mod_sw_cartridge_vol(sy, clr=0.0)).solid()
+
+
 def build_switch_cartridge(sy: float = 1.0, for_print: bool = True, mech_blank: bd.Solid | None = None) -> bd.Solid:
-    blank = mech_blank if mech_blank is not None else build_base_mechanical_blank()
-    part = (blank & _mod_sw_cartridge_vol(sy, clr=0.0)).solid()
+    if mech_blank is None:
+        part = clone_solid(_cached_switch_cartridge_asm(sy > 0))
+    else:
+        part = (mech_blank & _mod_sw_cartridge_vol(sy, clr=0.0)).solid()
     if for_print:
         part = part.moved(bd.Pos(0.0, 0.0, -MOD_SW_Z0))
     part.label = "switch_cartridge_front" if sy > 0 else "switch_cartridge_rear"
     return part
 
 
-def build_base_electronics() -> bd.Solid:
+@lru_cache(maxsize=1)
+def _cached_base_electronics() -> bd.Solid:
     """Build the front electronics tray matching `part_base_electronics()`."""
     # 1. Monolithic deck + gentle +X flank blend
     with bd.BuildPart() as flank_bp:
@@ -192,8 +225,12 @@ def build_base_electronics() -> bd.Solid:
     body -= bd.Pos(-22.05, 135.50, P.HINGE_FRONT_Z) * teardrop_x(d=2.85, h=10.50)
     body -= bd.Pos(32.05, 135.50, P.HINGE_FRONT_Z) * teardrop_x(d=2.85, h=10.50)
 
-    solid = body.moved(bd.Pos(0.0, P.D_BASE_SHIFT, 0.0)).solid()
-    solid.label = "base_electronics"
+    return body.moved(bd.Pos(0.0, P.D_BASE_SHIFT, 0.0)).solid()
+
+
+def build_base_electronics() -> bd.Solid:
+    """Return an isolated B-Rep solid of the front electronics tray with its `front_hinge` RevoluteJoint."""
+    solid = clone_solid(_cached_base_electronics(), label="base_electronics")
     bd.RevoluteJoint(
         "front_hinge",
         to_part=solid,

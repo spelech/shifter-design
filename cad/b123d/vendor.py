@@ -116,11 +116,11 @@ def vendor_switches(include_roller: bool = True) -> bd.Compound:
         else:
             # Exclude the hinged roller lever & wheel (Z_max > 32 mm) so sw_roller_f/r can animate them
             parts.extend(s for s in sw_placed.solids() if s.bounding_box().max.Z <= 32.0)
-        # Upper +X NO tab (Z=22.22): 7820K11 90-deg flag, open mouth -X, funnel pointing inboard
+        # Lower +X NO tab (Z=16.48, matching electrical.py sw_*_no): 7820K11 90-deg flag, open mouth -X
         flag_rot = bd.Rotation(90.0 * sy, 0.0, -90.0)
-        parts.append(flag.moved(bd.Pos(15.80, yc, 22.22) * flag_rot))
-        # Bottom COM tab (Z=10.88): straight .187" insulated spade sleeve exiting +X
-        parts.append(bd.Pos(7.50, yc, 10.88) * bd.Box(15.0, 6.0, 2.5))
+        parts.append(flag.moved(bd.Pos(15.80, yc, 16.48) * flag_rot))
+        # Bottom COM tab (Z=10.88, matching electrical.py sw_*_com): straight .187" insulated spade sleeve
+        parts.append(bd.Pos(3.50, yc, 10.88) * bd.Box(9.0, 6.0, 2.5))
     return bd.Compound(label="OTS_7779K62_Switches", children=parts)
 
 

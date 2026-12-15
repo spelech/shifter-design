@@ -1,11 +1,11 @@
 <div align="center">
   <img src="assets/icon.svg" width="72" height="72" alt="Sequential Sim Shifter Icon" />
-  <h1>Sequential Sim Shifter</h1>
-  <p><strong>Compact 52 mm All-Metal Sequential Sim Racing Shifter Built From Standard Industrial Hardware &amp; 3D-Printed Housings</strong></p>
+  <h1>Sequential Sim Shifter (`v8.0`)</h1>
+  <p><strong>Compact 52 mm All-Metal Sequential Sim Racing Shifter Built From Standard Industrial Hardware &amp; Native `build123d` B-Rep Housings</strong></p>
 
   <p>
     <a href="https://spelech.github.io/shifter-design/"><img src="https://img.shields.io/badge/Live_Website-3D_Simulator_%26_Build_Guide-2563eb?style=flat-square&logo=github" alt="Live Showcase & 3D Simulator" /></a>
-    <a href="https://github.com/spelech/shifter-design/actions/workflows/ci.yml"><img src="https://github.com/spelech/shifter-design/actions/workflows/ci.yml/badge.svg" alt="CI Pipeline" /></a>
+    <a href="https://github.com/spelech/shifter-design/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-build123d_%2B_Playwright-22c55e?style=flat-square" alt="CI Pipeline" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" alt="License: MIT" /></a>
   </p>
 </div>
@@ -15,12 +15,12 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="cad/renders/v6_enclosed_iso.png" alt="Sequential Sim Shifter Enclosed Isometric Render" />
-      <br /><sub><strong>52.0 mm Enclosed Motorsport Sleeve + Anodized Aluminum Side Plates</strong></sub>
+      <img src="cad/renders/v8_enclosed_iso.png" alt="Sequential Sim Shifter v8.0 Enclosed Isometric Render" />
+      <br /><sub><strong>52.0 mm Hinged Fastback Clamshell + Anodized Aluminum Side Plates</strong></sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/assembly_assets/gif_02_shift_action_xray.gif" alt="Live X-Ray Shift Kinematics" />
-      <br /><sub><strong>Live X-Ray Kinematics: Ball-Plunger Detent, Die Springs &amp; Dwell Cams</strong></sub>
+      <br /><sub><strong>Live X-Ray Kinematics: Ball-Plunger Detent, Die Springs &amp; Flat Striker Pads</strong></sub>
     </td>
   </tr>
 </table>
@@ -33,21 +33,21 @@ Explore the build guide, engineering analysis, and browser-based WebGL simulator
 
 | Section | What You Can Do |
 | :--- | :--- |
-| **[Interactive 3D Motion & Stress Lab](https://spelech.github.io/shifter-design/simulator)** | Orbit the 25-group CAD assembly, flick upshifts/downshifts with synthesized clack audio, toggle X-Ray wiring, inspect the top-drop bolt-in detent insert, and tune spring vs. plunger forces live. |
-| **[Illustrated Assembly Manual](https://spelech.github.io/shifter-design/assembly)** | Follow the press-free bench-to-rig build sequence with cutaway renders and animated assembly GIFs. |
-| **[Bill of Materials & Quick-Order](https://spelech.github.io/shifter-design/bom)** | Browse full hardware specifications, public MSRP pricing, and a 1-click McMaster-Carr bulk paste block. |
-| **[Mechanical Design & Verification](https://spelech.github.io/shifter-design/engineering)** | Inspect the all-metal load path, slotted M3 hex pinch collar, captive M3 hex-nut joints, and 3D `HEX8` Finite Element Analysis heatmaps. |
-| **[Printable STLs & CAD Downloads](https://spelech.github.io/shifter-design/downloads)** | Download all `9` watertight `.stl` files (`7` rigid CF-PLA incl. screw-mount & snap-in Pico `case_sleeve` variants and `19 mm` / `24 mm` arcade knobs + `2` optional TPU), color `.glb` assemblies, and `.scad` sources. |
+| **[Interactive 3D Motion & Force Lab](https://spelech.github.io/shifter-design/simulator)** | Orbit the 37-group articulated CAD assembly, swing the 2-piece clamshell open `90°+`, flick upshifts/downshifts with synthesized clack audio, toggle X-Ray wiring, lift the detent insert, and tune spring vs. plunger forces live. |
+| **[Illustrated Assembly Manual](https://spelech.github.io/shifter-design/assembly)** | Follow the press-free bench-to-rig modular build sequence with cutaway renders and animated assembly GIFs. |
+| **[Bill of Materials & Quick-Order](https://spelech.github.io/shifter-design/bom)** | Browse full hardware specifications, public MSRP pricing, and a 1-click McMaster-Carr paste block (`10` core SKUs or `16` full-kit SKUs). |
+| **[Mechanical Design & Verification](https://spelech.github.io/shifter-design/engineering)** | Inspect the all-metal load path, `RigidJoint`/`RevoluteJoint` B-Rep mates, 2D cross-sections, OpenCASCADE HLR vector sheets, and 3D `HEX8` + `TET4` Finite Element Analysis heatmaps. |
+| **[Printable STLs & CAD Downloads](https://spelech.github.io/shifter-design/downloads)** | Download all `15` watertight `.stl` files (`13` rigid CF-PLA modular base, clamshell & `19 mm` / `24 mm` knobs + `2` optional TPU), color `.glb` assemblies, `.svg` HLR sheets, and MK3.5S profiles. |
 
 ---
 
 ## Mechanical Architecture Highlights
 
-- **All-Metal Primary Load Path (`Zero` Printed Load Threads):** A hollow `1/4" NPT x 6"` stainless steel pipe shaft threads (`~7.0 mm` measured engagement) into machined brass hex couplings, clamps inside a press-free slotted `M3` pinch collar onto a `3/16"` anodized aluminum rocker bar, and pivots on oil-embedded sintered bronze flanged bushings (`Ø11.35 mm` bolt-drawn seats) riding over a ground `5/16" × 2"` alloy-steel shoulder screw.
+- **All-Metal Primary Load Path (`Zero` Printed Load Threads):** A hollow `1/4" NPT x 6"` stainless steel pipe shaft threads (`~7.0 mm` measured engagement) into machined brass hex couplings, locks inside a rear `M3`-clamped hex socket onto a `3/16"` anodized aluminum rocker bar, and pivots on oil-embedded sintered bronze flanged bushings (`Ø11.35 mm` bolt-drawn seats) riding over a ground `5/16" × 2"` alloy-steel shoulder screw.
 - **Tactile Steel-on-Steel Detent Clack:** A heavy `5/8"-11` stainless ball-nose spring plunger (`7–50 lbf`, locked by dual thin jam nuts) snaps across three CA-bonded hardened `#10` Grade-8 steel washers seated in a swappable top-drop bolt-in curved `R = 56 mm` detent insert (`2x` flush `M3` SHCS into captive hex nuts).
-- **Flat-Bed Printability & Solid Die-Spring Foundations:** Eliminating the horizontal cassette tunnel lets `base_tray.stl` print **100% flat with zero supports**, placing solid `9.05 mm` CF-PLA compression pads directly under both `3/4"` Chrome-Silicon compression die springs and ground `3/8"` alloy-steel shoulder pins.
-- **Positive Hard Stops & Constant-Dwell Switch Cams:** Dual adjustable `1/4"-20` steel stop bolts arrest heavy shifts metal-on-aluminum at `±13.40°`, while pivot-concentric `R = 61.65 mm` cams hold a constant `2.06 mm` roller depression on both snap-action microswitches so they can never be crushed.
-- **100% Captive `M3` Hex-Nut Fastening & Plug-and-Play Wiring:** All `12` `M3` socket-head cap screws clamp metal-on-metal into captive `M3` hex nuts with flush `Ø6.2 mm` counterbores (zero `M3` screws thread into plastic). Switch leads terminate with `90°` flag `.187"` quick-disconnects (`7820K11`) clearing internal `case_sleeve.stl` relief pockets and meet the `22 AWG` zero-twist knob conduit at reusable `8904T11` 2-wire lever connectors inside the rear bay.
+- **Flat-Bed Modular Base & Drop-In Switch Cartridges:** The mechanical chassis prints **100% flat on `Z = 0` with zero supports** (either as unified `base_core.stl` or 3 MK3.5S-friendly dovetailed sections `rear`/`center`/`front`), paired with `base_electronics.stl` and `2x` drop-in Omron switch cartridges clamped directly by the `4x` switch `M3 × 16 mm` SHCS.
+- **2-Piece Hinged Fastback Clamshell (`Knob Stays Installed`):** `case_rear.stl` and `case_front.stl` pivot `90°+` open on `4x` `M3 × 16 mm` fixed-axle hinge bolts and snap shut at `Y = 0` via `8x` `Ø6 × 3 mm` neodymium magnets—allowing instant trackside access to springs, switches, Pico `BOOTSEL`, and the terminal strip without removing the shift knob.
+- **Solderless Euro-Strip Wiring & On-Edge Pi Pico:** `base_electronics.stl` seats a Raspberry Pi Pico on-edge (`X = -20.0 mm`, straight Micro-USB forward) beside a bolt-down **`7618K614`** 6-pole touch-safe Euro terminal strip (`0` heat-shrink Y-splices, `0` zip-ties, and `0` wires attached to the clamshell cover).
 
 ---
 
@@ -55,12 +55,12 @@ Explore the build guide, engineering analysis, and browser-based WebGL simulator
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Enclosure Width & Rig Mount** | `52.0 mm` flush width between `6 mm` anodized aluminum side plates · Direct bolt-on for `40x80` / `40x120` Slot-8 aluminum sim rigs |
+| **Enclosure Width & Rig Mount** | `52.0 mm` main frame width (`5537T951` `6 mm` anodized aluminum cheeks) · Direct bolt-on for `40x80` / `40x120` Slot-8 aluminum sim rigs |
 | **Shift Throw & Actuation Angles** | `±12.94°` detent pocket clack · `±11.4°` microswitch click · `±13.40°` adjustable steel hard stop |
-| **Electronics & Inputs** | `2x` roller microswitches (`7820K11` 90° flag QC) + `1x` top button (`19 mm` M19×1.0 or `24 mm` M24×2.0 arcade via `knob_24mm_arcade.stl`) → `8904T11` lever-locks → Raspberry Pi Pico (`case_sleeve` exposed-USB roof mount + [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) `1000 Hz` HID) |
-| **3D Printed Housings** | `7` rigid CF-PLA / PETG parts (incl. screw-mount & snap-in Pico `case_sleeve` variants + `19 mm` & `24 mm` knob variants, `0` non-manifold edges) + `2` optional drop-in `95A` / `85A` TPU acoustic damping parts |
-| **Fastening Strategy** | `12x` flush `M3` SHCS into `12x` captive `M3` hex nuts (zero `M3` threads in plastic) · `4x` `M2 / #2` self-tap standoffs (`case_sleeve.stl`) or tool-free `45°` snap-clips (`case_sleeve_snap.stl`) for Raspberry Pi Pico PCB |
-| **3D `HEX8` FEA Safety Factors** | `23.9x` side plate (`50 lbf` slam), `14.8x` naked / `157x` case-braced yaw torsion, `2.72x` rocker spine (`15 lbf`), `5.53x` slotted hex collar (`15 lbf`), `12.2x` base tray (`50 lbf`), `29.3x` detent insert (`50 lbf`) |
+| **Electronics & Inputs** | `2x` Omron `7779K62` roller microswitches (`7820K11` 90° flag QC) + `1x` top button (`19 mm` M19×1.0 or `24 mm` M24×2.0 arcade) → `7618K614` 6-pole Euro strip → On-edge Raspberry Pi Pico ([`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) `1000 Hz` HID) |
+| **3D Printed Housings (`build123d`)** | `13` rigid CF-PLA / PETG STLs (modular 3-split or 1-pc `base_core`, `base_electronics`, `2x` switch cartridges, `detent_insert`, `lever_core`, `case_rear`, `case_front`, `19 mm` & `24 mm` knobs, `0` non-manifold edges) + `2` optional `95A` / `85A` TPU dampers |
+| **Fastening Strategy** | `18x` standard `M3` SHCS + `12x` captive `M3` hex nuts + `8x` `Ø6 × 3 mm` neodymium clamshell magnets (`0` M2 hardware, `0` zip-ties) |
+| **3D `HEX8` & `TET4` FEA Safety Factors** | `23.7x` side plate (`50 lbf` slam), `14.7x` naked / `157x` case-braced yaw torsion, `2.72x` rocker spine (`15 lbf`), `4.70x` `HEX8` (`15 lbf`) / `28.9x` `TET4` (`60 N`) lever collar, `15.6x` `base_core` (`50 lbf`), `17.3x` detent insert (`50 lbf`), `103.9x` clamshell brace |
 
 ---
 
@@ -68,35 +68,36 @@ Explore the build guide, engineering analysis, and browser-based WebGL simulator
 
 | Path | Description |
 | :--- | :--- |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Parametric CAD-to-GitHub-Pages pipeline, Mermaid architecture diagram, and module invariants |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) & [`REQUIREMENTS.md`](REQUIREMENTS.md) | `build123d` B-Rep-to-GitHub-Pages pipeline, Mermaid architecture diagram, and `REQ-*` traceability matrix |
 | [`BOM.md`](BOM.md) | Complete hardware Bill of Materials with specifications, roles, public MSRP, and McMaster quick-order list |
-| [`ASSEMBLY.md`](ASSEMBLY.md) | Step-by-step illustrated and animated-GIF build manual + modular wiring diagram |
+| [`ASSEMBLY.md`](ASSEMBLY.md) | Step-by-step illustrated and animated-GIF modular build manual + Euro-strip wiring diagram |
 | [`CHANGELOG.md`](CHANGELOG.md) | Design revision history |
-| [`cad/sequential_shifter.scad`](cad/sequential_shifter.scad) | Master parametric OpenSCAD model (`6` rigid printable parts incl. both knob variants + `18` off-the-shelf reference solids) |
-| [`cad/tpu_addons.scad`](cad/tpu_addons.scad) | Optional drop-in `95A` hard-stop cushion caps and `85A` NinjaFlex spring isolator shims |
-| [`cad/stl/`](cad/stl/) | Pre-oriented watertight binary `.stl` print files (`8` total) |
-| [`cad/vendor/`](cad/vendor/) | Archived `ISO-10303-21` `.STEP` B-Rep reference CAD models |
+| [`cad/b123d/`](cad/b123d/) | Native OpenCASCADE `build123d` B-Rep single source of truth (`params.py`, `manifest.py`, `part_*.py`, `assembly.py`, `drawings.py`, `exporters.py`, `fea_tet.py`) |
+| [`cad/stl/`](cad/stl/) & [`cad/ots_stl/`](cad/ots_stl/) | Pre-oriented watertight binary `.stl` print files (`15` printable + `30` OTS hardware meshes) |
+| [`cad/vendor/`](cad/vendor/) | Archived `ISO-10303-21` `.STEP` B-Rep reference CAD models (`17` SHA-256 checksummed vendor parts) |
 | [`firmware/`](firmware/) | `1000 Hz` RP2040 TinyUSB HID Gamepad C11 source, C logic unit tests & prebuilt [`shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) |
 | [`docs/`](docs/) & [`scripts/sync_site_assets.py`](scripts/sync_site_assets.py) | VitePress documentation showcase, Vue widgets, and zero-duplication asset staging |
-| [`tests/`](tests/) & [`.github/workflows/`](.github/workflows/) | `pytest` CAD/manifold guardrails, Playwright Desktop/Mobile layout audit, and GitHub Pages CI/CD |
+| [`tests/`](tests/) & [`.github/workflows/`](.github/workflows/) | Tiered `pytest` B-Rep/manifold/collision guardrails, Playwright Desktop/Mobile layout audit, and GitHub Pages CI/CD |
 | [`AGENTS.md`](AGENTS.md) & [`.toolbelt/`](.toolbelt/) | [`AgenticEngineeringToolbelt`](https://github.com/spelech/AgenticEngineeringToolbelt) workflow rules (`≤ 500 LOC`, Git Flow, Anti-Test Theatre) |
 
 ---
 
-## Local Verification & Site Development
+## Fast Inner Loop & Local Development
 
 ```bash
-# 1. Lint & run deterministic CAD manifold + <=500 LOC guardrail suite
-ruff check cad/ scripts/ tests/
-pytest -v
+# 1. Sub-second CAD + Collision + WebGL Simulator inner loop on an edited part
+.venv/bin/python -m cad.build_colored_assembly --only lever_core --no-glb
+.venv/bin/python -m cad.collision_check --only lever_core
+.venv/bin/python -m cad.build_motion_simulator
+.venv/bin/python -m pytest -m "not slow"
 
-# 2. Rebuild parametric STLs, colored GLB assemblies & standalone WebGL simulator
-python3 cad/build_colored_assembly.py
-python3 cad/build_motion_simulator.py
+# 2. Full lint, B-Rep parity, Gmsh TET4 FEA, all-pairs swept collision & guardrail suite
+.venv/bin/ruff check cad/ scripts/ tests/
+.venv/bin/python -m pytest
 
-# 3. Preview, build & Playwright-audit the VitePress showcase locally
-npm install
-npm run docs:dev
+# 3. Full release rebuild & VitePress Playwright layout audit
+.venv/bin/python -m cad.build_colored_assembly
+.venv/bin/python -m cad.build_motion_simulator
 npm run docs:build
 npm run test:e2e
 ```

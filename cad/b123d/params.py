@@ -1,4 +1,4 @@
-"""Master STEP-verified mechanical parameters and kinematic functions (1-to-1 with cad/scad/params.scad)."""
+"""Master STEP-verified mechanical parameters and kinematic functions (Single Source of Truth)."""
 from __future__ import annotations
 
 import math
@@ -63,8 +63,8 @@ CPL_TOP_Z0 = 230.25
 D_BASE_SHIFT = 4.80
 CORE_SPLIT_Y = 22.60
 SPR_Y = 29.00 + D_BASE_SHIFT  # 33.80 mm
-PIN_Z_BOT = 9.05
-SPR_SEAT_Z = 15.40
+PIN_Z_BOT = 6.55
+SPR_SEAT_Z = 12.90
 SPR_TOP0_Z = 48.40
 
 # Hard-stop bolts
@@ -78,13 +78,30 @@ DET_BOLT_Y = 16.80
 REAR_BOLT_Y = -81.50 - D_BASE_SHIFT
 FRONT_BOLT_Y = 74.50 + D_BASE_SHIFT
 
-# Omron V-15G5 roller switches (7779K62)
+# Omron V-15G5 roller switches (7779K62) & lever striker kinematics
 SW_Y = 58.60 + D_BASE_SHIFT  # 63.40 mm
 SW_Z_BOT = 12.20
 SW_X_OFF = -5.00
 SW_LEN = 27.8
 SW_H = 15.9
 SW_W = 10.3
+SW_ROLLER_D = 4.80
+SW_ROLLER_ARM = 8.478
+SW_ROLLER_X = SW_X_OFF - SW_ROLLER_ARM  # -13.478 mm
+SW_ROLLER_Z = SW_Z_BOT + 22.70  # 34.90 mm
+SW_ROLLER_Z_TOP = SW_ROLLER_Z + SW_ROLLER_D / 2.0  # 37.30 mm
+SW_ROLLER_HINGE_Z = SW_Z_BOT + SW_H  # 28.10 mm
+SW_PAD_DEP = 2.00
+SW_ENGAGE_DEG = 10.55
+SW_FIRE_DEG = 11.40
+
+# Modular base dovetail split & drop-in switch cartridge planes
+MOD_DT_CLR = 0.18
+MOD_ELEC_Y = 84.20 + D_BASE_SHIFT
+MOD_PICO_Y = 78.80 + D_BASE_SHIFT
+MOD_SW_Y0 = 53.38 + D_BASE_SHIFT
+MOD_SW_Y1 = 66.80 + D_BASE_SHIFT
+MOD_SW_Z0 = 6.02
 
 # Electronics (Pi Pico R3 & 7618K614 Euro strip)
 PICO_X_MID = -20.00
@@ -109,14 +126,15 @@ TB_Z0 = 11.85
 # Case & clamshell
 GATE_Z0 = 85.00
 GATE_H = 8.50
-CASE_WALL = 3.20
 CASE_X_EXTRA_NEG = 3.50
 CASE_X_EXTRA = 13.50
-CASE_X_NEG = OUTER_W + CASE_X_EXTRA_NEG  # 29.50 mm
-CASE_X_POS = OUTER_W + CASE_X_EXTRA      # 39.50 mm
 CASE_Y_FRONT = 137.75 + D_BASE_SHIFT
 CASE_Y_REAR = -73.20 - D_BASE_SHIFT
 CLAMSHELL_WALL = 2.40
+CLAMSHELL_OUTER_X_NEG = 28.70
+CLAMSHELL_OUTER_X_POS = 38.70
+CLAMSHELL_INNER_X_NEG = CLAMSHELL_OUTER_X_NEG - CLAMSHELL_WALL  # 26.30 mm
+CLAMSHELL_INNER_X_POS = CLAMSHELL_OUTER_X_POS - CLAMSHELL_WALL  # 36.30 mm
 CLAMSHELL_ROOF = 4.00
 CLAMSHELL_Z_TOP = GATE_Z0 + CLAMSHELL_ROOF
 CLAMSHELL_FASTBACK_Y0 = 88.00 + D_BASE_SHIFT
@@ -127,24 +145,55 @@ HINGE_FRONT_Z = 5.50
 CASE_MAG_D = 6.20
 CASE_MAG_H = 3.20
 
-# Knob
+# Knob & swept ROM simulation parameters
 KNOB_Z0 = 177.00
 KNOB_H = 107.00
+KNOB_ARM_MM = 158.0
 BTN_MOUNT_D = 19.0
 BTN_PITCH = 1.0
+SWEEP_ANGLES_DEG: tuple[float, ...] = (
+    -MAX_THROW_DEG,
+    -MAX_THROW_DEG / 2.0,
+    0.0,
+    MAX_THROW_DEG / 2.0,
+    MAX_THROW_DEG,
+)
 
 
-def nearest_washer_deg(ang_deg: float) -> float:
-    if abs(ang_deg) <= (POCKET_DEG / 2.0):
-        return 0.0
-    return POCKET_DEG if ang_deg > 0.0 else -POCKET_DEG
+# Material properties (MPa) shared across HEX8 and TET4 FEA solvers
+ALU_6063_T6_MAT: dict[str, str | float] = {"name": "6063-T6 Aluminum", "E": 69000.0, "nu": 0.33, "sy": 145.0}
+CF_PLA_MAT: dict[str, str | float] = {"name": "CF-PLA (3D Printed)", "E": 5500.0, "nu": 0.35, "sy": 50.0}
 
 
-def ball_local_z(ang_deg: float) -> float:
-    tw = nearest_washer_deg(ang_deg)
-    da = math.radians(ang_deg - tw)
-    ulat = abs(R_DET * math.tan(da))
-    a = WASHER_ID / 2.0
-    sec = R_DET * (1.0 / math.cos(da) - 1.0)
-    drop = 0.0 if ulat >= a else (BALL_R - math.sqrt(BALL_R * BALL_R - (a - ulat) ** 2))
-    return WASHER_TOP_Z + BALL_R - drop - sec
+def sim_kinematics_payload() -> dict[str, float]:
+    """Export master geometric, kinematic, and electrical-port constants for the WebGL motion simulator."""
+    from cad.b123d.electrical import sim_flex_wire_targets
+
+    return {
+        "PIVOT_Z": PIVOT_Z,
+        "WASHER_TOP_Z": WASHER_TOP_Z,
+        "R_DET": R_DET,
+        "BALL_R": BALL_R,
+        "HOLE_A": WASHER_ID / 2.0,
+        "WASHER_R_OUT": WASHER_OD / 2.0,
+        "POCKET_DEG": round(POCKET_DEG, 6),
+        "MAX_THROW_DEG": MAX_THROW_DEG,
+        "SPR_Y": SPR_Y,
+        "SPR_SEAT_Z": SPR_SEAT_Z,
+        "SPR_TOP0_Z": SPR_TOP0_Z,
+        "KNOB_ARM_MM": KNOB_ARM_MM,
+        "SW_Y": SW_Y,
+        "SW_X_OFF": SW_X_OFF,
+        "SW_ROLLER_HINGE_Z": SW_ROLLER_HINGE_Z,
+        "SW_ROLLER_ARM": SW_ROLLER_ARM,
+        "SW_PAD_DEP": SW_PAD_DEP,
+        "SW_ENGAGE_DEG": SW_ENGAGE_DEG,
+        "SW_FIRE_DEG": SW_FIRE_DEG,
+        "HINGE_REAR_Y": HINGE_REAR_Y,
+        "HINGE_REAR_Z": HINGE_REAR_Z,
+        "HINGE_FRONT_Y": HINGE_FRONT_Y,
+        "HINGE_FRONT_Z": HINGE_FRONT_Z,
+        "TB_YC": TB_YC,
+        "TB_Z0": TB_Z0,
+        **sim_flex_wire_targets(),
+    }

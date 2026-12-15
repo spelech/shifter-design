@@ -11,9 +11,11 @@ from typing import Literal
 
 import numpy as np
 
-CF_PLA_E_MPA = 5500.0
-CF_PLA_NU = 0.35
-CF_PLA_YIELD_MPA = 50.0
+from cad.b123d import params as P
+
+CF_PLA_E_MPA = float(P.CF_PLA_MAT["E"])
+CF_PLA_NU = float(P.CF_PLA_MAT["nu"])
+CF_PLA_YIELD_MPA = float(P.CF_PLA_MAT["sy"])
 
 NodePredicate = Callable[[np.ndarray, np.ndarray, np.ndarray], np.ndarray]
 
@@ -303,7 +305,7 @@ def run_lever_core_study(
 
     return solve_tet4_fea(
         mesh_data, youngs_mpa=youngs_mpa, poisson=poisson, yield_mpa=yield_mpa,
-        fixed_predicate=lambda _x, y, z: (np.abs(z - 60.0) <= 6.0) & (np.hypot(y, z - 60.0) <= 7.5),
+        fixed_predicate=lambda _x, y, z: (np.abs(z - P.PIVOT_Z) <= 6.0) & (np.hypot(y, z - P.PIVOT_Z) <= 7.5),
         load_predicate=lambda _x, _y, z: z >= 76.0,
         load_vector_n=(0.0, load_n, 0.0), load_mode="nodal",
     )

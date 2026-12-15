@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from cad.b123d.manifest import PRINTED_STL_NAMES, SIM_EXPLODE_VECTORS
+from cad.b123d.params import sim_kinematics_payload
 from cad.build_colored_assembly import check_manifold
 from cad.build_motion_simulator import render_simulator_html
 
@@ -20,42 +22,15 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 STL_DIR = REPO_ROOT / "cad" / "stl"
 VENDOR_DIR = REPO_ROOT / "cad" / "vendor"
 
-EXPECTED_STLS = [
-    "base_core.stl",
-    "base_core_rear.stl",
-    "base_core_center.stl",
-    "base_core_front.stl",
-    "base_electronics.stl",
-    "switch_cartridge_front.stl",
-    "switch_cartridge_rear.stl",
-    "detent_insert.stl",
-    "lever_core.stl",
-    "case_rear.stl",
-    "case_front.stl",
-    "knob.stl",
-    "knob_24mm_arcade.stl",
-    "tpu_stop_caps_95a.stl",
-    "tpu_spring_shims_85a.stl",
-]
+EXPECTED_STLS = list(PRINTED_STL_NAMES)
 
 REQUIRED_VENDOR_STEPS = [
-    "mcmaster_3408A125.step",
-    "mcmaster_5537T951.step",
-    "mcmaster_47065T259.step",
-    "mcmaster_4830K138.step",
-    "mcmaster_9573K32.step",
-    "mcmaster_9584K32.step",
-    "mcmaster_7779K62.step",
-    "mcmaster_50785K92.step",
-    "mcmaster_91259A617.step",
-    "mcmaster_91259A591.step",
-    "mcmaster_6338K453.step",
-    "mcmaster_7820K11.step",
-    "mcmaster_7618K614.step",
-    "mcmaster_94846A213.step",
-    "mcmaster_98023A114.step",
-    "mcmaster_95615A120.step",
-    "raspberry_pi_pico_r3.step",
+    Path(m.group(1).strip()).name
+    for m in re.finditer(
+        r"^\s*step_file:\s*(.+)$",
+        (VENDOR_DIR / "vendor_manifest.yaml").read_text(encoding="utf-8"),
+        flags=re.MULTILINE,
+    )
 ]
 
 
@@ -101,7 +76,14 @@ def test_simulator_html_payload_decompresses_all_articulated_groups() -> None:
     sim_html = (REPO_ROOT / "cad" / "motion_simulator.html").read_text(encoding="utf-8")
     meta_match = re.search(r"const META = (\[.*?\]);", sim_html)
     b64_match = re.search(r'const GEOM_B64 = "([A-Za-z0-9+/=]+)";', sim_html)
-    assert meta_match and b64_match, "Simulator HTML missing META or GEOM_B64 payload"
+    params_match = re.search(r"const SIM_PARAMS = (\{.*?\});", sim_html)
+    explode_match = re.search(r"const EXPLODE_VEC = (\{.*?\});", sim_html)
+    assert meta_match and b64_match and params_match and explode_match, (
+        "Simulator HTML missing META, GEOM_B64, SIM_PARAMS, or EXPLODE_VEC payload"
+    )
+
+    assert json.loads(params_match.group(1)) == sim_kinematics_payload()
+    assert json.loads(explode_match.group(1)) == SIM_EXPLODE_VECTORS
 
     meta = json.loads(meta_match.group(1))
     assert len(meta) == len(MESH_SPECS) and len(meta) >= 37, (
@@ -130,22 +112,23 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
     assert (magic0, magic1, magic_end) == (0x0A324655, 0x9E5D5157, 0x0AB16F30)
     assert flags & 0x2000 and family_id == 0xE48BFF56, "UF2 must target RP2040 family ID 0xE48BFF56"
 
-    if shutil.which("gcc"):
-        with tempfile.TemporaryDirectory() as td:
-            exe = Path(td) / "test_shifter_logic"
-            subprocess.run(
-                [
-                    "gcc", "-std=c11", "-Wall", "-Wextra", "-Werror",
-                    str(REPO_ROOT / "firmware" / "shifter_logic.c"),
-                    str(REPO_ROOT / "firmware" / "tests" / "test_shifter_logic.c"),
-                    "-o", str(exe),
-                ],
-                check=True,
-            )
-            res = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
-            assert "All shifter_logic C tests passed." in res.stdout
+    assert shutil.which("gcc") is not None, "gcc is required to compile and run firmware/tests/test_shifter_logic.c"
+    with tempfile.TemporaryDirectory() as td:
+        exe = Path(td) / "test_shifter_logic"
+        subprocess.run(
+            [
+                "gcc", "-std=c11", "-Wall", "-Wextra", "-Werror",
+                str(REPO_ROOT / "firmware" / "shifter_logic.c"),
+                str(REPO_ROOT / "firmware" / "tests" / "test_shifter_logic.c"),
+                "-o", str(exe),
+            ],
+            check=True,
+        )
+        res = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
+        assert "All shifter_logic C tests passed." in res.stdout
 
 
+@pytest.mark.slow
 def test_dfam_structural_wall_thickness_guardrails() -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_min_structural_walls
 
@@ -163,6 +146,7 @@ def test_dfam_structural_wall_thickness_guardrails() -> None:
     assert_mesh_min_structural_walls(STL_DIR / "case_front.stl", min_wall_mm=1.20)
 
 
+@pytest.mark.slow
 def test_dfam_no_flimsy_cantilever_posts(tmp_path: Path) -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_no_flimsy_posts
 
@@ -209,3 +193,7 @@ def test_all_pairs_and_swept_collision_matrix() -> None:
     failures, allowed = run_collision_matrix()
     assert not failures, "Unexpected 3D collisions detected:\n" + "\n".join(_fmt_hit(h) for h in failures)
     assert len(allowed) > 0, "Expected allowlisted mating contacts to be evaluated"
+
+    sub_failures, sub_allowed = run_collision_matrix(only_parts={"lever_core"})
+    assert not sub_failures
+    assert all("lever_core" in h.pair for h in sub_allowed)
