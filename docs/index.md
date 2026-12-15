@@ -6,8 +6,8 @@ hero:
   text: "52 mm All-Metal Motorsport Build"
   tagline: "Tactile steel-on-steel ball detent, Chrome-Silicon die-spring centering, and an all-metal primary load path built from standard industrial hardware and 3D-printed housings."
   image:
-    src: /renders/v6_enclosed_iso.png
-    alt: Sequential Sim Shifter Enclosed Isometric Render
+    src: /renders/v8_enclosed_iso.png
+    alt: Sequential Sim Shifter v8.0 Enclosed Isometric Render
   actions:
     - theme: brand
       text: Launch 3D Motion Lab
@@ -73,7 +73,7 @@ features:
     </div>
   </div>
   <div class="showcase-card">
-    <img src="/renders/v6_xray_case.png" alt="X-Ray Cutaway Render" />
+    <img src="/renders/v8_xray_case.png" alt="X-Ray Cutaway Render" />
     <div class="showcase-card-body">
       <h3>Internal Packaging &amp; Wire Routing</h3>
       <p>Protected pivot-height wire loop feeds thumb-button and microswitch leads cleanly into the front <code>7618K614</code> Euro terminal strip and on-edge Raspberry Pi Pico tray.</p>

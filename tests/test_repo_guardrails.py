@@ -186,3 +186,23 @@ def test_no_orphaned_renders_and_docs_index_matches_v8_architecture() -> None:
     index_md = (REPO_ROOT / "docs" / "index.md").read_text(encoding="utf-8")
     assert "rear Raspberry Pi Pico" not in index_md, "docs/index.md still mentions retired rear Pico cradle"
     assert "concentric cam" not in index_md.lower(), "docs/index.md still mentions retired concentric cams"
+
+
+def test_docs_media_manifest_matches_live_stls() -> None:
+    import json
+
+    from scripts.rebuild_docs_media import MANIFEST_PATH, compute_stl_hashes
+
+    assert MANIFEST_PATH.exists(), "Missing docs/media_manifest.json — run `python -m scripts.rebuild_docs_media`"
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    live_hashes = compute_stl_hashes()
+    recorded = manifest.get("stl_sha256", {})
+    stale = [
+        name for name, digest in live_hashes.items() if recorded.get(name) != digest
+    ]
+    assert not stale, (
+        "Docs renders/assembly GIFs/cross-sections are stale relative to cad/stl/ "
+        f"(run `python -m scripts.rebuild_docs_media`): {stale}"
+    )
+    missing = [rel for rel in manifest.get("outputs", []) if not (REPO_ROOT / rel).is_file() or (REPO_ROOT / rel).stat().st_size == 0]
+    assert not missing, f"Missing or empty media outputs listed in docs/media_manifest.json: {missing}"

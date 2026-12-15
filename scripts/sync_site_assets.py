@@ -113,8 +113,8 @@ def sync_public_assets() -> None:
         shutil.rmtree(renders_dst)
     renders_dst.mkdir(parents=True, exist_ok=True)
     for rname in (
-        "v6_enclosed_iso.png",
-        "v6_xray_case.png",
+        "v8_enclosed_iso.png",
+        "v8_xray_case.png",
     ):
         rsrc = REPO_ROOT / "cad" / "renders" / rname
         if rsrc.exists():

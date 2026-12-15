@@ -103,30 +103,40 @@
   }
 
   let lastTs = performance.now();
-  function frame(ts) {
-    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
-    if (state.flickActive) stepFlickODE(dt);
-    else if (state.playing) {
-      state.playTime += dt * state.speed;
-      const [a, bm] = evalCycle(state.playTime);
-      setAngleAndBtn(a, bm);
+  const renderCfg = {
+    visibleIds: null,
+    showSprings: true,
+    showFlexWires: true,
+    showGrid: true,
+    bgRgba: [0, 0, 0, 0],
+    directControl: false,
+  };
+  function drawScene(ts, scheduleNext) {
+    const dt = renderCfg.directControl ? 0 : Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    if (!renderCfg.directControl) {
+      if (state.flickActive) stepFlickODE(dt);
+      else if (state.playing) {
+        state.playTime += dt * state.speed;
+        const [a, bm] = evalCycle(state.playTime);
+        setAngleAndBtn(a, bm);
+      }
+      if (state.camGoal) {
+        state.camYaw += (state.camGoal.yaw - state.camYaw) * 0.14;
+        state.camPitch += (state.camGoal.pitch - state.camPitch) * 0.14;
+        state.camDist += (state.camGoal.dist - state.camDist) * 0.14;
+        for (let i = 0; i < 3; i++) state.camTarget[i] += (state.camGoal.target[i] - state.camTarget[i]) * 0.14;
+      }
+      state.explodeFactor += ((state.exploded ? 1.0 : 0.0) - state.explodeFactor) * 0.14;
+      state.cassetteSlide += ((state.cassetteOut ? 22.0 : 0.0) - state.cassetteSlide) * 0.14;
     }
-
-    if (state.camGoal) {
-      state.camYaw += (state.camGoal.yaw - state.camYaw) * 0.14;
-      state.camPitch += (state.camGoal.pitch - state.camPitch) * 0.14;
-      state.camDist += (state.camGoal.dist - state.camDist) * 0.14;
-      for (let i = 0; i < 3; i++) state.camTarget[i] += (state.camGoal.target[i] - state.camTarget[i]) * 0.14;
-    }
-    state.explodeFactor += ((state.exploded ? 1.0 : 0.0) - state.explodeFactor) * 0.14;
-    state.cassetteSlide += ((state.cassetteOut ? 22.0 : 0.0) - state.cassetteSlide) * 0.14;
 
     const dpr = window.devicePixelRatio || 1, cw = glCanvas.clientWidth || 728, ch = glCanvas.clientHeight || 420;
     if (glCanvas.width !== Math.round(cw*dpr) || glCanvas.height !== Math.round(ch*dpr)) {
       glCanvas.width = Math.round(cw*dpr); glCanvas.height = Math.round(ch*dpr);
     }
     gl.viewport(0, 0, glCanvas.width, glCanvas.height);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(renderCfg.bgRgba[0], renderCfg.bgRgba[1], renderCfg.bgRgba[2], renderCfg.bgRgba[3]);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
 
     const eye = [
       state.camTarget[0] + state.camDist * Math.cos(state.camPitch) * Math.cos(state.camYaw),
@@ -137,12 +147,14 @@
     gl.uniformMatrix4fv(uView, false, m4LookAt(eye, state.camTarget, [0, 0, 1]));
     gl.uniform3f(uCamPos, eye[0], eye[1], eye[2]);
 
-    gl.uniformMatrix4fv(uModel, false, m4Identity());
-    gl.uniform4f(uColor, 0.58, 0.64, 0.72, 0.18);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gridPosBuf); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gridNrmBuf); gl.enableVertexAttribArray(aNrm); gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.LINES, 0, gridVerts.length / 3);
+    if (renderCfg.showGrid) {
+      gl.uniformMatrix4fv(uModel, false, m4Identity());
+      gl.uniform4f(uColor, 0.58, 0.64, 0.72, 0.18);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gridPosBuf); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gridNrmBuf); gl.enableVertexAttribArray(aNrm); gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.LINES, 0, gridVerts.length / 3);
+    }
 
     const kin = getKinematics(state.angle);
     const ef = state.explodeFactor;
@@ -184,8 +196,10 @@
 
     const sprRgb = state.retRate > 45 ? [0.86, 0.16, 0.16] : [0.18, 0.52, 0.96];
 
-    const targetOpen = state.caseOpen ? 85.0 : 0.0;
-    state.caseOpenDeg += (targetOpen - state.caseOpenDeg) * Math.min(1, dt * 7.5);
+    if (!renderCfg.directControl) {
+      const targetOpen = state.caseOpen ? 85.0 : 0.0;
+      state.caseOpenDeg += (targetOpen - state.caseOpenDeg) * Math.min(1, dt * 7.5);
+    }
     const rearHingeRot = m4Mul(
       m4Translate(0, HINGE_REAR_Y, HINGE_REAR_Z),
       m4Mul(m4RotX(state.caseOpenDeg), m4Translate(0, -HINGE_REAR_Y, -HINGE_REAR_Z))
@@ -233,12 +247,19 @@
       return { model, rgb, alpha };
     }
 
-    const items = meshes.map(m => ({ m, ...getModelAndAlpha(m) })).filter(it => it.alpha > 0.01);
+    const items = meshes
+      .filter(m => !renderCfg.visibleIds || renderCfg.visibleIds.has(m.id))
+      .map(m => ({ m, ...getModelAndAlpha(m) }))
+      .filter(it => it.alpha > 0.01);
     gl.disable(gl.BLEND); gl.depthMask(true);
     for (const it of items) if (it.alpha >= 0.99) drawBuffer(it.m.posBuf, it.m.nrmBuf, it.m.count, it.model, it.rgb, 1.0);
-    for (const wb of flexWireBufs) drawBuffer(wb.pos, wb.nrm, wb.count, m4Identity(), wb.rgb, 1.0);
-    drawBuffer(frontSpringBuf.pos, frontSpringBuf.nrm, frontSpringBuf.count, m4Translate(0, SPR_Y + 14*ef, SPR_SEAT_Z), sprRgb, 1.0);
-    drawBuffer(rearSpringBuf.pos,  rearSpringBuf.nrm,  rearSpringBuf.count,  m4Translate(0, -SPR_Y - 14*ef, SPR_SEAT_Z), sprRgb, 1.0);
+    if (renderCfg.showFlexWires) {
+      for (const wb of flexWireBufs) drawBuffer(wb.pos, wb.nrm, wb.count, m4Identity(), wb.rgb, 1.0);
+    }
+    if (renderCfg.showSprings) {
+      drawBuffer(frontSpringBuf.pos, frontSpringBuf.nrm, frontSpringBuf.count, m4Translate(0, SPR_Y + 14*ef, SPR_SEAT_Z), sprRgb, 1.0);
+      drawBuffer(rearSpringBuf.pos,  rearSpringBuf.nrm,  rearSpringBuf.count,  m4Translate(0, -SPR_Y - 14*ef, SPR_SEAT_Z), sprRgb, 1.0);
+    }
     gl.enable(gl.BLEND); gl.depthMask(false);
     for (const it of items) if (it.alpha < 0.99) drawBuffer(it.m.posBuf, it.m.nrmBuf, it.m.count, it.model, it.rgb, it.alpha);
     gl.depthMask(true);
@@ -270,8 +291,34 @@
     document.getElementById("statSafety").textContent = `${kin.safetyFactor.toFixed(1)}x Return SF`;
 
     drawForceChart();
-    requestAnimationFrame(frame);
+    if (scheduleNext) requestAnimationFrame(frame);
   }
+  function frame(ts) { drawScene(ts, true); }
+  window.__SIM_API__ = {
+    ready: true,
+    setState(opts) {
+      renderCfg.directControl = true;
+      state.playing = false; state.flickActive = false; state.camGoal = null;
+      if ("angle" in opts) state.angle = opts.angle;
+      if ("btnMm" in opts) state.btnMm = opts.btnMm;
+      if ("xray" in opts) state.xray = opts.xray;
+      if ("caseMode" in opts) state.caseMode = opts.caseMode;
+      if ("caseOpenDeg" in opts) state.caseOpenDeg = opts.caseOpenDeg;
+      if ("explodeFactor" in opts) state.explodeFactor = opts.explodeFactor;
+      if ("cassetteSlide" in opts) state.cassetteSlide = opts.cassetteSlide;
+      if ("camYaw" in opts) state.camYaw = opts.camYaw;
+      if ("camPitch" in opts) state.camPitch = opts.camPitch;
+      if ("camDist" in opts) state.camDist = opts.camDist;
+      if ("camTarget" in opts) state.camTarget = opts.camTarget.slice();
+      if ("visibleIds" in opts) renderCfg.visibleIds = opts.visibleIds ? new Set(opts.visibleIds) : null;
+      if ("showSprings" in opts) renderCfg.showSprings = !!opts.showSprings;
+      if ("showFlexWires" in opts) renderCfg.showFlexWires = !!opts.showFlexWires;
+      if ("showGrid" in opts) renderCfg.showGrid = !!opts.showGrid;
+      if ("bgRgba" in opts) renderCfg.bgRgba = opts.bgRgba.slice();
+      drawScene(performance.now(), false);
+    },
+    capturePngDataUrl() { return glCanvas.toDataURL("image/png"); },
+  };
   requestAnimationFrame(frame);
 }
 init();

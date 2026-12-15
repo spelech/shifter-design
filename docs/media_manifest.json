@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "stl_sha256": {
+    "base_core.stl": "329bcfd473ebf68266c08ed05291555e5844594d28ac6a136b264a5a0832081c",
+    "base_core_center.stl": "216c7637fd8d41fd29e0cc7e8d11c4424729bf34f960a6ce7a22e97bf694962e",
+    "base_core_front.stl": "3b83c3280d9d52ec1bc51816c7ebed676b4cf818fd08e92302588659201e9647",
+    "base_core_rear.stl": "f75d723fec0d8be2462a4baf35e8ad3e2fd3a80b9f385d3fde7f7332382845f6",
+    "base_electronics.stl": "cb8770d2bd2df3d6991fc8b4ad0d7a1a0663f910f1ae04b0aaf09ff32c1a7452",
+    "case_front.stl": "82f2f48651c03a0a12e1d1390a24e07931e69478ebea63de07762f5037886044",
+    "case_rear.stl": "804b117f28578ad65e4c0a3a39f7291fe3b213b36fe641904ac8aab4f6467edc",
+    "detent_insert.stl": "a21c5875b3caa5cc1863b55303550e7be47378faf19ea7926a7e5db9128f6ed9",
+    "knob.stl": "0f4c8c0e6328c9a6008f29c70c3ee96aeaf90f536946904c5fc036704fc4cd7c",
+    "knob_24mm_arcade.stl": "11883eaa76263f1882d335a4da7a81bdeb26887557323988ce6d53d532c9bc93",
+    "lever_core.stl": "803fd3e82510c1d43fc863a1b663f4cfb805e3eaba0b85ed89f0fd013fa0e6a0",
+    "switch_cartridge_front.stl": "711b48ad06322bf1b8b187c6d016e30c08f7d83c70b6c38be4842298f4aa11b9",
+    "switch_cartridge_rear.stl": "bef0de5325d57c1374db079c8033a5ac2ba427dd395ec367898c76b9cfb53c91",
+    "tpu_spring_shims_85a.stl": "5bb9f2d57d2c0b1fe193c036faea7e8392abab04c5078693870bf9fed927d0de",
+    "tpu_stop_caps_95a.stl": "472a4967c0a38782ae590cf01481e2de13f48de4243b2c85187c6e92c8a7b0a0"
+  },
+  "outputs": [
+    "cad/renders/v8_enclosed_iso.png",
+    "cad/renders/v8_xray_case.png",
+    "docs/assembly_assets/gif_01_lever_core_build.gif",
+    "docs/assembly_assets/gif_02_shift_action_xray.gif",
+    "docs/assembly_assets/gif_03_case_and_cassette.gif",
+    "docs/assembly_assets/step_01_base_and_stops.png",
+    "docs/assembly_assets/step_02_rig_and_cheeks.png",
+    "docs/assembly_assets/step_03_lever_core_cutaway.png",
+    "docs/assembly_assets/step_04_pivot_bolt_stackup.png",
+    "docs/assembly_assets/step_05_cassette_and_preload.png",
+    "docs/assembly_assets/step_06_case_and_knob.png",
+    "docs/engineering_assets/centerline_x0_neutral.png",
+    "docs/engineering_assets/centerline_x0_throw13.png",
+    "docs/engineering_assets/detent_insert_sheet.svg",
+    "docs/engineering_assets/lever_core_sheet.svg",
+    "docs/engineering_assets/pico_usb_x_m20.png",
+    "docs/engineering_assets/pivot_z60.png",
+    "docs/engineering_assets/switch_front_y63.png"
+  ]
+}

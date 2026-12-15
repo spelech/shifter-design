@@ -1,6 +1,6 @@
 async function init() {
   const glCanvas = document.getElementById("glCanvas");
-  const gl = glCanvas.getContext("webgl", { antialias: true, alpha: true });
+  const gl = glCanvas.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: true });
   if (!gl) return;
 
   const vsSrc = `
