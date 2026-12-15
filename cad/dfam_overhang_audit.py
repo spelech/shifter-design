@@ -44,7 +44,7 @@ PRINT_SPECS: dict[str, PartPrintSpec] = {
     "base_electronics.stl": PartPrintSpec("base_electronics.stl"),
     "switch_cartridge_front.stl": PartPrintSpec("switch_cartridge_front.stl"),
     "switch_cartridge_rear.stl": PartPrintSpec("switch_cartridge_rear.stl"),
-    "detent_insert.stl": PartPrintSpec("detent_insert.stl", "upright", "CF-PLA", True, "snug"),
+    "detent_insert.stl": PartPrintSpec("detent_insert.stl", "rot_y_neg90", "CF-PLA", True, "snug"),
     "lever_core.stl": PartPrintSpec("lever_core.stl", "rot_y_neg90", "CF-PLA", True, "organic"),
     "case_rear.stl": PartPrintSpec("case_rear.stl", "flip_x_180"),
     "case_front.stl": PartPrintSpec("case_front.stl", "flip_x_180"),

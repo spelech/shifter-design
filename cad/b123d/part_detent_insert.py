@@ -19,10 +19,13 @@ def _cached_detent_insert() -> bd.Solid:
         keel -= cylinder_z(d=12.00, h=5.85, z0=-0.50, x=s * P.DET_BOLT_X, y=s * P.DET_BOLT_Y)
 
     # 2. Side shoulders keying into base pocket + 2x diagonal M3x8 mounting bosses
-    shoulders = bd.Pos(-13.25, -20.20, 5.25) * rbox(26.50, 40.40, 2.30, r=1.6)
+    #    Flush-clipped at X = ±13.60 mm (0.20 mm/side slip fit in ±13.80 mm base pocket) so the -X cheek
+    #    forms a 100% flat bed-contact plane for side-printing (--rotate-y -90, R=56 mm arc in XY plane).
+    shoulders = bd.Pos(-13.60, -20.20, 5.25) * rbox(27.20, 40.40, 2.30, r=1.6)
     body = keel + shoulders
     for s in (-1.0, 1.0):
         body += cylinder_z(d=7.80, h=5.95, z0=5.25, x=s * P.DET_BOLT_X, y=s * P.DET_BOLT_Y)
+    body = body & box_at(-13.60, -25.00, -1.00, 27.20, 50.00, 20.00)
 
     # 3. Precision R = 56.00 mm pivot-concentric concave detent track
     arc_cut = bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=P.R_DET, height=16.40)

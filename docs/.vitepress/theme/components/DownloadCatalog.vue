@@ -79,9 +79,9 @@ const rigidParts: PartItem[] = [
     file: 'detent_insert.stl',
     title: 'Top-Drop Bolt-In Curved R=56 mm Detent Insert',
     material: 'CF-PLA / PA-CF',
-    orientation: 'Upright (0.15 mm layers · CA-glue relief grooves)',
+    orientation: '-X Cheek on Bed (--rotate-y -90 · R=56 mm arc in XY plane · snug support under keel)',
     settings: '5 walls · 80% gyroid',
-    tris: '3,750 tris',
+    tris: '3,762 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {

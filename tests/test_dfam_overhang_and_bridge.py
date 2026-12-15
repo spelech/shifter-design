@@ -61,8 +61,8 @@ PART_BUDGETS: dict[str, PartDfamBudget] = {
         "7.0 mm unsupported bridge over V-15G5 microswitch mounting pocket",
     ),
     "detent_insert.stl": PartDfamBudget(
-        480.0, 520.0, 260.0, 25.0, 0.5,
-        "Side mounting flanges printed with buildplate snug supports (shifter_mk35s_bundle.ini)",
+        95.0, 400.0, 165.0, 25.0, 26.0,
+        "-X cheek on bed (--rotate-y -90) so R=56 mm curved ramp prints in XY plane; snug buildplate support under keel",
     ),
     "lever_core.stl": PartDfamBudget(
         2400.0, 1050.0, 240.0, 12.0, 9.0,
