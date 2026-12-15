@@ -23,11 +23,12 @@ const {
   HINGE_REAR_Z,
   HINGE_FRONT_Y,
   HINGE_FRONT_Z,
+  TB_YC,
+  TB_Z0,
 } = SIM_PARAMS;
 const PL_F_INIT_LBF = 7.0;
 const PL_K_LBF_MM = (50.0 - 7.0) / 2.44;
 const MU_STEEL = 0.10;
-const WIRE_CORRIDOR_X = 16.0;
 
 // caseMode: "solid" | "ghost" | "off"
 const state = {

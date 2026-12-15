@@ -14,11 +14,7 @@ from typing import Callable
 import build123d as bd
 
 from cad.b123d.assembly import build_assembly
-from cad.b123d.part_base_modular import build_base_core, build_base_electronics
-from cad.b123d.part_case import build_case_front, build_case_rear
-from cad.b123d.part_detent_insert import build_detent_insert
-from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade
-from cad.b123d.part_lever import build_lever_core
+from cad.b123d.registry import printed_builders
 
 DRAWINGS_OUT_DIR = Path(__file__).resolve().parent.parent / "drawings"
 
@@ -40,16 +36,7 @@ VIEW_PRESETS: dict[str, ViewPreset] = {
     "iso": ViewPreset(origin=(260.0, -260.0, 220.0), up=(0.0, 0.0, 1.0)),
 }
 
-PART_BUILDERS: dict[str, Callable[[], bd.Shape]] = {
-    "base_core": build_base_core,
-    "base_electronics": build_base_electronics,
-    "detent_insert": build_detent_insert,
-    "lever_core": build_lever_core,
-    "knob": build_knob,
-    "knob_24mm_arcade": build_knob_24mm_arcade,
-    "case_rear": build_case_rear,
-    "case_front": build_case_front,
-}
+PART_BUILDERS: dict[str, Callable[[], bd.Shape]] = printed_builders()
 
 
 def project_hlr(

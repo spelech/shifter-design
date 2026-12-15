@@ -115,10 +115,6 @@ def sync_public_assets() -> None:
     for rname in (
         "v6_enclosed_iso.png",
         "v6_xray_case.png",
-        "v6_exploded.png",
-        "v6_2_tpu_addons.png",
-        "v5_cassette_closeup.png",
-        "v5_pivot_conduit_closeup.png",
     ):
         rsrc = REPO_ROOT / "cad" / "renders" / rname
         if rsrc.exists():

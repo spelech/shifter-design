@@ -42,13 +42,6 @@ def _loft_rboxes(
         return sk.sketch.face()
 
     if abs(z_bot_a - z_bot_b) < 1e-6 and abs(z_top_a - z_top_b) < 1e-6:
-        # Same Z span (horizontal taper along Y): loft in XZ or build union + ruled bridge
-        f_a = _rface(cx_a, cy_a, z_bot_a, sx_a, sy_a, ra)
-        f_b = _rface(cx_b, cy_b, z_bot_b, sx_b, sy_b, rb)
-        # Convex hull in XY plane extruded to Z span
-        hull_pts_x = [x0_a, x0_a + sx_a, x0_b, x0_b + sx_b]
-        hull_pts_y = [y0_a, y0_a + sy_a, y0_b, y0_b + sy_b]
-        _ = (f_a, f_b, hull_pts_x, hull_pts_y)
         # Build exact 2D convex hull of the two rectangles in XY and extrude
         with bd.BuildPart() as bp:
             with bd.BuildSketch(bd.Plane.XY.offset(z_bot_a)):
@@ -132,12 +125,6 @@ def _striker_pad_with_gusset(sy: float) -> bd.Solid:
 def _gabled_slot_cut(yc_a: float, z0_a: float, h_a: float, yc_b: float, z0_b: float, h_b: float) -> bd.Solid:
     """45-deg +X-gabled circular counterbore slot bridged via ruled loft."""
     r = 7.20
-    pts_a = [
-        (0.0, yc_a - r),
-        (0.0, yc_a + r),
-        (9.40, yc_a),
-    ]
-    _ = pts_a
     # Exact 2D convex hull in XY of circle(r=7.2) + gable apex(x=9.4, r=0.6) extruded & lofted
     def _gable_face(yc: float, z: float) -> bd.Face:
         with bd.BuildSketch(bd.Plane.XY.offset(z)) as sk:

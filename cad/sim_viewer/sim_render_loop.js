@@ -156,7 +156,7 @@
         PIVOT_Z - yL * sa + dzL * ca + 22 * ef,
       ];
     }
-    const tbWireZ = 20.565, tbYInNeg = 90.20;
+    const tbWireZ = TB_Z0 + 8.715, tbYInNeg = TB_YC - 11.25;
     const wireSpecs = [
       { e: [ 0.85,  0.85], tx:  7.30, z3: 22.10, r: 0.82 },
       { e: [-0.85,  0.85], tx: -8.70, z3: 22.10, r: 0.82 },

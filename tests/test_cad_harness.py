@@ -25,23 +25,12 @@ VENDOR_DIR = REPO_ROOT / "cad" / "vendor"
 EXPECTED_STLS = list(PRINTED_STL_NAMES)
 
 REQUIRED_VENDOR_STEPS = [
-    "mcmaster_3408A125.step",
-    "mcmaster_5537T951.step",
-    "mcmaster_47065T259.step",
-    "mcmaster_4830K138.step",
-    "mcmaster_9573K32.step",
-    "mcmaster_9584K32.step",
-    "mcmaster_7779K62.step",
-    "mcmaster_50785K92.step",
-    "mcmaster_91259A617.step",
-    "mcmaster_91259A591.step",
-    "mcmaster_6338K453.step",
-    "mcmaster_7820K11.step",
-    "mcmaster_7618K614.step",
-    "mcmaster_94846A213.step",
-    "mcmaster_98023A114.step",
-    "mcmaster_95615A120.step",
-    "raspberry_pi_pico_r3.step",
+    Path(m.group(1).strip()).name
+    for m in re.finditer(
+        r"^\s*step_file:\s*(.+)$",
+        (VENDOR_DIR / "vendor_manifest.yaml").read_text(encoding="utf-8"),
+        flags=re.MULTILINE,
+    )
 ]
 
 
