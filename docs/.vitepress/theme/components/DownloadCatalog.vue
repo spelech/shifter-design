@@ -18,7 +18,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '13,078 tris',
+    tris: '10,870 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
@@ -27,7 +27,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '5,768 tris',
+    tris: '4,648 tris',
     href: '/downloads/stl/base_core_rear.stl'
   },
   {
@@ -36,7 +36,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '1,476 tris',
+    tris: '1,508 tris',
     href: '/downloads/stl/base_core_center.stl'
   },
   {
@@ -45,7 +45,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '6,194 tris',
+    tris: '5,074 tris',
     href: '/downloads/stl/base_core_front.stl'
   },
   {
@@ -54,7 +54,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '4,104 tris',
+    tris: '3,974 tris',
     href: '/downloads/stl/base_electronics.stl'
   },
   {
@@ -63,7 +63,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '780 tris',
+    tris: '764 tris',
     href: '/downloads/stl/switch_cartridge_front.stl'
   },
   {
@@ -72,7 +72,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '748 tris',
+    tris: '732 tris',
     href: '/downloads/stl/switch_cartridge_rear.stl'
   },
   {
@@ -138,7 +138,7 @@ const tpuParts: PartItem[] = [
     material: 'Black 95A TPU (Optional)',
     orientation: 'Flat on bed (0 supports)',
     settings: '100% concentric',
-    tris: '1,518 tris',
+    tris: '4,200 tris',
     href: '/downloads/stl/tpu_stop_caps_95a.stl'
   },
   {
@@ -147,7 +147,7 @@ const tpuParts: PartItem[] = [
     material: 'Clear 85A NinjaFlex (Optional)',
     orientation: 'Flat on bed (0 supports)',
     settings: '100% concentric',
-    tris: '868 tris',
+    tris: '2,016 tris',
     href: '/downloads/stl/tpu_spring_shims_85a.stl'
   }
 ]
@@ -288,6 +288,9 @@ const cadBundles = [
         </ul>
         <a :href="withBase('/downloads/slicer/mk35s/filament/Shifter Inland PETG+ (240C) @MK3.5.ini')" download="Shifter Inland PETG+ (240C) @MK3.5.ini" class="dl-btn dl-btn-alt">
           Download PETG+ Preset
+        </a>
+        <a :href="withBase('/downloads/slicer/mk35s/filament/Shifter Steel-PLA Weighted (230C) @MK3.5.ini')" download="Shifter Steel-PLA Weighted (230C) @MK3.5.ini" class="dl-btn dl-btn-alt" style="margin-top: 8px;">
+          Download Weighted Steel-PLA Preset
         </a>
       </div>
     </div>

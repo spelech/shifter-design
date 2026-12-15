@@ -126,14 +126,15 @@ TB_Z0 = 11.85
 # Case & clamshell
 GATE_Z0 = 85.00
 GATE_H = 8.50
-CASE_WALL = 3.20
 CASE_X_EXTRA_NEG = 3.50
 CASE_X_EXTRA = 13.50
-CASE_X_NEG = OUTER_W + CASE_X_EXTRA_NEG  # 29.50 mm
-CASE_X_POS = OUTER_W + CASE_X_EXTRA      # 39.50 mm
 CASE_Y_FRONT = 137.75 + D_BASE_SHIFT
 CASE_Y_REAR = -73.20 - D_BASE_SHIFT
 CLAMSHELL_WALL = 2.40
+CLAMSHELL_OUTER_X_NEG = 28.70
+CLAMSHELL_OUTER_X_POS = 38.70
+CLAMSHELL_INNER_X_NEG = CLAMSHELL_OUTER_X_NEG - CLAMSHELL_WALL  # 26.30 mm
+CLAMSHELL_INNER_X_POS = CLAMSHELL_OUTER_X_POS - CLAMSHELL_WALL  # 36.30 mm
 CLAMSHELL_ROOF = 4.00
 CLAMSHELL_Z_TOP = GATE_Z0 + CLAMSHELL_ROOF
 CLAMSHELL_FASTBACK_Y0 = 88.00 + D_BASE_SHIFT
@@ -159,24 +160,15 @@ SWEEP_ANGLES_DEG: tuple[float, ...] = (
 )
 
 
-def nearest_washer_deg(ang_deg: float) -> float:
-    if abs(ang_deg) <= (POCKET_DEG / 2.0):
-        return 0.0
-    return POCKET_DEG if ang_deg > 0.0 else -POCKET_DEG
-
-
-def ball_local_z(ang_deg: float) -> float:
-    tw = nearest_washer_deg(ang_deg)
-    da = math.radians(ang_deg - tw)
-    ulat = abs(R_DET * math.tan(da))
-    a = WASHER_ID / 2.0
-    sec = R_DET * (1.0 / math.cos(da) - 1.0)
-    drop = 0.0 if ulat >= a else (BALL_R - math.sqrt(BALL_R * BALL_R - (a - ulat) ** 2))
-    return WASHER_TOP_Z + BALL_R - drop - sec
+# Material properties (MPa) shared across HEX8 and TET4 FEA solvers
+ALU_6063_T6_MAT: dict[str, str | float] = {"name": "6063-T6 Aluminum", "E": 69000.0, "nu": 0.33, "sy": 145.0}
+CF_PLA_MAT: dict[str, str | float] = {"name": "CF-PLA (3D Printed)", "E": 5500.0, "nu": 0.35, "sy": 50.0}
 
 
 def sim_kinematics_payload() -> dict[str, float]:
-    """Export master geometric and kinematic constants for the WebGL motion simulator."""
+    """Export master geometric, kinematic, and electrical-port constants for the WebGL motion simulator."""
+    from cad.b123d.electrical import sim_flex_wire_targets
+
     return {
         "PIVOT_Z": PIVOT_Z,
         "WASHER_TOP_Z": WASHER_TOP_Z,
@@ -201,4 +193,7 @@ def sim_kinematics_payload() -> dict[str, float]:
         "HINGE_REAR_Z": HINGE_REAR_Z,
         "HINGE_FRONT_Y": HINGE_FRONT_Y,
         "HINGE_FRONT_Z": HINGE_FRONT_Z,
+        "TB_YC": TB_YC,
+        "TB_Z0": TB_Z0,
+        **sim_flex_wire_targets(),
     }

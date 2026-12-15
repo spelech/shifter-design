@@ -62,7 +62,7 @@ def _box_hull_x(
 
 
 def _clamshell_outer_body(is_front: bool) -> bd.Solid:
-    ox_neg, ox_pos, z_bot = 28.70, 38.70, 0.40
+    ox_neg, ox_pos, z_bot = P.CLAMSHELL_OUTER_X_NEG, P.CLAMSHELL_OUTER_X_POS, 0.40
     if not is_front:
         stations = [
             (P.CASE_Y_REAR, 2.0, z_bot, 78.6, 0.0, 7.0),
@@ -105,7 +105,7 @@ def _clamshell_outer_body(is_front: bool) -> bd.Solid:
 
 
 def _clamshell_inner_cavity() -> bd.Solid:
-    in_x_neg, in_x_pos = 26.30, 36.30
+    in_x_neg, in_x_pos = P.CLAMSHELL_INNER_X_NEG, P.CLAMSHELL_INNER_X_POS
     stations = [
         (P.CASE_Y_REAR + 2.6, P.CASE_Y_FRONT - 2.6, -P.EPS, 33.0, 0.0, 4.6),
         (P.CASE_Y_REAR + 2.6, 131.0 + P.D_BASE_SHIFT, 33.0, 6.0, 0.0, 4.4),

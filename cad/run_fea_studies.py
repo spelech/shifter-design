@@ -6,6 +6,7 @@ stress heatmap renders (`cad/fea/*.png`) for the documentation showcase.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -19,9 +20,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CAD_DIR = REPO_ROOT / "cad"
 FEA_DIR = CAD_DIR / "fea"
 
-# Material properties (MPa)
-ALU_6063_T6 = {"name": "6063-T6 Aluminum", "E": 69000.0, "nu": 0.33, "sy": 145.0}
-CF_PLA = {"name": "CF-PLA (3D Printed)", "E": 5500.0, "nu": 0.35, "sy": 50.0}
+# Material properties (MPa) sourced from cad.b123d.params (SSoT)
+ALU_6063_T6 = P.ALU_6063_T6_MAT
+CF_PLA = P.CF_PLA_MAT
 
 
 def turbo_colormap(t: np.ndarray) -> np.ndarray:
@@ -180,8 +181,8 @@ def run_side_plate_studies() -> dict:
     fixed_nodes = np.nonzero(coords[:, 2] <= 0.5)[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
-    # Load nodes around Ø9.0 mm pivot bore (Y=0, Z=60, r <= 7.0 mm)
-    r_piv = np.hypot(coords[:, 1], coords[:, 2] - 60.0)
+    # Load nodes around Ø9.0 mm pivot bore (Y=0, Z=PIVOT_Z, r <= 7.0 mm)
+    r_piv = np.hypot(coords[:, 1], coords[:, 2] - P.PIVOT_Z)
     piv_nodes = np.nonzero((r_piv <= 7.2) & (coords[:, 0] >= 19.5))[0]
 
     # 1A: 50 lbf panic slam -> 111.2 N fore-aft shear (+Y) + 457.5 N downward (-Z) per plate
@@ -199,8 +200,8 @@ def run_side_plate_studies() -> dict:
     # 1B: 15 lbf lateral slap (33.4 N in +X) + 2.5 N*m yaw twist couple at Z=+60 mm (Naked vs Case-Braced)
     f_lat = np.zeros(3 * len(coords))
     f_lat[3 * piv_nodes + 0] = 33.4 / len(piv_nodes)
-    front_piv = np.nonzero((coords[:, 1] >= 10.0) & (np.abs(coords[:, 2] - 60.0) <= 6.0))[0]
-    rear_piv = np.nonzero((coords[:, 1] <= -10.0) & (np.abs(coords[:, 2] - 60.0) <= 6.0))[0]
+    front_piv = np.nonzero((coords[:, 1] >= 10.0) & (np.abs(coords[:, 2] - P.PIVOT_Z) <= 6.0))[0]
+    rear_piv = np.nonzero((coords[:, 1] <= -10.0) & (np.abs(coords[:, 2] - P.PIVOT_Z) <= 6.0))[0]
     f_lat[3 * front_piv + 0] += (2500.0 / 28.0) / len(front_piv)
     f_lat[3 * rear_piv + 0] -= (2500.0 / 28.0) / len(rear_piv)
 
@@ -280,8 +281,8 @@ def run_lever_core_study() -> dict:
     mask, origin = voxelize_stl(CAD_DIR / "stl" / "lever_core.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
-    # Supported at bronze bushing bores (Z=60, r<=7.5) & aluminum spine slot (Z=48..54)
-    r_bush = np.hypot(coords[:, 1], coords[:, 2] - 60.0)
+    # Supported at bronze bushing bores (Z=PIVOT_Z, r<=7.5) & aluminum spine slot (Z=48..54)
+    r_bush = np.hypot(coords[:, 1], coords[:, 2] - P.PIVOT_Z)
     fixed_nodes = np.nonzero(
         ((r_bush <= 7.8) & (np.abs(coords[:, 0]) >= 8.0))
         | ((coords[:, 2] >= 47.5) & (coords[:, 2] <= 54.5) & (np.abs(coords[:, 1]) <= 22.0))
@@ -385,8 +386,8 @@ def run_detent_insert_study() -> dict:
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
     # Supported on extrusion-resting center keel (Z <= 0.6) + 2x diagonal M3x8 SHCS clamp pads
-    m3_pos = (np.hypot(coords[:, 0] - 9.3, coords[:, 1] - 17.4) <= 4.2) & (coords[:, 2] <= 5.2)
-    m3_neg = (np.hypot(coords[:, 0] + 9.3, coords[:, 1] + 17.4) <= 4.2) & (coords[:, 2] <= 5.2)
+    m3_pos = (np.hypot(coords[:, 0] - P.DET_BOLT_X, coords[:, 1] - P.DET_BOLT_Y) <= 4.2) & (coords[:, 2] <= 5.2)
+    m3_neg = (np.hypot(coords[:, 0] + P.DET_BOLT_X, coords[:, 1] + P.DET_BOLT_Y) <= 4.2) & (coords[:, 2] <= 5.2)
     fixed_nodes = np.nonzero((coords[:, 2] <= 0.6) | m3_pos | m3_neg)[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
@@ -447,6 +448,19 @@ def run_case_clamshell_study() -> dict:
     }
 
 
+FEA_STL_INPUTS: tuple[str, ...] = (
+    "lever_core.stl",
+    "base_core_front.stl",
+    "base_core.stl",
+    "detent_insert.stl",
+    "case_front.stl",
+)
+
+
+def fea_stl_hashes() -> dict[str, str]:
+    return {name: hashlib.sha256((CAD_DIR / "stl" / name).read_bytes()).hexdigest() for name in FEA_STL_INPUTS}
+
+
 def main() -> None:
     FEA_DIR.mkdir(parents=True, exist_ok=True)
     results = {}
@@ -457,6 +471,7 @@ def main() -> None:
     results.update(run_base_core_study())
     results.update(run_detent_insert_study())
     results.update(run_case_clamshell_study())
+    results["stl_sha256"] = fea_stl_hashes()
     out_json = FEA_DIR / "fea_results.json"
     out_json.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(results, indent=2))

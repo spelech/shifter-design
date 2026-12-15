@@ -63,12 +63,12 @@ def vendor_tnuts() -> bd.Compound:
 
 
 def vendor_euro_strip() -> bd.Compound:
-    """Genuine McMaster 7618K614.step (Molex M800-01-06-5-M1) 6-pole Euro terminal strip."""
-    strip = load_vendor_step("mcmaster_7618K614.step")
+    """Genuine McMaster 7618K614.step (Molex M800-01-06-5-M1) 6-pole Euro strip, upright (screws +Z)."""
+    strip = load_vendor_step("mcmaster_7618K614.step").moved(bd.Rotation(-90, 0, 0))
     bb = strip.bounding_box()
     return bd.Compound(
         label="OTS_7618K614_EuroStrip",
-        children=[strip.moved(bd.Pos(P.TB_XC, P.TB_YC, P.TB_Z0 - bb.min.Z))],
+        children=[strip.moved(bd.Pos(P.TB_XC - bb.center().X, P.TB_YC - bb.center().Y, P.TB_Z0 - bb.min.Z))],
     )
 
 
@@ -207,18 +207,14 @@ def vendor_sloop_wires() -> bd.Compound:
 
 
 def vendor_base_wires() -> bd.Compound:
-    """22 AWG microswitch trunk leads routed along the +X raceway above Z=12.5 mm to the Euro strip."""
-    wires = [
-        _wire_tube([(24.0, -P.SW_Y, 15.0), (30.2, -P.SW_Y, 12.8), (30.2, 82.0, 12.8), (30.2, P.TB_YC - 11.0, 14.5)], d=1.5),
-        _wire_tube([(24.0, P.SW_Y, 15.0), (30.2, P.SW_Y, 12.8), (30.2, 82.0, 12.8), (28.0, P.TB_YC - 11.0, 14.5)], d=1.5),
-    ]
-    return bd.Compound(label="OTS_BaseWires", children=wires)
+    """4x 22 AWG microswitch trunk leads anchored to 7779K62 tabs & 7618K614 Poles 3-5."""
+    from cad.b123d.electrical import build_base_wires_compound
+
+    return build_base_wires_compound()
 
 
 def vendor_pico_pigtails() -> bd.Compound:
-    """22 AWG jumper bundle between the Euro strip front face and on-edge Pico GPIO edge."""
-    wires = [
-        _wire_tube([(P.TB_XC - 10.0 + i * 4.0, 113.0, 22.0), (P.PICO_X_MID + 2.0, P.PICO_Y_REAR + 30.0 + i * 5.0, 28.0)], d=1.4)
-        for i in range(4)
-    ]
-    return bd.Compound(label="OTS_PicoPigtails", children=wires)
+    """6x 22 AWG jumper bundle anchored to Pico Pins 3-8 & 7618K614 Poles 0-5 (+Y side)."""
+    from cad.b123d.electrical import build_pico_pigtails_compound
+
+    return build_pico_pigtails_compound()

@@ -22,7 +22,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | 3 | **Medium Centering Die Springs (GT3 Feel)** | Blue Chrome-Silicon Steel Compression Die Spring, `3/4"` Hole (`1.5"` L, `200 lbf/in`) | 2 | Each | **9573K32** | $6.41 | $12.82 |
 | 4 | **Heavy Centering Die Springs (Rally Feel · Optional)** | Red Chrome-Silicon Steel Compression Die Spring, `3/4"` Hole (`1.5"` L, `320 lbf/in`) | 2 | Each | **9584K32** | $6.26 | $12.52 |
 | 5 | **Upshift & Downshift Snap-Action Switches** | Miniature Roller-Lever Microswitch, `.187"` Quick-Disconnect Terminals, `15A` | 2 | Each | **7779K62** | $2.96 | $5.92 |
-| 6 | **Adjustable Tactile Detent Ball Plunger** | Slotted `440C` Stainless Ball-Nose Spring Plunger, `5/8"-11` Thread, `7–50 lbf` (with threadlocker) | 1 | Each | **3408A87** | $9.96 | $9.96 |
+| 6 | **Adjustable Tactile Detent Ball Plunger** | Slotted `440C` Stainless Ball-Nose Spring Plunger, `5/8"-11` Thread, `7–50 lbf` (without threadlocker, option `3408A125`) | 1 | Each | **3408A87** | $9.96 | $9.96 |
 | 7 | **Hollow Shift Lever & Internal Wire Conduit** | Standard-Wall `304/304L` Stainless Pipe Nipple, `1/4" NPT` Both Ends x `6"` Long | 1 | Each | **4830K138** | $8.58 | $8.58 |
 | 8 | **All-Metal Shaft & Zero-Twist Knob Couplings** | Machined Brass Hex Straight Coupling, `1/4" NPTF` Female (`5/8"` Hex, `7/8"` Long) | 2 | Each | **50785K92** | $2.17 | $4.34 |
 | 9 | **Hardened Spring Seats & Internal Coil Guides** | Black-Oxide `140 ksi` Alloy-Steel Shoulder Screw, `3/8"` Dia x `3/8"` Shoulder (`5/16"-18` tip) | 2 | Each | **91259A617** | $3.38 | $6.76 |
@@ -55,10 +55,10 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 ## 3. Bench-Stock Small Items (`100% Captive M3 Hex Nuts`)
 
 - **`18x` `M3` Socket Head Cap Screws (`SHCS`) + `12x` Captive `M3` Hex Nuts** *(zero M2 hardware and zero zip-ties — every fastener in the electronics & enclosure is standard M3)*:
-  - `4x` `M3 x 16 mm` SHCS + `4x` `M3` hex nuts → mounts both roller-lever microswitches *(and clamps both swappable switch cartridges on the 4-piece modular base with `0` extra fasteners!)*
-  - `2x` `M3 x 16 mm` SHCS + `2x` `M3` hex nuts *(4-Piece Modular Base)* → flush `-X` / `+X` horizontal side-lock bolts securing [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) into [`cad/stl/base_core.stl`](cad/stl/base_core.stl)'s dovetails
+  - `4x` `M3 x 16 mm` SHCS + `4x` `M3` hex nuts → mounts both roller-lever microswitches *(and clamps both swappable switch cartridges on the 6-piece modular base with `0` extra fasteners!)*
+  - `2x` `M3 x 16 mm` SHCS + `2x` `M3` hex nuts *(6-Piece Modular Base)* → flush `-X` / `+X` horizontal side-lock bolts securing [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) into [`cad/stl/base_core.stl`](cad/stl/base_core.stl)'s dovetails
   - `4x` `M3 x 16 mm` SHCS *(2-Piece Hinged Clamshell — fixed-axle pivots, `0` nuts needed!)* → thread directly into the `Ø2.85 mm` self-tapping rear (`base_core`) & front (`base_electronics`) hinge lugs while `case_rear`/`case_front`'s `Ø3.60 mm` outer ears pivot freely around the stationary `M3` shank
-  - `2x` `M3 x 8 mm` SHCS *(Pi Pico M3 Keepers, `0` nuts needed!)* → `1x` top vertical-lock screw (`Y = 105.0, Z = 34.4`) + `1x` side anti-tilt screw through the `+X` guard pillar (`Y = 83.8, Z = 21.0`) locking the on-edge Pico with zero `M2` screws
+  - `2x` `M3 x 8 mm` SHCS *(Pi Pico M3 Keepers, `0` nuts needed!)* → `1x` top vertical-lock screw (`Y = 109.8, Z = 34.4`) + `1x` side anti-tilt screw through the `+X` guard pillar (`Y = 88.6, Z = 21.0`) locking the on-edge Pico with zero `M2` screws
   - `8x` (`4` pairs) `Ø6 x 3 mm` Neodymium Disc Magnets *(2-Piece Hinged Clamshell)* → press-fit into the `Y = 0` split seam (`3` pairs flanking the upper gate roof + `1` pair on the `+X` mid-wall) for tool-free snap closure without removing the shift knob
   - `2x` `M3 x 20 mm` SHCS + `2x` `M3` hex nuts → bolts the transverse **`7618K614`** touch-safe Euro terminal strip (`12.19 mm` inter-pole mounting saddles) directly onto [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl)'s `32.0 mm` (`4 × 8.0 mm`) mounting grid (**`0` zip-ties**!)
   - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts → bolts the swappable [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) into [`cad/stl/base_core_center.stl`](cad/stl/base_core_center.stl) (`or` [`cad/stl/base_core.stl`](cad/stl/base_core.stl))

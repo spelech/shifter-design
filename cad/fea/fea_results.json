@@ -74,5 +74,12 @@
     "max_disp_mm": 0.0138,
     "safety_factor": 103.88,
     "rel_residual": 9.668939085755129e-07
+  },
+  "stl_sha256": {
+    "lever_core.stl": "803fd3e82510c1d43fc863a1b663f4cfb805e3eaba0b85ed89f0fd013fa0e6a0",
+    "base_core_front.stl": "3b83c3280d9d52ec1bc51816c7ebed676b4cf818fd08e92302588659201e9647",
+    "base_core.stl": "329bcfd473ebf68266c08ed05291555e5844594d28ac6a136b264a5a0832081c",
+    "detent_insert.stl": "a21c5875b3caa5cc1863b55303550e7be47378faf19ea7926a7e5db9128f6ed9",
+    "case_front.stl": "82f2f48651c03a0a12e1d1390a24e07931e69478ebea63de07762f5037886044"
   }
 }

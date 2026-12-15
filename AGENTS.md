@@ -47,10 +47,11 @@ Use the project `.venv` (Python 3.12 + `build123d`, `cadquery-ocp`, `bd-warehous
 .venv/bin/ruff check cad/ scripts/ tests/
 .venv/bin/python -m pytest
 
-# 4. Full Release Rebuild (parallel STLs, GLBs, FEA heatmaps & WebGL Motion Simulator)
+# 4. Full Release Rebuild (parallel STLs, GLBs, FEA heatmaps, WebGL Simulator & automated docs media)
 .venv/bin/python -m cad.build_colored_assembly
 .venv/bin/python -m cad.build_motion_simulator
 .venv/bin/python -m cad.run_fea_studies
+.venv/bin/python -m scripts.rebuild_docs_media
 
 # 5. Sync Root Assets & Build GitHub Pages VitePress Showcase
 npm run docs:sync

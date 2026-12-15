@@ -168,11 +168,22 @@ def sample_box(xmin: float, xmax: float, ymin: float, ymax: float, zmin: float, 
     return np.stack([g.ravel() for g in grid], axis=-1)
 
 
-def verify_base_core_sliced(gcode_path: Path) -> dict[str, float | int]:
+def _stl_bounds(stl_path: Path) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """Read live (min_xyz, max_xyz) bounds from a binary STL so G-code alignment never drifts."""
+    import trimesh
+
+    mesh = trimesh.load(stl_path, force="mesh")
+    bmin, bmax = mesh.bounds
+    return (float(bmin[0]), float(bmin[1]), float(bmin[2])), (float(bmax[0]), float(bmax[1]), float(bmax[2]))
+
+
+def verify_base_core_sliced(gcode_path: Path, stl_path: Path | None = None) -> dict[str, float | int]:
     """Verify 3D sliced extrusions of base_core against OTS hardware & multi-wall nut backing."""
     from cad.b123d import params as P
 
-    em = parse_gcode_to_cad(gcode_path, (-25.80, -96.10, 0.00), (35.80, 96.00, 34.00), "upright")
+    stl = stl_path or (Path(__file__).resolve().parent.parent / "cad" / "stl" / "base_core.stl")
+    cad_min, cad_max = _stl_bounds(stl)
+    em = parse_gcode_to_cad(gcode_path, cad_min, cad_max, "upright")
 
     hw_checks = {
         "spring_pin_heads_91259A617": np.vstack([
@@ -218,10 +229,11 @@ def verify_base_core_sliced(gcode_path: Path) -> dict[str, float | int]:
     return report
 
 
-def verify_lever_core_sliced_flat_x(gcode_path: Path) -> dict[str, float | int]:
+def verify_lever_core_sliced_flat_x(gcode_path: Path, stl_path: Path | None = None) -> dict[str, float | int]:
     """Verify 3D sliced extrusions of lever_core (-X flat on bed) against OTS hardware & multi-wall backing."""
-    # CAD bbox of redesigned lever_core: X[-16.15..18.80], Y[-63.00..63.00], Z[21.40..82.60]
-    em = parse_gcode_to_cad(gcode_path, (-16.15, -63.00, 21.40), (18.80, 63.00, 82.60), "rot_y_neg90")
+    stl = stl_path or (Path(__file__).resolve().parent.parent / "cad" / "stl" / "lever_core.stl")
+    cad_min, cad_max = _stl_bounds(stl)
+    em = parse_gcode_to_cad(gcode_path, cad_min, cad_max, "rot_y_neg90")
 
     # Hardware clearance points mapped to (u=Y_cad, v=Z_cad, w_layer=X_cad)
     def to_uvx(pts_xyz: np.ndarray) -> np.ndarray:
@@ -252,7 +264,7 @@ def verify_lever_core_sliced_flat_x(gcode_path: Path) -> dict[str, float | int]:
         "jam_nut_rear_wall_yz": (-14.20, -12.15, 27.0, 32.0, 10.2, 10.7),
         "jam_nut_bottom_lip_yz": (-6.0, 6.0, 21.50, 23.10, 10.5, 11.0),
         "collar_m3_nut_rear_wall": (-20.50, -18.00, 73.5, 75.5, 5.5, 6.0),
-        "wire_boss_outer_x": (-21.5, -17.5, 62.5, 65.5, 16.0, 18.4),
+        "wire_boss_outer_x": (-21.5, -17.5, 62.5, 65.5, 13.5, 16.0),
     }
     for wname, box in wall_probes.items():
         cnt = em.count_tracks_in_box(*box)

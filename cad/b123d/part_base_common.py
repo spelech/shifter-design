@@ -99,7 +99,8 @@ def monolithic_pico_cradle(inc_hinge: bool = True) -> bd.Solid:
     if inc_hinge:
         with bd.BuildPart() as side_hinge:
             with bd.BuildSketch(bd.Plane.YZ.offset(-25.80)):
-                with bd.Locations((P.HINGE_FRONT_Y, P.HINGE_FRONT_Z)):
+                # Built in unshifted local frame; part_base_modular shifts by +D_BASE_SHIFT
+                with bd.Locations((P.HINGE_FRONT_Y - P.D_BASE_SHIFT, P.HINGE_FRONT_Z)):
                     bd.Circle(5.50)
                 with bd.Locations((128.00 + 7.25 / 2.0, 15.10 / 2.0)):
                     bd.Rectangle(7.25, 15.10)

@@ -6,7 +6,7 @@ Zero-lag **1000 Hz** (`bInterval = 1 ms`) USB HID Gamepad firmware built directl
 
 ## 1. Electrical Pinout (`Top Edge Pins 3–8` → Bolt-Down `7618K614` Euro Strip)
 
-The Pi Pico mounts **on-edge pointing forward (`+Y`)** inside `base_tray`'s `-X` vertical card-slot cradle (`X = -20.0 mm, Z = 10.5–31.5 mm`) so the Micro-USB cable exits forward toward the wheelbase/PC (`Y = +137.75 mm`, strain-relieved directly to `base_tray`), while **all `6` active pads (`Pins 3–8`) sit right along the top accessible edge (`Z = 29.89 mm`) and jumper straight into the `+Y` side of the bolt-down `7618K614` `6`-circuit Touch-Safe Euro Terminal Strip** (leaving `case_sleeve` a `100%` passive, wire-free lift-off cover):
+The Pi Pico mounts **on-edge pointing forward (`+Y`)** inside [`base_electronics.stl`](../cad/stl/base_electronics.stl)'s `-X` vertical card-slot cradle (`X = -20.0 mm, Z = 10.5–31.5 mm`) so the straight Micro-USB cable exits forward toward the wheelbase/PC (`Y = +142.55 mm`), while **all `6` active pads (`Pins 3–8`) sit right along the top accessible edge (`Z = 29.89 mm`) and jumper straight into the `+Y` side of the bolt-down `7618K614` `6`-circuit Touch-Safe Euro Terminal Strip** (leaving the 2-piece hinged clamshell `case_rear` / `case_front` a `100%` passive, wire-free cover):
 
 | Wire / Function | Pico Pin | GPIO | Euro Strip Pole (`7618K614`) | Electrical Behavior |
 | :--- | :---: | :---: | :---: | :--- |
@@ -23,16 +23,16 @@ The Pi Pico mounts **on-edge pointing forward (`+Y`)** inside `base_tray`'s `-X`
 
 - **Native 1000 Hz USB HID Gamepad:** Appears plug-and-play as `Sim Shifter RP2040 (1000Hz)` (`Buttons 1–3`) in Windows `joy.cpl`, iRacing, Assetto Corsa, EA WRC / DiRT Rally, Euro/American Truck Simulator, and Linux `evtest`/`jstest` — **no drivers required**.
 - **Asymmetric Hardware Debounce:** `3 ms` press confirmation for instant actuation + `25 ms` paddle release blanking (`18 ms` top button) to prevent double-shifts during hard detent snap-back.
-- **Hands-Free Software `BOOTSEL` Chord:** Hold **`Shift Up` (Pull Back) + `Top Button`** simultaneously for **`5.0 seconds`** (`LED` blinks rapidly after `2.5 s` as a warning) to reboot straight into `RPI-RP2` USB bootloader mode without removing `case_sleeve`.
-- **Direct Bench `BOOTSEL` Access:** Because `case_sleeve` is `100%` wire-free, lifting the cover gives unobstructed finger access to the on-edge Pico's inward-facing `BOOTSEL` button (`X = -17.0 mm, Y = +121.0 mm, Z = +24.5 mm`) without unplugging USB.
+- **Hands-Free Software `BOOTSEL` Chord:** Hold **`Shift Up` (Pull Back) + `Top Button`** simultaneously for **`5.0 seconds`** (`LED` blinks rapidly after `2.5 s` as a warning) to reboot straight into `RPI-RP2` USB bootloader mode without opening the hinged clamshell.
+- **Direct Bench `BOOTSEL` Access:** Because `case_front` is `100%` wire-free and swings open `90°+`, opening the front clamshell half gives unobstructed finger access to the on-edge Pico's inward-facing `BOOTSEL` button (`X = -17.0 mm, Y = +125.8 mm, Z = +24.5 mm`).
 
 ---
 
 ## 3. Flashing & Building from Source
 
 ### Option A — Drag-and-Drop Prebuilt `.UF2` (30 Seconds)
-1. Hold `BOOTSEL` (directly on the open `base_tray`, or via the 5-second `Shift Up + Top Button` chord if upgrading).
-2. Plug any standard straight or `90°` **Micro-USB** cable into `base_tray`'s exposed front `-X` port (`X = -18.24 mm, Y = +137.75 mm, Z = 21.00 mm`).
+1. Hold `BOOTSEL` (directly on the open `base_electronics` tray with `case_front` swung open, or via the 5-second `Shift Up + Top Button` chord if upgrading).
+2. Plug a standard **straight Micro-USB** cable into `base_electronics`'s exposed front `-X` port (`X = -18.24 mm, Y = +142.55 mm, Z = 21.00 mm`).
 3. Drag [`prebuilt/shifter_pico.uf2`](prebuilt/shifter_pico.uf2) onto the `RPI-RP2` USB drive.
 
 ### Option B — Build from Source (`Pico SDK 2.1.1`)

@@ -15,7 +15,7 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="cad/renders/v6_enclosed_iso.png" alt="Sequential Sim Shifter Enclosed Isometric Render" />
+      <img src="cad/renders/v8_enclosed_iso.png" alt="Sequential Sim Shifter v8.0 Enclosed Isometric Render" />
       <br /><sub><strong>52.0 mm Hinged Fastback Clamshell + Anodized Aluminum Side Plates</strong></sub>
     </td>
     <td width="50%" align="center">

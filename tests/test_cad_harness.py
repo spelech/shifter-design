@@ -25,23 +25,12 @@ VENDOR_DIR = REPO_ROOT / "cad" / "vendor"
 EXPECTED_STLS = list(PRINTED_STL_NAMES)
 
 REQUIRED_VENDOR_STEPS = [
-    "mcmaster_3408A125.step",
-    "mcmaster_5537T951.step",
-    "mcmaster_47065T259.step",
-    "mcmaster_4830K138.step",
-    "mcmaster_9573K32.step",
-    "mcmaster_9584K32.step",
-    "mcmaster_7779K62.step",
-    "mcmaster_50785K92.step",
-    "mcmaster_91259A617.step",
-    "mcmaster_91259A591.step",
-    "mcmaster_6338K453.step",
-    "mcmaster_7820K11.step",
-    "mcmaster_7618K614.step",
-    "mcmaster_94846A213.step",
-    "mcmaster_98023A114.step",
-    "mcmaster_95615A120.step",
-    "raspberry_pi_pico_r3.step",
+    Path(m.group(1).strip()).name
+    for m in re.finditer(
+        r"^\s*step_file:\s*(.+)$",
+        (VENDOR_DIR / "vendor_manifest.yaml").read_text(encoding="utf-8"),
+        flags=re.MULTILINE,
+    )
 ]
 
 
@@ -121,20 +110,20 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
     assert (magic0, magic1, magic_end) == (0x0A324655, 0x9E5D5157, 0x0AB16F30)
     assert flags & 0x2000 and family_id == 0xE48BFF56, "UF2 must target RP2040 family ID 0xE48BFF56"
 
-    if shutil.which("gcc"):
-        with tempfile.TemporaryDirectory() as td:
-            exe = Path(td) / "test_shifter_logic"
-            subprocess.run(
-                [
-                    "gcc", "-std=c11", "-Wall", "-Wextra", "-Werror",
-                    str(REPO_ROOT / "firmware" / "shifter_logic.c"),
-                    str(REPO_ROOT / "firmware" / "tests" / "test_shifter_logic.c"),
-                    "-o", str(exe),
-                ],
-                check=True,
-            )
-            res = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
-            assert "All shifter_logic C tests passed." in res.stdout
+    assert shutil.which("gcc") is not None, "gcc is required to compile and run firmware/tests/test_shifter_logic.c"
+    with tempfile.TemporaryDirectory() as td:
+        exe = Path(td) / "test_shifter_logic"
+        subprocess.run(
+            [
+                "gcc", "-std=c11", "-Wall", "-Wextra", "-Werror",
+                str(REPO_ROOT / "firmware" / "shifter_logic.c"),
+                str(REPO_ROOT / "firmware" / "tests" / "test_shifter_logic.c"),
+                "-o", str(exe),
+            ],
+            check=True,
+        )
+        res = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
+        assert "All shifter_logic C tests passed." in res.stdout
 
 
 @pytest.mark.slow

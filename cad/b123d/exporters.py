@@ -10,19 +10,7 @@ import build123d as bd
 from cad.b123d.assembly import build_assembly
 from cad.b123d.helpers import STEP_OUT_DIR
 from cad.b123d.manifest import B123D_PART_STYLES as PART_STYLES
-from cad.b123d.part_base_modular import (
-    build_base_core,
-    build_base_core_center,
-    build_base_core_front,
-    build_base_core_rear,
-    build_base_electronics,
-    build_switch_cartridge,
-)
-from cad.b123d.part_base_common import build_base_mechanical_blank
-from cad.b123d.part_case import build_case_front, build_case_rear
-from cad.b123d.part_detent_insert import build_detent_insert
-from cad.b123d.part_knobs import build_knob
-from cad.b123d.part_lever import build_lever_core
+from cad.b123d.registry import build_named_shape
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -151,29 +139,27 @@ def layout_parts_on_plate(
     return placed_parts
 
 
+BASE_AND_MECH_PLATE_NAMES: tuple[str, ...] = (
+    "base_core_rear",
+    "base_core_center",
+    "base_core_front",
+    "base_electronics",
+    "switch_cartridge_front",
+    "switch_cartridge_rear",
+    "detent_insert",
+    "lever_core",
+)
+CASE_AND_KNOB_PLATE_NAMES: tuple[str, ...] = ("case_rear", "case_front", "knob")
+
+
 def build_base_and_mech_plate_parts() -> list[bd.Solid]:
     """Build the 8 modular base, switch cartridge, detent, and lever printable parts."""
-    blank = build_base_mechanical_blank()
-    core = build_base_core(blank)
-    return [
-        build_base_core_rear(core),
-        build_base_core_center(core),
-        build_base_core_front(core),
-        build_base_electronics(),
-        build_switch_cartridge(1.0, for_print=True, mech_blank=blank),
-        build_switch_cartridge(-1.0, for_print=True, mech_blank=blank),
-        build_detent_insert(),
-        build_lever_core(),
-    ]
+    return [build_named_shape(name).solid() for name in BASE_AND_MECH_PLATE_NAMES]
 
 
 def build_case_and_knob_plate_parts() -> list[bd.Solid]:
     """Build the 3 clamshell enclosure and shift knob printable parts."""
-    return [
-        build_case_rear(),
-        build_case_front(),
-        build_knob(),
-    ]
+    return [build_named_shape(name).solid() for name in CASE_AND_KNOB_PLATE_NAMES]
 
 
 def export_3mf_plate(

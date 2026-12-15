@@ -2,9 +2,9 @@
 
 1. `build_tpu_stop_caps_95a()`: Pair of Black 95A TPU hard-stop cushion caps
    (printed flat upside-down on the bed, zero supports) that snap over the
-   2x 1/4"-20 flanged button-head hard-stop screws at Y = ±46.20 mm.
+   2x 1/4"-20 flanged button-head hard-stop screws at Y = ±50.92 mm (`P.STOP_Y`).
 2. `build_tpu_spring_shims_85a()`: Pair of Clear 85A TPU annular isolator shims
-   that drop into the bottom of the Ø20.60 mm die-spring cups around the 3/8"
+   that drop into the bottom of the Ø19.80 mm die-spring cups around the 3/8"
    shoulder guide pins.
 """
 from __future__ import annotations
@@ -24,8 +24,8 @@ CAP_OD_X = 15.84
 CAP_FLAT_Y = 14.50
 CAP_HEX_HOLE_D = 4.80
 
-# --- 85A Die-Spring Shim dimensions ---
-SHIM_OD = 20.30
+# --- 85A Die-Spring Shim dimensions (0.20 mm radial drop-in clearance inside Ø19.80 mm cup) ---
+SHIM_OD = 19.40
 SHIM_ID = 9.90
 SHIM_H = 1.20
 
