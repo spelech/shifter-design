@@ -84,20 +84,12 @@ PART_BUDGETS: dict[str, PartDfamBudget] = {
         240.0, 155.0, 95.0, 4.0, 0.5,
         "Upright with 5 mm outer brim; internal 24 mm arcade button bore & NPT socket step",
     ),
-    "tpu_stop_caps_95a.stl": PartDfamBudget(
-        290.0, 55.0, 28.0, 1.0, 0.5,
-        "2-body 95A TPU stop cap pair; minor chamfer transitions only",
-    ),
-    "tpu_spring_shims_85a.stl": PartDfamBudget(
-        380.0, 1.0, 1.0, 0.5, 0.5,
-        "2-body 85A TPU flat spring shim pair; zero overhangs or bridges",
-    ),
 }
 
 
-def test_manifest_specs_and_budgets_cover_all_15_printed_stls() -> None:
+def test_manifest_specs_and_budgets_cover_all_13_printed_stls() -> None:
     expected = set(PRINTED_STL_NAMES)
-    assert len(expected) == 15
+    assert len(expected) == 13
     assert set(PRINT_SPECS) == expected
     assert set(PART_BUDGETS) == expected
 
@@ -227,12 +219,12 @@ def test_negative_long_unsupported_cantilever_is_caught(tmp_path: Path) -> None:
 
 
 def test_cli_markdown_and_json_output(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["--only", "tpu_spring_shims_85a"]) == 0
+    assert main(["--only", "detent_insert"]) == 0
     md = capsys.readouterr().out
-    assert "tpu_spring_shims_85a.stl" in md
+    assert "detent_insert.stl" in md
     assert "| STL |" in md
 
-    assert main(["--only", "tpu_spring_shims_85a", "--json"]) == 0
+    assert main(["--only", "detent_insert", "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert len(payload) == 1
-    assert payload[0]["stl_name"] == "tpu_spring_shims_85a.stl"
+    assert payload[0]["stl_name"] == "detent_insert.stl"

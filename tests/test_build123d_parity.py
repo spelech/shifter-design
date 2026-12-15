@@ -24,7 +24,6 @@ from cad.b123d.part_case import build_case_front, build_case_rear  # noqa: E402
 from cad.b123d.part_detent_insert import build_detent_insert  # noqa: E402
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade  # noqa: E402
 from cad.b123d.part_lever import build_lever_core  # noqa: E402
-from cad.b123d.part_tpu import build_tpu_spring_shims_85a, build_tpu_stop_caps_95a  # noqa: E402
 from cad.b123d.vendor import (  # noqa: E402
     vendor_bearings,
     vendor_detent_washers,
@@ -117,23 +116,6 @@ def test_build123d_part_is_valid_manifold_and_matches_stl_parity(
     tmp_path: Path,
 ) -> None:
     _assert_part_parity(name, builder(), max_vol_pct_diff, tmp_path)
-
-
-@pytest.mark.parametrize(
-    ("name", "builder"),
-    [
-        ("tpu_stop_caps_95a", build_tpu_stop_caps_95a),
-        ("tpu_spring_shims_85a", build_tpu_spring_shims_85a),
-    ],
-)
-def test_build123d_tpu_addons_valid_and_manifold(name: str, builder, tmp_path: Path) -> None:
-    comp = builder()
-    assert comp.is_valid and len(comp.solids()) == 2
-    step_p, stl_p = export_step_and_stl(comp, name, step_dir=tmp_path, stl_path=tmp_path / f"{name}.stl")
-    assert "ISO-10303-21;" in step_p.read_text(encoding="latin-1")[:512]
-    assert stl_p is not None
-    tris, bad = check_manifold(stl_p)
-    assert tris >= 400 and bad == 0
 
 
 def test_build123d_native_brep_clearances_against_vendor_steps() -> None:

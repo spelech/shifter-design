@@ -194,7 +194,7 @@ def _cached_base_mechanical_blank() -> bd.Solid:
 
     # D. Spring cups, swing bay & 1/4"-20 hard-stop pedestals
     body -= box_at(-16.60, -26.20, 15.65, 33.20, 52.40, 19.00)
-    body -= box_at(-9.90, -P.SPR_Y, 15.40, 19.80, 2.0 * P.SPR_Y, 19.50)
+    body -= box_at(-9.90, -P.SPR_Y, P.SPR_SEAT_Z, 19.80, 2.0 * P.SPR_Y, 19.50)
     body -= box_at(-5.50, -(P.SPR_Y - 3.0), P.PIN_Z_BOT, 11.00, 2.0 * (P.SPR_Y - 3.0), P.SPR_SEAT_Z - P.PIN_Z_BOT + 0.20)
     for sy in (-1.0, 1.0):
         body -= cylinder_z(d=19.80, h=19.50, z0=P.SPR_SEAT_Z, y=sy * P.SPR_Y)

@@ -17,7 +17,6 @@ from cad.b123d.part_base_modular import (  # noqa: E402
     build_switch_cartridge,
 )
 from cad.b123d.part_detent_insert import build_detent_insert  # noqa: E402
-from cad.b123d.part_tpu import build_single_spring_shim_85a  # noqa: E402
 from cad.b123d.vendor import vendor_detent_washers, vendor_pico  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -96,22 +95,6 @@ def test_base_electronics_hinge_boss_envelope_matches_front_hinge_datum() -> Non
         f"base_electronics max Y = {bb.max.Y:.2f} mm exceeds front hinge knuckle datum "
         f"HINGE_FRONT_Y + 5.50 = {expected_max_y:.2f} mm (double-shifted boss?)"
     )
-
-
-def test_tpu_spring_shim_fits_inside_die_spring_cup_with_clearance() -> None:
-    """Optional 85A TPU die-spring shim must fit inside base_core's Ø19.80 mm spring cup with radial clearance."""
-    shim = build_single_spring_shim_85a()
-    bb = shim.bounding_box()
-    shim_od = max(bb.size.X, bb.size.Y)
-    cup_id = 19.80
-    assert shim_od <= cup_id - 0.20, (
-        f"tpu_spring_shims_85a OD = {shim_od:.2f} mm does not fit inside Ø{cup_id:.2f} mm spring cup "
-        f"(needs <= {cup_id - 0.20:.2f} mm for drop-in clearance)"
-    )
-    core = build_base_core()
-    seated_shim = shim.moved(bd.Pos(0.0, P.SPR_Y, P.SPR_SEAT_Z + 0.05))
-    overlap = (core & seated_shim).volume
-    assert overlap <= 0.01, f"Seated tpu_spring_shims_85a interferes with base_core spring cup ({overlap:.2f} mm^3)"
 
 
 def test_requirements_traceability_matrix_is_complete() -> None:

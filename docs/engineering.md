@@ -54,10 +54,10 @@ Solved directly on the exported `.stl` solids (`relative CG residual < 1e-6`):
 | **1B · Side Plate Yaw Torsion (Case-Braced)** | `6063-T6` (`145 MPa`) | `4,028` | `0.9 / 1.5 MPa` | `0.0008 mm` | **`157.5x`** | Clamshell + base saddle bracing cuts yaw deflection `150x` |
 | **2 · Rocker Spine (`15 lbf` Hard-Stop)** | `6063-T6` (`145 MPa`) | `3,312` | `53.4 / 59.3 MPa` | `0.189 mm` | **`2.72x`** | Real hole `Kt` captured; mechanical fuse sits near `~40 lbf` |
 | **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `5,905` | `10.6 / 25.6 MPa` | `0.160 mm` | **`4.70x`** | Upper hex turret carries `9.8 N·m` bending couple cleanly |
-| **4 · `base_core_front.stl` Split Section (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,401` | `3.5 / 4.6 MPa` | `0.019 mm` | **`14.5x`** | MK3.5S front split carries `915 N` stop + `320 N` spring in compression |
+| **4 · `base_core_front.stl` Split Section (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,344` | `3.5 / 4.6 MPa` | `0.020 mm` | **`14.4x`** | MK3.5S front split carries `915 N` stop + `320 N` spring in compression |
 | **5 · `detent_insert.stl` Puck (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `1,409` | `2.9 / 6.4 MPa` | `0.038 mm` | **`17.3x`** | Extrusion-backed center keel holds `38 µm` max deflection at `50 lbf` |
 | **6 · `case_front.stl` Fastback Clamshell Brace** | CF-PLA (`50 MPa`) | `4,292` | `0.5 / 0.9 MPa` | `0.014 mm` | **`103.9x`** | Hinge ears + magnetic seam + side saddles brace front plate cleanly |
-| **7 · `base_core.stl` Unified Core (`50 lbf`)** | CF-PLA (`50 MPa`) | `6,046` | `3.2 / 9.9 MPa` | `0.031 mm` | **`15.6x`** | Full dovetailed core carries `50 lbf` slam with `15.6x` margin |
+| **7 · `base_core.stl` Unified Core (`50 lbf`)** | CF-PLA (`50 MPa`) | `5,970` | `3.2 / 9.9 MPa` | `0.031 mm` | **`15.5x`** | Full dovetailed core carries `50 lbf` slam with `15.5x` margin |
 
 ![FEA Study 1A — Aluminum Side Plate 50 lbf Panic Slam](/fea/fea_01_side_plate_slam.png)
 
@@ -79,7 +79,7 @@ Solved directly on the exported `.stl` solids (`relative CG residual < 1e-6`):
 
 ## 3b. Native `build123d` B-Rep Verification, Body-Fitted `TET4` FEA & HLR Drawings
 
-All `15` printable housings are authored directly as native OpenCASCADE B-Rep solids under [`cad/b123d/`](https://github.com/spelech/shifter-design/tree/main/cad/b123d), mated with real `RigidJoint` / `RevoluteJoint` kinematic constraints, and verified directly against all `17` genuine vendor `.STEP` files via `BRepExtrema_DistShapeShape` clearance floors and an all-pairs swept `manifold3d` collision matrix (`-13.4°` to `+13.4°`).
+All `13` printable housings are authored directly as native OpenCASCADE B-Rep solids under [`cad/b123d/`](https://github.com/spelech/shifter-design/tree/main/cad/b123d), mated with real `RigidJoint` / `RevoluteJoint` kinematic constraints, and verified directly against all `17` genuine vendor `.STEP` files via `BRepExtrema_DistShapeShape` clearance floors and an all-pairs swept `manifold3d` collision matrix (`-13.4°` to `+13.4°`).
 
 ### Body-Fitted 3D Tetrahedral FEA (`gmsh` + `scikit-fem`)
 

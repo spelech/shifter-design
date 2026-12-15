@@ -18,7 +18,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '10,870 tris',
+    tris: '10,886 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
@@ -27,7 +27,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '4,648 tris',
+    tris: '4,664 tris',
     href: '/downloads/stl/base_core_rear.stl'
   },
   {
@@ -45,7 +45,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '5,074 tris',
+    tris: '5,090 tris',
     href: '/downloads/stl/base_core_front.stl'
   },
   {
@@ -131,27 +131,6 @@ const rigidParts: PartItem[] = [
   }
 ]
 
-const tpuParts: PartItem[] = [
-  {
-    file: 'tpu_stop_caps_95a.stl',
-    title: 'Damped Hard-Stop Cushion Caps (2x)',
-    material: 'Black 95A TPU (Optional)',
-    orientation: 'Flat on bed (0 supports)',
-    settings: '100% concentric',
-    tris: '4,200 tris',
-    href: '/downloads/stl/tpu_stop_caps_95a.stl'
-  },
-  {
-    file: 'tpu_spring_shims_85a.stl',
-    title: 'Die-Spring Anti-Ring Isolators (2x)',
-    material: 'Clear 85A NinjaFlex (Optional)',
-    orientation: 'Flat on bed (0 supports)',
-    settings: '100% concentric',
-    tris: '2,016 tris',
-    href: '/downloads/stl/tpu_spring_shims_85a.stl'
-  }
-]
-
 const cadBundles = [
   {
     file: 'sequential_shifter_colored.glb',
@@ -197,26 +176,7 @@ const cadBundles = [
       </div>
     </div>
 
-    <h2>2. Optional TPU Acoustic Damping Pack (2 STLs)</h2>
-    <div class="dl-grid">
-      <div v-for="p in tpuParts" :key="p.file" class="dl-card dl-card-tpu">
-        <div class="dl-top">
-          <code>{{ p.file }}</code>
-          <span class="dl-badge">Manifold ✓ · {{ p.tris }}</span>
-        </div>
-        <h3>{{ p.title }}</h3>
-        <ul class="dl-specs">
-          <li><strong>Material:</strong> {{ p.material }}</li>
-          <li><strong>Orientation:</strong> {{ p.orientation }}</li>
-          <li><strong>Slicer:</strong> {{ p.settings }}</li>
-        </ul>
-        <a :href="withBase(p.href)" :download="p.file" class="dl-btn dl-btn-alt">
-          Download {{ p.file }}
-        </a>
-      </div>
-    </div>
-
-    <h2>3. Full 3D Assemblies (.GLB) &amp; OpenCASCADE HLR Drawings (.SVG)</h2>
+    <h2>2. Full 3D Assemblies (.GLB) &amp; OpenCASCADE HLR Drawings (.SVG)</h2>
     <div class="dl-grid">
       <div v-for="c in cadBundles" :key="c.file" class="dl-card">
         <code>{{ c.file }}</code>
@@ -227,7 +187,7 @@ const cadBundles = [
       </div>
     </div>
 
-    <h2>4. Raspberry Pi Pico 1000 Hz USB HID Firmware (.UF2)</h2>
+    <h2>3. Raspberry Pi Pico 1000 Hz USB HID Firmware (.UF2)</h2>
     <div class="dl-grid">
       <div class="dl-card">
         <div class="dl-top">
@@ -246,7 +206,7 @@ const cadBundles = [
       </div>
     </div>
 
-    <h2>5. Prusa MK3.5S (0.4 mm Hardened) Slicer Profiles &amp; Filament Presets</h2>
+    <h2>4. Prusa MK3.5S (0.4 mm Hardened) Slicer Profiles &amp; Filament Presets</h2>
     <div class="dl-grid">
       <div class="dl-card">
         <div class="dl-top">

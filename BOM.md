@@ -72,7 +72,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 
 ---
 
-## 4. Printable STL Files (`13` Rigid CF-PLA Housings Incl. Modular Base, Hinged Clamshell & Both Knobs + `2` Optional TPU Dampers)
+## 4. Printable STL Files (`13` Rigid CF-PLA Housings Incl. Modular Base, Hinged Clamshell & Both Knobs)
 
 1. **Protective Enclosure — 2-Piece Hinged Sculpted Fastback Clamshell *(opens `90°+` without removing the shift knob, `~5h 18m` / `173 g` MK3.5S SPEED IS)*:**
    - **Both halves print with `0` supports (flip `180°` upside-down on flat `Z = 89 mm` roof):** [`cad/stl/case_rear.stl`](cad/stl/case_rear.stl) (`67 g`, `2h 14m` SPEED, rounded rear `M8` swing arch) & [`cad/stl/case_front.stl`](cad/stl/case_front.stl) (`106 g`, `3h 04m` SPEED, 5-station `<= 45°` convex curved fastback nose + straight Micro-USB port arch). Pivots on `4x` `M3 x 16 mm` fixed-axle hinge bolts and snaps shut at `Y = 0` via `8x` `Ø6 x 3 mm` neodymium magnets + `2x` roof alignment cones.
@@ -82,5 +82,3 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 4. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) — **Lay `-X` cheek flat on bed (`--rotate-y -90`, `organic` build-plate supports, `dont_support_bridges = 1`)** so the coplanar `-16.15 mm` cheek, plunger housing & flat striker pads sit flat on the PEI plate and continuous perimeter loops wrap the `5/8"-11` jam-nut chute & slotted `M3` brass-hex pinch collar
 5. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1x`, Option A) — Upright (**`0` supports**, `19 mm` M19×1.0 flush stainless thumb button)
 6. [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) (`1x`, Option B) — Upright (**`0` supports**, `24 mm` M24×2.0 coarse-thread arcade pushbutton, `26 mm` deep body + `Ø27.6 mm` bezel)
-7. [`cad/stl/tpu_stop_caps_95a.stl`](cad/stl/tpu_stop_caps_95a.stl) *(Optional, Black `95A` TPU)* — Flat on bed (**`0` supports**, damped stop caps)
-8. [`cad/stl/tpu_spring_shims_85a.stl`](cad/stl/tpu_spring_shims_85a.stl) *(Optional, Clear `85A` NinjaFlex)* — Flat on bed (**`0` supports**, anti-ring spring isolators)
