@@ -83,6 +83,17 @@
   .chart-title { font-size: 12px; font-weight: 700; }
   .chart-legend { display: flex; gap: 12px; font-size: 10.5px; color: #94a3b8; margin-bottom: 4px; flex-wrap: wrap; }
   #forceCanvas { display: block; width: 100%; height: 180px; }
+  .parts-panel { grid-column: 1 / -1; }
+  .parts-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .parts-filter { background: #1e293b; color: #e2e8f0; border: 1px solid rgba(148,163,184,0.26); border-radius: 6px; padding: 5px 9px; font-size: 12px; min-width: 190px; }
+  .parts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 6px; max-height: 270px; overflow-y: auto; padding-right: 4px; }
+  .part-row { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.18); background: #1e293b; font-size: 11.5px; }
+  .part-row.is-hidden { opacity: 0.45; }
+  .part-row label { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; cursor: pointer; }
+  .part-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
+  .part-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn-only { appearance: none; border: 1px solid rgba(148,163,184,0.25); background: #0f172a; color: #94a3b8; border-radius: 5px; padding: 2px 6px; font-size: 10px; font-weight: 600; cursor: pointer; }
+  .btn-only:hover { color: #38bdf8; border-color: #38bdf8; }
 </style>
 </head>
 <body>
@@ -149,6 +160,13 @@
           <span class="mono-val" id="btnVal">Released (0.0 mm)</span>
         </div>
         <input id="btnSlider" type="range" min="0" max="2.0" step="0.1" value="0">
+      </div>
+      <div class="slider-box">
+        <div class="slider-head">
+          <span>Assembly Explode Distance</span>
+          <span class="mono-val" id="explodeVal">0%</span>
+        </div>
+        <input id="explodeSlider" type="range" min="0" max="150" step="1" value="0">
       </div>
     </div>
 
@@ -225,6 +243,24 @@
       <span><strong style="color:#4ade80">&#9476;&#9476;</strong> Curved 3x #10 Grade-8 Detent (0.00mm secant loss @ &plusmn;12.94&deg; CLACK!)</span>
     </div>
     <canvas id="forceCanvas"></canvas>
+  </div>
+
+  <div class="panel parts-panel">
+    <div class="parts-head">
+      <div class="btn-group">
+        <span class="chart-title">Assembly Parts &amp; Fasteners</span>
+        <span class="mono-val" id="partsCountLabel"></span>
+      </div>
+      <div class="btn-group">
+        <input id="partFilter" class="parts-filter" type="search" placeholder="Filter parts (bolt, nut, base, switch...)">
+        <button class="btn" data-part-preset="all">Show All</button>
+        <button class="btn" data-part-preset="printed">Printed Only</button>
+        <button class="btn" data-part-preset="hardware">Fasteners &amp; Hardware</button>
+        <button class="btn" data-part-preset="nocase">Hide Case &amp; Rig</button>
+        <button class="btn" data-part-preset="none">Hide All</button>
+      </div>
+    </div>
+    <div class="parts-grid" id="partsList"></div>
   </div>
 </div>
 

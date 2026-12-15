@@ -6,6 +6,13 @@ from typing import Callable
 
 import build123d as bd
 
+from cad.b123d.fasteners import (
+    build_detent_insert_fasteners,
+    build_dovetail_fasteners,
+    build_euro_strip_fasteners,
+    build_hinge_fasteners,
+    build_switch_fasteners,
+)
 from cad.b123d.part_base_common import build_base_mechanical_blank
 from cad.b123d.part_base_modular import (
     build_base_core,
@@ -101,7 +108,7 @@ def _ots_builders() -> dict[str, Callable[[], bd.Shape]]:
         "ots_yoke_bolts": vendor_yoke_bolts,
         "ots_stop_bolts": vendor_stop_bolts,
         "ots_bolts": vendor_bolts,
-        "ots_switches": vendor_switches,
+        "ots_switches": lambda: vendor_switches(include_roller=False),
         "ots_sw_roller_f": lambda: vendor_sw_roller(1.0),
         "ots_sw_roller_r": lambda: vendor_sw_roller(-1.0),
         "ots_wagos": vendor_euro_strip,
@@ -109,6 +116,11 @@ def _ots_builders() -> dict[str, Callable[[], bd.Shape]]:
         "ots_pico_pigtails": vendor_pico_pigtails,
         "ots_pico_screws": vendor_pico_screws,
         "ots_usb_cable": vendor_usb_cable,
+        "ots_hinge_bolts": build_hinge_fasteners,
+        "ots_dovetail_bolts": build_dovetail_fasteners,
+        "ots_detent_bolts": build_detent_insert_fasteners,
+        "ots_switch_bolts": build_switch_fasteners,
+        "ots_euro_bolts": build_euro_strip_fasteners,
     }
 
 

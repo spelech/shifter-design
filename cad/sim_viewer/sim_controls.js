@@ -248,7 +248,90 @@ async function init() {
     if (state.cassetteOut) state.camGoal = { yaw: -0.45, pitch: 0.22, dist: 175, target: [0, 4, 18] };
   });
   const btnExplode = document.getElementById("btnExplode");
-  btnExplode.addEventListener("click", () => { state.exploded = !state.exploded; btnExplode.classList.toggle("active", state.exploded); });
+  const explodeSlider = document.getElementById("explodeSlider");
+  const explodeVal = document.getElementById("explodeVal");
+  function setExplodeTarget(val) {
+    state.explodeTarget = Math.max(0, Math.min(1.5, val));
+    state.exploded = state.explodeTarget > 0.01;
+    btnExplode.classList.toggle("active", state.exploded);
+    const pct = Math.round(state.explodeTarget * 100);
+    explodeSlider.value = String(pct);
+    explodeVal.textContent = `${pct}%`;
+  }
+  btnExplode.addEventListener("click", () => setExplodeTarget(state.exploded ? 0 : 1.0));
+  explodeSlider.addEventListener("input", () => setExplodeTarget(parseFloat(explodeSlider.value) / 100));
+
   const btnSound = document.getElementById("btnSound");
   btnSound.addEventListener("click", () => { state.soundOn = !state.soundOn; btnSound.classList.toggle("active", state.soundOn); });
+
+  const partsListEl = document.getElementById("partsList");
+  const partFilterEl = document.getElementById("partFilter");
+  const partsCountEl = document.getElementById("partsCountLabel");
+  const allParts = [
+    ...META.map(m => ({ id: m.id, label: m.label, color: m.color, printed: !!m.printed, group: m.group })),
+    { id: "dyn_springs", label: "Chrome-Silicon Return Die Springs (2x)", color: "#3b82f6", printed: false, group: "springs" },
+    { id: "dyn_wires", label: "20AWG Flex Loop Wires (4x)", color: "#eab308", printed: false, group: "wires" },
+  ];
+
+  function renderPartsList() {
+    const q = (partFilterEl.value || "").trim().toLowerCase();
+    partsListEl.innerHTML = "";
+    let visibleCount = 0;
+    for (const p of allParts) {
+      const hidden = state.hiddenParts.has(p.id);
+      if (!hidden) visibleCount++;
+      if (q && !p.label.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q)) continue;
+      const row = document.createElement("div");
+      row.className = "part-row" + (hidden ? " is-hidden" : "");
+      const lbl = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !hidden;
+      cb.addEventListener("change", () => {
+        if (cb.checked) state.hiddenParts.delete(p.id); else state.hiddenParts.add(p.id);
+        renderPartsList();
+      });
+      const sw = document.createElement("span");
+      sw.className = "part-swatch";
+      sw.style.background = p.color;
+      const nm = document.createElement("span");
+      nm.className = "part-name";
+      nm.title = p.label;
+      nm.textContent = p.label;
+      lbl.append(cb, sw, nm);
+      const onlyBtn = document.createElement("button");
+      onlyBtn.className = "btn-only";
+      onlyBtn.textContent = "Only";
+      onlyBtn.title = `Isolate ${p.label}`;
+      onlyBtn.addEventListener("click", () => {
+        state.hiddenParts.clear();
+        for (const other of allParts) if (other.id !== p.id) state.hiddenParts.add(other.id);
+        renderPartsList();
+      });
+      row.append(lbl, onlyBtn);
+      partsListEl.appendChild(row);
+    }
+    partsCountEl.textContent = `${visibleCount}/${allParts.length} visible`;
+  }
+
+  partFilterEl.addEventListener("input", renderPartsList);
+  document.querySelectorAll("[data-part-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const preset = btn.dataset.partPreset;
+      state.hiddenParts.clear();
+      if (preset === "none") {
+        for (const p of allParts) state.hiddenParts.add(p.id);
+      } else if (preset === "printed") {
+        for (const p of allParts) if (!p.printed) state.hiddenParts.add(p.id);
+      } else if (preset === "hardware") {
+        for (const p of allParts) if (p.printed || p.group === "rig") state.hiddenParts.add(p.id);
+      } else if (preset === "nocase") {
+        for (const p of allParts) {
+          if (["case_rear", "case_front", "case_sleeve", "rig"].includes(p.group)) state.hiddenParts.add(p.id);
+        }
+      }
+      renderPartsList();
+    });
+  });
+  renderPartsList();
 

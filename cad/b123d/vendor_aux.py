@@ -63,8 +63,8 @@ def vendor_tnuts() -> bd.Compound:
 
 
 def vendor_euro_strip() -> bd.Compound:
-    """Genuine McMaster 7618K614.step (Molex M800-01-06-5-M1) 6-pole Euro terminal strip."""
-    strip = load_vendor_step("mcmaster_7618K614.step")
+    """Genuine McMaster 7618K614.step (Molex M800-01-06-5-M1) 6-pole Euro terminal strip, screws UP (+Z)."""
+    strip = load_vendor_step("mcmaster_7618K614.step").moved(bd.Rotation(-90, 0, 0))
     bb = strip.bounding_box()
     return bd.Compound(
         label="OTS_7618K614_EuroStrip",
@@ -163,11 +163,11 @@ def vendor_plunger_ball() -> bd.Solid:
 
 
 def vendor_sw_roller(sy: float) -> bd.Compound:
-    yc = sy * P.SW_Y
-    roller_x, roller_z, roller_d = -13.60, P.SW_Z_BOT + P.SW_H + 5.95, 4.80
-    arm = box_at(roller_x - 0.60, yc - 2.40, roller_z - 0.40, 13.50, 4.80, 0.80)
-    wheel = _cyl_y(roller_d, 4.80, roller_x, yc - 2.40, roller_z)
-    return bd.Compound(label=f"OTS_SwRoller_{'F' if sy > 0 else 'R'}", children=[arm, wheel])
+    """Genuine McMaster 7779K62.step hinged roller lever & wheel for animated switch actuation."""
+    sw = load_vendor_step("mcmaster_7779K62.step")
+    sw_placed = sw.moved(bd.Pos(P.SW_X_OFF, sy * P.SW_Y, P.SW_Z_BOT + P.SW_H / 2.0) * bd.Rotation(90, 0, 0))
+    lever_solids = [s for s in sw_placed.solids() if s.bounding_box().max.Z > 32.0]
+    return bd.Compound(label=f"OTS_SwRoller_{'F' if sy > 0 else 'R'}", children=lever_solids)
 
 
 def vendor_pico_screws() -> bd.Compound:
@@ -207,18 +207,61 @@ def vendor_sloop_wires() -> bd.Compound:
 
 
 def vendor_base_wires() -> bd.Compound:
-    """22 AWG microswitch trunk leads routed along the +X raceway above Z=12.5 mm to the Euro strip."""
+    """4x 22 AWG switch trunk leads: bottom COM straight spades (Pole 4) + upper +X NO 7820K11 flags (Poles 3 & 5)."""
+    y_tb = 92.31
+    z_tb = 20.565
     wires = [
-        _wire_tube([(24.0, -P.SW_Y, 15.0), (30.2, -P.SW_Y, 12.8), (30.2, 82.0, 12.8), (30.2, P.TB_YC - 11.0, 14.5)], d=1.5),
-        _wire_tube([(24.0, P.SW_Y, 15.0), (30.2, P.SW_Y, 12.8), (30.2, 82.0, 12.8), (28.0, P.TB_YC - 11.0, 14.5)], d=1.5),
+        # Rear switch (-Y) bottom COM -> +X raceway -> Euro strip Pole 4 (X=23.5)
+        _wire_tube(
+            [(15.0, -P.SW_Y, 10.88), (22.0, -56.0, 11.4), (29.4, -50.5, 11.8), (29.4, 82.0, 11.8), (23.5, y_tb, z_tb)],
+            d=1.5,
+        ),
+        # Rear switch (-Y) upper NO 7820K11 flag (funnel opening X=21.18, Y=-53.43, Z=22.22) -> Pole 5 (X=31.5)
+        _wire_tube(
+            [(21.18, -53.43, 22.22), (21.18, -49.5, 20.0), (31.0, -49.5, 13.4), (31.0, 82.0, 13.4), (31.5, y_tb, z_tb)],
+            d=1.5,
+        ),
+        # Front switch (+Y) bottom COM -> +X raceway -> Euro strip Pole 4 (X=23.5)
+        _wire_tube(
+            [(15.0, P.SW_Y, 10.88), (22.0, 56.0, 11.4), (29.4, 50.5, 11.8), (29.4, 82.0, 11.8), (23.5, y_tb, z_tb)],
+            d=1.5,
+        ),
+        # Front switch (+Y) upper NO 7820K11 flag (funnel opening X=21.18, Y=+53.43, Z=22.22) -> Pole 3 (X=15.5)
+        _wire_tube(
+            [(21.18, 53.43, 22.22), (21.18, 49.5, 20.0), (31.0, 49.5, 13.4), (31.0, 82.0, 13.4), (15.5, y_tb, z_tb)],
+            d=1.5,
+        ),
     ]
     return bd.Compound(label="OTS_BaseWires", children=wires)
 
 
 def vendor_pico_pigtails() -> bd.Compound:
-    """22 AWG jumper bundle between the Euro strip front face and on-edge Pico GPIO edge."""
+    """6x 22 AWG jumper pigtails mapping all 6 Euro strip +Y poles (0..5) 1-to-1 to Pico Pins 3..8."""
+    # Exact BOM.md / ASSEMBLY.md pinout: (pole_x, pico_pin_y, lane_y)
+    # Pole 0 (-8.5): Button LED+  -> Pin 7 (GP5, Y=119.60)
+    # Pole 1 (-0.5): Button GND   -> Pin 8 (GND, Y=117.06)
+    # Pole 2 (+7.5): Button NO    -> Pin 6 (GP4, Y=122.14)
+    # Pole 3 (+15.5): Front NO    -> Pin 5 (GP3, Y=124.68)
+    # Pole 4 (+23.5): Switch GND  -> Pin 3 (GND, Y=129.76)
+    # Pole 5 (+31.5): Rear NO     -> Pin 4 (GP2, Y=127.22)
+    routes = (
+        (-8.5, 119.60, 114.5),
+        (-0.5, 117.06, 113.5),
+        (7.5, 122.14, 115.8),
+        (15.5, 124.68, 117.2),
+        (23.5, 129.76, 120.0),
+        (31.5, 127.22, 118.6),
+    )
     wires = [
-        _wire_tube([(P.TB_XC - 10.0 + i * 4.0, 113.0, 22.0), (P.PICO_X_MID + 2.0, P.PICO_Y_REAR + 30.0 + i * 5.0, 28.0)], d=1.4)
-        for i in range(4)
+        _wire_tube(
+            [
+                (px, 110.59, 20.56),
+                (px, lane_y, 22.5),
+                (-12.0, pin_y, 28.5),
+                (-19.2, pin_y, 29.89),
+            ],
+            d=1.4,
+        )
+        for px, pin_y, lane_y in routes
     ]
     return bd.Compound(label="OTS_PicoPigtails", children=wires)
