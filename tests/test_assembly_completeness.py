@@ -105,6 +105,25 @@ def test_every_bom_part_is_modeled_in_build123d_registry() -> None:
     assert not missing, "Unmodeled BOM components:\n  " + "\n  ".join(missing)
 
 
+def test_every_registry_ots_part_is_in_motion_simulator() -> None:
+    """Every OTS part/fastener in registry.py must appear in MESH_SPECS (unless split or animated in WebGL)."""
+    from cad.build_motion_simulator import MESH_SPECS
+
+    sim_reg_names = {spec.target_name for spec in MESH_SPECS}
+    # Only parts that are split into sub-meshes or procedurally animated in WebGL are excluded.
+    dynamic_or_split_aliases = {
+        "ots_ball_plunger",   # split into ots_plunger_body + ots_plunger_ball
+        "ots_top_button",     # split into ots_btn_bezel + ots_btn_cap
+        "ots_return_springs", # procedurally animated helical coils in sim_render_loop.js
+        "ots_sloop_wires",    # procedurally animated Bezier flex loop in sim_render_loop.js
+    }
+    missing = sorted(set(_ots_builders().keys()) - sim_reg_names - dynamic_or_split_aliases)
+    assert not missing, (
+        "OTS hardware/fasteners registered in cad.b123d.registry are missing from "
+        f"cad.build_motion_simulator.MESH_SPECS: {missing}"
+    )
+
+
 def _read_stl_triangles(path: Path) -> list[tuple[tuple[float, float, float], ...]]:
     data = path.read_bytes()
     n = struct.unpack("<I", data[80:84])[0]

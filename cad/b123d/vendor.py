@@ -102,11 +102,25 @@ def vendor_pivot_bolt() -> bd.Compound:
     return bd.Compound(label="OTS_91259A591_PivotAxle", children=[bolt.moved(b_loc), nut.moved(n_loc)])
 
 
-def vendor_switches() -> bd.Compound:
-    """2x genuine McMaster 7779K62.step Omron V-15G5 roller switches."""
+def vendor_switches(include_roller: bool = True) -> bd.Compound:
+    """2x genuine McMaster 7779K62.step Omron V-15G5 switches + 2x 7820K11 NO flags + 2x bottom COM straight spades."""
     sw = load_vendor_step("mcmaster_7779K62.step")
+    flag = load_vendor_step("mcmaster_7820K11.step")
     rot = bd.Rotation(90, 0, 0)
-    parts = [sw.moved(bd.Pos(P.SW_X_OFF, sy * P.SW_Y, P.SW_Z_BOT + P.SW_H / 2.0) * rot) for sy in (-1.0, 1.0)]
+    parts: list[bd.Shape] = []
+    for sy in (-1.0, 1.0):
+        yc = sy * P.SW_Y
+        sw_placed = sw.moved(bd.Pos(P.SW_X_OFF, yc, P.SW_Z_BOT + P.SW_H / 2.0) * rot)
+        if include_roller:
+            parts.append(sw_placed)
+        else:
+            # Exclude the hinged roller lever & wheel (Z_max > 32 mm) so sw_roller_f/r can animate them
+            parts.extend(s for s in sw_placed.solids() if s.bounding_box().max.Z <= 32.0)
+        # Lower +X NO tab (Z=16.48, matching electrical.py sw_*_no): 7820K11 90-deg flag, open mouth -X
+        flag_rot = bd.Rotation(90.0 * sy, 0.0, -90.0)
+        parts.append(flag.moved(bd.Pos(15.80, yc, 16.48) * flag_rot))
+        # Bottom COM tab (Z=10.88, matching electrical.py sw_*_com): straight .187" insulated spade sleeve
+        parts.append(bd.Pos(3.50, yc, 10.88) * bd.Box(9.0, 6.0, 2.5))
     return bd.Compound(label="OTS_7779K62_Switches", children=parts)
 
 

@@ -163,11 +163,11 @@ def vendor_plunger_ball() -> bd.Solid:
 
 
 def vendor_sw_roller(sy: float) -> bd.Compound:
-    yc = sy * P.SW_Y
-    roller_x, roller_z, roller_d = -13.60, P.SW_Z_BOT + P.SW_H + 5.95, 4.80
-    arm = box_at(roller_x - 0.60, yc - 2.40, roller_z - 0.40, 13.50, 4.80, 0.80)
-    wheel = _cyl_y(roller_d, 4.80, roller_x, yc - 2.40, roller_z)
-    return bd.Compound(label=f"OTS_SwRoller_{'F' if sy > 0 else 'R'}", children=[arm, wheel])
+    """Genuine McMaster 7779K62.step hinged roller lever & wheel for animated switch actuation."""
+    sw = load_vendor_step("mcmaster_7779K62.step")
+    sw_placed = sw.moved(bd.Pos(P.SW_X_OFF, sy * P.SW_Y, P.SW_Z_BOT + P.SW_H / 2.0) * bd.Rotation(90, 0, 0))
+    lever_solids = [s for s in sw_placed.solids() if s.bounding_box().max.Z > 32.0]
+    return bd.Compound(label=f"OTS_SwRoller_{'F' if sy > 0 else 'R'}", children=lever_solids)
 
 
 def vendor_pico_screws() -> bd.Compound:

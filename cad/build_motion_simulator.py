@@ -62,6 +62,7 @@ def _pack_sim_mesh(task: tuple[SimMeshSpec, bool]) -> tuple[dict, bytes]:
     meta_item = {
         "id": spec.sim_id,
         "label": spec.label,
+        "printed": target.is_printed,
         "color": spec.color,
         "alpha": spec.alpha,
         "alphaXray": spec.alpha_xray,

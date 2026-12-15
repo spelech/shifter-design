@@ -35,6 +35,7 @@ const PL_F_INIT_LBF = 7.0;
 const PL_K_LBF_MM = (50.0 - 7.0) / 2.44;
 const MU_STEEL = 0.10;
 
+
 // caseMode: "solid" | "ghost" | "off"
 const state = {
   angle: 0,
@@ -57,7 +58,9 @@ const state = {
   cassetteOut: false,
   cassetteSlide: 0,
   exploded: false,
+  explodeTarget: 0,
   explodeFactor: 0,
+  hiddenParts: new Set(),
   soundOn: true,
   lastPocketIdx: 0,
   camYaw: -0.72,
