@@ -110,20 +110,20 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
     assert (magic0, magic1, magic_end) == (0x0A324655, 0x9E5D5157, 0x0AB16F30)
     assert flags & 0x2000 and family_id == 0xE48BFF56, "UF2 must target RP2040 family ID 0xE48BFF56"
 
-    if shutil.which("gcc"):
-        with tempfile.TemporaryDirectory() as td:
-            exe = Path(td) / "test_shifter_logic"
-            subprocess.run(
-                [
-                    "gcc", "-std=c11", "-Wall", "-Wextra", "-Werror",
-                    str(REPO_ROOT / "firmware" / "shifter_logic.c"),
-                    str(REPO_ROOT / "firmware" / "tests" / "test_shifter_logic.c"),
-                    "-o", str(exe),
-                ],
-                check=True,
-            )
-            res = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
-            assert "All shifter_logic C tests passed." in res.stdout
+    assert shutil.which("gcc") is not None, "gcc is required to compile and run firmware/tests/test_shifter_logic.c"
+    with tempfile.TemporaryDirectory() as td:
+        exe = Path(td) / "test_shifter_logic"
+        subprocess.run(
+            [
+                "gcc", "-std=c11", "-Wall", "-Wextra", "-Werror",
+                str(REPO_ROOT / "firmware" / "shifter_logic.c"),
+                str(REPO_ROOT / "firmware" / "tests" / "test_shifter_logic.c"),
+                "-o", str(exe),
+            ],
+            check=True,
+        )
+        res = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
+        assert "All shifter_logic C tests passed." in res.stdout
 
 
 @pytest.mark.slow

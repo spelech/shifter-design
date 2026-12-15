@@ -75,13 +75,15 @@ def test_no_private_or_discounted_pricing_leaks() -> None:
 
 def test_slicer_bundle_and_presets_pin_explicit_layer_heights() -> None:
     slicer_dir = REPO_ROOT / "cad" / "slicer" / "mk35s"
-    for ini in sorted((slicer_dir / "print").glob("*.ini")):
+    print_inis = sorted((slicer_dir / "print").glob("*.ini"))
+    for ini in print_inis:
         txt = ini.read_text(encoding="utf-8")
         assert "layer_height =" in txt and "first_layer_height =" in txt, (
             f"{ini.name} must explicitly pin layer_height and first_layer_height (not rely on inherits!)"
         )
     bundle = (slicer_dir / "shifter_mk35s_bundle.ini").read_text(encoding="utf-8")
-    assert bundle.count("layer_height =") >= 4 and bundle.count("first_layer_height =") >= 4
+    assert bundle.count("layer_height =") >= len(print_inis)
+    assert bundle.count("first_layer_height =") >= len(print_inis)
 
 
 def test_version_lockstep_between_pyproject_and_package_json() -> None:
@@ -123,21 +125,64 @@ def test_no_retired_openscad_or_legacy_part_drift() -> None:
         REPO_ROOT / "BOM.md",
         REPO_ROOT / "ASSEMBLY.md",
         REPO_ROOT / "docs" / "index.md",
+        REPO_ROOT / "docs" / "downloads.md",
         REPO_ROOT / "docs" / "simulator.md",
         REPO_ROOT / "docs" / "engineering.md",
+        REPO_ROOT / "firmware" / "README.md",
     ]
-    for rel_dir in ("cad", "scripts", "docs/.vitepress"):
+    for rel_dir in ("cad", "scripts", "docs/.vitepress", "firmware"):
         base = REPO_ROOT / rel_dir
         for p in sorted(base.rglob("*")):
             if not p.is_file() or any(part in SKIP_PARTS for part in p.parts):
                 continue
-            if p.suffix in {".py", ".js", ".ts", ".vue", ".md", ".ini", ".json"} and p.name != "motion_simulator.html":
+            if p.suffix in {".py", ".js", ".ts", ".vue", ".md", ".ini", ".json", ".html"} and p.name not in {
+                "motion_simulator.html",
+                "index.html",
+            }:
                 checked_files.append(p)
 
     offenders: list[str] = []
-    for path in checked_files:
+    for path in dict.fromkeys(checked_files):
         txt = path.read_text(encoding="utf-8", errors="ignore")
         m = banned_re.search(txt)
         if m:
             offenders.append(f"{path.relative_to(REPO_ROOT)}: matched retired reference {m.group(0)!r}")
     assert not offenders, "Retired legacy CAD/SKU reference detected:\n" + "\n".join(offenders)
+
+
+def test_vue_download_catalog_and_simulator_frame_match_live_metrics() -> None:
+    import re
+
+    from cad.b123d.manifest import SIM_MESH_SPECS
+    from cad.build_colored_assembly import check_manifold
+
+    dl_vue = (REPO_ROOT / "docs" / ".vitepress" / "theme" / "components" / "DownloadCatalog.vue").read_text(encoding="utf-8")
+    drifted: list[str] = []
+    for fname, listed_tris in re.findall(r"file:\s*'([^']+\.stl)'.*?tris:\s*'([0-9,]+)\s*tris'", dl_vue, flags=re.S):
+        actual_tris, _ = check_manifold(REPO_ROOT / "cad" / "stl" / fname)
+        listed_int = int(listed_tris.replace(",", ""))
+        if listed_int != actual_tris:
+            drifted.append(f"{fname}: DownloadCatalog.vue lists {listed_int:,} tris, actual STL has {actual_tris:,} tris")
+    assert not drifted, "Stale STL triangle counts in DownloadCatalog.vue:\n" + "\n".join(drifted)
+
+    for ini in sorted((REPO_ROOT / "cad" / "slicer" / "mk35s" / "filament").glob("*.ini")):
+        assert ini.name in dl_vue, f"Filament preset {ini.name} missing download link in DownloadCatalog.vue"
+
+    sim_vue = (REPO_ROOT / "docs" / ".vitepress" / "theme" / "components" / "SimulatorFrame.vue").read_text(encoding="utf-8")
+    expected_badge = f"{len(SIM_MESH_SPECS)} Articulated Meshes"
+    assert expected_badge in sim_vue, f"SimulatorFrame.vue must display {expected_badge!r}"
+
+
+def test_no_orphaned_renders_and_docs_index_matches_v8_architecture() -> None:
+    renders_dir = REPO_ROOT / "cad" / "renders"
+    doc_texts = [
+        (REPO_ROOT / "README.md").read_text(encoding="utf-8"),
+        *[p.read_text(encoding="utf-8", errors="ignore") for p in (REPO_ROOT / "docs").glob("*.md")],
+    ]
+    combined_docs = "\n".join(doc_texts)
+    orphaned = [p.name for p in sorted(renders_dir.glob("*.png")) if p.name not in combined_docs]
+    assert not orphaned, f"Unreferenced PNGs in cad/renders/: {orphaned}"
+
+    index_md = (REPO_ROOT / "docs" / "index.md").read_text(encoding="utf-8")
+    assert "rear Raspberry Pi Pico" not in index_md, "docs/index.md still mentions retired rear Pico cradle"
+    assert "concentric cam" not in index_md.lower(), "docs/index.md still mentions retired concentric cams"
