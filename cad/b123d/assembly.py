@@ -8,6 +8,8 @@ import build123d as bd
 
 from cad.b123d import params as P
 from cad.b123d.helpers import STEP_OUT_DIR, export_step_and_stl
+from cad.b123d.manifest import PART_TARGETS
+from cad.b123d.part_base_common import build_base_mechanical_blank
 from cad.b123d.part_base_modular import (
     build_base_core,
     build_base_core_center,
@@ -16,11 +18,11 @@ from cad.b123d.part_base_modular import (
     build_base_electronics,
     build_switch_cartridge,
 )
-from cad.b123d.part_base_tray import build_base_tray
 from cad.b123d.part_case import build_case_front, build_case_rear
 from cad.b123d.part_detent_insert import build_detent_insert
-from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade
+from cad.b123d.part_knobs import build_knob
 from cad.b123d.part_lever import build_lever_core
+from cad.b123d.registry import build_named_shape
 from cad.b123d.vendor import (
     vendor_bearings,
     vendor_couplings,
@@ -54,8 +56,8 @@ def build_assembly(
     - `base_core.joints["rear_hinge"]` -> `case_rear(local=True).joints["hinge"]` (`angle=+open_deg`)
     - `base_electronics.joints["front_hinge"]` -> `case_front(local=True).joints["hinge"]` (`angle=-open_deg`)
     """
-    tray = build_base_tray()
-    core = build_base_core(tray)
+    blank = build_base_mechanical_blank()
+    core = build_base_core(blank)
     elec = build_base_electronics()
     detent = build_detent_insert()
     lever = build_lever_core(local=True)
@@ -75,8 +77,8 @@ def build_assembly(
         build_base_core_center(core),
         build_base_core_front(core),
         elec,
-        build_switch_cartridge(1.0, for_print=False, base_tray=tray),
-        build_switch_cartridge(-1.0, for_print=False, base_tray=tray),
+        build_switch_cartridge(1.0, for_print=False, mech_blank=blank),
+        build_switch_cartridge(-1.0, for_print=False, mech_blank=blank),
         detent,
         case_r,
         case_f,
@@ -110,28 +112,15 @@ def build_assembly(
     )
 
 
+def build_all_printable_parts() -> list[tuple[str, bd.Shape]]:
+    """Build all 15 v8.0 printable parts (13 rigid CF-PLA + 2 optional TPU) from PART_TARGETS."""
+    return [(spec.name, build_named_shape(spec.name)) for spec in PART_TARGETS if spec.is_printed]
+
+
 def export_all_parts(out_dir: Path = STEP_OUT_DIR) -> list[Path]:
-    """Export all 14 build123d printed parts to native ISO-10303-21 STEP."""
-    tray = build_base_tray()
-    core = build_base_core(tray)
-    parts: list[tuple[str, bd.Solid]] = [
-        ("base_tray", tray),
-        ("base_core", core),
-        ("base_core_rear", build_base_core_rear(core)),
-        ("base_core_center", build_base_core_center(core)),
-        ("base_core_front", build_base_core_front(core)),
-        ("base_electronics", build_base_electronics()),
-        ("switch_cartridge_front", build_switch_cartridge(1.0, for_print=True, base_tray=tray)),
-        ("switch_cartridge_rear", build_switch_cartridge(-1.0, for_print=True, base_tray=tray)),
-        ("detent_insert", build_detent_insert()),
-        ("lever_core", build_lever_core()),
-        ("case_rear", build_case_rear()),
-        ("case_front", build_case_front()),
-        ("knob", build_knob()),
-        ("knob_24mm_arcade", build_knob_24mm_arcade()),
-    ]
+    """Export all 15 v8.0 build123d printed parts to native ISO-10303-21 STEP."""
     written: list[Path] = []
-    for stem, part in parts:
+    for stem, part in build_all_printable_parts():
         step_p, _ = export_step_and_stl(part, stem, step_dir=out_dir)
         print(f"Exported {step_p} | valid={part.is_valid} | vol={part.volume:.1f} mm^3")
         written.append(step_p)

@@ -1,14 +1,7 @@
 #!/usr/bin/env python3
 """2D engineering cross-section slicer for fast visual CAD inspection.
 
-Slices the assembled printed + genuine STEP-converted OTS meshes at any X, Y, or Z
-datum plane and lever angle, rendering a millimeter-gridded 2D cross-section PNG so
-walls, nut seats, USB openings, and moving clearances can be verified in < 1 second.
-
-Examples:
-    python -m scripts.inspect_section --presets
-    python -m scripts.inspect_section --plane x=0 --angle 13.4 --out cad/sections/throw_x0.png
-    python -m scripts.inspect_section --plane x=-20 --zoom 75 150 0 45 --out cad/sections/pico_usb.png
+Driven by `cad.b123d.params` and `cad.b123d.manifest` (Single Source of Truth).
 """
 from __future__ import annotations
 
@@ -17,60 +10,31 @@ import math
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")
-from matplotlib.collections import LineCollection
-import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
-import numpy as np
-import trimesh
-from trimesh.intersections import mesh_plane
 
-from cad.collision_check import MOVING_PARTS, OTS_DIR, PIVOT_Z, STATIC_PARTS, STL_DIR
+matplotlib.use("Agg")
+from matplotlib.collections import LineCollection  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import trimesh  # noqa: E402
+from trimesh.intersections import mesh_plane  # noqa: E402
+
+from cad.b123d import params as P  # noqa: E402
+from cad.b123d.manifest import PART_TARGETS_BY_NAME  # noqa: E402
+from cad.collision_check import MOVING_PARTS, OTS_DIR, PIVOT_Z, STATIC_PARTS, STL_DIR  # noqa: E402
 
 OUT_DEFAULT_DIR = Path(__file__).resolve().parent.parent / "cad" / "sections"
 
 PART_COLORS: dict[str, str] = {
-    "base_core_rear": "#2563EB",
-    "base_core_center": "#7C3AED",
-    "base_core_front": "#0284C7",
-    "base_electronics": "#0D9488",
-    "switch_cartridge_front": "#D97706",
-    "switch_cartridge_rear": "#EA580C",
-    "detent_insert": "#F97316",
-    "case_rear": "#334155",
-    "case_front": "#1E3A5F",
-    "lever_core": "#06B6D4",
-    "knob": "#EF4444",
-    "ots_pillars": "#94A3B8",
-    "ots_yoke": "#64748B",
-    "ots_ball_plunger": "#F59E0B",
-    "ots_detent_washers": "#EAB308",
-    "ots_couplings": "#B45309",
-    "ots_stick": "#CBD5E1",
-    "ots_bearings": "#D97706",
-    "ots_spring_pins": "#475569",
-    "ots_stop_bolts": "#F59E0B",
-    "ots_bolts": "#1E293B",
-    "ots_yoke_bolts": "#1E293B",
-    "ots_switches": "#111827",
-    "ots_wagos": "#A8A29E",
-    "ots_pico": "#16A34A",
-    "ots_usb_cable": "#DC2626",
-    "ots_base_wires": "#38BDF8",
-    "ots_wire_harness": "#FB7185",
-    "ots_pico_pigtails": "#FACC15",
-    "ots_pico_screws": "#475569",
-    "ots_simlab": "#64748B",
-    "ots_tnuts": "#CA8A04",
-    "ots_top_button": "#94A3B8",
+    name: spec.hex_rgba[:7] for name, spec in PART_TARGETS_BY_NAME.items()
 }
 
 PRESETS: dict[str, tuple[str, float, tuple[float, float, float, float] | None]] = {
     "centerline_x0_neutral": ("x=0.0", 0.0, (-85.0, 145.0, -5.0, 105.0)),
-    "centerline_x0_throw13": ("x=0.0", 13.4, (-85.0, 145.0, -5.0, 105.0)),
-    "pico_usb_x_m20": ("x=-20.0", 0.0, (70.0, 155.0, -5.0, 50.0)),
-    "pivot_z60": ("z=60.0", 0.0, (-38.0, 42.0, -65.0, 65.0)),
-    "switch_front_y63": ("y=63.4", 13.4, (-32.0, 38.0, -2.0, 55.0)),
+    "centerline_x0_throw13": ("x=0.0", P.MAX_THROW_DEG, (-85.0, 145.0, -5.0, 105.0)),
+    "pico_usb_x_m20": (f"x={P.PICO_X_MID}", 0.0, (70.0, 155.0, -5.0, 50.0)),
+    "pivot_z60": (f"z={P.PIVOT_Z}", 0.0, (-38.0, 42.0, -65.0, 65.0)),
+    "switch_front_y63": (f"y={P.SW_Y}", P.MAX_THROW_DEG, (-32.0, 38.0, -2.0, 55.0)),
 }
 
 

@@ -1,13 +1,14 @@
 """Native build123d B-Rep models for Part 4B: 2-Piece Hinged Fore/Aft Conforming Clamshell."""
 from __future__ import annotations
 
+from functools import lru_cache
 import math
 
 import build123d as bd
 
 from cad.b123d import params as P
 from cad.b123d.features import x_axis_joint_loc
-from cad.b123d.helpers import box_at, teardrop_x
+from cad.b123d.helpers import box_at, clone_solid, teardrop_x
 
 
 def _rface_xy(x0: float, x1: float, y0: float, y1: float, z: float, cr: float) -> bd.Face:
@@ -25,7 +26,7 @@ def _loft_stations(
     ox_pos: float,
     stations: list[tuple[float, float, float, float, float, float]],
 ) -> bd.Solid:
-    """Ruled multi-station loft matching OpenSCAD `hull()` of stacked horizontal rbox slices.
+    """Ruled multi-station loft of stacked horizontal rounded-rectangle slices.
 
     Each station is ``(y0, y1, z0, h, ix, cr)``.
     """
@@ -61,7 +62,7 @@ def _box_hull_x(
 
 
 def _clamshell_outer_body(is_front: bool) -> bd.Solid:
-    ox_neg, ox_pos, z_bot = 28.70, 38.70, 0.40
+    ox_neg, ox_pos, z_bot = P.CLAMSHELL_OUTER_X_NEG, P.CLAMSHELL_OUTER_X_POS, 0.40
     if not is_front:
         stations = [
             (P.CASE_Y_REAR, 2.0, z_bot, 78.6, 0.0, 7.0),
@@ -104,7 +105,7 @@ def _clamshell_outer_body(is_front: bool) -> bd.Solid:
 
 
 def _clamshell_inner_cavity() -> bd.Solid:
-    in_x_neg, in_x_pos = 26.30, 36.30
+    in_x_neg, in_x_pos = P.CLAMSHELL_INNER_X_NEG, P.CLAMSHELL_INNER_X_POS
     stations = [
         (P.CASE_Y_REAR + 2.6, P.CASE_Y_FRONT - 2.6, -P.EPS, 33.0, 0.0, 4.6),
         (P.CASE_Y_REAR + 2.6, 131.0 + P.D_BASE_SHIFT, 33.0, 6.0, 0.0, 4.4),
@@ -130,9 +131,9 @@ def _clamshell_magnet_bosses(is_front: bool) -> list[bd.Solid]:
     y0 = 0.15 if is_front else -8.15
     y0_top = 0.15 if is_front else -13.15
     bosses: list[bd.Solid] = []
-    # 3x upper bosses anchored to Z=85 roof
+    # 3x upper bosses anchored to Z=85 roof (Z=78.25 clears Z=78.00 aluminum side plates by +0.25 mm)
     for mx in (-19.50, 18.00, 31.00):
-        f_bot = _rect_xy(mx - 4.6, mx + 4.6, y0, y0 + 8.0, 78.50)
+        f_bot = _rect_xy(mx - 4.6, mx + 4.6, y0, y0 + 8.0, 78.25)
         f_mid = _rect_xy(mx - 5.2, mx + 5.2, y0_top, y0_top + 13.0, 84.50)
         f_top = _rect_xy(mx - 5.2, mx + 5.2, y0_top, y0_top + 13.0, 86.50)
         bosses.append(bd.loft([f_bot, f_mid, f_top], ruled=True).solid())
@@ -144,7 +145,8 @@ def _clamshell_magnet_bosses(is_front: bool) -> list[bd.Solid]:
     return bosses
 
 
-def _build_case_half(is_front: bool, local: bool = False) -> bd.Solid:
+@lru_cache(maxsize=2)
+def _cached_case_half(is_front: bool) -> bd.Solid:
     y_split_gap = 0.15
     hy = P.HINGE_FRONT_Y if is_front else P.HINGE_REAR_Y
     hz = P.HINGE_FRONT_Z if is_front else P.HINGE_REAR_Z
@@ -185,8 +187,8 @@ def _build_case_half(is_front: bool, local: bool = False) -> bd.Solid:
         bd.SlotOverall(2.0 * y_ch + 22.60, 22.60, rotation=90)
     body -= bd.loft([ch_b.sketch.face(), ch_t.sketch.face()], ruled=True)
 
-    # 2. 4x flush Ø6x3 mm magnet pockets facing Y = 0
-    for mx, mz in ((-19.50, 82.10), (18.00, 82.10), (31.00, 82.10), (31.00, 38.00)):
+    # 2. 4x flush Ø6x3 mm magnet pockets facing Y = 0 (Z=82.60 leaves >= 1.5 mm floor above Z=78.25 boss bottom)
+    for mx, mz in ((-19.50, 82.60), (18.00, 82.60), (31.00, 82.60), (31.00, 38.00)):
         y_start = (y_split_gap - 0.2) if is_front else -(y_split_gap + P.CASE_MAG_H)
         h_mag = P.CASE_MAG_H + 0.2
         body -= (
@@ -239,14 +241,20 @@ def _build_case_half(is_front: bool, local: bool = False) -> bd.Solid:
 
     # Trim hinge ears strictly above Z = 0.20 mm
     body -= box_at(-50.0, -120.0, -15.0, 110.0, 300.0, 15.20)
+    return body.solid()
 
-    solid = body.solid()
+
+def _build_case_half(is_front: bool, local: bool = False) -> bd.Solid:
+    hy = P.HINGE_FRONT_Y if is_front else P.HINGE_REAR_Y
+    hz = P.HINGE_FRONT_Z if is_front else P.HINGE_REAR_Z
+    label = "case_front" if is_front else "case_rear"
+    solid = clone_solid(_cached_case_half(is_front), label=label)
     if local:
         solid = solid.moved(bd.Pos(0.0, -hy, -hz))
         bd.RigidJoint("hinge", to_part=solid, joint_location=x_axis_joint_loc(0.0, 0.0, 0.0))
     else:
         bd.RigidJoint("hinge", to_part=solid, joint_location=x_axis_joint_loc(0.0, hy, hz))
-    solid.label = "case_front" if is_front else "case_rear"
+    solid.label = label
     return solid
 
 

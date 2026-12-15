@@ -6,8 +6,8 @@ hero:
   text: "52 mm All-Metal Motorsport Build"
   tagline: "Tactile steel-on-steel ball detent, Chrome-Silicon die-spring centering, and an all-metal primary load path built from standard industrial hardware and 3D-printed housings."
   image:
-    src: /renders/v6_enclosed_iso.png
-    alt: Sequential Sim Shifter Enclosed Isometric Render
+    src: /renders/v8_enclosed_iso.png
+    alt: Sequential Sim Shifter v8.0 Enclosed Isometric Render
   actions:
     - theme: brand
       text: Launch 3D Motion Lab
@@ -29,12 +29,12 @@ features:
     details: "A heavy 5/8\"-11 stainless ball-nose spring plunger (7–50 lbf) snaps across three CA-bonded hardened Grade-8 steel washers seated in a swappable top-drop bolt-in curved detent insert."
   - title: "Chrome-Silicon Die-Spring Centering"
     details: "Dual 3/4\" compression die springs (200 lbf/in medium GT3 or 320 lbf/in heavy Rally) ride over ground 3/8\" alloy-steel shoulder pins seated on solid flat-bed compression pads with optional 85A TPU isolator shims."
-  - title: "Positive Hard Stops & Dwell Cams"
-    details: "Adjustable 1/4\"-20 steel stop bolts arrest heavy shifts metal-on-aluminum at ±13.4°, while pivot-concentric cam profiles actuate both roller microswitches without over-travel."
+  - title: "Positive Hard Stops & Flat Switch Strikers"
+    details: "Adjustable 1/4\"-20 steel stop bolts arrest heavy shifts metal-on-aluminum at ±13.4°, while coplanar flat lever striker pads actuate both drop-in Omron roller microswitches symmetrically without over-travel."
   - title: "Zero-Twist Thumb-Button Wiring"
     details: "Button leads pass straight down the hollow Ø9.25 mm stainless pipe; the barrel knob slides axially over an upper brass hex coupling and locks with a flush rear M3 SHCS into a captive hex nut."
-  - title: "Press-Free Home Assembly"
-    details: "Every M3 socket-head cap screw clamps metal-on-metal into a captive M3 hex nut (zero M3 threads in plastic), bronze bushings draw in smoothly by hand or bolt, and base_tray prints 100% flat with zero supports."
+  - title: "Press-Free Modular Assembly"
+    details: "Every structural M3 socket-head cap screw clamps onto a solid shoulder into a captive M3 hex nut, bronze bushings draw in smoothly by hand or bolt, the modular base prints 100% flat with zero supports, and the 2-piece clamshell swings 90°+ open clear of the knob."
 ---
 
 ## Key Mechanical Specifications
@@ -53,12 +53,12 @@ features:
     <span>Adjustable Ball-Detent Snap</span>
   </div>
   <div class="stat-pill">
-    <strong>6 + 2</strong>
+    <strong>13 + 2</strong>
     <span>Rigid CF-PLA + Optional TPU STLs</span>
   </div>
   <div class="stat-pill">
-    <strong>12x M3</strong>
-    <span>Captive Hex-Nut SHCS Joints</span>
+    <strong>90°+</strong>
+    <span>Hinged Magnetic Clamshell</span>
   </div>
 </div>
 
@@ -69,14 +69,14 @@ features:
     <img src="/assembly_assets/gif_02_shift_action_xray.gif" alt="Animated X-Ray Shift Action" />
     <div class="showcase-card-body">
       <h3>Live X-Ray Shift Kinematics</h3>
-      <p>Watch the stainless plunger ball snap into the curved R = 56 mm Grade-8 washer pockets while concentric cams hold constant switch dwell.</p>
+      <p>Watch the stainless plunger ball snap into the curved R = 56 mm Grade-8 washer pockets while flat lever striker pads cleanly actuate both roller microswitches.</p>
     </div>
   </div>
   <div class="showcase-card">
-    <img src="/renders/v6_xray_case.png" alt="X-Ray Cutaway Render" />
+    <img src="/renders/v8_xray_case.png" alt="X-Ray Cutaway Render" />
     <div class="showcase-card-body">
       <h3>Internal Packaging &amp; Wire Routing</h3>
-      <p>Protected pivot-height wire loop feeds thumb-button and microswitch leads cleanly into the rear Raspberry Pi Pico USB cradle.</p>
+      <p>Protected pivot-height wire loop feeds thumb-button and microswitch leads cleanly into the front <code>7618K614</code> Euro terminal strip and on-edge Raspberry Pi Pico tray.</p>
     </div>
   </div>
   <div class="showcase-card">

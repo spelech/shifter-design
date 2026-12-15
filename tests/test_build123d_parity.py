@@ -1,8 +1,10 @@
-"""Native build123d B-Rep validity, OpenSCAD parity, and exact vendor STEP clearance tests."""
+"""Native build123d B-Rep validity, STL mesh parity, kinematic joint mates, and vendor STEP clearance tests."""
 from __future__ import annotations
 
 from pathlib import Path
 import pytest
+
+pytestmark = pytest.mark.slow
 
 bd = pytest.importorskip("build123d")
 trimesh = pytest.importorskip("trimesh")
@@ -17,7 +19,7 @@ from cad.b123d.part_base_modular import (  # noqa: E402
     build_base_electronics,
     build_switch_cartridge,
 )
-from cad.b123d.part_base_tray import build_base_tray  # noqa: E402
+from cad.b123d.part_base_common import build_base_mechanical_blank  # noqa: E402
 from cad.b123d.part_case import build_case_front, build_case_rear  # noqa: E402
 from cad.b123d.part_detent_insert import build_detent_insert  # noqa: E402
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade  # noqa: E402
@@ -38,17 +40,16 @@ STL_DIR = REPO_ROOT / "cad" / "stl"
 
 @pytest.fixture(scope="module")
 def built_base_parts() -> dict[str, bd.Solid]:
-    tray = build_base_tray()
-    core = build_base_core(tray)
+    blank = build_base_mechanical_blank()
+    core = build_base_core(blank)
     return {
-        "base_tray": tray,
         "base_core": core,
         "base_core_center": build_base_core_center(core),
         "base_core_front": build_base_core_front(core),
         "base_core_rear": build_base_core_rear(core),
         "base_electronics": build_base_electronics(),
-        "switch_cartridge_front": build_switch_cartridge(1.0, for_print=True, base_tray=tray),
-        "switch_cartridge_rear": build_switch_cartridge(-1.0, for_print=True, base_tray=tray),
+        "switch_cartridge_front": build_switch_cartridge(1.0, for_print=True, mech_blank=blank),
+        "switch_cartridge_rear": build_switch_cartridge(-1.0, for_print=True, mech_blank=blank),
     }
 
 
@@ -62,7 +63,7 @@ def _assert_part_parity(name: str, part: bd.Solid, max_vol_pct_diff: float, tmp_
     ref_vol = float(ref_mesh.volume)
     pct_diff = abs(vol - ref_vol) / ref_vol * 100.0
     assert pct_diff <= max_vol_pct_diff, (
-        f"{name}: B-Rep volume {vol:.1f} mm^3 vs OpenSCAD {ref_vol:.1f} mm^3 ({pct_diff:.2f}% > {max_vol_pct_diff}%)"
+        f"{name}: B-Rep volume {vol:.1f} mm^3 vs exported STL {ref_vol:.1f} mm^3 ({pct_diff:.2f}% > {max_vol_pct_diff}%)"
     )
     for axis, (a, b) in enumerate(zip(bmin, ref_mesh.bounds[0], strict=True)):
         assert abs(a - float(b)) <= 0.05, f"{name}: bbox min[{axis}] mismatch {a:.3f} vs {b:.3f}"
@@ -79,7 +80,6 @@ def _assert_part_parity(name: str, part: bd.Solid, max_vol_pct_diff: float, tmp_
 @pytest.mark.parametrize(
     ("name", "max_vol_pct_diff"),
     [
-        ("base_tray", 0.5),
         ("base_core", 0.5),
         ("base_core_center", 0.5),
         ("base_core_front", 0.5),
@@ -109,7 +109,7 @@ def test_build123d_base_family_parity(
         ("case_front", build_case_front, 1.0),
     ],
 )
-def test_build123d_part_is_valid_manifold_and_matches_openscad_parity(
+def test_build123d_part_is_valid_manifold_and_matches_stl_parity(
     name: str,
     builder,
     max_vol_pct_diff: float,
