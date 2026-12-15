@@ -147,9 +147,9 @@ def _wire_tube(pts: list[tuple[float, float, float]], d: float = 1.40) -> bd.Com
     return bd.Compound(children=segs)
 
 
-def build_pico_pigtails_compound() -> bd.Compound:
-    """6x 22 AWG top-edge jumpers from Pico Pins 3-8 into Euro strip Poles 0-5 (+Y side)."""
-    wires: list[bd.Solid] = []
+def pico_pigtail_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
+    """Return (net_id, od_mm, waypoints) for the 6x 22 AWG Pico-to-Euro jumpers."""
+    paths: list[tuple[str, float, list[tuple[float, float, float]]]] = []
     for idx, net in enumerate(n for n in NETLIST if n.harness == "pico_pigtails"):
         p_pico = TERMINAL_PORTS[net.from_port].xyz
         p_euro = TERMINAL_PORTS[net.to_port].xyz
@@ -163,14 +163,20 @@ def build_pico_pigtails_compound() -> bd.Compound:
             (p_pico[0] + 2.0, p_pico[1], p_pico[2]),
             p_pico,
         ]
-        wires.append(_wire_tube(pts, d=1.25))
+        paths.append((net.net_id, 1.25, pts))
+    return paths
+
+
+def build_pico_pigtails_compound() -> bd.Compound:
+    """6x 22 AWG top-edge jumpers from Pico Pins 3-8 into Euro strip Poles 0-5 (+Y side)."""
+    wires = [_wire_tube(pts, d=od) for _, od, pts in pico_pigtail_paths()]
     return bd.Compound(label="OTS_PicoPigtails", children=wires)
 
 
-def build_base_wires_compound() -> bd.Compound:
-    """4x 22 AWG microswitch leads from 7779K62 NO/COM tabs via +X raceway to Euro strip -Y Poles 3-5."""
-    wires: list[bd.Solid] = []
+def base_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
+    """Return (net_id, od_mm, waypoints) for the 4x 22 AWG switch-to-Euro raceway leads."""
     raceway_x_offsets = (28.2, 29.0, 29.8, 30.6)
+    paths: list[tuple[str, float, list[tuple[float, float, float]]]] = []
     for idx, net in enumerate(n for n in NETLIST if n.harness == "base_wires"):
         p_sw = TERMINAL_PORTS[net.from_port].xyz
         p_euro = TERMINAL_PORTS[net.to_port].xyz
@@ -184,7 +190,13 @@ def build_base_wires_compound() -> bd.Compound:
             (p_euro[0], p_euro[1] - 4.0, p_euro[2]),
             (p_euro[0], p_euro[1] + 1.5, p_euro[2]),
         ]
-        wires.append(_wire_tube(pts, d=1.35))
+        paths.append((net.net_id, 1.35, pts))
+    return paths
+
+
+def build_base_wires_compound() -> bd.Compound:
+    """4x 22 AWG microswitch leads from 7779K62 NO/COM tabs via +X raceway to Euro strip -Y Poles 3-5."""
+    wires = [_wire_tube(pts, d=od) for _, od, pts in base_wire_paths()]
     return bd.Compound(label="OTS_BaseWires", children=wires)
 
 

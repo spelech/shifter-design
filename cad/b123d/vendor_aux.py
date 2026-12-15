@@ -192,18 +192,35 @@ def vendor_usb_cable() -> bd.Compound:
     return bd.Compound(label="OTS_USBCable", children=parts)
 
 
+def wire_harness_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
+    """Return (wire_id, od_mm, waypoints) for the 4x 22 AWG shaft conduit leads."""
+    return [
+        (f"shaft_lead_{idx}", 1.50, [(sx * 1.4, sy * 1.4, 255.0), (sx * 1.4, sy * 1.4, 71.0)])
+        for idx, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1)))
+    ]
+
+
 def vendor_wire_harness() -> bd.Compound:
     """4x 22 AWG thumb-button leads routed down the hollow 1/4-in NPT stainless shaft."""
-    wires = [
-        _wire_tube([(sx * 1.4, sy * 1.4, 255.0), (sx * 1.4, sy * 1.4, 71.0)], d=1.50)
-        for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1))
-    ]
+    wires = [_wire_tube(pts, d=od) for _, od, pts in wire_harness_paths()]
     return bd.Compound(label="OTS_WireHarness", children=wires)
+
+
+def sloop_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
+    """Return (wire_id, od_mm, waypoints) for the static pivot-height flexible loop."""
+    return [
+        (
+            "sloop_bundle",
+            2.00,
+            [(12.5, 23.0, 58.0), (24.0, 34.0, 32.0), (30.2, 42.0, 12.5), (30.2, 82.0, 12.5)],
+        ),
+    ]
 
 
 def vendor_sloop_wires() -> bd.Compound:
     """Pivot-height flexible loop bridging the moving lever into the +X raceway."""
-    return _wire_tube([(12.5, 23.0, 58.0), (24.0, 34.0, 32.0), (30.2, 42.0, 12.5), (30.2, 82.0, 12.5)], d=2.0)
+    _, od, pts = sloop_wire_paths()[0]
+    return _wire_tube(pts, d=od)
 
 
 def vendor_base_wires() -> bd.Compound:
