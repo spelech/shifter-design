@@ -35,7 +35,6 @@ def _annulus_z(x: float, y: float, z0: float, id_mm: float, od_mm: float, length
     return (outer - inner).solid()
 
 
-@pytest.mark.slow
 def test_switch_cartridge_m3_shcs_heads_bear_on_solid_wall() -> None:
     """REQ-SW-01: M3 SHCS Ø5.5 mm heads must clamp solidly against switch cartridge outer wall (never pass through)."""
     for sy in (1.0, -1.0):
@@ -56,7 +55,6 @@ def test_switch_cartridge_m3_shcs_heads_bear_on_solid_wall() -> None:
             )
 
 
-@pytest.mark.slow
 def test_detent_insert_and_rig_bolts_have_solid_head_bearing() -> None:
     """REQ-RIG-01: M8 rig bolts must seat on solid 6 mm terrace bearing shoulders."""
     core = build_base_core()
@@ -66,7 +64,6 @@ def test_detent_insert_and_rig_bolts_have_solid_head_bearing() -> None:
         assert vol >= 120.0, f"base_core M8 rig bolt at Y={ym} lacks solid 6 mm terrace bearing ({vol:.1f} mm^3)"
 
 
-@pytest.mark.slow
 def test_zero_brep_overlap_on_pico_and_detent_washers() -> None:
     """REQ-DET-01 & REQ-ELEC-01: Zero B-Rep interference against genuine Pico-R3 and #10 Grade-8 washers."""
     bcc = build_base_core_center()

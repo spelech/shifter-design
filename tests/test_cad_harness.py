@@ -128,7 +128,6 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
         assert "All shifter_logic C tests passed." in res.stdout
 
 
-@pytest.mark.slow
 def test_dfam_structural_wall_thickness_guardrails() -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_min_structural_walls
 
@@ -139,14 +138,12 @@ def test_dfam_structural_wall_thickness_guardrails() -> None:
     assert_mesh_min_structural_walls(STL_DIR / "base_electronics.stl", min_wall_mm=1.65)
     assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_front.stl", min_wall_mm=1.65)
     assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_rear.stl", min_wall_mm=1.65)
-    # Lower plunger/jam-nut floor web (Z=20.5..23.0 mm) tracked in v8.0 PR 2 design pass.
-    assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50, allow_zones=[(20.5, 23.0)])
+    assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50)
     assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
     assert_mesh_min_structural_walls(STL_DIR / "case_rear.stl", min_wall_mm=1.20)
     assert_mesh_min_structural_walls(STL_DIR / "case_front.stl", min_wall_mm=1.20)
 
 
-@pytest.mark.slow
 def test_dfam_no_flimsy_cantilever_posts(tmp_path: Path) -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_no_flimsy_posts
 

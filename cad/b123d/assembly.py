@@ -25,6 +25,7 @@ from cad.b123d.part_lever import build_lever_core
 from cad.b123d.registry import build_named_shape
 from cad.b123d.vendor import (
     vendor_bearings,
+    vendor_case_magnets,
     vendor_couplings,
     vendor_detent_washers,
     vendor_pico,
@@ -72,6 +73,22 @@ def build_assembly(
     core.joints["rear_hinge"].attach(case_r.joints["hinge"], angle=open_deg)
     elec.joints["front_hinge"].attach(case_f.joints["hinge"], angle=-open_deg)
 
+    mags_r = vendor_case_magnets(is_front=False)
+    mags_f = vendor_case_magnets(is_front=True)
+    if abs(open_deg) > 1e-9:
+        rear_rot = (
+            bd.Pos(0.0, P.HINGE_REAR_Y, P.HINGE_REAR_Z)
+            * bd.Rotation(open_deg, 0, 0)
+            * bd.Pos(0.0, -P.HINGE_REAR_Y, -P.HINGE_REAR_Z)
+        )
+        front_rot = (
+            bd.Pos(0.0, P.HINGE_FRONT_Y, P.HINGE_FRONT_Z)
+            * bd.Rotation(-open_deg, 0, 0)
+            * bd.Pos(0.0, -P.HINGE_FRONT_Y, -P.HINGE_FRONT_Z)
+        )
+        mags_r = mags_r.moved(rear_rot)
+        mags_f = mags_f.moved(front_rot)
+
     static_children = [
         build_base_core_rear(core),
         build_base_core_center(core),
@@ -82,6 +99,8 @@ def build_assembly(
         detent,
         case_r,
         case_f,
+        mags_r,
+        mags_f,
         vendor_pillars(),
         vendor_detent_washers(),
         vendor_spring_pins(),

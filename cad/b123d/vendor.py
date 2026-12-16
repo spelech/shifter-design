@@ -1,4 +1,4 @@
-"""Native OpenCASCADE B-Rep loader for all 17 verified vendor .STEP models in cad/vendor/."""
+"""Native OpenCASCADE B-Rep loader for all 18 verified vendor .STEP models in cad/vendor/."""
 from __future__ import annotations
 
 from functools import lru_cache
@@ -136,13 +136,43 @@ def vendor_plunger_and_jam_nut(dual_nut: bool = False) -> bd.Compound:
     plunger = load_vendor_step("mcmaster_3408A125.step")
     nut = load_vendor_step("mcmaster_94846A213.step")
     # 3408A125.step: Y=[-12.4968..+14.9352] (ball at +Y), rotate -90 around X puts ball at -Z
-    # Wait: match exact assembly Z (body Z=5.35..30.34, ball nose down to Z=2.91)
+    # Match exact assembly Z (body Z=5.35..30.34, ball nose down to Z=2.91)
     p_loc = bd.Pos(0.0, 0.0, 5.35 + 12.4968) * bd.Rotation(-90, 0, 0)
     n_rot = bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)
     children = [
         plunger.moved(p_loc),
-        nut.moved(bd.Pos(0.0, 0.0, 21.05 + 4.915) * n_rot),
+        nut.moved(bd.Pos(0.0, 0.0, 17.00 + 4.915) * n_rot),
     ]
     if dual_nut:
-        children.append(nut.moved(bd.Pos(0.0, 0.0, 9.20 + 4.915) * n_rot))
+        children.append(nut.moved(bd.Pos(0.0, 0.0, 7.00 + 4.915) * n_rot))
     return bd.Compound(label="OTS_3408A125_Plunger", children=children)
+
+
+def vendor_plunger_body_step() -> bd.Compound:
+    """Genuine McMaster 3408A125.step threaded/slotted body (Solid 0) + 94846A213.step thin hex jam nut."""
+    body = load_vendor_solid("mcmaster_3408A125.step", 0)
+    nut = load_vendor_step("mcmaster_94846A213.step")
+    p_loc = bd.Pos(0.0, 0.0, 5.35 + 12.4968) * bd.Rotation(-90, 0, 0)
+    n_rot = bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)
+    return bd.Compound(
+        label="OTS_PlungerBody",
+        children=[body.moved(p_loc), nut.moved(bd.Pos(0.0, 0.0, 17.00 + 4.915) * n_rot)],
+    )
+
+
+def vendor_plunger_ball_step() -> bd.Solid:
+    """Genuine McMaster 3408A125.step Ø3/8in 440C ball (Solid 1) centered at (0, 0, 0) for WebGL zBallLocal."""
+    ball = load_vendor_solid("mcmaster_3408A125.step", 1)
+    bb = ball.bounding_box()
+    c = bb.center()
+    return ball.moved(bd.Rotation(-90, 0, 0) * bd.Pos(-c.X, -c.Y, -c.Z))
+
+
+def vendor_case_magnets(is_front: bool) -> bd.Compound:
+    """4x genuine McMaster 5862K103.step 1/4in x 1/8in N52 disc magnets seated in rear or front clamshell pockets."""
+    mag = load_vendor_step("mcmaster_5862K103.step")
+    rot = bd.Rotation(90, 0, 0)
+    yc = (P.CASE_SPLIT_GAP + P.CASE_MAG_T / 2.0) if is_front else -(P.CASE_SPLIT_GAP + P.CASE_MAG_T / 2.0)
+    parts = [mag.moved(bd.Pos(mx, yc, mz) * rot) for mx, mz in P.CASE_MAG_POSITIONS]
+    label = "OTS_5862K103_Magnets_Front" if is_front else "OTS_5862K103_Magnets_Rear"
+    return bd.Compound(label=label, children=parts)

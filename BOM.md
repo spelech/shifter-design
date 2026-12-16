@@ -5,7 +5,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 > [!TIP]
 > **Two Easy Ways to Source Hardware:**
 > - **Core Specialty Hardware (`10` McMaster SKUs · `$91.79` MSRP + local fastener drawer):** Order the `10` specialty mechanical components (`Lines 1–3, 5–11`, including the `5/16" × 2"` shoulder pivot screw and `2x` flanged bronze bushings) from McMaster-Carr, and pick up `10` individual SAE fasteners locally.
-> - **1-Box All Bulk Packs (`16` McMaster SKUs · `$143.00` MSRP):** Includes all `11` specialty SKUs (both medium and heavy die springs), `3` SAE bulk fastener packs, plus **`7820K11`** 90° flag spades & **`7618K614`** bolt-down touch-safe Euro terminal strip for clean, zero-splice wiring.
+> - **1-Box All Bulk Packs (`17` McMaster SKUs · `$151.24` MSRP):** Includes all `11` specialty SKUs (both medium and heavy die springs), `3` SAE bulk fastener packs, **`7820K11`** 90° flag spades, **`7618K614`** bolt-down touch-safe Euro terminal strip, and **`8x 5862K103`** N52 clamshell seam magnets.
 
 ---
 
@@ -42,26 +42,26 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 
 ---
 
-## 2b. Optional Electrical & Prototyping Connectors (`Lines 15–16 · Solderless Bench Setup`)
+## 2b. Optional Electrical, Enclosure & Prototyping Hardware (`Lines 15–17`)
 
 | Line | Component & Functional Role | Specification | Qty | UOM | McMaster Part # | Unit MSRP | Line MSRP |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 15 | **Right-Angle Switch Disconnects (`7779K62`)** | Fully Insulated Nylon `90°` Flag Female Quick-Disconnect (`22–18 AWG`, `0.187" × 0.020"` tab) | 1 | Pack of 25 | **7820K11** | $12.64 | $12.64 |
 | 16 | **Bolt-Down Touch-Safe Euro Terminal Strip** | Short-Resistant Screw-Clamp Terminal Block (`Molex M800-01-06-5-M1`, `6` Circuits, `8.0 mm` Pitch, `45.5 × 18.3 × 19.1 mm`, `22–12 AWG`, `M3` Wire-Protector Clamps) *(or cut `6` poles from `12`-circuit cut-to-length strip `7618K618`)* | 1 | Each | **7618K614** | $2.66 | $2.66 |
-| | **Complete 16-Line 1-Box Order MSRP** | *(Mechanical kit `$127.70` + `2` optional electrical items `$15.30`)* | | | | | **$143.00** |
+| 17 | **Clamshell Seam Closure Magnets** *(cheaper `Ø6 × 3 mm` or `1/4" × 1/8"` generic N52 discs also fit with CA glue)* | N52 Nickel-Plated Neodymium Disc Magnet, `1/4"` (`6.35 mm`) OD × `1/8"` (`3.175 mm`) Thick, Through-Thickness, `2.8 lb` Pull | 8 | Each | **5862K103** | $1.03 | $8.24 |
+| | **Complete 17-Line 1-Box Order MSRP** | *(Mechanical kit `$127.70` + `3` optional electrical/enclosure items `$23.54`)* | | | | | **$151.24** |
 
 ---
 
 ## 3. Bench-Stock Small Items (`100% Captive M3 Hex Nuts`)
 
-- **`18x` `M3` Socket Head Cap Screws (`SHCS`) + `12x` Captive `M3` Hex Nuts** *(zero M2 hardware and zero zip-ties — every fastener in the electronics & enclosure is standard M3)*:
+- **`16x` `M3` Socket Head Cap Screws (`SHCS`) + `10x` Captive `M3` Hex Nuts** *(zero M2 hardware and zero zip-ties — every fastener in the electronics & enclosure is standard M3)*:
   - `4x` `M3 x 16 mm` SHCS + `4x` `M3` hex nuts → mounts both roller-lever microswitches *(and clamps both swappable switch cartridges on the 6-piece modular base with `0` extra fasteners!)*
   - `2x` `M3 x 16 mm` SHCS + `2x` `M3` hex nuts *(6-Piece Modular Base)* → flush `-X` / `+X` horizontal side-lock bolts securing [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) into [`cad/stl/base_core.stl`](cad/stl/base_core.stl)'s dovetails
   - `4x` `M3 x 16 mm` SHCS *(2-Piece Hinged Clamshell — fixed-axle pivots, `0` nuts needed!)* → thread directly into the `Ø2.85 mm` self-tapping rear (`base_core`) & front (`base_electronics`) hinge lugs while `case_rear`/`case_front`'s `Ø3.60 mm` outer ears pivot freely around the stationary `M3` shank
   - `2x` `M3 x 8 mm` SHCS *(Pi Pico M3 Keepers, `0` nuts needed!)* → `1x` top vertical-lock screw (`Y = 109.8, Z = 34.4`) + `1x` side anti-tilt screw through the `+X` guard pillar (`Y = 88.6, Z = 21.0`) locking the on-edge Pico with zero `M2` screws
-  - `8x` (`4` pairs) `Ø6 x 3 mm` Neodymium Disc Magnets *(2-Piece Hinged Clamshell)* → press-fit into the `Y = 0` split seam (`3` pairs flanking the upper gate roof + `1` pair on the `+X` mid-wall) for tool-free snap closure without removing the shift knob
+  - `8x` (`4` pairs) `1/4" × 1/8"` (`6.35 × 3.175 mm`, Line 17 **`5862K103`** — or budget `Ø6 × 3 mm` discs w/ CA glue) Neodymium Disc Magnets *(2-Piece Hinged Clamshell)* → press-fit into the `Y = 0` split seam (`3` pairs flanking the upper gate roof + `1` pair on the `+X` mid-wall) for tool-free snap closure without removing the shift knob
   - `2x` `M3 x 20 mm` SHCS + `2x` `M3` hex nuts → bolts the transverse **`7618K614`** touch-safe Euro terminal strip (`12.19 mm` inter-pole mounting saddles) directly onto [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl)'s `32.0 mm` (`4 × 8.0 mm`) mounting grid (**`0` zip-ties**!)
-  - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts → bolts the swappable [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) into [`cad/stl/base_core_center.stl`](cad/stl/base_core_center.stl) (`or` [`cad/stl/base_core.stl`](cad/stl/base_core.stl))
   - `1x` `M3 x 12 mm` SHCS + `1x` `M3` hex nut → rear `-Y` set screw locking the `5/8"` brass hex coupling inside [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl)
   - `1x` `M3 x 10 mm` SHCS + `1x` `M3` hex nut → rear lock screw securing [`cad/stl/knob.stl`](cad/stl/knob.stl) onto the upper brass hex coupling
 - **`1x` `1/4"` Flat Washer + `6x` `M8` (`or 5/16"`) Flat Washers** → under the main pivot locknut (`X = +26 mm`) and `40x80` rig mounting screws

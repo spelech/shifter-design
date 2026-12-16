@@ -36,9 +36,6 @@ packages = ["cad", "scripts"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-markers = [
-    "slow: Full OpenCASCADE B-Rep, STEP/HLR/3MF export, DfAM voxel raycast, and Gmsh TET4 FEA tests (run 'pytest -m \"not slow\"' for <3s inner loop)",
-]
 
 [tool.ruff]
 line-length = 120
