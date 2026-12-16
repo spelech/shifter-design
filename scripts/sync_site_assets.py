@@ -28,6 +28,7 @@ def rewrite_common_links(md: str) -> str:
         ("(cad/stl/", "(/downloads/stl/"),
         ("[`cad/vendor/`](cad/vendor/)", "[`cad/vendor/`](https://github.com/spelech/shifter-design/tree/main/cad/vendor)"),
         ("(BOM.md)", "(./bom)"),
+        ("(BOM.md#", "(./bom#"),
         ("(ASSEMBLY.md)", "(./assembly)"),
         ("(ARCHITECTURE.md)", "(https://github.com/spelech/shifter-design/blob/main/ARCHITECTURE.md)"),
         ("(cad/vendor/vendor_manifest.yaml)", "(https://github.com/spelech/shifter-design/blob/main/cad/vendor/vendor_manifest.yaml)"),

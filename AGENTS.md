@@ -38,7 +38,7 @@ Use the project `.venv` (Python 3.12 + `build123d`, `cadquery-ocp`, `bd-warehous
 .venv/bin/python -m cad.collision_check --only lever_core
 .venv/bin/python -m cad.build_motion_simulator
 .venv/bin/python -m scripts.inspect_section --presets
-.venv/bin/python -m pytest -m "not slow"
+.venv/bin/python -m pytest
 
 # 2. Native build123d B-Rep STEP export (all 15 printed parts + mated kinematic --assembly)
 .venv/bin/python -m cad.b123d.assembly --assembly

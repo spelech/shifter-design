@@ -26,6 +26,7 @@ from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade
 from cad.b123d.part_lever import build_lever_core
 from cad.b123d.vendor import (
     vendor_bearings,
+    vendor_case_magnets,
     vendor_couplings,
     vendor_detent_washers,
     vendor_pico,
@@ -114,6 +115,8 @@ def _ots_builders() -> dict[str, Callable[[], bd.Shape]]:
         "ots_dovetail_bolts": build_dovetail_fasteners,
         "ots_switch_bolts": build_switch_fasteners,
         "ots_euro_bolts": build_euro_strip_fasteners,
+        "ots_case_magnets_rear": lambda: vendor_case_magnets(is_front=False),
+        "ots_case_magnets_front": lambda: vendor_case_magnets(is_front=True),
     }
 
 

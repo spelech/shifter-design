@@ -147,7 +147,7 @@ def _clamshell_magnet_bosses(is_front: bool) -> list[bd.Solid]:
 
 @lru_cache(maxsize=2)
 def _cached_case_half(is_front: bool) -> bd.Solid:
-    y_split_gap = 0.15
+    y_split_gap = P.CASE_SPLIT_GAP
     hy = P.HINGE_FRONT_Y if is_front else P.HINGE_REAR_Y
     hz = P.HINGE_FRONT_Z if is_front else P.HINGE_REAR_Z
 
@@ -187,8 +187,8 @@ def _cached_case_half(is_front: bool) -> bd.Solid:
         bd.SlotOverall(2.0 * y_ch + 22.60, 22.60, rotation=90)
     body -= bd.loft([ch_b.sketch.face(), ch_t.sketch.face()], ruled=True)
 
-    # 2. 4x flush Ø6x3 mm magnet pockets facing Y = 0 (Z=82.60 leaves >= 1.5 mm floor above Z=78.25 boss bottom)
-    for mx, mz in ((-19.50, 82.60), (18.00, 82.60), (31.00, 82.60), (31.00, 38.00)):
+    # 2. 4x flush magnet pockets facing Y = 0 (Z=83.20 leaves >= 1.675 mm floor above Z=78.25 boss bottom)
+    for mx, mz in P.CASE_MAG_POSITIONS:
         y_start = (y_split_gap - 0.2) if is_front else -(y_split_gap + P.CASE_MAG_H)
         h_mag = P.CASE_MAG_H + 0.2
         body -= (

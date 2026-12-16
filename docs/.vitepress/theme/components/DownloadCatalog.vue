@@ -90,7 +90,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay coplanar -X cheek flat on bed (organic supports)',
     settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '18,122 tris',
+    tris: '18,066 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
@@ -99,7 +99,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '6,016 tris',
+    tris: '6,038 tris',
     href: '/downloads/stl/case_rear.stl'
   },
   {

@@ -245,7 +245,8 @@
       const rgb = (m.group === "btn_cap" && state.btnMm >= 1.1) ? [0.96, 0.25, 0.25] : m.rgb;
       let alpha = state.xray ? m.alphaXray : m.alpha;
       if (isCase) {
-        alpha = state.caseMode === "solid" ? 1.0 : (state.caseMode === "ghost" ? 0.22 : (ef > 0.02 ? 0.65 : 0.0));
+        const ghostAlpha = m.printed ? 0.22 : 0.85;
+        alpha = state.caseMode === "solid" ? 1.0 : (state.caseMode === "ghost" ? ghostAlpha : (ef > 0.02 ? 0.65 : 0.0));
       }
       return { model, rgb, alpha };
     }
