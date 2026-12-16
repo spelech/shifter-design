@@ -300,20 +300,7 @@ def default_tool_access_checks() -> list[ToolAccessCheck]:
         )
     )
 
-    # 3. M3 detent insert bolts (2x M3x8 SHCS, +Z access with lever lifted/removed)
-    for sign, tag in ((-1.0, "neg"), (1.0, "pos")):
-        checks.append(
-            ToolAccessCheck(
-                name=f"m3_detent_{tag}",
-                fastener_group="M3_detent",
-                p_start=(sign * P.DET_BOLT_X, sign * P.DET_BOLT_Y, 11.4),
-                p_end=(sign * P.DET_BOLT_X, sign * P.DET_BOLT_Y, 85.0),
-                tool_diameter_mm=4.2,
-                obstacles=("base_core", "detent_insert", "ots_pillars"),
-            )
-        )
-
-    # 4. M3 Euro strip mounting bolts (2x M3x20 SHCS) & 6x terminal clamp screws (+Z access)
+    # 3. M3 Euro strip mounting bolts (2x M3x20 SHCS) & 6x terminal clamp screws (+Z access)
     for tag, xt in (("left", P.TB_XC - 16.00), ("right", P.TB_XC + 16.00)):
         checks.append(
             ToolAccessCheck(

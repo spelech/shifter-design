@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "stl_sha256": {
-    "base_core.stl": "eb9aa47eea870cd91c966c2393af87f717acea83be3516b6a4a87ee757112d64",
-    "base_core_center.stl": "216c7637fd8d41fd29e0cc7e8d11c4424729bf34f960a6ce7a22e97bf694962e",
+    "base_core.stl": "dcac1472a63daaf85569f9f9ec0e1baaae94ac65cdcc84d75371589a92bac7a6",
+    "base_core_center.stl": "0e3e0788587a2076b0a8fe1abaa89b9087acef9ae77420708d10c278dce7e86a",
     "base_core_front.stl": "57921b0fc9d7205b1ab749dac8ce8f08dff4738b47ab0ccc9772e518659e563a",
     "base_core_rear.stl": "1b0db52708cca731d74a2daa1910feb67da67d9e900ef04dc1404cf8713cce31",
     "base_electronics.stl": "a5c39063ac3064614bf1dfb906284e4ac9c5e1a4aa9871f5e6e7209708533b71",
     "case_front.stl": "82f2f48651c03a0a12e1d1390a24e07931e69478ebea63de07762f5037886044",
     "case_rear.stl": "804b117f28578ad65e4c0a3a39f7291fe3b213b36fe641904ac8aab4f6467edc",
-    "detent_insert.stl": "a21c5875b3caa5cc1863b55303550e7be47378faf19ea7926a7e5db9128f6ed9",
+    "detent_insert.stl": "c05d081860f62334674bcd663dc3e0941aa2e810548a7db16b954630acc5732b",
     "knob.stl": "0f4c8c0e6328c9a6008f29c70c3ee96aeaf90f536946904c5fc036704fc4cd7c",
     "knob_24mm_arcade.stl": "11883eaa76263f1882d335a4da7a81bdeb26887557323988ce6d53d532c9bc93",
     "lever_core.stl": "803fd3e82510c1d43fc863a1b663f4cfb805e3eaba0b85ed89f0fd013fa0e6a0",

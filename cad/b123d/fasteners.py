@@ -77,23 +77,6 @@ def iso_internal_thread(
     return thread
 
 
-def build_detent_insert_fasteners(simple: bool = True) -> bd.Compound:
-    """2x diagonal M3x8 SHCS + 2x captive M3 hex nuts at `(±DET_BOLT_X, ±DET_BOLT_Y)`."""
-    bolt = m3_shcs(8.0, simple=simple)
-    nut = m3_hex_nut(simple=simple)
-    children: list[bd.Shape] = []
-    for sign in (-1.0, 1.0):
-        x = sign * P.DET_BOLT_X
-        y = sign * P.DET_BOLT_Y
-        tag = "pos" if sign > 0 else "neg"
-        b = bolt.moved(bd.Pos(x, y, 8.15))
-        b.label = f"detent_m3x8_{tag}"
-        n = nut.moved(bd.Pos(x, y, 0.05) * bd.Rotation(0.0, 0.0, 30.0))
-        n.label = f"detent_m3_nut_{tag}"
-        children.extend([b, n])
-    return bd.Compound(label="Fasteners_Detent_Insert", children=children)
-
-
 def build_euro_strip_fasteners(simple: bool = True) -> bd.Compound:
     """2x top-down M3x20 SHCS + 2x bottom captive M3 hex nuts at `(TB_XC ± 16, TB_YC)`."""
     bolt = m3_shcs(20.0, simple=simple)
@@ -178,7 +161,6 @@ def build_all_metric_fasteners(simple: bool = True) -> bd.Compound:
     return bd.Compound(
         label="OTS_Metric_Fasteners",
         children=[
-            build_detent_insert_fasteners(simple=simple),
             build_euro_strip_fasteners(simple=simple),
             build_switch_fasteners(simple=simple),
             build_hinge_fasteners(simple=simple),

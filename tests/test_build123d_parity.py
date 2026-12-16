@@ -74,7 +74,7 @@ def _assert_part_parity(name: str, part: bd.Solid, max_vol_pct_diff: float, tmp_
     assert "ISO-10303-21;" in step_p.read_text(encoding="latin-1")[:512]
     assert stl_p is not None
     tris, bad = check_manifold(stl_p)
-    assert tris >= 400 and bad == 0, f"{name}: exported STL has {bad} non-manifold edges ({tris} tris)"
+    assert tris >= 200 and bad == 0, f"{name}: exported STL has {bad} non-manifold edges ({tris} tris)"
 
 
 @pytest.mark.parametrize(

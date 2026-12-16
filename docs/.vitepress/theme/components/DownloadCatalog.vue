@@ -18,7 +18,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '10,886 tris',
+    tris: '9,662 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
@@ -36,7 +36,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '1,508 tris',
+    tris: '316 tris',
     href: '/downloads/stl/base_core_center.stl'
   },
   {
@@ -77,11 +77,11 @@ const rigidParts: PartItem[] = [
   },
   {
     file: 'detent_insert.stl',
-    title: 'Top-Drop Bolt-In Curved R=56 mm Detent Insert',
+    title: 'Boltless Top-Drop Curved R=56 mm Detent Insert (16° Self-Centering Wedge)',
     material: 'CF-PLA / PA-CF',
-    orientation: 'Upright (0.15 mm layers · CA-glue relief grooves)',
+    orientation: '-X Flat Cheek on Bed (--rotate-y -90 · R=56 mm arc in XY plane · 0 supports)',
     settings: '5 walls · 80% gyroid',
-    tris: '3,750 tris',
+    tris: '1,466 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {

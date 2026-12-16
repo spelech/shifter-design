@@ -6,11 +6,7 @@ from functools import lru_cache
 import build123d as bd
 
 from cad.b123d import params as P
-from cad.b123d.features import (
-    m3_bottom_nut_trap,
-    m3_side_nut_pocket_y,
-    subtract_feature,
-)
+from cad.b123d.features import m3_side_nut_pocket_y
 from cad.b123d.helpers import (
     box_at,
     clone_solid,
@@ -171,19 +167,30 @@ def _cached_base_mechanical_blank() -> bd.Solid:
     body += bd.Pos(20.10, -(40.50 + P.D_BASE_SHIFT), 0.00) * rbox(14.30, 81.00 + 2.0 * P.D_BASE_SHIFT, 15.60, r=1.4)
     body += bd.Pos(18.50, -(47.00 + P.D_BASE_SHIFT), 0.00) * rbox(15.90, 134.00 + 2.0 * P.D_BASE_SHIFT, 6.00, r=1.4)
 
-    # A. Keyed top-drop center pocket for detent_insert + bottom M3 nut bosses (REQ-DET-01)
-    #    Clear Z>=4.10 mm across X=±6.65, Y=±16.20 so genuine #10 Grade-8 washers have 0.000 mm^3 overlap.
-    center_cut = box_at(-7.15, -20.40, -P.EPS, 14.30, 40.80, 15.5)
-    for s in (-1.0, 1.0):
-        center_cut -= cylinder_z(d=11.60, h=5.20, z0=-1.0, x=s * P.DET_BOLT_X, y=s * P.DET_BOLT_Y)
-    body -= center_cut
-    body -= box_at(-6.65, -16.20, 4.10, 13.30, 32.40, 11.6)
-    body -= box_at(-13.80, -20.40, 5.20, 27.60, 40.80, 10.5)
-    body -= box_at(-14.80, -26.00, 7.40, 29.60, 52.00, 8.60)
-    for s in (-1.0, 1.0):
-        bx, by = s * P.DET_BOLT_X, s * P.DET_BOLT_Y
-        body -= cylinder_z(d=8.10, h=4.0, z0=5.20, x=bx, y=by)
-        body = subtract_feature(body, m3_bottom_nut_trap(bx, by, nut_depth=2.56, bore_depth=3.10))
+    # A. Boltless top-drop 16-deg self-centering YZ-wedge pocket for detent_insert (REQ-DET-01)
+    #    Open to Z=0 across Y=±19.50 (extrusion-backed under all 3 washers); 1.80 mm tie bridges at
+    #    Y=±19.50..±22.45 keep base_core_center monolithic with zero overhangs or side bores.
+    with bd.BuildPart() as det_pkt:
+        with bd.BuildSketch(bd.Plane.YZ):
+            bd.Polygon(
+                [
+                    (-19.35, -P.EPS),
+                    (19.35, -P.EPS),
+                    (19.35, 1.80),
+                    (19.55, 1.80),
+                    (20.75, 7.80),
+                    (20.75, 16.00),
+                    (-20.75, 16.00),
+                    (-20.75, 7.80),
+                    (-19.55, 1.80),
+                    (-19.35, 1.80),
+                ],
+                align=None,
+            )
+        bd.extrude(amount=7.15, both=True)
+    body -= det_pkt.part.solid()
+    body -= box_at(-9.00, -20.75, 6.20, 18.00, 41.50, 10.0)
+    body -= box_at(-14.80, -26.00, 7.60, 29.60, 52.00, 8.60)
 
     # C. Side clearance reliefs for 5537T951 pillars + Slot-8 bosses
     for sx in (-1.0, 1.0):

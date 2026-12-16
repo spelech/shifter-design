@@ -15,13 +15,11 @@ import build123d as bd  # noqa: E402
 import cad.b123d.fasteners as fasteners_mod  # noqa: E402
 from cad.b123d.fasteners import (  # noqa: E402
     build_all_metric_fasteners,
-    build_detent_insert_fasteners,
     iso_internal_thread,
     m3_hex_nut,
     m3_shcs,
     m8_shcs,
 )
-from cad.b123d.part_detent_insert import build_detent_insert  # noqa: E402
 from cad.b123d.registry import _ots_builders  # noqa: E402
 
 
@@ -98,19 +96,6 @@ def test_iso_internal_threads_match_expected_dimensions(major_d: float, pitch: f
     assert abs(dx - major_d) <= 0.15, f"Expected X diameter ~{major_d}, got {dx:.3f}"
     assert abs(dy - major_d) <= 0.15, f"Expected Y diameter ~{major_d}, got {dy:.3f}"
     assert abs(dz - length) <= 0.15, f"Expected Z height ~{length}, got {dz:.3f}"
-
-
-def test_detent_insert_fasteners_brep_clearance() -> None:
-    detent_insert = build_detent_insert()
-    fasteners = build_detent_insert_fasteners(simple=True)
-    total_interference = 0.0
-    for solid in fasteners.solids():
-        overlap = detent_insert & solid
-        if overlap is not None:
-            total_interference += overlap.volume
-    assert total_interference <= 0.1, (
-        f"Detent insert fastener B-Rep interference {total_interference:.4f} mm^3 exceeds 0.1 mm^3"
-    )
 
 
 def test_all_metric_fasteners_zero_brep_interference_against_printed_parts() -> None:

@@ -39,7 +39,7 @@ def test_printable_stl_is_watertight_manifold(stl_name: str) -> None:
     stl_path = STL_DIR / stl_name
     assert stl_path.exists(), f"Missing printable STL: {stl_path}"
     tri_count, non_manifold_edges = check_manifold(stl_path)
-    assert tri_count >= 400, f"Unexpectedly small mesh in {stl_name}: {tri_count} tris"
+    assert tri_count >= 200, f"Unexpectedly small mesh in {stl_name}: {tri_count} tris"
     assert non_manifold_edges == 0, f"{stl_name} has {non_manifold_edges} non-manifold directed edges"
 
 
