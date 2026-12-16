@@ -167,7 +167,6 @@ def test_base_core_front_and_detent_insert_hex8_aniso_and_fatigue() -> None:
     assert di_fat_max.sf_goodman_tsai_wu >= 8.0
 
 
-@pytest.mark.slow
 def test_lever_core_hex8_flat_x_orientation_beats_upright_and_passes_fatigue() -> None:
     """Real HEX8 FEA proves -X flat-on-bed orientation cuts lever_core Z-delamination and passes >=10^6 fatigue."""
     fea_json = json.loads(FEA_RESULTS_PATH.read_text(encoding="utf-8"))
@@ -198,7 +197,6 @@ def test_lever_core_hex8_flat_x_orientation_beats_upright_and_passes_fatigue() -
     assert fat_15.estimated_cycles_tsai_wu >= 1.0e6
 
 
-@pytest.mark.slow
 def test_lever_core_tet4_anisotropic_stress_tensor_audit() -> None:
     """Body-fitted gmsh + scikit-fem TET4 FEA stress tensor audit on native build123d lever_core STEP."""
     pytest.importorskip("gmsh")

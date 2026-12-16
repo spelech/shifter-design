@@ -73,8 +73,6 @@ STOP_Y = 46.12 + D_BASE_SHIFT  # 50.92 mm
 STOP_HEAD_Z = 36.95
 
 # Detent insert bolts & rig bolts
-DET_BOLT_X = 10.20
-DET_BOLT_Y = 16.80
 REAR_BOLT_Y = -81.50 - D_BASE_SHIFT
 FRONT_BOLT_Y = 74.50 + D_BASE_SHIFT
 
@@ -142,8 +140,17 @@ HINGE_REAR_Y = -72.00 - D_BASE_SHIFT
 HINGE_REAR_Z = 6.00
 HINGE_FRONT_Y = 135.50 + D_BASE_SHIFT
 HINGE_FRONT_Z = 5.50
-CASE_MAG_D = 6.20
-CASE_MAG_H = 3.20
+CASE_SPLIT_GAP = 0.15
+CASE_MAG_OD = 6.35   # McMaster 5862K103 1/4" OD x 1/8" thick N52 disc magnet
+CASE_MAG_T = 3.175
+CASE_MAG_D = 6.55    # +0.20 mm press/CA fit (fits 5862K103 1/4"x1/8" or metric Ø6x3 mm)
+CASE_MAG_H = 3.30    # +0.125 mm depth clearance
+CASE_MAG_POSITIONS: tuple[tuple[float, float], ...] = (
+    (-19.50, 83.20),
+    (18.00, 83.20),
+    (31.00, 83.20),
+    (31.00, 38.00),
+)
 
 # Knob & swept ROM simulation parameters
 KNOB_Z0 = 177.00

@@ -385,10 +385,9 @@ def run_detent_insert_study() -> dict:
     mask, origin = voxelize_stl(CAD_DIR / "stl" / "detent_insert.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
-    # Supported on extrusion-resting center keel (Z <= 0.6) + 2x diagonal M3x8 SHCS clamp pads
-    m3_pos = (np.hypot(coords[:, 0] - P.DET_BOLT_X, coords[:, 1] - P.DET_BOLT_Y) <= 4.2) & (coords[:, 2] <= 5.2)
-    m3_neg = (np.hypot(coords[:, 0] + P.DET_BOLT_X, coords[:, 1] + P.DET_BOLT_Y) <= 4.2) & (coords[:, 2] <= 5.2)
-    fixed_nodes = np.nonzero((coords[:, 2] <= 0.6) | m3_pos | m3_neg)[0]
+    # Supported on extrusion-resting bottom face (Z <= 0.6) + 2x 16-deg self-centering YZ wedge flanks
+    wedge_ends = (np.abs(coords[:, 1]) >= 20.0) & (coords[:, 2] >= 2.0)
+    fixed_nodes = np.nonzero((coords[:, 2] <= 0.6) | wedge_ends)[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
     # Max 50 lbf (222.4 N) downward + 45 N tangential shear across outer +12.94° (#10 washer seat @ Y=+12.54)

@@ -82,6 +82,14 @@ PART_TARGETS: tuple[PartTargetSpec, ...] = (
     PartTargetSpec("ots_plunger_ball", False, 0.0, "standalone", None, "#F8FAFCFF", 0.95, 0.10, (0.0, 0.0, 22.0)),
     PartTargetSpec("ots_btn_bezel", False, 0.0, "standalone", None, "#CBD5E1FF", 0.90, 0.18, (0.0, 0.0, 182.0)),
     PartTargetSpec("ots_btn_cap", False, 0.0, "standalone", None, "#38BDF8FF", 0.20, 0.35, (0.0, 0.0, 186.0)),
+    # 4 Parametric Metric M3 Fastener Groups (zero-interference B-Rep verified)
+    PartTargetSpec("ots_hinge_bolts", False, 0.0, "standalone", None, "#FBBF24FF", 0.85, 0.25, (42.0, 0.0, 12.0)),
+    PartTargetSpec("ots_dovetail_bolts", False, 0.0, "standalone", None, "#F472B6FF", 0.85, 0.25, (36.0, 42.0, 16.0)),
+    PartTargetSpec("ots_switch_bolts", False, 0.0, "standalone", None, "#34D399FF", 0.85, 0.25, (32.0, 0.0, 28.0)),
+    PartTargetSpec("ots_euro_bolts", False, 0.0, "standalone", None, "#A78BFAFF", 0.85, 0.25, (0.0, 56.0, 26.0)),
+    # 2 Clamshell Seam Magnet Groups (8x genuine McMaster 5862K103 N52 1/4"x1/8" disc magnets)
+    PartTargetSpec("ots_case_magnets_rear", False, 0.0, "static", "OTS_McMaster_5862K103_Magnets_Rear", "#E2E8F0FF", 0.94, 0.14, (0.0, -34.0, 62.0)),
+    PartTargetSpec("ots_case_magnets_front", False, 0.0, "static", "OTS_McMaster_5862K103_Magnets_Front", "#E2E8F0FF", 0.94, 0.14, (0.0, 34.0, 62.0)),
 )
 
 PART_TARGETS_BY_NAME: dict[str, PartTargetSpec] = {t.name: t for t in PART_TARGETS}
@@ -102,9 +110,11 @@ B123D_PART_STYLES: dict[str, tuple[str, tuple[float, float, float]]] = {
     "OTS_91259A591_PivotAxle": ("#334155FF", (0.0, 0.0, 0.0)),
     "OTS_7779K62_Switches": ("#18181BFF", (0.0, 0.0, 0.0)),
     "OTS_RaspberryPi_Pico_R3": ("#15803DFF", (0.0, 0.0, 0.0)),
+    "OTS_5862K103_Magnets_Rear": ("#E2E8F0FF", (0.0, -34.0, 62.0)),
+    "OTS_5862K103_Magnets_Front": ("#E2E8F0FF", (0.0, 34.0, 62.0)),
 }
 
-# 37 Articulated WebGL Motion Simulator mesh groups
+# 43 Articulated WebGL Motion Simulator mesh groups
 SIM_MESH_SPECS: tuple[SimMeshSpec, ...] = (
     SimMeshSpec("simlab", "Sim-Lab 40x80 Slot-8 Arm", "ots_simlab", "#475569", 0.38, "rig", 0.16, (0.0, 0.0, -28.0)),
     SimMeshSpec("tnuts", "Free M8 Drop-In T-Nuts (6x)", "ots_tnuts", "#EAB308", 1.00, "tnuts", 0.85, (0.0, 0.0, -18.0)),
@@ -119,7 +129,11 @@ SIM_MESH_SPECS: tuple[SimMeshSpec, ...] = (
     SimMeshSpec("detent_washers", "3x #10 SAE Grade-8 Washers", "ots_detent_washers", "#FACC15", 1.00, "cassette_w", 1.00, (0.0, 0.0, 28.0)),
     SimMeshSpec("spring_pins", 'Hardened 3/8" Steel Spring Pins', "ots_spring_pins", "#334155", 1.00, "fixed", 1.00, (0.0, 0.0, 12.0)),
     SimMeshSpec("stop_bolts", '2x 1/4"-20 Steel Hard-Stop Bolts', "ots_stop_bolts", "#F59E0B", 1.00, "fixed", 1.00, (0.0, 0.0, 10.0)),
-    SimMeshSpec("fixed_bolts", "Rig, Shoulder Pivot & M3 SHCS", "ots_bolts", "#334155", 1.00, "fixed", 0.88, (0.0, 0.0, 0.0)),
+    SimMeshSpec("fixed_bolts", "Rig & Main Pivot M8/5/16\" Bolts", "ots_bolts", "#334155", 1.00, "fixed", 0.88, (-26.0, 0.0, 24.0)),
+    SimMeshSpec("hinge_bolts", "4x M3x10 Clamshell Hinge Bolts", "ots_hinge_bolts", "#FBBF24", 1.00, "fixed", 1.00, (42.0, 0.0, 12.0)),
+    SimMeshSpec("dovetail_bolts", "M3x8/M3x12 + Nuts (Elec Dovetail)", "ots_dovetail_bolts", "#F472B6", 1.00, "fixed", 1.00, (36.0, 42.0, 16.0)),
+    SimMeshSpec("switch_bolts", "4x M3x18 + Nuts (Omron Switches)", "ots_switch_bolts", "#34D399", 1.00, "fixed", 1.00, (32.0, 0.0, 28.0)),
+    SimMeshSpec("euro_bolts", "2x M3x20 + Nuts (Euro Strip)", "ots_euro_bolts", "#A78BFA", 1.00, "fixed", 1.00, (0.0, 56.0, 26.0)),
     SimMeshSpec("sw_base", "Omron V-15G5 Switch Bodies & Flags", "ots_switches", "#18181B", 1.00, "fixed", 1.00, (0.0, 0.0, 0.0)),
     SimMeshSpec("sw_roller_f", "Front Switch Hinged Roller Lever", "ots_sw_roller_f", "#CBD5E1", 1.00, "sw_roller_f", 1.00, (0.0, 0.0, 0.0)),
     SimMeshSpec("sw_roller_r", "Rear Switch Hinged Roller Lever", "ots_sw_roller_r", "#CBD5E1", 1.00, "sw_roller_r", 1.00, (0.0, 0.0, 0.0)),
@@ -143,6 +157,8 @@ SIM_MESH_SPECS: tuple[SimMeshSpec, ...] = (
     SimMeshSpec("btn_cap", "Momentary Thumb Cap", "ots_btn_cap", "#38BDF8", 1.00, "btn_cap", 1.00, (0.0, 0.0, 186.0)),
     SimMeshSpec("case_rear", "Hinged Clamshell Rear Half", "case_rear", "#1E293B", 1.00, "case_rear", 0.22, (0.0, -34.0, 62.0)),
     SimMeshSpec("case_front", "Hinged Clamshell Front Fastback", "case_front", "#1E3A5F", 1.00, "case_front", 0.22, (0.0, 34.0, 62.0)),
+    SimMeshSpec("case_magnets_rear", '4x 5862K103 Rear Seam Magnets', "ots_case_magnets_rear", "#E2E8F0", 1.00, "case_rear", 0.85, (0.0, -34.0, 62.0)),
+    SimMeshSpec("case_magnets_front", '4x 5862K103 Front Seam Magnets', "ots_case_magnets_front", "#E2E8F0", 1.00, "case_front", 0.85, (0.0, 34.0, 62.0)),
 )
 
 SIM_EXPLODE_VECTORS: dict[str, list[float]] = {

@@ -32,7 +32,6 @@ def test_euro_strip_is_oriented_upright_with_screws_facing_up() -> None:
     assert abs(bb.size.Z - 19.05) <= 0.25, f"Euro strip height Z={bb.size.Z:.2f} (expected 19.05 mm)"
 
 
-@pytest.mark.slow
 def test_every_terminal_port_anchors_to_its_genuine_vendor_step_solid() -> None:
     """Every declared electrical TerminalPort must lie within 1.5 mm of its host vendor STEP geometry."""
     hosts = {

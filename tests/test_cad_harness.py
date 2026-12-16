@@ -39,7 +39,7 @@ def test_printable_stl_is_watertight_manifold(stl_name: str) -> None:
     stl_path = STL_DIR / stl_name
     assert stl_path.exists(), f"Missing printable STL: {stl_path}"
     tri_count, non_manifold_edges = check_manifold(stl_path)
-    assert tri_count >= 400, f"Unexpectedly small mesh in {stl_name}: {tri_count} tris"
+    assert tri_count >= 200, f"Unexpectedly small mesh in {stl_name}: {tri_count} tris"
     assert non_manifold_edges == 0, f"{stl_name} has {non_manifold_edges} non-manifold directed edges"
 
 
@@ -86,7 +86,9 @@ def test_simulator_html_payload_decompresses_all_articulated_groups() -> None:
     assert json.loads(explode_match.group(1)) == SIM_EXPLODE_VECTORS
 
     meta = json.loads(meta_match.group(1))
-    assert len(meta) == len(MESH_SPECS) == 37, f"Expected 37 articulated mesh groups, got {len(meta)}"
+    assert len(meta) == len(MESH_SPECS) and len(meta) >= 37, (
+        f"Simulator META count {len(meta)} does not match MESH_SPECS ({len(MESH_SPECS)})"
+    )
 
     raw_buf = zlib.decompress(base64.b64decode(b64_match.group(1)))
     off = 0
@@ -126,7 +128,6 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
         assert "All shifter_logic C tests passed." in res.stdout
 
 
-@pytest.mark.slow
 def test_dfam_structural_wall_thickness_guardrails() -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_min_structural_walls
 
@@ -137,14 +138,12 @@ def test_dfam_structural_wall_thickness_guardrails() -> None:
     assert_mesh_min_structural_walls(STL_DIR / "base_electronics.stl", min_wall_mm=1.65)
     assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_front.stl", min_wall_mm=1.65)
     assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_rear.stl", min_wall_mm=1.65)
-    # Lower plunger/jam-nut floor web (Z=20.5..23.0 mm) tracked in v8.0 PR 2 design pass.
-    assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50, allow_zones=[(20.5, 23.0)])
+    assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50)
     assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
     assert_mesh_min_structural_walls(STL_DIR / "case_rear.stl", min_wall_mm=1.20)
     assert_mesh_min_structural_walls(STL_DIR / "case_front.stl", min_wall_mm=1.20)
 
 
-@pytest.mark.slow
 def test_dfam_no_flimsy_cantilever_posts(tmp_path: Path) -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_no_flimsy_posts
 

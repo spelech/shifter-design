@@ -34,6 +34,7 @@ BOM_SKU_TARGETS: dict[str, tuple[str, ...]] = {
     "95615A120": ("ots_yoke_bolts", "ots_stop_bolts", "ots_bolts"),
     "7820K11": ("ots_switches",),
     "7618K614": ("ots_wagos", "ots_bolts"),
+    "5862K103": ("ots_case_magnets_rear", "ots_case_magnets_front"),
 }
 
 BENCH_ITEM_TARGETS: dict[str, tuple[str, ...]] = {
@@ -71,7 +72,7 @@ def test_1_to_1_bom_step_inventory_and_manifest_checksums() -> None:
         r"step_file:\s*(cad/vendor/[A-Za-z0-9_.-]+\.step)\s*\n\s*size_bytes:\s*(\d+)\s*\n\s*sha256:\s*([0-9a-f]{64})",
         manifest_txt,
     )
-    assert len(step_entries) == 17, f"Expected 17 STEP entries (16 McMaster + 1 Pico), found {len(step_entries)}"
+    assert len(step_entries) == 18, f"Expected 18 STEP entries (17 McMaster + 1 Pico), found {len(step_entries)}"
 
     registered_files = set()
     for rel_path, sz_str, expected_sha in step_entries:
@@ -103,6 +104,64 @@ def test_every_bom_part_is_modeled_in_build123d_registry() -> None:
         if target not in registered_ots
     ]
     assert not missing, "Unmodeled BOM components:\n  " + "\n  ".join(missing)
+
+
+def test_every_registry_ots_part_is_in_motion_simulator() -> None:
+    """Every OTS part/fastener in registry.py must appear in MESH_SPECS (unless split or animated in WebGL)."""
+    from cad.build_motion_simulator import MESH_SPECS
+
+    sim_reg_names = {spec.target_name for spec in MESH_SPECS}
+    # Only parts that are split into sub-meshes or procedurally animated in WebGL are excluded.
+    dynamic_or_split_aliases = {
+        "ots_ball_plunger",   # split into ots_plunger_body + ots_plunger_ball
+        "ots_top_button",     # split into ots_btn_bezel + ots_btn_cap
+        "ots_return_springs", # procedurally animated helical coils in sim_render_loop.js
+        "ots_sloop_wires",    # procedurally animated Bezier flex loop in sim_render_loop.js
+    }
+    missing = sorted(set(_ots_builders().keys()) - sim_reg_names - dynamic_or_split_aliases)
+    assert not missing, (
+        "OTS hardware/fasteners registered in cad.b123d.registry are missing from "
+        f"cad.build_motion_simulator.MESH_SPECS: {missing}"
+    )
+
+
+def test_simulator_vendor_parts_match_step_geometry() -> None:
+    """Anti-mock guardrail: split plunger and clamshell magnets must match real vendor .STEP B-Rep volumes."""
+    from cad.b123d.vendor import load_vendor_step
+    from cad.b123d.vendor_aux import vendor_plunger_ball, vendor_plunger_body
+    from cad.b123d.registry import build_named_shape
+
+    plunger_step_vol = load_vendor_step("mcmaster_3408A125.step").volume
+    nut_step_vol = load_vendor_step("mcmaster_94846A213.step").volume
+    split_plunger_vol = vendor_plunger_body().volume + vendor_plunger_ball().volume
+    assert abs(split_plunger_vol - (plunger_step_vol + nut_step_vol)) < 0.5, (
+        f"Split simulator plunger volume ({split_plunger_vol:.2f} mm^3) drifted from real "
+        f"3408A125.step + 94846A213.step ({plunger_step_vol + nut_step_vol:.2f} mm^3) — mock detected?"
+    )
+
+    mag_step_vol = load_vendor_step("mcmaster_5862K103.step").volume
+    for target in ("ots_case_magnets_rear", "ots_case_magnets_front"):
+        actual_vol = build_named_shape(target).volume
+        assert abs(actual_vol - 4.0 * mag_step_vol) < 0.5, (
+            f"{target} volume ({actual_vol:.2f} mm^3) != 4x 5862K103.step ({4.0 * mag_step_vol:.2f} mm^3)"
+        )
+
+
+def test_assembly_md_accounts_for_every_bom_sku_and_printed_part() -> None:
+    """Every BOM SKU and every active printed STL must be explicitly accounted for in ASSEMBLY.md with live assets."""
+    from cad.b123d.manifest import PRINTED_STL_NAMES
+
+    asm_text = (REPO_ROOT / "ASSEMBLY.md").read_text(encoding="utf-8")
+    bom_skus = set(re.findall(r"\|\s*\*\*([0-9]{3,5}[A-Z][0-9]{1,4})\*\*\s*\|", BOM_FILE.read_text(encoding="utf-8")))
+    missing_skus = sorted(sku for sku in bom_skus if sku not in asm_text)
+    assert not missing_skus, f"BOM.md SKUs not accounted for in ASSEMBLY.md: {missing_skus}"
+
+    missing_stls = sorted(stl for stl in PRINTED_STL_NAMES if stl not in asm_text)
+    assert not missing_stls, f"Printable STLs not accounted for in ASSEMBLY.md: {missing_stls}"
+
+    assert "(BOM.md)" in asm_text, "ASSEMBLY.md must link directly to BOM.md in its step parts tables"
+    for rel_img in re.findall(r"\((docs/assembly_assets/[^)]+)\)", asm_text):
+        assert (REPO_ROOT / rel_img).exists(), f"ASSEMBLY.md references missing image: {rel_img}"
 
 
 def _read_stl_triangles(path: Path) -> list[tuple[tuple[float, float, float], ...]]:

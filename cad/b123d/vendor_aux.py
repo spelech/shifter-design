@@ -10,8 +10,13 @@ import math
 import build123d as bd
 
 from cad.b123d import params as P
-from cad.b123d.helpers import box_at, cylinder_z, hex_prism
-from cad.b123d.vendor import load_vendor_step, vendor_pivot_bolt
+from cad.b123d.helpers import box_at, cylinder_z
+from cad.b123d.vendor import (
+    load_vendor_step,
+    vendor_pivot_bolt,
+    vendor_plunger_ball_step,
+    vendor_plunger_body_step,
+)
 
 
 def _cyl_x(d: float, h: float, x0: float, y: float, z: float) -> bd.Solid:
@@ -153,21 +158,21 @@ def vendor_top_button() -> bd.Compound:
 
 
 def vendor_plunger_body() -> bd.Compound:
-    body = cylinder_z(15.875, 25.00, 5.35) - box_at(-9.0, -0.80, 28.65, 18.0, 1.60, 2.00)
-    nut = bd.Pos(0.0, 0.0, 21.05) * hex_prism(23.825, 9.83)
-    return bd.Compound(label="OTS_PlungerBody", children=[body.solid(), nut])
+    """Genuine McMaster 3408A125.step threaded slotted body + 94846A213.step hex jam nut."""
+    return vendor_plunger_body_step()
 
 
 def vendor_plunger_ball() -> bd.Solid:
-    return bd.Pos(0.0, 0.0, 4.7625) * bd.Sphere(9.525 / 2.0)
+    """Genuine McMaster 3408A125.step Ø3/8in 440C ball centered at (0, 0, 0) for WebGL articulation."""
+    return vendor_plunger_ball_step()
 
 
 def vendor_sw_roller(sy: float) -> bd.Compound:
-    yc = sy * P.SW_Y
-    roller_x, roller_z, roller_d = -13.60, P.SW_Z_BOT + P.SW_H + 5.95, 4.80
-    arm = box_at(roller_x - 0.60, yc - 2.40, roller_z - 0.40, 13.50, 4.80, 0.80)
-    wheel = _cyl_y(roller_d, 4.80, roller_x, yc - 2.40, roller_z)
-    return bd.Compound(label=f"OTS_SwRoller_{'F' if sy > 0 else 'R'}", children=[arm, wheel])
+    """Genuine McMaster 7779K62.step hinged roller lever & wheel for animated switch actuation."""
+    sw = load_vendor_step("mcmaster_7779K62.step")
+    sw_placed = sw.moved(bd.Pos(P.SW_X_OFF, sy * P.SW_Y, P.SW_Z_BOT + P.SW_H / 2.0) * bd.Rotation(90, 0, 0))
+    lever_solids = [s for s in sw_placed.solids() if s.bounding_box().max.Z > 32.0]
+    return bd.Compound(label=f"OTS_SwRoller_{'F' if sy > 0 else 'R'}", children=lever_solids)
 
 
 def vendor_pico_screws() -> bd.Compound:

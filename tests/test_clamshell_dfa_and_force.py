@@ -64,7 +64,7 @@ def test_dfa_tool_access_envelopes_unobstructed() -> None:
     """All 5 fastener families (M8 rig, M3 switch, M3 detent, M3 Euro strip, M3 hinge) have unobstructed tool access."""
     results = run_tool_access_audit()
     groups = {r.check.fastener_group for r in results}
-    assert groups == {"M8_rig", "M3_switch", "M3_detent", "M3_euro_strip", "M3_hinge"}
+    assert groups == {"M8_rig", "M3_switch", "M3_euro_strip", "M3_hinge"}
 
     blocked = [r for r in results if not r.unobstructed]
     assert not blocked, (

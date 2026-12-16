@@ -9,8 +9,6 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = pytest.mark.slow
-
 bd = pytest.importorskip("build123d")
 
 from cad.b123d.exporters import (  # noqa: E402

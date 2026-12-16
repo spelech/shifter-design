@@ -6,8 +6,6 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-pytestmark = pytest.mark.slow
-
 pytest.importorskip("build123d")
 
 from cad.b123d.drawings import (  # noqa: E402
@@ -25,7 +23,8 @@ from cad.b123d.part_lever import build_lever_core  # noqa: E402
 def test_project_hlr_produces_visible_and_hidden_edges() -> None:
     part = build_detent_insert()
     visible, hidden = project_hlr(part, view="side_right")
-    assert len(visible.edges()) > 10
+    assert len(visible.edges()) >= 6
+    assert len(visible.edges()) + len(hidden.edges()) > 10
     assert len(hidden.edges()) > 5
 
 

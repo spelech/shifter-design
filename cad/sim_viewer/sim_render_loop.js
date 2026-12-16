@@ -126,10 +126,9 @@
         state.camDist += (state.camGoal.dist - state.camDist) * 0.14;
         for (let i = 0; i < 3; i++) state.camTarget[i] += (state.camGoal.target[i] - state.camTarget[i]) * 0.14;
       }
-      state.explodeFactor += ((state.exploded ? 1.0 : 0.0) - state.explodeFactor) * 0.14;
+      state.explodeFactor += (state.explodeTarget - state.explodeFactor) * 0.14;
       state.cassetteSlide += ((state.cassetteOut ? 22.0 : 0.0) - state.cassetteSlide) * 0.14;
     }
-
     const dpr = window.devicePixelRatio || 1, cw = glCanvas.clientWidth || 728, ch = glCanvas.clientHeight || 420;
     if (glCanvas.width !== Math.round(cw*dpr) || glCanvas.height !== Math.round(ch*dpr)) {
       glCanvas.width = Math.round(cw*dpr); glCanvas.height = Math.round(ch*dpr);
@@ -178,7 +177,10 @@
     wireSpecs.forEach((ws, idx) => {
       const p0 = rotHubExit(ws.e[0], 23.5, ws.e[1]);
       const p1 = rotHubExit(ws.e[0], 40.5, ws.e[1]);
-      const wm = buildBezierWireMesh(p0, p1, [25.5 + ws.e[0], 64.5, 42.5 + ws.e[1]], [ws.tx - 0.70, 76.0, ws.z3], [ws.tx, tbYInNeg, tbWireZ], ws.r, 22, 6);
+      // Route along the +X wire corridor (X~25.5, clear of sw_cart_f X<=20.9) past Y=71.45 before turning into Euro strip
+      const p2 = [25.5 + ws.e[0], 68.0, 38.0 + ws.e[1]];
+      const p3 = [24.5 + ws.e[0], 81.5, ws.z3 + 2.5];
+      const wm = buildBezierWireMesh(p0, p1, p2, p3, [ws.tx, tbYInNeg, tbWireZ], ws.r, 24, 6);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].pos); gl.bufferData(gl.ARRAY_BUFFER, wm.pos, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].nrm); gl.bufferData(gl.ARRAY_BUFFER, wm.nrm, gl.DYNAMIC_DRAW);
       flexWireBufs[idx].count = wm.count;
@@ -210,6 +212,9 @@
     );
 
     function getModelAndAlpha(m) {
+      if (state.hiddenParts.has(m.id)) {
+        return { model: m4Identity(), rgb: m.rgb, alpha: 0.0 };
+      }
       const isCase = (m.group === "case_rear" || m.group === "case_front");
       if (isCase && state.caseMode === "off" && ef < 0.02) {
         return { model: m4Identity(), rgb: m.rgb, alpha: 0.0 };
@@ -228,11 +233,9 @@
       } else if (m.group === "sw_roller_f" || m.group === "sw_roller_r") {
         const active = (m.group === "sw_roller_f" && state.angle > SW_ENGAGE_DEG) || (m.group === "sw_roller_r" && state.angle < -SW_ENGAGE_DEG);
         const dep = active ? kin.swDepMm : 0.0;
-        const hingeDeg = -(Math.atan2(dep, SW_ROLLER_ARM) * 180 / Math.PI);
-        const hingeRot = m4Mul(
-          m4Translate(SW_X_OFF, 0, SW_ROLLER_HINGE_Z),
-          m4Mul(m4RotY(hingeDeg), m4Translate(-SW_X_OFF, 0, -SW_ROLLER_HINGE_Z))
-        );
+        // Pivot around the genuine 7779K62 lever hinge pin (-3.10, 27.50) with 10.38 mm arm to roller (-13.48)
+        const hingeDeg = -(Math.atan2(dep, 10.38) * 180 / Math.PI);
+        const hingeRot = m4Mul(m4Translate(-3.10, 0, 27.50), m4Mul(m4RotY(hingeDeg), m4Translate(3.10, 0, -27.50)));
         model = m4Mul(expMat, hingeRot);
       } else if (m.group === "case_rear") {
         model = m4Mul(expMat, rearHingeRot);
@@ -242,7 +245,8 @@
       const rgb = (m.group === "btn_cap" && state.btnMm >= 1.1) ? [0.96, 0.25, 0.25] : m.rgb;
       let alpha = state.xray ? m.alphaXray : m.alpha;
       if (isCase) {
-        alpha = state.caseMode === "solid" ? 1.0 : (state.caseMode === "ghost" ? 0.22 : (ef > 0.02 ? 0.65 : 0.0));
+        const ghostAlpha = m.printed ? 0.22 : 0.85;
+        alpha = state.caseMode === "solid" ? 1.0 : (state.caseMode === "ghost" ? ghostAlpha : (ef > 0.02 ? 0.65 : 0.0));
       }
       return { model, rgb, alpha };
     }
@@ -253,10 +257,10 @@
       .filter(it => it.alpha > 0.01);
     gl.disable(gl.BLEND); gl.depthMask(true);
     for (const it of items) if (it.alpha >= 0.99) drawBuffer(it.m.posBuf, it.m.nrmBuf, it.m.count, it.model, it.rgb, 1.0);
-    if (renderCfg.showFlexWires) {
+    if (renderCfg.showFlexWires && !state.hiddenParts.has("dyn_wires")) {
       for (const wb of flexWireBufs) drawBuffer(wb.pos, wb.nrm, wb.count, m4Identity(), wb.rgb, 1.0);
     }
-    if (renderCfg.showSprings) {
+    if (renderCfg.showSprings && !state.hiddenParts.has("dyn_springs")) {
       drawBuffer(frontSpringBuf.pos, frontSpringBuf.nrm, frontSpringBuf.count, m4Translate(0, SPR_Y + 14*ef, SPR_SEAT_Z), sprRgb, 1.0);
       drawBuffer(rearSpringBuf.pos,  rearSpringBuf.nrm,  rearSpringBuf.count,  m4Translate(0, -SPR_Y - 14*ef, SPR_SEAT_Z), sprRgb, 1.0);
     }

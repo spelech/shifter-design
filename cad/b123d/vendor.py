@@ -1,4 +1,4 @@
-"""Native OpenCASCADE B-Rep loader for all 17 verified vendor .STEP models in cad/vendor/."""
+"""Native OpenCASCADE B-Rep loader for all 18 verified vendor .STEP models in cad/vendor/."""
 from __future__ import annotations
 
 from functools import lru_cache
@@ -102,11 +102,25 @@ def vendor_pivot_bolt() -> bd.Compound:
     return bd.Compound(label="OTS_91259A591_PivotAxle", children=[bolt.moved(b_loc), nut.moved(n_loc)])
 
 
-def vendor_switches() -> bd.Compound:
-    """2x genuine McMaster 7779K62.step Omron V-15G5 roller switches."""
+def vendor_switches(include_roller: bool = True) -> bd.Compound:
+    """2x genuine McMaster 7779K62.step Omron V-15G5 switches + 2x 7820K11 NO flags + 2x bottom COM straight spades."""
     sw = load_vendor_step("mcmaster_7779K62.step")
+    flag = load_vendor_step("mcmaster_7820K11.step")
     rot = bd.Rotation(90, 0, 0)
-    parts = [sw.moved(bd.Pos(P.SW_X_OFF, sy * P.SW_Y, P.SW_Z_BOT + P.SW_H / 2.0) * rot) for sy in (-1.0, 1.0)]
+    parts: list[bd.Shape] = []
+    for sy in (-1.0, 1.0):
+        yc = sy * P.SW_Y
+        sw_placed = sw.moved(bd.Pos(P.SW_X_OFF, yc, P.SW_Z_BOT + P.SW_H / 2.0) * rot)
+        if include_roller:
+            parts.append(sw_placed)
+        else:
+            # Exclude the hinged roller lever & wheel (Z_max > 32 mm) so sw_roller_f/r can animate them
+            parts.extend(s for s in sw_placed.solids() if s.bounding_box().max.Z <= 32.0)
+        # Lower +X NO tab (Z=16.48, matching electrical.py sw_*_no): 7820K11 90-deg flag, open mouth -X
+        flag_rot = bd.Rotation(90.0 * sy, 0.0, -90.0)
+        parts.append(flag.moved(bd.Pos(15.80, yc, 16.48) * flag_rot))
+        # Bottom COM tab (Z=10.88, matching electrical.py sw_*_com): straight .187" insulated spade sleeve
+        parts.append(bd.Pos(3.50, yc, 10.88) * bd.Box(9.0, 6.0, 2.5))
     return bd.Compound(label="OTS_7779K62_Switches", children=parts)
 
 
@@ -122,13 +136,43 @@ def vendor_plunger_and_jam_nut(dual_nut: bool = False) -> bd.Compound:
     plunger = load_vendor_step("mcmaster_3408A125.step")
     nut = load_vendor_step("mcmaster_94846A213.step")
     # 3408A125.step: Y=[-12.4968..+14.9352] (ball at +Y), rotate -90 around X puts ball at -Z
-    # Wait: match exact assembly Z (body Z=5.35..30.34, ball nose down to Z=2.91)
+    # Match exact assembly Z (body Z=5.35..30.34, ball nose down to Z=2.91)
     p_loc = bd.Pos(0.0, 0.0, 5.35 + 12.4968) * bd.Rotation(-90, 0, 0)
     n_rot = bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)
     children = [
         plunger.moved(p_loc),
-        nut.moved(bd.Pos(0.0, 0.0, 21.05 + 4.915) * n_rot),
+        nut.moved(bd.Pos(0.0, 0.0, 17.00 + 4.915) * n_rot),
     ]
     if dual_nut:
-        children.append(nut.moved(bd.Pos(0.0, 0.0, 9.20 + 4.915) * n_rot))
+        children.append(nut.moved(bd.Pos(0.0, 0.0, 7.00 + 4.915) * n_rot))
     return bd.Compound(label="OTS_3408A125_Plunger", children=children)
+
+
+def vendor_plunger_body_step() -> bd.Compound:
+    """Genuine McMaster 3408A125.step threaded/slotted body (Solid 0) + 94846A213.step thin hex jam nut."""
+    body = load_vendor_solid("mcmaster_3408A125.step", 0)
+    nut = load_vendor_step("mcmaster_94846A213.step")
+    p_loc = bd.Pos(0.0, 0.0, 5.35 + 12.4968) * bd.Rotation(-90, 0, 0)
+    n_rot = bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)
+    return bd.Compound(
+        label="OTS_PlungerBody",
+        children=[body.moved(p_loc), nut.moved(bd.Pos(0.0, 0.0, 17.00 + 4.915) * n_rot)],
+    )
+
+
+def vendor_plunger_ball_step() -> bd.Solid:
+    """Genuine McMaster 3408A125.step Ø3/8in 440C ball (Solid 1) centered at (0, 0, 0) for WebGL zBallLocal."""
+    ball = load_vendor_solid("mcmaster_3408A125.step", 1)
+    bb = ball.bounding_box()
+    c = bb.center()
+    return ball.moved(bd.Rotation(-90, 0, 0) * bd.Pos(-c.X, -c.Y, -c.Z))
+
+
+def vendor_case_magnets(is_front: bool) -> bd.Compound:
+    """4x genuine McMaster 5862K103.step 1/4in x 1/8in N52 disc magnets seated in rear or front clamshell pockets."""
+    mag = load_vendor_step("mcmaster_5862K103.step")
+    rot = bd.Rotation(90, 0, 0)
+    yc = (P.CASE_SPLIT_GAP + P.CASE_MAG_T / 2.0) if is_front else -(P.CASE_SPLIT_GAP + P.CASE_MAG_T / 2.0)
+    parts = [mag.moved(bd.Pos(mx, yc, mz) * rot) for mx, mz in P.CASE_MAG_POSITIONS]
+    label = "OTS_5862K103_Magnets_Front" if is_front else "OTS_5862K103_Magnets_Rear"
+    return bd.Compound(label=label, children=parts)

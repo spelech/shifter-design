@@ -16,7 +16,6 @@ from cad.b123d.part_base_modular import (  # noqa: E402
     build_base_electronics,
     build_switch_cartridge,
 )
-from cad.b123d.part_detent_insert import build_detent_insert  # noqa: E402
 from cad.b123d.vendor import vendor_detent_washers, vendor_pico  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +35,6 @@ def _annulus_z(x: float, y: float, z0: float, id_mm: float, od_mm: float, length
     return (outer - inner).solid()
 
 
-@pytest.mark.slow
 def test_switch_cartridge_m3_shcs_heads_bear_on_solid_wall() -> None:
     """REQ-SW-01: M3 SHCS Ø5.5 mm heads must clamp solidly against switch cartridge outer wall (never pass through)."""
     for sy in (1.0, -1.0):
@@ -57,16 +55,8 @@ def test_switch_cartridge_m3_shcs_heads_bear_on_solid_wall() -> None:
             )
 
 
-@pytest.mark.slow
 def test_detent_insert_and_rig_bolts_have_solid_head_bearing() -> None:
-    """REQ-DET-01 & REQ-RIG-01: M3 detent bolts and M8 rig bolts must seat on solid bearing shoulders."""
-    detent = build_detent_insert()
-    for s in (-1.0, 1.0):
-        bx, by = s * P.DET_BOLT_X, s * P.DET_BOLT_Y
-        ring = _annulus_z(bx, by, z0=5.25, id_mm=3.6, od_mm=5.4, length=1.0)
-        vol = (detent & ring).volume
-        assert vol >= 8.0, f"detent_insert M3 head at ({bx}, {by}) lacks bearing shoulder ({vol:.2f} mm^3)"
-
+    """REQ-RIG-01: M8 rig bolts must seat on solid 6 mm terrace bearing shoulders."""
     core = build_base_core()
     for ym in (P.REAR_BOLT_Y, P.FRONT_BOLT_Y):
         ring = _annulus_z(0.0, ym, z0=4.0, id_mm=9.0, od_mm=14.0, length=2.0)
@@ -74,7 +64,6 @@ def test_detent_insert_and_rig_bolts_have_solid_head_bearing() -> None:
         assert vol >= 120.0, f"base_core M8 rig bolt at Y={ym} lacks solid 6 mm terrace bearing ({vol:.1f} mm^3)"
 
 
-@pytest.mark.slow
 def test_zero_brep_overlap_on_pico_and_detent_washers() -> None:
     """REQ-DET-01 & REQ-ELEC-01: Zero B-Rep interference against genuine Pico-R3 and #10 Grade-8 washers."""
     bcc = build_base_core_center()

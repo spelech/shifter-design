@@ -53,11 +53,11 @@ Solved directly on the exported `.stl` solids (`relative CG residual < 1e-6`):
 | **1B · Side Plate Yaw Torsion (Naked Frame)** | `6063-T6` (`145 MPa`) | `4,028` | `9.8 / 12.5 MPa` | `0.122 mm` | **`14.7x`** | Stress concentrates around `Z=+20 mm` hole; `14.7x` below yield |
 | **1B · Side Plate Yaw Torsion (Case-Braced)** | `6063-T6` (`145 MPa`) | `4,028` | `0.9 / 1.5 MPa` | `0.0008 mm` | **`157.5x`** | Clamshell + base saddle bracing cuts yaw deflection `150x` |
 | **2 · Rocker Spine (`15 lbf` Hard-Stop)** | `6063-T6` (`145 MPa`) | `3,312` | `53.4 / 59.3 MPa` | `0.189 mm` | **`2.72x`** | Real hole `Kt` captured; mechanical fuse sits near `~40 lbf` |
-| **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `5,905` | `10.6 / 25.6 MPa` | `0.160 mm` | **`4.70x`** | Upper hex turret carries `9.8 N·m` bending couple cleanly |
+| **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `6,872` | `9.1 / 28.9 MPa` | `0.156 mm` | **`5.52x`** | Upper hex turret + lowered plunger nut roof carries `9.8 N·m` bending couple cleanly |
 | **4 · `base_core_front.stl` Split Section (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,344` | `3.5 / 4.6 MPa` | `0.020 mm` | **`14.4x`** | MK3.5S front split carries `915 N` stop + `320 N` spring in compression |
-| **5 · `detent_insert.stl` Puck (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `1,409` | `2.9 / 6.4 MPa` | `0.038 mm` | **`17.3x`** | Extrusion-backed center keel holds `38 µm` max deflection at `50 lbf` |
-| **6 · `case_front.stl` Fastback Clamshell Brace** | CF-PLA (`50 MPa`) | `4,292` | `0.5 / 0.9 MPa` | `0.014 mm` | **`103.9x`** | Hinge ears + magnetic seam + side saddles brace front plate cleanly |
-| **7 · `base_core.stl` Unified Core (`50 lbf`)** | CF-PLA (`50 MPa`) | `5,970` | `3.2 / 9.9 MPa` | `0.031 mm` | **`15.5x`** | Full dovetailed core carries `50 lbf` slam with `15.5x` margin |
+| **5 · `detent_insert.stl` Puck (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `978` | `2.6 / 3.2 MPa` | `0.006 mm` | **`19.1x`** | Boltless support-free side-printed (`-X` cheek) wedge holds `6 µm` max deflection at `50 lbf` |
+| **6 · `case_front.stl` Fastback Clamshell Brace** | CF-PLA (`50 MPa`) | `4,291` | `0.5 / 0.9 MPa` | `0.014 mm` | **`103.9x`** | Hinge ears + magnetic seam + side saddles brace front plate cleanly |
+| **7 · `base_core.stl` Unified Core (`50 lbf`)** | CF-PLA (`50 MPa`) | `6,051` | `3.2 / 9.9 MPa` | `0.031 mm` | **`15.5x`** | Full dovetailed core carries `50 lbf` slam with `15.5x` margin |
 
 ![FEA Study 1A — Aluminum Side Plate 50 lbf Panic Slam](/fea/fea_01_side_plate_slam.png)
 

@@ -2,6 +2,17 @@
 
 All notable design milestones and releases of the **Sequential Sim Shifter** are documented in this file.
 
+## [v8.1] — 2026-12-15 — Pre-Print Finalization: Real `5862K103` Magnets, Real `3408A125` Plunger, Lowered Nut, Boltless Detent & 10-Step Lego Assembly
+- **Interactive Parts/Explode Inspector, M3 Fasteners & Wiring Alignment (PR #47):**
+  - Added the interactive WebGL parts/explode inspector, full metric M3 fastener groups (`hinge_bolts`, `dovetail_bolts`, `switch_bolts`, `euro_bolts`), and aligned flex-loop wiring.
+- **Boltless Support-Free Side-Printable `detent_insert` (PR #48):**
+  - Converted `detent_insert.stl` and `base_core_center`'s pocket into a `16°` self-centering YZ-wedge that prints flat on its `-X` cheek (`0` supports, `R = 56 mm` arc in XY plane) and self-locks under downward ball-plunger preload with zero bolts or nuts.
+- **Real `5862K103` Clamshell Magnets, Real `3408A125` Plunger, Lowered Nut & 10-Step Lego Assembly (PR #49):**
+  - Downloaded and registered official McMaster-Carr `cad/vendor/mcmaster_5862K103.step` (`1/4" × 1/8"` N52 disc magnet), updated `case_rear` / `case_front` pockets (`Ø6.55 × 3.30 mm`, `Z = 83.20 mm`, `>= 1.675 mm` boss floor — also accepts budget `Ø6 × 3 mm` discs w/ CA glue), and wired `8×` magnets into the assembly, `.glb`s, `43`-mesh WebGL simulator, and `BOM.md` Line 17 + `McmasterQuickOrder.vue`.
+  - Replaced the mock ball plunger in `cad/b123d/vendor_aux.py` with genuine Solid 0 + Solid 1 from `mcmaster_3408A125.step` and `mcmaster_94846A213.step`, fixing the `+4.7625 mm` ball Z-offset bug.
+  - Lowered `lever_core`'s captive `94846A213` nut pocket to `Z = 17.00..27.00 mm` (`z_bot = 15.00 mm`, `100%` nut thread engagement), added a smooth unthreaded `Ø16.20 mm` upper recess bore (`Z = 14.90..35.50 mm`, `12.85 mm` solid CF-PLA roof under the spine bar), and widened the lower housing to full `Y = ±14.15 mm` for uniform `2.07 mm` walls (`lever_core` FEA SF `4.70x → 5.52x`, removing the old `allow_zones` wall-thickness exception).
+  - Expanded `ASSEMBLY.md` and `scripts/render_webgl_media.mjs` to a **10-step Lego-style illustrated build guide** with per-step BOM/STL parts tables linked directly to `BOM.md`, added `test_assembly_md_accounts_for_every_bom_sku_and_printed_part` and anti-mock vendor-STEP volume parity checks, and removed all `@pytest.mark.slow` markers so `pytest` runs all `171` checks by default.
+
 ## [v8.0] — 2026-12-14 — Pure `build123d` CAD Cutover, Mechanical Audit Fixes, Fastener Bearing Guardrail & `REQ-*` Traceability
 - **Pure `build123d` Single Source of Truth (PR #36):**
   - Retired OpenSCAD (`cad/sequential_shifter.scad`, `cad/scad/*`, `cad/tpu_addons.scad`, `cad/fit_tickets.scad`) and superseded v6/v7 parts (`base_tray.stl`, `case_sleeve*.stl`, `fit_tickets/*`); ported both TPU dampers to `cad/b123d/part_tpu.py` and decoupled standalone `base_core` (with 3-piece dovetailed `rear`/`center`/`front` + `switch_cartridge_*` sliced directly from it).

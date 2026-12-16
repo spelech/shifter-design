@@ -113,6 +113,13 @@ parts:
     step_file: cad/vendor/mcmaster_95615A120.step
     size_bytes: 585497
     sha256: f14eed0756953cac4e93ada308c94974e0ba7f9ee5f5840c76f92d3c4262152a
+  - sku: 5862K103
+    qty: 8
+    list_price_usd: 1.03
+    description: "N52 Nickel-Plated Neodymium Disc Magnet, 1/4in (6.35mm) OD x 1/8in (3.175mm) Thick, Through-Thickness, 2.8 lb Pull (Clamshell Seam Closure)"
+    step_file: cad/vendor/mcmaster_5862K103.step
+    size_bytes: 235158
+    sha256: d6967498fd9b0da57bf673925c1eb23f1f314f0ccbb053c6399cc62c35be0055
   - sku: SC0915
     qty: 1
     list_price_usd: 4.00

@@ -218,7 +218,7 @@ def _cached_base_electronics() -> bd.Solid:
     body -= bd.Pos(34.45, 87.80, 5.90) * teardrop_x(d=6.20, h=6.20)
     body = subtract_feature(
         body,
-        m3_side_nut_pocket_x(x_bore=-18.80, x_nut=-16.10, y=74.60, z=5.90, bore_len=10.00),
+        m3_side_nut_pocket_x(x_bore=-18.80, x_nut=-16.10, y=74.60, z=5.90, bore_len=12.00),
     )
 
     # D. Front fixed-axle M3 hinge pilot bores

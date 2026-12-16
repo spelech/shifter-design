@@ -41,8 +41,8 @@ PART_BUDGETS: dict[str, PartDfamBudget] = {
         "Stepped counterbores + 5.0 mm modular lap-joint ledge at Z=6.1 mm",
     ),
     "base_core_center.stl": PartDfamBudget(
-        1700.0, 50.0, 8.0, 4.0, 1.0,
-        "Stepped M3/M8 counterbore bridges (<= 2.4 mm)",
+        1700.0, 50.0, 12.0, 4.0, 1.0,
+        "Horizontal -X M3 teardrop side bores for detent_insert (0 bridges)",
     ),
     "base_core_front.stl": PartDfamBudget(
         3300.0, 200.0, 45.0, 4.5, 5.5,
@@ -61,8 +61,8 @@ PART_BUDGETS: dict[str, PartDfamBudget] = {
         "7.0 mm unsupported bridge over V-15G5 microswitch mounting pocket",
     ),
     "detent_insert.stl": PartDfamBudget(
-        480.0, 520.0, 260.0, 25.0, 0.5,
-        "Side mounting flanges printed with buildplate snug supports (shifter_mk35s_bundle.ini)",
+        200.0, 180.0, 35.0, 5.0, 6.0,
+        "Support-free -X flat cheek on bed (--rotate-y -90); R=56 mm arc prints in XY plane with side M3 nut chutes",
     ),
     "lever_core.stl": PartDfamBudget(
         2400.0, 1050.0, 240.0, 12.0, 9.0,

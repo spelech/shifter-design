@@ -200,10 +200,10 @@ def _cached_lever_core() -> bd.Solid:
         -11.20, -15.20, 73.45, 22.40, 27.00, 7.75, 2.0,
     )
 
-    # 5. Lower 5/8"-11 nut housing
+    # 5. Lower 5/8"-11 nut housing (full Y=+-14.15 down to z_bot=15.00 -> uniform 2.07 mm walls, 0 thin corners)
     lower = _loft_rboxes(
-        -P.LEVER_CHEEK_X, -12.65, 19.03, 2.0 * P.LEVER_CHEEK_X, 25.30, 2.50, 2.0,
-        -P.LEVER_CHEEK_X, -14.15, 25.00, 2.0 * P.LEVER_CHEEK_X, 28.30, 23.45, 2.2,
+        -P.LEVER_CHEEK_X, -14.15, 15.00, 2.0 * P.LEVER_CHEEK_X, 28.30, 2.50, 2.0,
+        -P.LEVER_CHEEK_X, -14.15, 21.00, 2.0 * P.LEVER_CHEEK_X, 28.30, 27.45, 2.2,
     )
 
     body = hub + beam_mid + beam_outer + pads + collar + lower
@@ -260,15 +260,15 @@ def _cached_lever_core() -> bd.Solid:
     body -= _wire_conduit_cutout()
     body -= box_at(7.20, 8.00, 60.50, 5.60, 11.50, 3.20)
 
-    # F. Smooth Ø16.20 mm plunger bore + +X gable + captive 94846A213 steel nut pocket
-    body -= cylinder_z(d=16.20, h=20.70, z0=18.90)
+    # F. Smooth bare Ø16.20 mm plunger recess bore (no threads, Z=14.90..35.50) + +X gable + lowered captive 94846A213 nut pocket (Z=17.00..27.00)
+    body -= cylinder_z(d=16.20, h=20.60, z0=14.90)
     with bd.BuildPart() as gable_f:
-        with bd.BuildSketch(bd.Plane.XY.offset(18.90)):
+        with bd.BuildSketch(bd.Plane.XY.offset(14.90)):
             bd.Polygon([(5.55, -3.05), (6.55, -3.05), (9.60, -0.40), (9.60, 0.40), (6.55, 3.05), (5.55, 3.05)], align=None)
-        bd.extrude(amount=20.70)
+        bd.extrude(amount=20.60)
     body -= gable_f.part.solid()
-    body -= bd.Pos(0.0, 0.0, 26.05) * hex_prism(27.90, 10.00, center_z=True)
-    body -= box_at(0.0, -12.08, 21.05, 18.00, 24.16, 10.00)
+    body -= bd.Pos(0.0, 0.0, 22.00) * hex_prism(27.90, 10.00, center_z=True)
+    body -= box_at(0.0, -12.08, 17.00, 18.00, 24.16, 10.00)
 
     return body.solid()
 
@@ -284,7 +284,7 @@ def build_lever_core(local: bool = False) -> bd.Solid:
     bd.RigidJoint("upper_coupling_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, P.CPL_TOP_Z0 + z_off)))
     bd.RigidJoint("lower_coupling_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, P.CPL_BOT_Z0 + z_off)))
     bd.RigidJoint("yoke_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, P.SPR_TOP0_Z + z_off)))
-    bd.RigidJoint("plunger_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, 19.03 + z_off)))
+    bd.RigidJoint("plunger_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, 15.00 + z_off)))
     return solid
 
 
