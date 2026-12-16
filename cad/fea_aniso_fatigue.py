@@ -410,9 +410,7 @@ def audit_detent_insert_hex8(
 
     return _solve_hex8_aniso(
         "detent_insert.stl", spacing, "detent_insert", "50 lbf ball-plunger snap (222.4 N normal + 45 N shear)", build_normal,
-        lambda c: (c[:, 2] <= 0.6)
-        | ((np.hypot(c[:, 0] - P.DET_BOLT_X, c[:, 1] - P.DET_BOLT_Y) <= 4.2) & (c[:, 2] <= 5.2))
-        | ((np.hypot(c[:, 0] + P.DET_BOLT_X, c[:, 1] + P.DET_BOLT_Y) <= 4.2) & (c[:, 2] <= 5.2)), _load,
+        lambda c: (c[:, 2] <= 0.6) | ((np.abs(c[:, 1]) >= 20.0) & (c[:, 2] >= 2.0)), _load,
     )
 
 

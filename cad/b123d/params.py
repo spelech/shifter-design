@@ -73,8 +73,6 @@ STOP_Y = 46.12 + D_BASE_SHIFT  # 50.92 mm
 STOP_HEAD_Z = 36.95
 
 # Detent insert bolts & rig bolts
-DET_BOLT_X = 10.20
-DET_BOLT_Y = 16.80
 REAR_BOLT_Y = -81.50 - D_BASE_SHIFT
 FRONT_BOLT_Y = 74.50 + D_BASE_SHIFT
 
