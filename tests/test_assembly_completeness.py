@@ -25,7 +25,7 @@ BOM_SKU_TARGETS: dict[str, tuple[str, ...]] = {
     "7779K62": ("ots_switches",),
     "3408A87": ("ots_ball_plunger",),
     "4830K138": ("ots_stick",),
-    "50785K92": ("ots_couplings",),
+    "50785K142": ("ots_couplings",),
     "91259A617": ("ots_spring_pins",),
     "91259A591": ("ots_bolts",),
     "6338K453": ("ots_bearings",),
@@ -38,7 +38,7 @@ BOM_SKU_TARGETS: dict[str, tuple[str, ...]] = {
 }
 
 BENCH_ITEM_TARGETS: dict[str, tuple[str, ...]] = {
-    "M3 SHCS + captive M3 hex nuts": ("ots_bolts", "ots_yoke_bolts", "ots_pico_screws"),
+    "M3 SHCS + captive M3 hex nuts": ("ots_bolts", "ots_yoke_bolts", "ots_pico_screws", "ots_dovetail_bolts"),
     "Raspberry Pi Pico": ("ots_pico",),
     "22 AWG switch leads": ("ots_base_wires",),
     "22 AWG lighted-button harness": ("ots_wire_harness", "ots_sloop_wires"),

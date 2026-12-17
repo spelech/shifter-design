@@ -50,13 +50,13 @@ parts:
     step_file: cad/vendor/mcmaster_7779K62.step
     size_bytes: 647671
     sha256: 0bc3e1825a1c93c7953ed8abb4d1015c090627026ba594864d457a029e9dcc08
-  - sku: 50785K92
+  - sku: 50785K142
     qty: 2
-    list_price_usd: 2.17
-    description: "High-Pressure Machined Brass Hex Straight Coupling, 1/4 NPTF Female (16.51mm AF x 22.35mm L, Ø13.02mm bore)"
-    step_file: cad/vendor/mcmaster_50785K92.step
-    size_bytes: 1343840
-    sha256: a955cdb2b56d7d86473ad198cc9f6789518362d9421c5b03327e17252a7d5d58
+    list_price_usd: 3.34
+    description: "High-Pressure Machined Brass Hex Pipe Locknut, 1/4 NPSL Female (7/8in / 22.10mm AF x 1/4in / 6.35mm H)"
+    step_file: cad/vendor/mcmaster_50785K142.step
+    size_bytes: 487099
+    sha256: cdd7bae5369042c249aa840e4d0ad74f882e2aca416727416bb1e168ab82ae52
   - sku: 91259A617
     qty: 2
     list_price_usd: 3.38

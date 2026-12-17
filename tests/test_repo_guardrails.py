@@ -57,7 +57,7 @@ def test_no_private_or_discounted_pricing_leaks() -> None:
         r"(\$43\.21|\$46\.99|\$47\.31|~\$47|\$47\b|\$5\.81|\$6\.88|\$1\.70|\$1\.96|\$2\.52|\$3\.26|\$3\.04|\$1\.16|\$2\.69|\$0\.70|0\.70/ea|~\$1\.35|unit_paid_usd|Unit Paid|Picked up|employee pric|corporate discount)",
         re.I,
     )
-    skip_exts = {".stl", ".glb", ".png", ".gif", ".step", ".pyc", ".svg", ".json"}
+    skip_exts = {".stl", ".glb", ".png", ".gif", ".step", ".pyc", ".svg", ".json", ".bgcode", ".3mf"}
     leaks: list[str] = []
     for path in sorted(REPO_ROOT.rglob("*")):
         if not path.is_file() or path.suffix.lower() in skip_exts:

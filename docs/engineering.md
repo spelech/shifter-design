@@ -1,8 +1,8 @@
-# Mechanical Design & Structural Verification (`v8.0`)
+# Mechanical Design & Structural Verification (`v8.4`)
 
 Most DIY 3D-printed sequential shifters fail in the same three places: **printed threads strip** under repeated 20–50 lbf slam shifts, **plastic detent ramps wear smooth** within weeks, and **microswitch levers get crushed** when forced to act as mechanical end stops.
 
-This design eliminates all three failure modes by putting **standard off-the-shelf metal hardware** in every high-stress, wear, and thread-engagement role, while authoring all **`15` printable housings (`13` rigid CF-PLA + `2` optional TPU)** natively as OpenCASCADE B-Rep solids in [`cad/b123d/`](https://github.com/spelech/shifter-design/tree/main/cad/b123d) driven by a single declarative parameter and manifest source of truth ([`params.py`](https://github.com/spelech/shifter-design/blob/main/cad/b123d/params.py) + [`manifest.py`](https://github.com/spelech/shifter-design/blob/main/cad/b123d/manifest.py)).
+This design eliminates all three failure modes by putting **standard off-the-shelf metal hardware** in every high-stress, wear, and thread-engagement role, while authoring all **`11` printable rigid CF-PLA housings** natively as OpenCASCADE B-Rep solids in [`cad/b123d/`](https://github.com/spelech/shifter-design/tree/main/cad/b123d) driven by a single declarative parameter and manifest source of truth ([`params.py`](https://github.com/spelech/shifter-design/blob/main/cad/b123d/params.py) + [`manifest.py`](https://github.com/spelech/shifter-design/blob/main/cad/b123d/manifest.py)).
 
 ---
 
@@ -26,18 +26,18 @@ flowchart TD
 ### Core Subsystem Roles
 
 - **Precision Bronze Bushing Pivot:** A ground `5/16" × 2"` alloy-steel socket-head shoulder screw (`91259A591`) rides inside `2x` SAE 841 oil-embedded sintered bronze flanged sleeve bearings (`6338K453`, `5/16"` ID × `7/16"` OD × `3/8"` L). Because the `50.80 mm` shoulder stops `1.20 mm` inside the `52.00 mm` aluminum side-plate span, tightening the `1/4"-20` locknut clamps the axle rigidly without ever pinching the moving rocker (`+0.16 mm` oil-film clearance per bronze flange).
-- **Multi-Lot Hex Couplings & Zero-Twist Knob:** Both ends of the hollow `1/4" NPT x 6"` stainless steel shaft (`4830K138`) thread `~7.0 mm` wrench-tight into machined brass `1/4" NPTF` hex couplings (`50785K92`). At the top, `knob.stl` (`19 mm`) and `knob_24mm_arcade.stl` (`24 mm`) use `6x` tapered sacrifice crush ribs (`16.02–16.85 mm` AF) so both `15.88 mm` and `16.51 mm` brass hex lots seat axially without rotating—preventing internal button wires from twisting.
-- **Flat-Bed Modular Base, Drop-In Switch Cartridges & Top-Drop Detent Insert:** `base_core` (`187.5 mm` 1-piece or 3 MK3.5S dovetailed sections `rear`/`center`/`front`), `base_electronics`, and `2x` drop-in Omron switch cartridges all print **100% flat on `Z = 0` with zero supports**. The swappable curved `R = 56 mm` `detent_insert.stl` seats `3x` CA-bonded `#10` Grade-8 steel washers (`0.000 mm³` base overlap) and bolts down with `2x` diagonal flush `M3 × 8 mm` SHCS.
-- **2-Piece Hinged Fastback Clamshell:** `case_rear.stl` and `case_front.stl` pivot `90°+` open on `4x` `M3 × 16 mm` fixed-axle hinge bolts (`Y = -76.8` & `+140.3 mm`) and snap shut magnetically via `8x` `Ø6 × 3 mm` neodymium disc magnets without ever removing the shift knob.
+- **Captive `1/4" NPSL` Brass Locknuts & Internal Wire Conduit:** Both ends of the hollow `1/4" NPT x 6"` stainless steel shaft (`4830K138`, `Ø9.25 mm` ID) thread `~6.7 mm` wrench-tight into captive machined brass `1/4" NPSL` hex locknuts (`50785K142`, `22.10 mm` AF × `6.35 mm` H) trapped inside flat-roofed side-entry chutes in `lever_core` (`+X` entry under a tapered `Ø14.0 mm` guide collar) and `knob.stl` / `knob_24mm_arcade.stl` (`-Y` entry). Below the lower locknut, a `Ø12.2 → Ø9.2 mm` entry funnel transitions into a `Ø7.40 mm` swept wire conduit routing `3–4× 22 AWG` button leads cleanly out the `+X/+Y` hub exit with zero M3 set screws.
+- **Flat-Bed Modular Base, Integrated Switch Bays & Boltless Detent Insert:** `base_core` (`187.5 mm` 1-piece or 3 MK3.5S dovetailed sections `rear`/`center`/`front` locked with `4x` horizontal M3 bolts & `2x` top-drop `-X` / `2x` bottom-entry `+X` captive M3 nuts) and `base_electronics` all print **100% flat on `Z = 0` with zero supports**. Spring-cup-entry side chutes trap both `1/4"-20` hard-stop locknuts (`95615A120`, `100%` nylon engagement) while `Ø14.45 mm` snug drop-in seats locate the `91259A617` spring guide pins. The swappable boltless curved `R = 56 mm` `detent_insert.stl` seats `3x` CA-bonded `#10` Grade-8 steel washers (`0.000 mm³` base overlap).
+- **2-Piece Hinged Fastback Clamshell:** `case_rear.stl` and `case_front.stl` pivot `90°+` open on `4x` `M3 × 10 mm` fixed-axle hinge bolts (`Y = -76.8` & `+140.3 mm`, self-tapping `Ø2.85 mm` lugs) and snap shut magnetically via `8x` `1/4" × 1/8"` (`5862K103`) neodymium disc magnets without ever removing the shift knob.
 
 ---
 
-## 2. Multi-Lot Hardware Tolerance & Fastener Bearing Discipline
+## 2. Captive Hardware Retention, 3D DFA & Fastener Bearing Discipline
 
-Standard brass `1/4" NPTF` hex couplings vary across bar-stock suppliers (`15.88 mm` nominal `5/8"` AF up to `16.51 mm` measured `.STEP` AF):
+Every primary mechanical nut and M3 fastener is verified directly in 3D CAD (`tests/test_fastener_bearing_and_reqs.py`):
 
-- **Multi-Lot Crush-Rib Chimney (`knob.stl` & `knob_24mm_arcade.stl`):** `16.85 mm` AF chimney with `6` tapered sacrifice crush ribs (`16.02 mm` AF) + flush rear `M3 × 10 mm` SHCS lock into a captive `M3` hex nut.
-- **Verified Fastener Head Bearing (`tests/test_fastener_bearing_and_reqs.py`):** Every structural bolt (`4x` switch-cartridge `M3 × 16` SHCS, `2x` detent-insert `M3 × 8` SHCS, `2x` top `M8` rig bolts, `2x` Euro-strip `M3 × 20` SHCS) is verified via annular B-Rep probe rings to clamp onto a solid bearing shoulder (`0` pass-through counterbores).
+- **Captive Side-Entry Locknut Chutes (`50785K142`, `94846A213`, `95615A120`):** Verified for `100%` thread/nylon-collar engagement, per-side closed wall thickness, flat bridgeable roofs, and `0.0000 mm³` 3D `manifold3d` insertion-path sweeps.
+- **Verified Fastener Head Bearing & 3D DFA (`tests/test_fastener_bearing_and_reqs.py`):** Every structural bolt (`4x` switch `M3 × 18` SHCS, `6x` modular dovetail `M3 × 8 / M3 × 12` SHCS, `2x` top `M8` rig bolts, `2x` Euro-strip `M3 × 20` SHCS) is verified via annular B-Rep probe rings to clamp onto a solid bearing shoulder (`0` pass-through counterbores), and all `4x` center dovetail M3 nuts (`-X` top-drop, `+X` bottom-entry) plus both `50785K142` shaft locknuts pass real 3D insertion sweeps alongside zero-interference `3× 22 AWG` wire routing.
 
 ---
 
@@ -53,11 +53,11 @@ Solved directly on the exported `.stl` solids (`relative CG residual < 1e-6`):
 | **1B · Side Plate Yaw Torsion (Naked Frame)** | `6063-T6` (`145 MPa`) | `4,028` | `9.8 / 12.5 MPa` | `0.122 mm` | **`14.7x`** | Stress concentrates around `Z=+20 mm` hole; `14.7x` below yield |
 | **1B · Side Plate Yaw Torsion (Case-Braced)** | `6063-T6` (`145 MPa`) | `4,028` | `0.9 / 1.5 MPa` | `0.0008 mm` | **`157.5x`** | Clamshell + base saddle bracing cuts yaw deflection `150x` |
 | **2 · Rocker Spine (`15 lbf` Hard-Stop)** | `6063-T6` (`145 MPa`) | `3,312` | `53.4 / 59.3 MPa` | `0.189 mm` | **`2.72x`** | Real hole `Kt` captured; mechanical fuse sits near `~40 lbf` |
-| **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `6,855` | `10.4 / 28.9 MPa` | `0.156 mm` | **`4.81x`** | Upper hex turret + captive M3 nut + lowered plunger nut roof carries `9.8 N·m` bending couple cleanly |
-| **4 · `base_core_front.stl` Split Section (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,486` | `3.0 / 5.5 MPa` | `0.015 mm` | **`16.6x`** | MK3.5S front split (integrated switch bay + captive -X hard-stop nut + bolted dovetails) |
+| **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `6,885` | `10.8 / 18.1 MPa` | `0.121 mm` | **`4.61x`** | Captive `50785K142` `1/4" NPSL` locknut + `Ø14 mm` pipe guide + `Ø7.4 mm` wire conduit carries `9.8 N·m` couple cleanly |
+| **4 · `base_core_front.stl` Split Section (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,592` | `2.9 / 5.4 MPa` | `0.015 mm` | **`17.25x`** | MK3.5S front split (integrated switch bay + spring-cup-entry hard-stop nut + bolted dovetails) |
 | **5 · `detent_insert.stl` Puck (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `1,010` | `1.8 / 2.6 MPa` | `0.006 mm` | **`27.2x`** | Boltless support-free side-printed (`-X` cheek) keyed wedge holds `6 µm` max deflection at `50 lbf` |
 | **6 · `case_front.stl` Fastback Clamshell Brace** | CF-PLA (`50 MPa`) | `4,291` | `0.5 / 0.9 MPa` | `0.014 mm` | **`103.9x`** | Hinge ears + magnetic seam + side saddles brace front plate cleanly |
-| **7 · `base_core.stl` Unified Core (`50 lbf`)** | CF-PLA (`50 MPa`) | `6,654` | `2.7 / 5.0 MPa` | `0.015 mm` | **`18.8x`** | Full dovetailed core (with captive -X hard-stop nut chutes) carries `50 lbf` slam with `18.8x` margin |
+| **7 · `base_core.stl` Unified Core (`50 lbf`)** | CF-PLA (`50 MPa`) | `6,729` | `2.6 / 4.5 MPa` | `0.014 mm` | **`18.91x`** | Full dovetailed core (with spring-cup-entry hard-stop nut chutes) carries `50 lbf` slam with `18.9x` margin |
 
 ![FEA Study 1A — Aluminum Side Plate 50 lbf Panic Slam](/fea/fea_01_side_plate_slam.png)
 
@@ -142,11 +142,11 @@ flowchart LR
 [Interactive Mermaid Studio](https://preview.wileyriley.com/m-shifter-v8-arch/) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNp9VGlv2kAQ_Ssjf6hy1EAupYrSSGAcJxVXY5omLRVaewe8iu219kiKovz3zppDhVbxB8BvZ9--ffOGVy-VHL0L8Ga5fEkzpgz07iYl0KNtMlesyiCWVqX4c-LFopznuHoHOYOxsiaDvcSKnB8dn_D9ifdrudk9HYK6tC1lvJm45WbFFCt0o1rAIRSsFDPUht4uE9W8GjAjnhGGFZZBOw7a3RA6_h1WMCJRGj7AFylKo7dOiMfhaHXAM5ZcquZBQxusasKjc7hHJWYCeV24pNsm6A6DmAg6w36j4DCxrVZyDu04Dvud3iNBNdFd-PXb7V3YDwfj-K-y4KY9iMLeMCJsQ0oqdtzrOHPojC4aVIUohTYihQhLVMxIpWHv8vNZqwW9YbBtX_jg7lZ7O01lLhXyKdMaiyRfrE07OoORIlvoiodw0oLhOKa79pxdxxD1Ojt23fY3jIU0QpZTLQqbOx1rxpNzP1LSVvAdk6hH6ktOLd9rNU41BCzNcKfJ12GbOJUtpzNkU20sF7jqsAMMbhp80oWb8OETSYsKncE4HJ-63dsKHwcB0elUicropl6UKUk0WF_c6DXVD1TS75LIe1obKdQaYsPm-E4bImZchEcLQ5kjccFtDW0b1G8PqKYFA1n6fZdPmXO4YfnMD_kcdX12_IKVgUDmudDkIPSZUeI33Ypi4h9AbEnSFumo1350J-ds8aLEPKMJYwtpDbTJK1NzdlE_GVmRrL5MBPl9Lcw7dxnZhAgjYW5sQuNBymBv48T-TsvHoTO0whzTrDEXJrNJQ8imzsSMAulz1GJeNtcdikWxzjcNxeaniwxEVnBcQy5lzfg-0v_qrOeeDKmHzvevXJLrb8ofwa7n5SrgrmoN0qcbx2Ul5WC1ZRz-v9qtUr-Wi66sRpzZ3kfwCpo1Jrj7Z3udeCbDgppyAROPM_U08d5cDbNGxpQwwo2ySIitOGWiKxj5XKzgtz8Y3ZFU)
 
 Every commit runs `pytest` (`tests/test_*.py`) and Playwright (`tests/e2e/site.spec.ts`) verifying:
-- **`0` non-manifold directed half-edges** across all `15` printable `.stl` meshes (`13` rigid CF-PLA + `2` optional TPU)
+- **`0` non-manifold directed half-edges** across all `11` printable rigid CF-PLA `.stl` meshes
 - Valid `glTF 2.0` binary headers & node graphs on both `.glb` assemblies (`35` nodes)
-- SHA-256 checksum & `ISO-10303-21` B-Rep product identity across all `17` archived vendor `.step` models (`16/16` McMaster BOM SKUs + `Pico-R3`)
+- SHA-256 checksum & `ISO-10303-21` B-Rep product identity across all `18` archived vendor `.step` models (`17/17` McMaster BOM SKUs + `Pico-R3`)
 - Zlib decompression integrity & Python-to-WebGL `SIM_PARAMS` parity across all `37` articulated simulator mesh groups
-- All-pairs static, moving & swept (`-13.4°..+13.4°`) `manifold3d` 3D collision matrix (`0` unexpected collisions)
+- All-pairs static, moving & swept (`-13.4°..+13.4°`) `manifold3d` 3D collision matrix (`0` unexpected collisions), plus `0.0000 mm³` 3D insertion sweeps for captive dovetail M3 & `50785K142` shaft locknuts and `3× 22 AWG` routed wire clearance
 - Exact OpenCASCADE B-Rep clearances (`0.000 mm³` Pico R3 & `#10` washer overlap, `BRepExtrema` running clearance floors, and annular fastener head bearing shoulders)
 - 3D `HEX8` voxel FEA + Gmsh/scikit-fem body-fitted `TET4` STEP FEA analytical cantilever convergence and structural safety factor bounds
 - Compiled RP2040 TinyUSB HID `.uf2` validation (`firmware/prebuilt/shifter_pico.uf2`) + host C unit tests (`shifter_logic.c`)

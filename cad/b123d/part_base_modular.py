@@ -56,18 +56,19 @@ def _center_dovetail_bolt_cutouts() -> list[bd.Compound]:
     cuts: list[bd.Compound] = []
     for sy in (-1.0, 1.0):
         yc = sy * (P.CORE_SPLIT_Y + 4.90)  # ±27.50 mm (center of 9.80 mm dovetail tenon -> >=1.8 mm end & split walls)
-        # -X side-lock: M3x12 SHCS from X=-25.40 (flush cbore) into captive M3 nut at X=-20.10, Z=5.90
+        # -X side-lock: M3x8 SHCS from X=-25.40 (open cbore X=-26.30..-23.10, clears -26.30 clamshell) into nut at X=-20.10, Z=5.90
         cuts.append(
             m3_side_nut_pocket_x(
-                x_bore=-21.30, x_nut=-20.10, y=yc, z=5.90, bore_len=10.50,
-                nut_w=2.76, nut_slot_y=5.90, drop_h=7.50, cbore_x=-25.50, cbore_len=3.00,
+                x_bore=-20.60, x_nut=-20.10, y=yc, z=5.90, bore_len=12.60,
+                nut_w=2.76, nut_slot_y=5.90, drop_h=7.50, cbore_x=-24.70, cbore_len=3.20,
             )
         )
-        # +X side-lock: M3x16 SHCS from X=+34.40 (flush cbore, under Z=9.0 wire trough) into nut at X=+22.00, Z=4.60
+        # +X side-lock: M3x12 SHCS from X=+34.40 (open flush cbore X=31.40..35.40) into bottom-entry M3 nut at X=+22.00, Z=4.60
         cuts.append(
             m3_side_nut_pocket_x(
                 x_bore=26.20, x_nut=22.00, y=yc, z=4.60, bore_len=17.00,
-                nut_w=2.76, nut_slot_y=5.90, drop_h=12.50, cbore_x=31.20, cbore_len=3.50,
+                nut_w=2.76, nut_slot_y=5.90, drop_h=5.20, cbore_x=33.40, cbore_len=4.00,
+                slot_z0=-0.50,
             )
         )
     return cuts

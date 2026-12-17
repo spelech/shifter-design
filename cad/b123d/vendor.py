@@ -60,11 +60,15 @@ def vendor_yoke() -> bd.Compound:
 
 
 def vendor_couplings() -> bd.Compound:
-    """2x genuine McMaster 50785K92.step machined brass 1/4-inch NPTF hex couplings."""
-    cpl = load_vendor_step("mcmaster_50785K92.step")
-    rot = bd.Rotation(0, 0, 90)
-    parts = [cpl.moved(bd.Pos(0.0, 0.0, zc + P.CPL_LEN / 2.0) * rot) for zc in (P.CPL_BOT_Z0, P.CPL_TOP_Z0)]
-    return bd.Compound(label="OTS_50785K92_Couplings", children=parts)
+    """2x genuine McMaster 50785K142.step machined brass 1/4-inch NPSL hex locknuts (lever_core + knob)."""
+    nut = load_vendor_step("mcmaster_50785K142.step")
+    parts = [
+        # Lower locknut in lever_core (+X entry chute, flats parallel to X -> Y=+-11.05)
+        nut.moved(bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 + P.CPL_LEN / 2.0) * bd.Rotation(0, 0, 90)),
+        # Upper locknut in knob (-Y entry chute, flats parallel to Y -> X=+-11.05)
+        nut.moved(bd.Pos(0.0, 0.0, P.CPL_TOP_Z0 + P.CPL_LEN / 2.0)),
+    ]
+    return bd.Compound(label="OTS_50785K142_Locknuts", children=parts)
 
 
 def vendor_stick() -> bd.Compound:
@@ -119,8 +123,9 @@ def vendor_switches(include_roller: bool = True) -> bd.Compound:
         # Lower +X NO tab (Z=16.48, matching electrical.py sw_*_no): 7820K11 90-deg flag, open mouth -X
         flag_rot = bd.Rotation(90.0 * sy, 0.0, -90.0)
         parts.append(flag.moved(bd.Pos(15.80, yc, 16.48) * flag_rot))
-        # Bottom COM tab (Z=10.88, matching electrical.py sw_*_com): straight .187" insulated spade sleeve
-        parts.append(bd.Pos(3.50, yc, 10.88) * bd.Box(9.0, 6.0, 2.5))
+        # Bottom COM tab (X=-2.35..+7.65, Z=10.88, matching electrical.py sw_*_com): full 19.5 mm straight .187" insulated QD (7243K128)
+        parts.append(bd.Pos(4.15, yc, 10.88) * bd.Box(8.0, 4.6, 6.4))
+        parts.append(bd.Pos(8.15, yc, 10.88) * bd.Rotation(0, 90, 0) * bd.Cylinder(2.2, 11.5, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
     return bd.Compound(label="OTS_7779K62_Switches", children=parts)
 
 

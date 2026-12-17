@@ -18,7 +18,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '12,342 tris',
+    tris: '12,238 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
@@ -27,7 +27,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '7,826 tris',
+    tris: '7,254 tris',
     href: '/downloads/stl/base_core_rear.stl'
   },
   {
@@ -36,7 +36,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '2,824 tris',
+    tris: '3,244 tris',
     href: '/downloads/stl/base_core_center.stl'
   },
   {
@@ -45,7 +45,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '8,200 tris',
+    tris: '7,628 tris',
     href: '/downloads/stl/base_core_front.stl'
   },
   {
@@ -68,11 +68,11 @@ const rigidParts: PartItem[] = [
   },
   {
     file: 'lever_core.stl',
-    title: 'Bronze Bushing Rocker + Flat Striker Pads & Slotted M3 Hex Pinch Collar',
+    title: 'Bronze Bushing Rocker + Flat Striker Pads & Captive 1/4" NPSL Locknut Collar',
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay coplanar -X cheek flat on bed (organic supports)',
     settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '18,556 tris',
+    tris: '19,896 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
@@ -99,7 +99,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Weighted PLA',
     orientation: 'Upright (0 supports · 45° cone)',
     settings: '5 walls · 50%+ gyroid',
-    tris: '6,816 tris',
+    tris: '5,904 tris',
     href: '/downloads/stl/knob.stl'
   },
   {
@@ -108,7 +108,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Weighted PLA',
     orientation: 'Upright (0 supports · coarse M24x2.0)',
     settings: '5 walls · 50%+ gyroid',
-    tris: '6,312 tris',
+    tris: '5,400 tris',
     href: '/downloads/stl/knob_24mm_arcade.stl'
   }
 ]

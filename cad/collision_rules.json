@@ -8,23 +8,13 @@
     },
     {
       "pair": ["ots_base_wires", "ots_switches"],
-      "max_volume_mm3": 25.0,
-      "reason": "22 AWG switch leads terminate inside 7820K11 flag quick-disconnect funnels"
+      "max_volume_mm3": 60.0,
+      "reason": "22 AWG switch leads terminate inside 7820K11 NO flag funnels and full 19.5 mm straight .187 COM insulated crimp barrels"
     },
     {
       "pair": ["ots_pico", "ots_usb_cable"],
       "max_volume_mm3": 3.0,
       "reason": "Micro-USB plug mates inside genuine Pico-R3 Micro-USB receptacle"
-    },
-    {
-      "pair": ["knob", "ots_couplings"],
-      "max_volume_mm3": 30.0,
-      "reason": "Sacrifice crush ribs inside knob grip 16.51 mm AF brass hex coupling"
-    },
-    {
-      "pair": ["lever_core", "ots_couplings"],
-      "max_volume_mm3": 30.0,
-      "reason": "Sacrifice crush ribs inside lever_core hex turret grip 16.51 mm AF brass hex coupling"
     },
     {
       "pair": ["knob", "ots_top_button"],
@@ -33,13 +23,8 @@
     },
     {
       "pair": ["ots_couplings", "ots_stick"],
-      "max_volume_mm3": 40.0,
-      "reason": "1/4-inch NPT tapered stainless pipe engages 7 mm into brass hex couplings"
-    },
-    {
-      "pair": ["ots_couplings", "ots_yoke_bolts"],
-      "max_volume_mm3": 15.0,
-      "reason": "M3 rear set screw clamps onto lower brass hex coupling flat"
+      "max_volume_mm3": 120.0,
+      "reason": "1/4-inch NPT tapered stainless pipe threads through 50785K142 1/4-inch NPSL brass hex locknuts"
     },
     {
       "pair": ["lever_core", "ots_switches"],

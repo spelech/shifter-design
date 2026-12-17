@@ -102,7 +102,9 @@ def test_all_metric_fasteners_zero_brep_interference_against_printed_parts() -> 
     from cad.b123d.registry import build_named_shape
 
     printed_names = (
-        "base_core",
+        "base_core_rear",
+        "base_core_center",
+        "base_core_front",
         "base_electronics",
         "detent_insert",
         "case_rear",

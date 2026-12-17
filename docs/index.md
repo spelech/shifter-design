@@ -24,15 +24,15 @@ hero:
 
 features:
   - title: "All-Metal Primary Load Path"
-    details: "A hollow 1/4\" NPT stainless pipe shaft threads into machined brass hex couplings, clamps in a slotted M3 pinch collar onto a 3/16\" anodized aluminum rocker bar, and pivots on oil-embedded bronze flanged bushings over a ground 5/16\" alloy-steel shoulder screw."
+    details: "A hollow 1/4\" NPT stainless pipe shaft threads into captive machined brass 1/4\" NPSL hex locknuts inside lever_core and knob, clamps onto a 3/16\" anodized aluminum rocker bar, and pivots on oil-embedded bronze flanged bushings over a ground 5/16\" alloy-steel shoulder screw."
   - title: "Tactile Steel-on-Steel Detent"
-    details: "A heavy 5/8\"-11 stainless ball-nose spring plunger (7–50 lbf) snaps across three CA-bonded hardened Grade-8 steel washers seated in a swappable top-drop bolt-in curved detent insert."
+    details: "A heavy 5/8\"-11 stainless ball-nose spring plunger (7–50 lbf) snaps across three CA-bonded hardened Grade-8 steel washers seated in a swappable boltless top-drop curved detent insert."
   - title: "Chrome-Silicon Die-Spring Centering"
-    details: "Dual 3/4\" compression die springs (200 lbf/in medium GT3 or 320 lbf/in heavy Rally) ride over ground 3/8\" alloy-steel shoulder pins seated on solid flat-bed compression pads with optional 85A TPU isolator shims."
+    details: "Dual 3/4\" compression die springs (200 lbf/in medium GT3 or 320 lbf/in heavy Rally) ride over ground 3/8\" alloy-steel shoulder pins seated in snug Ø14.45 mm pockets on solid flat-bed compression pads."
   - title: "Positive Hard Stops & Flat Switch Strikers"
-    details: "Adjustable 1/4\"-20 steel stop bolts arrest heavy shifts metal-on-aluminum at ±13.4°, while coplanar flat lever striker pads actuate both drop-in Omron roller microswitches symmetrically without over-travel."
-  - title: "Zero-Twist Thumb-Button Wiring"
-    details: "Button leads pass straight down the hollow Ø9.25 mm stainless pipe; the barrel knob slides axially over an upper brass hex coupling and locks with a flush rear M3 SHCS into a captive hex nut."
+    details: "Adjustable 1/4\"-20 steel stop bolts in spring-cup-entry locknut chutes arrest heavy shifts metal-on-aluminum at ±13.4°, while coplanar flat lever striker pads actuate both integrated Omron roller microswitches symmetrically without over-travel."
+  - title: "Clean Internal Thumb-Button Wiring"
+    details: "Button leads pass straight down the hollow Ø9.25 mm stainless pipe through a Ø12.2→Ø9.2 mm funnel and Ø7.40 mm swept conduit inside lever_core to the front 7618K614 Euro terminal strip with zero M3 set screws."
   - title: "Press-Free Modular Assembly"
     details: "Every structural M3 socket-head cap screw clamps onto a solid shoulder into a captive M3 hex nut, bronze bushings draw in smoothly by hand or bolt, the modular base prints 100% flat with zero supports, and the 2-piece clamshell swings 90°+ open clear of the knob."
 ---
@@ -53,8 +53,8 @@ features:
     <span>Adjustable Ball-Detent Snap</span>
   </div>
   <div class="stat-pill">
-    <strong>13 + 2</strong>
-    <span>Rigid CF-PLA + Optional TPU STLs</span>
+    <strong>11</strong>
+    <span>Rigid CF-PLA Printable STLs</span>
   </div>
   <div class="stat-pill">
     <strong>90°+</strong>

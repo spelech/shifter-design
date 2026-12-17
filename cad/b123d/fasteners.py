@@ -139,18 +139,25 @@ def build_hinge_fasteners(simple: bool = True) -> bd.Compound:
 
 
 def build_dovetail_fasteners(simple: bool = True) -> bd.Compound:
-    """M3x8 (-X) & M3x12 (+X) SHCS + 2x captive M3 hex nuts locking `base_electronics` to `base_core_front`."""
+    """6x horizontal M3 SHCS + 6x captive M3 hex nuts locking `base_electronics` (2x) and `base_core_center` (4x)."""
     nut_centered = m3_hex_nut(simple=simple).moved(bd.Pos(0.0, 0.0, -1.20))
     nut_rot = bd.Rotation(0.0, 90.0, 0.0)
+    yc_dt = P.CORE_SPLIT_Y + 4.90  # ±27.50 mm center dovetail tenons
     specs = (
-        ("left", 8.0, -21.25, -16.10, 74.60 + P.D_BASE_SHIFT, bd.Rotation(0.0, -90.0, 0.0)),
-        ("right", 12.0, 31.35, 21.50, 87.80 + P.D_BASE_SHIFT, bd.Rotation(0.0, 90.0, 0.0)),
+        # base_electronics <-> base_core_front (2x)
+        ("elec_left", 8.0, -21.25, -16.10, 74.60 + P.D_BASE_SHIFT, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
+        ("elec_right", 12.0, 31.35, 21.50, 87.80 + P.D_BASE_SHIFT, 5.90, bd.Rotation(0.0, 90.0, 0.0)),
+        # base_core_center <-> base_core_rear / base_core_front (4x)
+        ("ctr_rear_left", 8.0, -23.10, -20.10, -yc_dt, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
+        ("ctr_front_left", 8.0, -23.10, -20.10, yc_dt, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
+        ("ctr_rear_right", 12.0, 31.40, 22.00, -yc_dt, 4.60, bd.Rotation(0.0, 90.0, 0.0)),
+        ("ctr_front_right", 12.0, 31.40, 22.00, yc_dt, 4.60, bd.Rotation(0.0, 90.0, 0.0)),
     )
     children: list[bd.Shape] = []
-    for tag, length, x_seat, x_nut, y, rot in specs:
-        b = m3_shcs(length, simple=simple).moved(bd.Pos(x_seat, y, 5.90) * rot)
+    for tag, length, x_seat, x_nut, y, z, rot in specs:
+        b = m3_shcs(length, simple=simple).moved(bd.Pos(x_seat, y, z) * rot)
         b.label = f"dovetail_{tag}_m3x{length:g}"
-        n = nut_centered.moved(bd.Pos(x_nut, y, 5.90) * nut_rot)
+        n = nut_centered.moved(bd.Pos(x_nut, y, z) * nut_rot)
         n.label = f"dovetail_{tag}_m3_nut"
         children.extend([b, n])
     return bd.Compound(label="Fasteners_Dovetail_SideLock", children=children)
