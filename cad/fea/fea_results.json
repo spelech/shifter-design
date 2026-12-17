@@ -36,28 +36,28 @@
     "safety_factor": 0.81
   },
   "lever_core_15lbf": {
-    "elements": 6872,
-    "p99_vm_mpa": 9.06,
-    "max_vm_mpa": 28.92,
-    "max_disp_mm": 0.156,
-    "safety_factor": 5.52,
-    "rel_residual": 9.543172307383507e-07
+    "elements": 6855,
+    "p99_vm_mpa": 10.39,
+    "max_vm_mpa": 28.94,
+    "max_disp_mm": 0.1558,
+    "safety_factor": 4.81,
+    "rel_residual": 9.825381270024668e-07
   },
   "base_core_front_50lbf_slam": {
-    "elements": 4597,
-    "p99_vm_mpa": 3.4,
-    "max_vm_mpa": 5.09,
-    "max_disp_mm": 0.0194,
-    "safety_factor": 14.72,
-    "rel_residual": 9.642985564514316e-07
+    "elements": 4486,
+    "p99_vm_mpa": 3.02,
+    "max_vm_mpa": 5.47,
+    "max_disp_mm": 0.0152,
+    "safety_factor": 16.57,
+    "rel_residual": 9.584746252581218e-07
   },
   "base_core_50lbf_slam": {
-    "elements": 6747,
-    "p99_vm_mpa": 3.17,
-    "max_vm_mpa": 9.9,
-    "max_disp_mm": 0.03,
-    "safety_factor": 15.79,
-    "rel_residual": 9.623678565553527e-07
+    "elements": 6654,
+    "p99_vm_mpa": 2.66,
+    "max_vm_mpa": 5.04,
+    "max_disp_mm": 0.0151,
+    "safety_factor": 18.77,
+    "rel_residual": 9.293915168546082e-07
   },
   "detent_insert_50lbf": {
     "elements": 1010,
@@ -76,9 +76,9 @@
     "rel_residual": 9.841884654486581e-07
   },
   "stl_sha256": {
-    "lever_core.stl": "6c65cec0f4b240dad4d5f2d4fbac42eb721187b5fc6d747215de5a7a1b28e902",
-    "base_core_front.stl": "156a22aaa85ba0b36092703b3139f28a7423a9178028203f4748a7c301e2f49e",
-    "base_core.stl": "95ecb52baa6f95c7ef02849a7a5ffb68b31eb5b4f6f360d69424ba207d0d2fd4",
+    "lever_core.stl": "f91eb2d6ce33421662d2f030018abb699be3cdc76515d20bf1e3410e5b184d02",
+    "base_core_front.stl": "0fb911a5640b2eb4670677ea4cedbc2e8f77ddb9f335dfd0ed9edfaa24a36170",
+    "base_core.stl": "ac92383915510c89240f79e7f98164863b76d84dd8b330771a82c67511ddcc95",
     "detent_insert.stl": "bd11b7cc7d8d99263e9a40dbe18f313ca87c7ee6a5e51c82da5f79853abaa45c",
     "case_front.stl": "bd16b1d39c817ba921135509d5f5cb0f8a2b4c68d1603fe31c63414a4206a488"
   }

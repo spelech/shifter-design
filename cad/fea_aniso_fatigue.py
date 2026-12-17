@@ -384,7 +384,7 @@ def audit_base_core_front_hex8(
 ) -> AnisoAuditResult:
     """Run real HEX8 FEA on `base_core_front.stl` (50 lbf panic slam) and audit Z-delamination."""
     def _load(c: np.ndarray) -> np.ndarray:
-        stop = np.nonzero((np.hypot(c[:, 0] - P.STOP_X, c[:, 1] - P.STOP_Y) <= 9.0) & (c[:, 2] >= 22.0))[0]
+        stop = np.nonzero((np.hypot(c[:, 0] - P.STOP_X, c[:, 1] - P.STOP_Y) <= 9.0) & (c[:, 2] >= 19.0) & (c[:, 2] <= 23.5))[0]
         spr = np.nonzero((np.hypot(c[:, 0], c[:, 1] - P.SPR_Y) <= 10.5) & (c[:, 2] >= 8.0) & (c[:, 2] <= 16.5))[0]
         f = np.zeros(3 * len(c))
         f[3 * stop + 2] -= 915.0 / len(stop)

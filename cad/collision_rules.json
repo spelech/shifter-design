@@ -22,6 +22,11 @@
       "reason": "Sacrifice crush ribs inside knob grip 16.51 mm AF brass hex coupling"
     },
     {
+      "pair": ["lever_core", "ots_couplings"],
+      "max_volume_mm3": 30.0,
+      "reason": "Sacrifice crush ribs inside lever_core hex turret grip 16.51 mm AF brass hex coupling"
+    },
+    {
       "pair": ["knob", "ots_top_button"],
       "max_volume_mm3": 55.0,
       "reason": "M19x1.0 threaded stainless pushbutton engages printed knob thread"
