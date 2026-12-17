@@ -36,12 +36,12 @@
     "safety_factor": 0.81
   },
   "lever_core_15lbf": {
-    "elements": 6872,
-    "p99_vm_mpa": 9.06,
-    "max_vm_mpa": 28.92,
-    "max_disp_mm": 0.156,
-    "safety_factor": 5.52,
-    "rel_residual": 9.543172307383507e-07
+    "elements": 6855,
+    "p99_vm_mpa": 10.39,
+    "max_vm_mpa": 28.94,
+    "max_disp_mm": 0.1558,
+    "safety_factor": 4.81,
+    "rel_residual": 9.825381270024668e-07
   },
   "base_core_front_50lbf_slam": {
     "elements": 4597,
@@ -76,7 +76,7 @@
     "rel_residual": 9.841884654486581e-07
   },
   "stl_sha256": {
-    "lever_core.stl": "6c65cec0f4b240dad4d5f2d4fbac42eb721187b5fc6d747215de5a7a1b28e902",
+    "lever_core.stl": "f91eb2d6ce33421662d2f030018abb699be3cdc76515d20bf1e3410e5b184d02",
     "base_core_front.stl": "156a22aaa85ba0b36092703b3139f28a7423a9178028203f4748a7c301e2f49e",
     "base_core.stl": "95ecb52baa6f95c7ef02849a7a5ffb68b31eb5b4f6f360d69424ba207d0d2fd4",
     "detent_insert.stl": "bd11b7cc7d8d99263e9a40dbe18f313ca87c7ee6a5e51c82da5f79853abaa45c",

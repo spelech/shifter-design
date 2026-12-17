@@ -194,10 +194,10 @@ def _cached_lever_core() -> bd.Solid:
     # 3. Switch striker pads at +-13.40 deg
     pads = _striker_pad_with_gusset(1.0) + _striker_pad_with_gusset(-1.0)
 
-    # 4. Upper brass-hex coupling collar
+    # 4. Upper brass-hex coupling collar (Z=82.00 clears Z=85.0 clamshell roof across +-13.4 deg)
     collar = _loft_rboxes(
         -P.LEVER_CHEEK_X, -16.50, 67.50, 2.0 * P.LEVER_CHEEK_X, 30.30, 1.00, 2.2,
-        -11.20, -15.20, 73.45, 22.40, 27.00, 7.75, 2.0,
+        -11.20, -15.20, 73.45, 22.40, 27.00, 8.55, 2.0,
     )
 
     # 5. Lower 5/8"-11 nut housing (full Y=+-14.15 down to z_bot=15.00 -> uniform 2.07 mm walls, 0 thin corners)
@@ -236,20 +236,32 @@ def _cached_lever_core() -> bd.Solid:
         )
     body -= bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=8.40 / 2.0, height=42.0)
 
-    # D. Hex socket + chamfer + +X gable crown + rear M3 set screw & +X captive M3 nut chute
-    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0) * hex_prism(19.15, 13.50)
-    body -= cone_z(19.15, 20.20, 1.30, z0=80.05)
+    # D. Tight multi-lot hex socket (16.58 mm AF base + 6x 16.02 mm AF tapered crush ribs) + rear M3 set screw & +X captive M3 nut chute @ Z=77.60
+    hex_sock = bd.Pos(0.0, 0.0, P.CPL_BOT_Z0) * hex_prism(19.15, 13.50)
+    with bd.BuildPart() as rib_bp:
+        with bd.BuildSketch(bd.Plane.XZ):
+            bd.Polygon(
+                [(8.35, 70.00), (8.75, 70.00), (8.75, 80.70), (8.01, 80.70), (8.01, 72.00), (8.35, 70.50)],
+                align=None,
+            )
+        bd.extrude(amount=0.60, both=True)
+    rib = rib_bp.part.solid()
+    for ang_r in (30.0, 90.0, 150.0, 210.0, 270.0, 330.0):
+        hex_sock -= rib.moved(bd.Rotation(0, 0, ang_r))
+    body -= hex_sock
+    body -= cone_z(19.15, 20.20, 1.30, z0=80.85)
     with bd.BuildPart() as gable_d:
         with bd.BuildSketch(bd.Plane.XY.offset(P.CPL_BOT_Z0)):
             bd.Polygon([(6.80, -3.50), (7.80, -3.50), (10.70, -0.40), (10.70, 0.40), (7.80, 3.50), (6.80, 3.50)], align=None)
         bd.extrude(amount=13.50)
     body -= gable_d.part.solid()
-    body -= bd.Pos(0.0, -17.50 + 5.50, 75.60) * bd.Rotation(-90, 0, 0) * bd.Cylinder(radius=1.70, height=11.00)
+    body -= bd.Pos(0.0, -17.50 + 5.50, 77.40) * bd.Rotation(-90, 0, 0) * bd.Cylinder(radius=1.70, height=11.00)
+    # Plane.XZ has x_dir=+X, y_dir=+Z, z_dir=-Y -> offset(+11.95) places chute at Y=-11.95, Z=+77.40!
     with bd.BuildPart() as m3_chute:
-        with bd.BuildSketch(bd.Plane(origin=(0.0, -11.95, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 1.0, 0.0))):
-            with bd.Locations((0.0, 75.60)):
+        with bd.BuildSketch(bd.Plane.XZ.offset(11.95)):
+            with bd.Locations((0.0, 77.40)):
                 bd.RegularPolygon(radius=6.75 / 2.0, side_count=6, major_radius=True)
-            with bd.Locations((17.00, 75.60)):
+            with bd.Locations((17.00, 77.40)):
                 bd.RegularPolygon(radius=6.75 / 2.0, side_count=6, major_radius=True)
             bd.make_hull()
         bd.extrude(amount=1.35, both=True)

@@ -114,9 +114,9 @@ def vendor_yoke_bolts() -> bd.Compound:
         parts.append(cylinder_z(6.35, 12.70, 48.40, y=yc))
         parts.append(cylinder_z(13.50, 3.20, 45.20, y=yc))
         parts.append(nut.moved(bd.Pos(0.0, yc, 54.05 + 3.975) * bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)))
-    # M3x12 lower pinch collar screw + nut
-    parts.append(_cyl_y(3.0, 9.50, 0.0, -16.20, 75.60))
-    parts.append(_cyl_y(5.5, 3.00, 0.0, -19.20, 75.60))
+    # M3x12 lower collar set screw (lands squarely on 50785K92 hex flat at Z=77.40)
+    parts.append(_cyl_y(3.0, 9.50, 0.0, -16.20, 77.40))
+    parts.append(_cyl_y(5.5, 3.00, 0.0, -19.20, 77.40))
     # M3x10 knob axial lock screw (stops flush at upper brass coupling flat)
     parts.append(_cyl_y(3.0, 6.20, 0.0, -14.60, 241.40))
     parts.append(_cyl_y(5.5, 3.00, 0.0, -17.60, 241.40))
