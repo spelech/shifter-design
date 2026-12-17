@@ -14,7 +14,6 @@ from cad.b123d.part_base_modular import (  # noqa: E402
     build_base_core,
     build_base_core_center,
     build_base_electronics,
-    build_switch_cartridge,
 )
 from cad.b123d.vendor import vendor_detent_washers, vendor_pico  # noqa: E402
 
@@ -36,21 +35,20 @@ def _annulus_z(x: float, y: float, z0: float, id_mm: float, od_mm: float, length
 
 
 def test_switch_cartridge_m3_shcs_heads_bear_on_solid_wall() -> None:
-    """REQ-SW-01: M3 SHCS Ø5.5 mm heads must clamp solidly against switch cartridge outer wall (never pass through)."""
+    """REQ-SW-01: M3 SHCS Ø5.5 mm heads must clamp solidly against integrated switch bay outer wall."""
+    core = build_base_core()
     for sy in (1.0, -1.0):
-        cart = build_switch_cartridge(sy, for_print=False)
-        bb = cart.bounding_box()
-        y_outer = bb.max.Y if sy > 0 else bb.min.Y
+        y_outer = sy * (66.80 + P.D_BASE_SHIFT)  # ±71.60 mm outer switch bay wall
         for mhx, mhz in ((P.SW_X_OFF - 11.10, P.SW_Z_BOT + 2.80), (P.SW_X_OFF + 11.10, P.SW_Z_BOT + 13.10)):
             # 1. Verify Ø3.0 mm M3 shank passes freely through the bore
             shank = bd.Pos(mhx, sy * (P.SW_Y - 1.0) - (0.0 if sy > 0 else 10.0), mhz) * bd.Rotation(-90, 0, 0) * cylinder_z(3.0, 10.0, 0.0)
-            assert (cart & shank).volume < 0.05, f"M3 shank obstructed in switch_cartridge (sy={sy}) at ({mhx}, {mhz})"
+            assert (core & shank).volume < 0.05, f"M3 shank obstructed in base_core switch bay (sy={sy}) at ({mhx}, {mhz})"
             # 2. Verify Ø5.5 mm SHCS head underside (ID=3.6, OD=5.4, 1.5 mm depth into wall) has solid bearing material
             y0 = (y_outer - 1.5) if sy > 0 else y_outer
             ring = _annulus_y(mhx, y0, mhz, id_mm=3.6, od_mm=5.4, length=1.5)
-            bearing_vol = (cart & ring).volume
+            bearing_vol = (core & ring).volume
             assert bearing_vol >= 12.0, (
-                f"Switch cartridge (sy={sy}) M3 SHCS head at ({mhx:.1f}, {mhz:.1f}) lacks solid bearing shoulder "
+                f"Switch bay (sy={sy}) M3 SHCS head at ({mhx:.1f}, {mhz:.1f}) lacks solid bearing shoulder "
                 f"(vol={bearing_vol:.2f} mm^3 < 12.0 mm^3 — head would pass through hole!)"
             )
 

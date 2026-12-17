@@ -37,28 +37,20 @@ PART_BUDGETS: dict[str, PartDfamBudget] = {
         "Stepped Prusa counterbore bridges (<= 2.4 mm) & internal nut pockets",
     ),
     "base_core_rear.stl": PartDfamBudget(
-        2900.0, 250.0, 45.0, 4.5, 5.5,
-        "Stepped counterbores + 5.0 mm modular lap-joint ledge at Z=6.1 mm",
+        2900.0, 380.0, 45.0, 4.5, 5.5,
+        "Integrated switch bay + bolted center dovetail side-lock bores + stepped counterbores",
     ),
     "base_core_center.stl": PartDfamBudget(
-        1700.0, 50.0, 12.0, 4.0, 1.0,
-        "Horizontal -X M3 teardrop side bores for detent_insert (0 bridges)",
+        1700.0, 75.0, 20.0, 4.0, 1.0,
+        "4x horizontal M3 center-dovetail side-lock teardrop bores & 2.76 mm nut-slot bridges",
     ),
     "base_core_front.stl": PartDfamBudget(
-        3300.0, 200.0, 45.0, 4.5, 5.5,
-        "Stepped counterbores + 5.0 mm modular lap-joint ledge at Z=6.1 mm",
+        3300.0, 330.0, 45.0, 4.5, 5.5,
+        "Integrated switch bay + bolted center dovetail side-lock bores + stepped counterbores",
     ),
     "base_electronics.stl": PartDfamBudget(
         2600.0, 235.0, 35.0, 4.0, 3.0,
         "Stepped counterbores + 2.5 mm Pico/hinge ledge at Z=31.5 mm",
-    ),
-    "switch_cartridge_front.stl": PartDfamBudget(
-        240.0, 75.0, 42.0, 8.0, 0.5,
-        "7.0 mm unsupported bridge over V-15G5 microswitch mounting pocket",
-    ),
-    "switch_cartridge_rear.stl": PartDfamBudget(
-        240.0, 75.0, 42.0, 8.0, 0.5,
-        "7.0 mm unsupported bridge over V-15G5 microswitch mounting pocket",
     ),
     "detent_insert.stl": PartDfamBudget(
         200.0, 180.0, 35.0, 5.0, 6.0,
@@ -87,9 +79,9 @@ PART_BUDGETS: dict[str, PartDfamBudget] = {
 }
 
 
-def test_manifest_specs_and_budgets_cover_all_13_printed_stls() -> None:
+def test_manifest_specs_and_budgets_cover_all_11_printed_stls() -> None:
     expected = set(PRINTED_STL_NAMES)
-    assert len(expected) == 13
+    assert len(expected) == 11
     assert set(PRINT_SPECS) == expected
     assert set(PART_BUDGETS) == expected
 

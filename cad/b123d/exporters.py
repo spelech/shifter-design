@@ -144,8 +144,6 @@ BASE_AND_MECH_PLATE_NAMES: tuple[str, ...] = (
     "base_core_center",
     "base_core_front",
     "base_electronics",
-    "switch_cartridge_front",
-    "switch_cartridge_rear",
     "detent_insert",
     "lever_core",
 )

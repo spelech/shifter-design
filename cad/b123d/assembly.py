@@ -16,7 +16,6 @@ from cad.b123d.part_base_modular import (
     build_base_core_front,
     build_base_core_rear,
     build_base_electronics,
-    build_switch_cartridge,
 )
 from cad.b123d.part_case import build_case_front, build_case_rear
 from cad.b123d.part_detent_insert import build_detent_insert
@@ -94,8 +93,6 @@ def build_assembly(
         build_base_core_center(core),
         build_base_core_front(core),
         elec,
-        build_switch_cartridge(1.0, for_print=False, mech_blank=blank),
-        build_switch_cartridge(-1.0, for_print=False, mech_blank=blank),
         detent,
         case_r,
         case_f,

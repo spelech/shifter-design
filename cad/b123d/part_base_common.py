@@ -143,7 +143,7 @@ def _cached_base_mechanical_blank() -> bd.Solid:
     y_rear = -66.8 - P.D_BASE_SHIFT
     y_front = 84.2 + P.D_BASE_SHIFT
 
-    # 1. Base floor plate + rear M8 ear + front transition shoulder for base_electronics dovetails
+    # 1. Base floor plate + rear M8 ear (Y=-91.30, 4.25 mm wall behind REAR_BOLT_Y=-82.80) + front transition shoulder
     body = bd.Pos(-tray_x, y_rear, 0.00) * rbox(tray_x * 2.0, y_front - y_rear, 11.80, r=1.8)
     body += bd.Pos(-13.00, y_rear - 19.70, 0.00) * rbox(26.00, 21.70, 6.00, r=2.0)
     front_stub = (
@@ -158,18 +158,21 @@ def _cached_base_mechanical_blank() -> bd.Solid:
         body += bd.Pos(-tray_x, yb, 11.60) * rbox(tray_x * 2.0, 48.4, 20.20, r=1.8)
         ysw_flank = (43.5 + P.D_BASE_SHIFT) if sy > 0 else -(66.8 + P.D_BASE_SHIFT)
         body += bd.Pos(-22.25, ysw_flank, 0.00) * rbox(6.50, 23.30, 31.80, r=1.4)
-        yl = (22.0 + P.D_BASE_SHIFT) if sy > 0 else -(36.0 + P.D_BASE_SHIFT)
+        yl = (23.2 + P.D_BASE_SHIFT) if sy > 0 else -(36.0 + P.D_BASE_SHIFT)
         body += bd.Pos(-(tray_x + P.CASE_X_EXTRA_NEG), yl, 0.00) * rbox(
-            (tray_x + P.CASE_X_EXTRA_NEG) + (tray_x + P.CASE_X_EXTRA), 14.0, 31.8, r=1.4
+            (tray_x + P.CASE_X_EXTRA_NEG) + (tray_x + P.CASE_X_EXTRA), 12.8, 31.8, r=1.4
         )
+        # -X cheek bridge (Y=±22.60..±33.00, Z=0..11.80) flush at X=-25.40 (0.90 mm clear of clamshell)
+        yc_b = P.CORE_SPLIT_Y if sy > 0 else -(P.CORE_SPLIT_Y + 10.40)
+        body += bd.Pos(-(tray_x + P.CASE_X_EXTRA_NEG + 1.00), yc_b, 0.00) * rbox(11.00, 10.40, 11.80, r=1.0)
 
     # 3. +X low-profile switch-wire raceway
     body += bd.Pos(20.10, -(40.50 + P.D_BASE_SHIFT), 0.00) * rbox(14.30, 81.00 + 2.0 * P.D_BASE_SHIFT, 15.60, r=1.4)
     body += bd.Pos(18.50, -(47.00 + P.D_BASE_SHIFT), 0.00) * rbox(15.90, 134.00 + 2.0 * P.D_BASE_SHIFT, 6.00, r=1.4)
 
-    # A. Boltless top-drop 16-deg self-centering YZ-wedge pocket for detent_insert (REQ-DET-01)
-    #    Open to Z=0 across Y=±19.50 (extrusion-backed under all 3 washers); 1.80 mm tie bridges at
-    #    Y=±19.50..±22.45 keep base_core_center monolithic with zero overhangs or side bores.
+    # A. Boltless top-drop YZ-wedge pocket + Z=5.80 positive seating ledges (REQ-DET-01)
+    #    Open to Z=0 across Y=±19.35 (extrusion-backed under all 3 washers); positive shoulder ledges at
+    #    Y=±19.95..±20.95, Z=5.80 give tactile bottom-out & flush Z=7.80 visual datum (1.65 mm wall to split).
     with bd.BuildPart() as det_pkt:
         with bd.BuildSketch(bd.Plane.YZ):
             bd.Polygon(
@@ -178,10 +181,12 @@ def _cached_base_mechanical_blank() -> bd.Solid:
                     (19.35, -P.EPS),
                     (19.35, 1.80),
                     (19.55, 1.80),
-                    (20.75, 7.80),
-                    (20.75, 16.00),
-                    (-20.75, 16.00),
-                    (-20.75, 7.80),
+                    (19.95, 5.80),
+                    (20.95, 5.80),
+                    (20.95, 16.00),
+                    (-20.95, 16.00),
+                    (-20.95, 5.80),
+                    (-19.95, 5.80),
                     (-19.55, 1.80),
                     (-19.35, 1.80),
                 ],
@@ -189,7 +194,7 @@ def _cached_base_mechanical_blank() -> bd.Solid:
             )
         bd.extrude(amount=7.15, both=True)
     body -= det_pkt.part.solid()
-    body -= box_at(-9.00, -20.75, 6.20, 18.00, 41.50, 10.0)
+    body -= box_at(-9.00, -20.95, 6.20, 18.00, 41.90, 10.0)
     body -= box_at(-14.80, -26.00, 7.60, 29.60, 52.00, 8.60)
 
     # C. Side clearance reliefs for 5537T951 pillars + Slot-8 bosses
@@ -238,17 +243,17 @@ def _cached_base_mechanical_blank() -> bd.Solid:
     body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.REAR_BOLT_Y)
     body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.FRONT_BOLT_Y)
 
-    # I. +X switch-wire raceway trough & 45-deg gabled tunnel (REQ-WIRE-01)
+    # I. +X switch-wire raceway trough & 45-deg gabled tunnel (Z>=9.0 leaves solid deck for M3 center-lock bolts)
     for yr0, ylen in (
         (-(42.0 + P.D_BASE_SHIFT), 6.2),
         (-(22.2 + P.D_BASE_SHIFT), 44.4 + 2.0 * P.D_BASE_SHIFT),
         (35.8 + P.D_BASE_SHIFT, 6.2),
     ):
-        body -= box_at(28.15, yr0, 6.00, 4.20, ylen, 10.20)
+        body -= box_at(28.15, yr0, 9.00, 4.20, ylen, 7.20)
     with bd.BuildPart() as rw_bp:
         with bd.BuildSketch(bd.Plane.XZ.offset(-(42.00 + P.D_BASE_SHIFT))):
             bd.Polygon(
-                [(28.15, 6.00), (32.35, 6.00), (32.35, 13.80), (30.45, 15.75), (30.05, 15.75), (28.15, 13.80)],
+                [(28.15, 9.00), (32.35, 9.00), (32.35, 13.80), (30.45, 15.75), (30.05, 15.75), (28.15, 13.80)],
                 align=None,
             )
         bd.extrude(amount=84.00 + 2.0 * P.D_BASE_SHIFT)

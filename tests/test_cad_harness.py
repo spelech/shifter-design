@@ -136,12 +136,25 @@ def test_dfam_structural_wall_thickness_guardrails() -> None:
     assert_mesh_min_structural_walls(STL_DIR / "base_core_center.stl", min_wall_mm=1.65)
     assert_mesh_min_structural_walls(STL_DIR / "base_core_front.stl", min_wall_mm=1.65)
     assert_mesh_min_structural_walls(STL_DIR / "base_electronics.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_front.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_rear.stl", min_wall_mm=1.65)
     assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50)
     assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
     assert_mesh_min_structural_walls(STL_DIR / "case_rear.stl", min_wall_mm=1.20)
     assert_mesh_min_structural_walls(STL_DIR / "case_front.stl", min_wall_mm=1.20)
+
+    # Radial wall-thickness guard around M8 rig mounting bores (catches thin curved bore walls missed by >=8 mm^2 planar raycast)
+    import trimesh
+    from cad.b123d import params as P
+
+    for stl_name, by in (("base_core_rear.stl", P.REAR_BOLT_Y), ("base_core.stl", P.REAR_BOLT_Y), ("base_core_front.stl", P.FRONT_BOLT_Y)):
+        mesh = trimesh.load(STL_DIR / stl_name, force="mesh")
+        y_min, y_max = float(mesh.bounds[0][1]), float(mesh.bounds[1][1])
+        bore_r = 4.25
+        if by < 0:
+            rear_wall = (by - bore_r) - y_min
+            assert rear_wall >= 3.50, f"{stl_name}: thin rear M8 bolt wall {rear_wall:.2f} mm (< 3.50 mm)"
+        else:
+            front_wall = y_max - (by + bore_r)
+            assert front_wall >= 3.50, f"{stl_name}: thin front M8 bolt wall {front_wall:.2f} mm (< 3.50 mm)"
 
 
 def test_dfam_no_flimsy_cantilever_posts(tmp_path: Path) -> None:
@@ -153,8 +166,6 @@ def test_dfam_no_flimsy_cantilever_posts(tmp_path: Path) -> None:
         "base_core_center.stl",
         "base_core_front.stl",
         "base_electronics.stl",
-        "switch_cartridge_front.stl",
-        "switch_cartridge_rear.stl",
         "detent_insert.stl",
         "lever_core.stl",
         "case_rear.stl",

@@ -1,19 +1,17 @@
 {
   "schema_version": 1,
   "stl_sha256": {
-    "base_core.stl": "dcac1472a63daaf85569f9f9ec0e1baaae94ac65cdcc84d75371589a92bac7a6",
-    "base_core_center.stl": "0e3e0788587a2076b0a8fe1abaa89b9087acef9ae77420708d10c278dce7e86a",
-    "base_core_front.stl": "57921b0fc9d7205b1ab749dac8ce8f08dff4738b47ab0ccc9772e518659e563a",
-    "base_core_rear.stl": "1b0db52708cca731d74a2daa1910feb67da67d9e900ef04dc1404cf8713cce31",
+    "base_core.stl": "95ecb52baa6f95c7ef02849a7a5ffb68b31eb5b4f6f360d69424ba207d0d2fd4",
+    "base_core_center.stl": "5d6a6c2db26cff20b47a6a4fc9be088f6073b80922793d5fa470919c3a1eaf23",
+    "base_core_front.stl": "156a22aaa85ba0b36092703b3139f28a7423a9178028203f4748a7c301e2f49e",
+    "base_core_rear.stl": "d8f4e230932ac7c35ee39a3b310b42e228fcdfd7234c741e0d06104577cc95cd",
     "base_electronics.stl": "a5c39063ac3064614bf1dfb906284e4ac9c5e1a4aa9871f5e6e7209708533b71",
     "case_front.stl": "bd16b1d39c817ba921135509d5f5cb0f8a2b4c68d1603fe31c63414a4206a488",
     "case_rear.stl": "2200c6644b2a572cccb55abc1186708b2055583a61b9c9a0185f3a0b198fe58e",
-    "detent_insert.stl": "c05d081860f62334674bcd663dc3e0941aa2e810548a7db16b954630acc5732b",
+    "detent_insert.stl": "bd11b7cc7d8d99263e9a40dbe18f313ca87c7ee6a5e51c82da5f79853abaa45c",
     "knob.stl": "0f4c8c0e6328c9a6008f29c70c3ee96aeaf90f536946904c5fc036704fc4cd7c",
     "knob_24mm_arcade.stl": "11883eaa76263f1882d335a4da7a81bdeb26887557323988ce6d53d532c9bc93",
-    "lever_core.stl": "6c65cec0f4b240dad4d5f2d4fbac42eb721187b5fc6d747215de5a7a1b28e902",
-    "switch_cartridge_front.stl": "711b48ad06322bf1b8b187c6d016e30c08f7d83c70b6c38be4842298f4aa11b9",
-    "switch_cartridge_rear.stl": "bef0de5325d57c1374db079c8033a5ac2ba427dd395ec367898c76b9cfb53c91"
+    "lever_core.stl": "6c65cec0f4b240dad4d5f2d4fbac42eb721187b5fc6d747215de5a7a1b28e902"
   },
   "firmware_source_sha256": "7b0763569661c92eef734fc566f1574b28793f85db98016055e063997e0eef79",
   "outputs": [

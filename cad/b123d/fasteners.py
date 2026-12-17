@@ -106,8 +106,8 @@ def build_switch_fasteners(simple: bool = True) -> bd.Compound:
     children: list[bd.Shape] = []
     for side, sy in (("rear", -1.0), ("front", 1.0)):
         bolt_rot = bd.Rotation(-90.0 * sy, 0.0, 0.0)
-        # Seat SHCS head flush on outer switch_cartridge wall (Y = ±71.45 mm)
-        y_head_seat = sy * 71.48
+        # Seat SHCS head flush on outer integrated switch bay wall (Y = ±71.60 mm)
+        y_head_seat = sy * 71.63
         y_nut = sy * (P.SW_Y - 8.68)
         for h_tag, mx, mz in holes:
             b = bolt.moved(bd.Pos(mx, y_head_seat, mz) * bolt_rot)

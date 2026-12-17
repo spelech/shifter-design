@@ -18,7 +18,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '9,662 tris',
+    tris: '11,422 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
@@ -27,7 +27,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '4,664 tris',
+    tris: '7,366 tris',
     href: '/downloads/stl/base_core_rear.stl'
   },
   {
@@ -36,7 +36,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '316 tris',
+    tris: '2,824 tris',
     href: '/downloads/stl/base_core_center.stl'
   },
   {
@@ -45,7 +45,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '5,090 tris',
+    tris: '7,740 tris',
     href: '/downloads/stl/base_core_front.stl'
   },
   {
@@ -58,30 +58,12 @@ const rigidParts: PartItem[] = [
     href: '/downloads/stl/base_electronics.stl'
   },
   {
-    file: 'switch_cartridge_front.stl',
-    title: 'Front Drop-In Omron Switch Cartridge',
-    material: 'CF-PLA / PETG',
-    orientation: 'Flat on bed (0 supports)',
-    settings: '4 walls · 40% gyroid',
-    tris: '764 tris',
-    href: '/downloads/stl/switch_cartridge_front.stl'
-  },
-  {
-    file: 'switch_cartridge_rear.stl',
-    title: 'Rear Drop-In Omron Switch Cartridge',
-    material: 'CF-PLA / PETG',
-    orientation: 'Flat on bed (0 supports)',
-    settings: '4 walls · 40% gyroid',
-    tris: '732 tris',
-    href: '/downloads/stl/switch_cartridge_rear.stl'
-  },
-  {
     file: 'detent_insert.stl',
-    title: 'Boltless Top-Drop Curved R=56 mm Detent Insert (16° Self-Centering Wedge)',
+    title: 'Boltless Top-Drop Curved R=56 mm Detent Insert (Keyed Positive-Stop Wedge)',
     material: 'CF-PLA / PA-CF',
     orientation: '-X Flat Cheek on Bed (--rotate-y -90 · R=56 mm arc in XY plane · 0 supports)',
     settings: '5 walls · 80% gyroid',
-    tris: '1,466 tris',
+    tris: '1,480 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {
