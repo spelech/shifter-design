@@ -97,7 +97,7 @@ def vendor_stop_bolts() -> bd.Compound:
     parts: list[bd.Shape] = []
     for sy in (-1.0, 1.0):
         y = sy * P.STOP_Y
-        parts.append(nut.moved(bd.Pos(P.STOP_X, y, 23.85 + 3.975) * bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)))
+        parts.append(nut.moved(bd.Pos(P.STOP_X, y, 21.65 + 3.975) * bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)))
         parts.append(cylinder_z(6.35, 12.70, P.STOP_HEAD_Z - 3.20 - 12.70, x=P.STOP_X, y=y))
         parts.append(
             bd.Pos(P.STOP_X, y, P.STOP_HEAD_Z - 3.20)

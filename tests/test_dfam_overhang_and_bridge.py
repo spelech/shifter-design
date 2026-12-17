@@ -33,20 +33,20 @@ class PartDfamBudget:
 # Measured baseline + ~10-15% regression margin; intentional features documented explicitly.
 PART_BUDGETS: dict[str, PartDfamBudget] = {
     "base_core.stl": PartDfamBudget(
-        8000.0, 290.0, 30.0, 4.0, 2.5,
-        "Stepped Prusa counterbore bridges (<= 2.4 mm) & internal nut pockets",
+        8000.0, 730.0, 225.0, 12.0, 4.0,
+        "Integrated switch bays + 2x flat-roofed -X exterior hard-stop nut chutes (11.2 mm bridge) + stepped counterbores",
     ),
     "base_core_rear.stl": PartDfamBudget(
-        2900.0, 380.0, 45.0, 4.5, 5.5,
-        "Integrated switch bay + bolted center dovetail side-lock bores + stepped counterbores",
+        2900.0, 510.0, 225.0, 12.0, 5.5,
+        "Integrated switch bay + flat-roofed -X exterior hard-stop nut chute (11.2 mm bridge) + bolted center dovetail bores",
     ),
     "base_core_center.stl": PartDfamBudget(
         1700.0, 75.0, 20.0, 4.0, 1.0,
         "4x horizontal M3 center-dovetail side-lock teardrop bores & 2.76 mm nut-slot bridges",
     ),
     "base_core_front.stl": PartDfamBudget(
-        3300.0, 330.0, 45.0, 4.5, 5.5,
-        "Integrated switch bay + bolted center dovetail side-lock bores + stepped counterbores",
+        3300.0, 460.0, 225.0, 12.0, 5.5,
+        "Integrated switch bay + flat-roofed -X exterior hard-stop nut chute (11.2 mm bridge) + bolted center dovetail bores",
     ),
     "base_electronics.stl": PartDfamBudget(
         2600.0, 235.0, 35.0, 4.0, 3.0,

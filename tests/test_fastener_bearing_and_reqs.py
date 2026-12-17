@@ -106,9 +106,9 @@ def test_all_captive_hex_nuts_have_real_void_cavities_and_surrounding_walls() ->
         # knob & knob_24mm_arcade: rear axial lock M3 nut
         ("knob:lock_m3_nut", knob19, (0.0, -11.90, 241.40), "Y", 5.4, 2.2),
         ("knob_24mm_arcade:lock_m3_nut", knob24, (0.0, -11.90, 241.40), "Y", 5.4, 2.2),
-        # base_core: 2x 1/4"-20 hard-stop locknuts, 4x switch M3 nuts, +X elec dovetail M3 nut
-        ("base_core:stop_nyloc_rear", core, (P.STOP_X, -P.STOP_Y, 27.50), "Z", 10.8, 5.5),
-        ("base_core:stop_nyloc_front", core, (P.STOP_X, P.STOP_Y, 27.50), "Z", 10.8, 5.5),
+        # base_core: 2x captive 1/4"-20 hard-stop locknuts (Z=17.2..25.4 under gabled roof), 4x switch M3 nuts, +X elec dovetail M3 nut
+        ("base_core:stop_nyloc_rear", core, (P.STOP_X, -P.STOP_Y, 25.60), "Z", 10.8, 5.5),
+        ("base_core:stop_nyloc_front", core, (P.STOP_X, P.STOP_Y, 25.60), "Z", 10.8, 5.5),
         ("base_core:elec_dt_m3_pos_x", core, (21.50, 87.80 + P.D_BASE_SHIFT, 5.90), "X", 5.4, 2.2),
         # base_core_center: 4x bolted center-dovetail M3 nuts
         ("base_core_center:dt_m3_rear_neg_x", bcc, (-20.10, -27.50, 5.90), "X", 5.4, 2.2),
