@@ -49,10 +49,10 @@ test.describe('VitePress Showcase E2E & Layout Stability Audit', () => {
     expect(brokenImages, `Broken assembly images: ${brokenImages.join(', ')}`).toEqual([])
   })
 
-  test('Downloads catalog exposes all 13 v8.0 printable STLs, HLR drawings, and GLB bundles', async ({ page }) => {
+  test('Downloads catalog exposes all 11 v8.2 printable STLs, HLR drawings, and GLB bundles', async ({ page }) => {
     await page.goto('/downloads', { waitUntil: 'networkidle' })
     const stlLinks = page.locator('a[download$=".stl"]')
-    await expect(stlLinks).toHaveCount(13)
+    await expect(stlLinks).toHaveCount(11)
     await expect(page.locator('a[download="base_core.stl"]')).toBeVisible()
     await expect(page.locator('a[download="case_rear.stl"]')).toBeVisible()
     await expect(page.locator('a[download="case_front.stl"]')).toBeVisible()
