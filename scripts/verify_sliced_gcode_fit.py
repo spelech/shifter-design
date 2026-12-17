@@ -274,7 +274,7 @@ def verify_lever_core_sliced_flat_x(gcode_path: Path, stl_path: Path | None = No
 
 
 def assert_mesh_min_structural_walls(stl_path: Path, min_wall_mm: float = 1.70, allow_zones: list[tuple[float, float]] | None = None) -> None:
-    """Raycast opposing structural facets (>= 8 mm^2) to forbid unintended single-wall (< min_wall_mm) features."""
+    """Raycast opposing structural facets (>= 8 mm^2) to forbid unintended thin walls (< min_wall_mm)."""
     import struct
 
     b = stl_path.read_bytes()

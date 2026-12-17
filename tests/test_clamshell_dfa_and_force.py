@@ -96,8 +96,6 @@ def test_dfa_linear_insertion_paths_unobstructed() -> None:
     parts = {r.spec.part for r in results}
     assert parts == {
         "detent_insert",
-        "switch_cartridge_front",
-        "switch_cartridge_rear",
         "ots_pico",
         "ots_wagos",
     }

@@ -72,8 +72,8 @@ STOP_X = -4.10
 STOP_Y = 46.12 + D_BASE_SHIFT  # 50.92 mm
 STOP_HEAD_Z = 36.95
 
-# Detent insert bolts & rig bolts
-REAR_BOLT_Y = -81.50 - D_BASE_SHIFT
+# Detent insert bolts & rig bolts (REAR_BOLT_Y=-82.80 gives 4.25 mm rear wall to Y=-91.30 & clears case_rear @ 100 deg)
+REAR_BOLT_Y = -78.00 - D_BASE_SHIFT
 FRONT_BOLT_Y = 74.50 + D_BASE_SHIFT
 
 # Omron V-15G5 roller switches (7779K62) & lever striker kinematics
@@ -93,13 +93,10 @@ SW_PAD_DEP = 2.00
 SW_ENGAGE_DEG = 10.55
 SW_FIRE_DEG = 11.40
 
-# Modular base dovetail split & drop-in switch cartridge planes
+# Modular base dovetail split planes (switch bays integrated into base_core in v8.2)
 MOD_DT_CLR = 0.18
 MOD_ELEC_Y = 84.20 + D_BASE_SHIFT
 MOD_PICO_Y = 78.80 + D_BASE_SHIFT
-MOD_SW_Y0 = 53.38 + D_BASE_SHIFT
-MOD_SW_Y1 = 66.80 + D_BASE_SHIFT
-MOD_SW_Z0 = 6.02
 
 # Electronics (Pi Pico R3 & 7618K614 Euro strip)
 PICO_X_MID = -20.00

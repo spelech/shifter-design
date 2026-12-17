@@ -18,7 +18,6 @@ from cad.b123d.part_base_modular import (
     build_base_core_front,
     build_base_core_rear,
     build_base_electronics,
-    build_switch_cartridge,
 )
 from cad.b123d.part_case import build_case_front, build_case_rear
 from cad.b123d.part_detent_insert import build_detent_insert
@@ -61,15 +60,13 @@ from cad.b123d.vendor_aux import (
 
 
 def printed_builders() -> dict[str, Callable[[], bd.Shape]]:
-    """Return the canonical name -> builder mapping for all 13 v8.0 printable parts."""
+    """Return the canonical name -> builder mapping for all 11 v8.2 printable parts."""
     return {
         "base_core": build_base_core,
         "base_core_rear": build_base_core_rear,
         "base_core_center": build_base_core_center,
         "base_core_front": build_base_core_front,
         "base_electronics": build_base_electronics,
-        "switch_cartridge_front": lambda: build_switch_cartridge(1.0, for_print=True),
-        "switch_cartridge_rear": lambda: build_switch_cartridge(-1.0, for_print=True),
         "detent_insert": build_detent_insert,
         "lever_core": build_lever_core,
         "case_rear": build_case_rear,

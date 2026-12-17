@@ -3,8 +3,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from cad.b123d import params as P
-
 
 @dataclass(frozen=True)
 class PartTargetSpec:
@@ -36,14 +34,12 @@ class SimMeshSpec:
 
 
 PART_TARGETS: tuple[PartTargetSpec, ...] = (
-    # 13 Rigid CF-PLA Printable STLs
+    # 11 Rigid CF-PLA Printable STLs (switch bays integrated into base_core in v8.2)
     PartTargetSpec("base_core", True, 0.0, "standalone", None, "#2563EBFF", 0.05, 0.50, (0.0, 0.0, 0.0)),
     PartTargetSpec("base_core_rear", True, 0.0, "static", "Printed_Modular_Base_Core_Rear", "#2563EBFF", 0.05, 0.50, (0.0, -14.0, 0.0)),
     PartTargetSpec("base_core_center", True, 0.0, "static", "Printed_Modular_Base_Core_Center", "#7C3AEDFF", 0.05, 0.50, (0.0, 0.0, 0.0)),
     PartTargetSpec("base_core_front", True, 0.0, "static", "Printed_Modular_Base_Core_Front", "#0891B2FF", 0.05, 0.50, (0.0, 14.0, 0.0)),
     PartTargetSpec("base_electronics", True, 0.0, "static", "Printed_Modular_Base_Electronics", "#0D9488FF", 0.05, 0.50, (0.0, 34.0, 0.0)),
-    PartTargetSpec("switch_cartridge_front", True, P.MOD_SW_Z0, "static", "Printed_Switch_Cartridge_Front", "#D97706FF", 0.05, 0.50, (0.0, 0.0, 18.0)),
-    PartTargetSpec("switch_cartridge_rear", True, P.MOD_SW_Z0, "static", "Printed_Switch_Cartridge_Rear", "#EA580CFF", 0.05, 0.50, (0.0, 0.0, 18.0)),
     PartTargetSpec("detent_insert", True, 0.0, "static", "Printed_TopDrop_Detent_Insert", "#F97316FF", 0.05, 0.45, (0.0, 0.0, 18.0)),
     PartTargetSpec("lever_core", True, 0.0, "moving", "Printed_Rocker_Bronze_Pinch_Collar", "#06B6D4FF", 0.05, 0.45, (0.0, 0.0, 32.0)),
     PartTargetSpec("case_rear", True, 0.0, "static", "Printed_Clamshell_Rear_Half", "#1E293BFF", 0.08, 0.42, (0.0, -34.0, 62.0)),
@@ -123,8 +119,6 @@ SIM_MESH_SPECS: tuple[SimMeshSpec, ...] = (
     SimMeshSpec("base_core_ctr", "Modular Base Core Center (12g)", "base_core_center", "#7C3AED", 1.00, "fixed", 0.30, (0.0, 0.0, 0.0)),
     SimMeshSpec("base_core_front", "Modular Base Core Front (39g)", "base_core_front", "#0891B2", 1.00, "fixed", 0.30, (0.0, 14.0, 0.0)),
     SimMeshSpec("base_elec", "Front Electronics Tray (Hinge Lugs)", "base_electronics", "#0D9488", 1.00, "fixed", 0.30, (0.0, 28.0, 0.0)),
-    SimMeshSpec("sw_cart_f", "Front Switch Cartridge", "switch_cartridge_front", "#D97706", 1.00, "fixed", 0.45, (0.0, 0.0, 18.0)),
-    SimMeshSpec("sw_cart_r", "Rear Switch Cartridge", "switch_cartridge_rear", "#EA580C", 1.00, "fixed", 0.45, (0.0, 0.0, 18.0)),
     SimMeshSpec("detent_insert", "Top-Drop Bolt-In Detent Insert", "detent_insert", "#F97316", 1.00, "cassette", 0.78, (0.0, 0.0, 18.0)),
     SimMeshSpec("detent_washers", "3x #10 SAE Grade-8 Washers", "ots_detent_washers", "#FACC15", 1.00, "cassette_w", 1.00, (0.0, 0.0, 28.0)),
     SimMeshSpec("spring_pins", 'Hardened 3/8" Steel Spring Pins', "ots_spring_pins", "#334155", 1.00, "fixed", 1.00, (0.0, 0.0, 12.0)),

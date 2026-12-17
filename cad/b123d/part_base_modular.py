@@ -1,4 +1,4 @@
-"""Native build123d B-Rep models for Modular 4-Piece Base (base_core, splits, base_electronics, switch cartridges)."""
+"""Native build123d B-Rep models for Modular 4-Piece Base (base_core, bolted 3-piece splits, base_electronics)."""
 from __future__ import annotations
 
 from functools import lru_cache
@@ -23,9 +23,6 @@ from cad.b123d.part_base_common import base_hinge_lug, build_base_mechanical_bla
 MOD_DT_CLR = P.MOD_DT_CLR
 MOD_ELEC_Y = P.MOD_ELEC_Y
 MOD_PICO_Y = P.MOD_PICO_Y
-MOD_SW_Y0 = P.MOD_SW_Y0
-MOD_SW_Y1 = P.MOD_SW_Y1
-MOD_SW_Z0 = P.MOD_SW_Z0
 
 
 def _mod_elec_partition(clr: float = 0.0) -> bd.Solid:
@@ -41,27 +38,39 @@ def _mod_elec_partition(clr: float = 0.0) -> bd.Solid:
     return body.solid()
 
 
-def _mod_sw_cartridge_vol(sy: float, clr: float = 0.0) -> bd.Solid:
-    z0 = MOD_SW_Z0 + (0.0 if clr == 0.0 else -0.05)
-    ylen = (MOD_SW_Y1 - MOD_SW_Y0) - (0.15 if clr == 0.0 else -clr)
-    vol = box_at(-23.00, MOD_SW_Y0, z0, 43.90 + clr, ylen, 30.0)
-    dt_sw = MOD_DT_CLR if clr == 0.0 else 0.0
-    vol -= bd.Pos(-10.50, MOD_SW_Y0 - 0.50, MOD_SW_Z0 - 0.20) * dovetail_prism(
-        6.00, 3.60 + 0.50, 4.50 if clr == 0.0 else 4.30, ang=60.0, clr=dt_sw
-    )
-    solid = vol.solid()
-    return solid.mirror(bd.Plane.XZ) if sy < 0 else solid
-
-
 def _core_end_partition(sy: float = 1.0, clr: float = 0.0) -> bd.Solid:
+    """Split base_core into rear/center/front at Y=±CORE_SPLIT_Y with 2 full-open bolted dovetails + 1 mid key."""
     vol = box_at(-30.0, P.CORE_SPLIT_Y - clr, -1.0, 70.0, 95.0, 40.0)
     dt_cut = MOD_DT_CLR if clr == 0.0 else 0.0
     dt_y0 = P.CORE_SPLIT_Y - clr - 0.50
-    vol -= bd.Pos(-11.00, dt_y0, -2.0) * dovetail_prism(7.20, 4.80 + clr + 0.50, 9.60, ang=62.0, clr=dt_cut)
+    # -X dovetail Z=0..11.80 (X=-20.10, w=5.60, ang=86 deg -> >=1.77 mm walls all around nut & cheeks); +X full height
+    vol -= bd.Pos(-20.10, dt_y0, -2.0) * dovetail_prism(5.60, 9.80 + clr + 0.50, 13.80, ang=86.0, clr=dt_cut)
     vol -= bd.Pos(11.00, dt_y0, -2.0) * dovetail_prism(7.20, 4.80 + clr + 0.50, 9.60, ang=62.0, clr=dt_cut)
-    vol -= bd.Pos(25.20, dt_y0, -2.0) * dovetail_prism(5.80, 4.80 + clr + 0.50, 8.10, ang=65.0, clr=dt_cut)
+    vol -= bd.Pos(22.00, dt_y0, -2.0) * dovetail_prism(5.00, 9.80 + clr + 0.50, 36.00, ang=80.0, clr=dt_cut)
     solid = vol.solid()
     return solid.mirror(bd.Plane.XZ) if sy < 0 else solid
+
+
+def _center_dovetail_bolt_cutouts() -> list[bd.Compound]:
+    """4x horizontal M3 side-lock bores + captive M3 hex nut traps across Y=±27.50 center dovetail tenons."""
+    cuts: list[bd.Compound] = []
+    for sy in (-1.0, 1.0):
+        yc = sy * (P.CORE_SPLIT_Y + 4.90)  # ±27.50 mm (center of 9.80 mm dovetail tenon -> >=1.8 mm end & split walls)
+        # -X side-lock: M3x12 SHCS from X=-25.40 (flush cbore) into captive M3 nut at X=-20.10, Z=5.90
+        cuts.append(
+            m3_side_nut_pocket_x(
+                x_bore=-21.30, x_nut=-20.10, y=yc, z=5.90, bore_len=10.50,
+                nut_w=2.76, nut_slot_y=5.90, drop_h=7.50, cbore_x=-25.50, cbore_len=3.00,
+            )
+        )
+        # +X side-lock: M3x16 SHCS from X=+34.40 (flush cbore, under Z=9.0 wire trough) into nut at X=+22.00, Z=4.60
+        cuts.append(
+            m3_side_nut_pocket_x(
+                x_bore=26.20, x_nut=22.00, y=yc, z=4.60, bore_len=17.00,
+                nut_w=2.76, nut_slot_y=5.90, drop_h=12.50, cbore_x=31.20, cbore_len=3.50,
+            )
+        )
+    return cuts
 
 
 def _build_base_core_raw(mech_blank: bd.Solid) -> bd.Solid:
@@ -71,8 +80,6 @@ def _build_base_core_raw(mech_blank: bd.Solid) -> bd.Solid:
     body += base_hinge_lug(28.30, 35.80, P.HINGE_REAR_Y, P.HINGE_REAR_Z, -65.50 - P.D_BASE_SHIFT, z_top=11.0)
 
     body -= _mod_elec_partition(clr=MOD_DT_CLR)
-    body -= _mod_sw_cartridge_vol(1.0, clr=0.12)
-    body -= _mod_sw_cartridge_vol(-1.0, clr=0.12)
 
     # Horizontal -X & +X M3x16 side-lock bores & captive M3 nuts for base_electronics (via feature wizard)
     y_l = 74.60 + P.D_BASE_SHIFT
@@ -89,9 +96,10 @@ def _build_base_core_raw(mech_blank: bd.Solid) -> bd.Solid:
         m3_side_nut_pocket_x(x_bore=24.50, x_nut=21.50, y=y_r, z=5.90, bore_len=12.00),
     )
 
-    # Re-drill rear hinge bores
+    # Re-drill rear hinge bores & relieve +X rear flange top corner for 100 deg clamshell clearance
     body -= bd.Pos(-22.05, P.HINGE_REAR_Y, P.HINGE_REAR_Z) * teardrop_x(d=2.85, h=11.00)
     body -= bd.Pos(32.05, P.HINGE_REAR_Y, P.HINGE_REAR_Z) * teardrop_x(d=2.85, h=11.00)
+    body -= box_at(13.50, -71.80, 3.60, 14.80, 0.85, 5.40)
     return body.solid()
 
 
@@ -123,6 +131,8 @@ def build_base_core(mech_blank: bd.Solid | None = None) -> bd.Solid:
 @lru_cache(maxsize=3)
 def _cached_base_core_split(section: str) -> bd.Solid:
     core = _cached_base_core()
+    for cut in _center_dovetail_bolt_cutouts():
+        core = subtract_feature(core, cut)
     if section == "center":
         return (core - _core_end_partition(1.0, MOD_DT_CLR) - _core_end_partition(-1.0, MOD_DT_CLR)).solid()
     if section == "front":
@@ -133,6 +143,8 @@ def _cached_base_core_split(section: str) -> bd.Solid:
 def build_base_core_center(base_core: bd.Solid | None = None) -> bd.Solid:
     if base_core is None:
         return clone_solid(_cached_base_core_split("center"), label="base_core_center")
+    for cut in _center_dovetail_bolt_cutouts():
+        base_core = subtract_feature(base_core, cut)
     solid = (base_core - _core_end_partition(1.0, MOD_DT_CLR) - _core_end_partition(-1.0, MOD_DT_CLR)).solid()
     solid.label = "base_core_center"
     return solid
@@ -141,6 +153,8 @@ def build_base_core_center(base_core: bd.Solid | None = None) -> bd.Solid:
 def build_base_core_front(base_core: bd.Solid | None = None) -> bd.Solid:
     if base_core is None:
         return clone_solid(_cached_base_core_split("front"), label="base_core_front")
+    for cut in _center_dovetail_bolt_cutouts():
+        base_core = subtract_feature(base_core, cut)
     solid = (base_core & _core_end_partition(1.0, 0.0)).solid()
     solid.label = "base_core_front"
     return solid
@@ -149,26 +163,11 @@ def build_base_core_front(base_core: bd.Solid | None = None) -> bd.Solid:
 def build_base_core_rear(base_core: bd.Solid | None = None) -> bd.Solid:
     if base_core is None:
         return clone_solid(_cached_base_core_split("rear"), label="base_core_rear")
+    for cut in _center_dovetail_bolt_cutouts():
+        base_core = subtract_feature(base_core, cut)
     solid = (base_core & _core_end_partition(-1.0, 0.0)).solid()
     solid.label = "base_core_rear"
     return solid
-
-
-@lru_cache(maxsize=2)
-def _cached_switch_cartridge_asm(is_front: bool) -> bd.Solid:
-    sy = 1.0 if is_front else -1.0
-    return (build_base_mechanical_blank() & _mod_sw_cartridge_vol(sy, clr=0.0)).solid()
-
-
-def build_switch_cartridge(sy: float = 1.0, for_print: bool = True, mech_blank: bd.Solid | None = None) -> bd.Solid:
-    if mech_blank is None:
-        part = clone_solid(_cached_switch_cartridge_asm(sy > 0))
-    else:
-        part = (mech_blank & _mod_sw_cartridge_vol(sy, clr=0.0)).solid()
-    if for_print:
-        part = part.moved(bd.Pos(0.0, 0.0, -MOD_SW_Z0))
-    part.label = "switch_cartridge_front" if sy > 0 else "switch_cartridge_rear"
-    return part
 
 
 @lru_cache(maxsize=1)

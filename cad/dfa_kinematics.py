@@ -274,9 +274,9 @@ def default_tool_access_checks() -> list[ToolAccessCheck]:
         y_end = y_head_top + sy * 45.0
         for h_tag, mx, mz in sw_holes:
             obs = (
-                ("base_core", "ots_pillars", "switch_cartridge_front", "switch_cartridge_rear")
+                ("base_core", "ots_pillars")
                 if (side_tag == "front" and h_tag == "lower")
-                else ("base_core", "base_electronics", "ots_pillars", "switch_cartridge_front", "switch_cartridge_rear")
+                else ("base_core", "base_electronics", "ots_pillars")
             )
             checks.append(
                 ToolAccessCheck(
@@ -296,7 +296,7 @@ def default_tool_access_checks() -> list[ToolAccessCheck]:
             p_start=(P.SW_X_OFF - 11.10, P.SW_Y + 9.40, P.SW_Z_BOT + 2.80),
             p_end=(P.SW_X_OFF - 11.10, P.SW_Y + 19.40, P.SW_Z_BOT + 2.80),
             tool_diameter_mm=4.2,
-            obstacles=("base_core", "base_electronics", "ots_pillars", "switch_cartridge_front"),
+            obstacles=("base_core", "base_electronics", "ots_pillars"),
         )
     )
 
@@ -373,18 +373,6 @@ def default_insertion_paths() -> list[InsertionPathSpec]:
             direction_xyz=(0.0, 0.0, 1.0),
             distance_mm=50.0,
             obstacles=("base_core_center", "base_core_rear", "base_core_front", "ots_pillars"),
-        ),
-        InsertionPathSpec(
-            part="switch_cartridge_front",
-            direction_xyz=(0.0, 0.0, 1.0),
-            distance_mm=40.0,
-            obstacles=("base_core_front", "base_electronics", "ots_pillars"),
-        ),
-        InsertionPathSpec(
-            part="switch_cartridge_rear",
-            direction_xyz=(0.0, 0.0, 1.0),
-            distance_mm=40.0,
-            obstacles=("base_core_rear", "ots_pillars"),
         ),
         InsertionPathSpec(
             part="ots_pico",

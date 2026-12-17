@@ -15,7 +15,6 @@ from cad.b123d.part_base_modular import (  # noqa: E402
     build_base_core_front,
     build_base_core_rear,
     build_base_electronics,
-    build_switch_cartridge,
 )
 from cad.b123d.part_base_common import build_base_mechanical_blank  # noqa: E402
 from cad.b123d.part_case import build_case_front, build_case_rear  # noqa: E402
@@ -46,8 +45,6 @@ def built_base_parts() -> dict[str, bd.Solid]:
         "base_core_front": build_base_core_front(core),
         "base_core_rear": build_base_core_rear(core),
         "base_electronics": build_base_electronics(),
-        "switch_cartridge_front": build_switch_cartridge(1.0, for_print=True, mech_blank=blank),
-        "switch_cartridge_rear": build_switch_cartridge(-1.0, for_print=True, mech_blank=blank),
     }
 
 
@@ -83,8 +80,6 @@ def _assert_part_parity(name: str, part: bd.Solid, max_vol_pct_diff: float, tmp_
         ("base_core_front", 0.5),
         ("base_core_rear", 0.5),
         ("base_electronics", 0.5),
-        ("switch_cartridge_front", 0.5),
-        ("switch_cartridge_rear", 0.5),
     ],
 )
 def test_build123d_base_family_parity(

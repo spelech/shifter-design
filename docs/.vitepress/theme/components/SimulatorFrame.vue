@@ -25,7 +25,7 @@ function toggleTheater() {
       <div class="sim-badges">
         <span class="sim-dot"></span>
         <strong>Interactive WebGL Motion Lab</strong>
-        <span class="sim-meta">43 Articulated Meshes · Live Detent &amp; Die-Spring Physics</span>
+        <span class="sim-meta">41 Articulated Meshes · Live Detent &amp; Die-Spring Physics</span>
       </div>
       <div class="sim-actions">
         <button type="button" class="sim-btn" @click="toggleTheater">

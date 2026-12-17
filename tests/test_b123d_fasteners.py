@@ -104,8 +104,6 @@ def test_all_metric_fasteners_zero_brep_interference_against_printed_parts() -> 
     printed_names = (
         "base_core",
         "base_electronics",
-        "switch_cartridge_front",
-        "switch_cartridge_rear",
         "detent_insert",
         "case_rear",
         "case_front",
