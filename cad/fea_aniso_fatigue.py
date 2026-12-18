@@ -339,10 +339,10 @@ def audit_lever_core_hex8(
 ) -> AnisoAuditResult:
     """Run real HEX8 FEA on `lever_core.stl` (15 lbf / 9.8 N*m shaft couple) and audit Z-delamination."""
     def _load(c: np.ndarray) -> np.ndarray:
-        top = np.nonzero((c[:, 2] >= 78.5) & (c[:, 2] <= 83.0) & (np.hypot(c[:, 0], c[:, 1]) <= 12.0))[0]
-        bot = np.nonzero((c[:, 2] >= 69.5) & (c[:, 2] <= 73.5) & (np.hypot(c[:, 0], c[:, 1]) <= 12.0))[0]
+        top = np.nonzero((c[:, 2] >= P.CPL_BOT_Z0 + 5.5) & (c[:, 2] <= P.CPL_BOT_Z0 + 10.0) & (np.hypot(c[:, 0], c[:, 1]) <= 13.5))[0]
+        bot = np.nonzero((c[:, 2] >= P.CPL_BOT_Z0 - 4.0) & (c[:, 2] <= P.CPL_BOT_Z0) & (np.hypot(c[:, 0], c[:, 1]) <= 13.5))[0]
         f = np.zeros(3 * len(c))
-        f[3 * top + 1], f[3 * bot + 1] = +(9800.0 / 9.0) / len(top), -(9800.0 / 9.0) / len(bot)
+        f[3 * top + 1], f[3 * bot + 1] = +(9800.0 / 9.5) / len(top), -(9800.0 / 9.5) / len(bot)
         return f
 
     return _solve_hex8_aniso(

@@ -62,12 +62,14 @@ def m3_side_nut_pocket_x(
     cbore_len: float = 0.0,
     bore_d: float = 3.40,
     cbore_d: float = 6.20,
+    slot_z0: float | None = None,
 ) -> bd.Compound:
-    """Horizontal X-axis M3 teardrop bore + optional SHCS counterbore + top-drop captive M3 nut."""
+    """Horizontal X-axis M3 teardrop bore + optional SHCS counterbore + top- or bottom-entry captive M3 nut."""
+    sz0 = z if slot_z0 is None else slot_z0
     cuts: list[bd.Shape] = [
         bd.Pos(x_bore, y, z) * teardrop_x(d=bore_d, h=bore_len),
         bd.Pos(x_nut, y, z) * bd.Rotation(0, 90, 0) * hex_prism(6.60, nut_w, center_z=True),
-        box_at(x_nut - nut_w / 2.0, y - nut_slot_y / 2.0, z, nut_w, nut_slot_y, drop_h),
+        box_at(x_nut - nut_w / 2.0, y - nut_slot_y / 2.0, sz0, nut_w, nut_slot_y, drop_h),
     ]
     if cbore_x is not None and cbore_len > 0.0:
         cuts.append(bd.Pos(cbore_x, y, z) * teardrop_x(d=cbore_d, h=cbore_len))

@@ -36,28 +36,28 @@
     "safety_factor": 0.81
   },
   "lever_core_15lbf": {
-    "elements": 6855,
-    "p99_vm_mpa": 10.39,
-    "max_vm_mpa": 28.94,
-    "max_disp_mm": 0.1558,
-    "safety_factor": 4.81,
-    "rel_residual": 9.825381270024668e-07
+    "elements": 7206,
+    "p99_vm_mpa": 9.45,
+    "max_vm_mpa": 13.93,
+    "max_disp_mm": 0.1254,
+    "safety_factor": 5.29,
+    "rel_residual": 9.776961886334194e-07
   },
   "base_core_front_50lbf_slam": {
-    "elements": 4486,
-    "p99_vm_mpa": 3.02,
-    "max_vm_mpa": 5.47,
-    "max_disp_mm": 0.0152,
-    "safety_factor": 16.57,
-    "rel_residual": 9.584746252581218e-07
+    "elements": 4592,
+    "p99_vm_mpa": 2.9,
+    "max_vm_mpa": 5.36,
+    "max_disp_mm": 0.0148,
+    "safety_factor": 17.25,
+    "rel_residual": 9.77793965023704e-07
   },
   "base_core_50lbf_slam": {
-    "elements": 6654,
-    "p99_vm_mpa": 2.66,
-    "max_vm_mpa": 5.04,
-    "max_disp_mm": 0.0151,
-    "safety_factor": 18.77,
-    "rel_residual": 9.293915168546082e-07
+    "elements": 6729,
+    "p99_vm_mpa": 2.64,
+    "max_vm_mpa": 4.51,
+    "max_disp_mm": 0.0137,
+    "safety_factor": 18.91,
+    "rel_residual": 9.701646332618007e-07
   },
   "detent_insert_50lbf": {
     "elements": 1010,
@@ -68,18 +68,18 @@
     "rel_residual": 9.733545808664061e-07
   },
   "case_clamshell_torsion": {
-    "elements": 4291,
-    "p99_vm_mpa": 0.48,
-    "max_vm_mpa": 0.9,
-    "max_disp_mm": 0.0138,
-    "safety_factor": 103.87,
-    "rel_residual": 9.841884654486581e-07
+    "elements": 4366,
+    "p99_vm_mpa": 0.49,
+    "max_vm_mpa": 0.92,
+    "max_disp_mm": 0.0148,
+    "safety_factor": 101.97,
+    "rel_residual": 9.919774506008605e-07
   },
   "stl_sha256": {
-    "lever_core.stl": "f91eb2d6ce33421662d2f030018abb699be3cdc76515d20bf1e3410e5b184d02",
-    "base_core_front.stl": "0fb911a5640b2eb4670677ea4cedbc2e8f77ddb9f335dfd0ed9edfaa24a36170",
-    "base_core.stl": "ac92383915510c89240f79e7f98164863b76d84dd8b330771a82c67511ddcc95",
+    "lever_core.stl": "49ebd5caac4ad2c5279534f0cca52e17b15c4e4fc9b3a22eca8db4002e0370ea",
+    "base_core_front.stl": "98aae60d42f0dc3743ee5e40b542e1e4f6fa9416b4e1f5862e3dda6280ac65a0",
+    "base_core.stl": "00448cd989d2c0e5b88c6bf74da832ff9057aafe6f49b22bf973598875baeb38",
     "detent_insert.stl": "bd11b7cc7d8d99263e9a40dbe18f313ca87c7ee6a5e51c82da5f79853abaa45c",
-    "case_front.stl": "bd16b1d39c817ba921135509d5f5cb0f8a2b4c68d1603fe31c63414a4206a488"
+    "case_front.stl": "d7af70d1d1e0e1647cd557e9b0562684f7d10c456418723a604653a3db1661c0"
   }
 }

@@ -97,7 +97,7 @@ def vendor_stop_bolts() -> bd.Compound:
     parts: list[bd.Shape] = []
     for sy in (-1.0, 1.0):
         y = sy * P.STOP_Y
-        parts.append(nut.moved(bd.Pos(P.STOP_X, y, 21.65 + 3.975) * bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)))
+        parts.append(nut.moved(bd.Pos(P.STOP_X, y, 21.65 + 3.975) * bd.Rotation(90, 0, 0)))
         parts.append(cylinder_z(6.35, 12.70, P.STOP_HEAD_Z - 3.20 - 12.70, x=P.STOP_X, y=y))
         parts.append(
             bd.Pos(P.STOP_X, y, P.STOP_HEAD_Z - 3.20)
@@ -107,19 +107,13 @@ def vendor_stop_bolts() -> bd.Compound:
 
 
 def vendor_yoke_bolts() -> bd.Compound:
-    """2x 1/4-20 spine clamp bolts + 95615A120 nylocs + M3 pinch collar & knob lock screws."""
+    """2x 1/4-20 spine clamp bolts + 95615A120 nylocs."""
     nut = load_vendor_step("mcmaster_95615A120.step")
     parts: list[bd.Shape] = []
     for yc in (-12.70, 12.70):
         parts.append(cylinder_z(6.35, 12.70, 48.40, y=yc))
         parts.append(cylinder_z(13.50, 3.20, 45.20, y=yc))
         parts.append(nut.moved(bd.Pos(0.0, yc, 54.05 + 3.975) * bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)))
-    # M3x12 lower collar set screw (lands squarely on 50785K92 hex flat at Z=77.40)
-    parts.append(_cyl_y(3.0, 9.50, 0.0, -16.20, 77.40))
-    parts.append(_cyl_y(5.5, 3.00, 0.0, -19.20, 77.40))
-    # M3x10 knob axial lock screw (stops flush at upper brass coupling flat)
-    parts.append(_cyl_y(3.0, 6.20, 0.0, -14.60, 241.40))
-    parts.append(_cyl_y(5.5, 3.00, 0.0, -17.60, 241.40))
     return bd.Compound(label="OTS_YokeBolts", children=parts)
 
 
@@ -198,10 +192,19 @@ def vendor_usb_cable() -> bd.Compound:
 
 
 def wire_harness_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
-    """Return (wire_id, od_mm, waypoints) for the 4x 22 AWG shaft conduit leads."""
+    """Return (wire_id, od_mm, waypoints) for 3x 22 AWG (Ø1.70 mm) leads routed from knob through pipe & lever_core conduit."""
+    # 3x 22 AWG wires in a tight triangle (offset radius 1.15 mm -> circumcircle Ø4.0 mm inside Ø7.0 mm conduit)
+    offsets = ((-0.95, -0.55), (0.95, -0.55), (0.00, 1.10))
+    centerline = [
+        (0.00, 0.00, P.KNOB_Z0 + 83.00),
+        (0.00, 0.00, 75.00),
+        (0.60, 1.60, 69.10),
+        (5.50, 14.50, 67.60),
+        (13.50, 29.00, 65.00),
+    ]
     return [
-        (f"shaft_lead_{idx}", 1.50, [(sx * 1.4, sy * 1.4, 255.0), (sx * 1.4, sy * 1.4, 71.0)])
-        for idx, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1)))
+        (f"shaft_22awg_{idx}", 1.70, [(x + dx, y + dy, z) for x, y, z in centerline])
+        for idx, (dx, dy) in enumerate(offsets)
     ]
 
 
@@ -217,7 +220,7 @@ def sloop_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]
         (
             "sloop_bundle",
             2.00,
-            [(12.5, 23.0, 58.0), (24.0, 34.0, 32.0), (30.2, 42.0, 12.5), (30.2, 82.0, 12.5)],
+            [(13.5, 29.0, 65.2), (24.0, 36.0, 38.0), (30.2, 44.0, 12.5), (30.2, 82.0, 12.5)],
         ),
     ]
 

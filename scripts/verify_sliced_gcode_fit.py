@@ -273,8 +273,13 @@ def verify_lever_core_sliced_flat_x(gcode_path: Path, stl_path: Path | None = No
     return report
 
 
-def assert_mesh_min_structural_walls(stl_path: Path, min_wall_mm: float = 1.70, allow_zones: list[tuple[float, float]] | None = None) -> None:
-    """Raycast opposing structural facets (>= 8 mm^2) to forbid unintended thin walls (< min_wall_mm)."""
+def assert_mesh_min_structural_walls(
+    stl_path: Path,
+    min_wall_mm: float = 1.70,
+    allow_zones: list[tuple[float, float]] | None = None,
+    min_facet_area_mm2: float = 8.0,
+) -> None:
+    """Raycast opposing structural facets (>= min_facet_area_mm2) to forbid unintended thin walls."""
     import struct
 
     b = stl_path.read_bytes()
@@ -287,7 +292,7 @@ def assert_mesh_min_structural_walls(stl_path: Path, min_wall_mm: float = 1.70, 
     centers = tris.mean(axis=1)
     edge1, edge2 = v1 - v0, v2 - v0
 
-    for idx in np.where(areas >= 8.0)[0]:
+    for idx in np.where(areas >= min_facet_area_mm2)[0]:
         o = centers[idx] - normals[idx] * 1e-3
         # Skip explicitly allowed compliant/diaphragm Z-zones (zmin, zmax)
         if allow_zones and any(z0 <= o[2] <= z1 for z0, z1 in allow_zones):

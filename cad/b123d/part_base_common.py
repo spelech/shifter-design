@@ -162,9 +162,9 @@ def _cached_base_mechanical_blank() -> bd.Solid:
         body += bd.Pos(-(tray_x + P.CASE_X_EXTRA_NEG), yl, 0.00) * rbox(
             (tray_x + P.CASE_X_EXTRA_NEG) + (tray_x + P.CASE_X_EXTRA), 12.8, 31.8, r=1.4
         )
-        # -X cheek bridge (Y=±22.60..±33.00, Z=0..11.80) flush at X=-25.40 (0.90 mm clear of clamshell)
-        yc_b = P.CORE_SPLIT_Y if sy > 0 else -(P.CORE_SPLIT_Y + 10.40)
-        body += bd.Pos(-(tray_x + P.CASE_X_EXTRA_NEG + 1.00), yc_b, 0.00) * rbox(11.00, 10.40, 11.80, r=1.0)
+        # -X cheek bridge (Y=±22.60..±34.20, Z=0..11.80) at X=-25.55 (0.75 mm clear of clamshell, >=1.75 mm wall)
+        yc_b = P.CORE_SPLIT_Y if sy > 0 else -(P.CORE_SPLIT_Y + 11.60)
+        body += bd.Pos(-(tray_x + P.CASE_X_EXTRA_NEG + 1.15), yc_b, 0.00) * rbox(11.15, 11.60, 11.80, r=1.0)
 
     # 3. +X low-profile switch-wire raceway
     body += bd.Pos(20.10, -(40.50 + P.D_BASE_SHIFT), 0.00) * rbox(14.30, 81.00 + 2.0 * P.D_BASE_SHIFT, 15.60, r=1.4)
@@ -210,13 +210,14 @@ def _cached_base_mechanical_blank() -> bd.Solid:
     body -= box_at(-5.50, -(P.SPR_Y - 3.0), P.PIN_Z_BOT, 11.00, 2.0 * (P.SPR_Y - 3.0), P.SPR_SEAT_Z - P.PIN_Z_BOT + 0.20)
     for sy in (-1.0, 1.0):
         body -= cylinder_z(d=19.80, h=19.50, z0=P.SPR_SEAT_Z, y=sy * P.SPR_Y)
-        body -= cylinder_z(d=14.85, h=P.SPR_SEAT_Z - P.PIN_Z_BOT + 0.20, z0=P.PIN_Z_BOT, y=sy * P.SPR_Y)
-        # Captive flat-roofed -X side-entry 1/4"-20 locknut chute (Z=21.45..29.80, 8.35 mm tall):
-        # 2.00 mm solid flat roof (Z=29.80..31.80) keeps 100% steel + 100% nylon engagement (+0.60 mm)
-        # with the included 1/2" bolts while allowing straight-in exterior thumb installation from -X.
+        body -= cylinder_z(d=14.45, h=P.SPR_SEAT_Z - P.PIN_Z_BOT + 0.20, z0=P.PIN_Z_BOT, y=sy * P.SPR_Y)
+        # Captive flat-roofed spring-cup-entry 1/4"-20 locknut chute (Z=21.45..29.80, 8.35 mm tall):
+        # Opens into the Ø19.80 mm spring cup (-Y front / +Y rear), keeping -X solid & clear of M3 switch chutes,
+        # while a 2.00 mm flat roof preserves 100% steel + nylon engagement (+0.60 mm) on the included 1/2" bolts.
         yc_s = sy * P.STOP_Y
-        body -= bd.Pos(P.STOP_X, yc_s, 21.45) * hex_prism(12.94, 8.35)
-        body -= box_at(-23.00, yc_s - 5.60, 21.45, P.STOP_X - (-23.00), 11.20, 8.35)
+        body -= bd.Pos(P.STOP_X, yc_s, 21.45) * bd.Rotation(0, 0, 30) * hex_prism(13.00, 8.35)
+        y_cup = sy * 40.00
+        body -= box_at(P.STOP_X - 5.63, min(yc_s, y_cup), 21.45, 11.26, abs(yc_s - y_cup), 8.35)
         body -= cylinder_z(d=6.80, h=14.00, z0=18.20, x=P.STOP_X, y=yc_s)
 
     # E. Omron 7779K62 switch pockets + flag bays + captive M3 nut slots (REQ-SW-01)

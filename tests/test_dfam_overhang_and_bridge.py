@@ -57,7 +57,7 @@ PART_BUDGETS: dict[str, PartDfamBudget] = {
         "Support-free -X flat cheek on bed (--rotate-y -90); R=56 mm arc prints in XY plane with side M3 nut chutes",
     ),
     "lever_core.stl": PartDfamBudget(
-        2400.0, 1120.0, 240.0, 12.0, 9.0,
+        2400.0, 1120.0, 310.0, 12.0, 9.0,
         "-X cheek on bed (--rotate-y -90) with organic buildplate supports & dont_support_bridges=1",
     ),
     "case_rear.stl": PartDfamBudget(
@@ -69,12 +69,12 @@ PART_BUDGETS: dict[str, PartDfamBudget] = {
         "Flipped 180 deg onto flat roof (0 supports); sloped fastback shell walls",
     ),
     "knob.stl": PartDfamBudget(
-        240.0, 570.0, 170.0, 5.5, 0.5,
-        "Upright with 5 mm outer brim; internal 19 mm switch bore & NPT socket step",
+        240.0, 950.0, 480.0, 5.5, 13.0,
+        "Upright with 5 mm outer brim; internal 19 mm switch bore & flat-bridged 50785K142 captive locknut chute (+0.45 mm Z margin)",
     ),
     "knob_24mm_arcade.stl": PartDfamBudget(
-        240.0, 155.0, 95.0, 4.0, 0.5,
-        "Upright with 5 mm outer brim; internal 24 mm arcade button bore & NPT socket step",
+        240.0, 570.0, 480.0, 4.0, 13.0,
+        "Upright with 5 mm outer brim; internal 24 mm arcade button bore & flat-bridged 50785K142 captive locknut chute (+0.45 mm Z margin)",
     ),
 }
 
