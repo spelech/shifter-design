@@ -2,13 +2,23 @@
 from __future__ import annotations
 
 import math
-import tempfile
 from pathlib import Path
 
 import build123d as bd
 import manifold3d as m3d
 import numpy as np
 import trimesh
+from _mesh_helpers import (
+    OTS_DIR,
+    STL_DIR,
+    _group_brep_bolts_and_nuts,
+    _group_fastener_solids,
+    _has_rigid_3d_assembly_path,
+    _load_m,
+    _ray_max_ov,
+    _shape_to_m,
+    _to_m,
+)
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 
 from cad.b123d import params as P
@@ -23,159 +33,6 @@ from cad.b123d.registry import build_named_shape
 from cad.b123d.vendor import vendor_couplings, vendor_plunger_and_jam_nut
 from cad.b123d.vendor_aux import vendor_pico_screws, vendor_stop_bolts, vendor_yoke_bolts
 from cad.dfa_kinematics import make_cylinder_segment
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
-STL_DIR = REPO_ROOT / "cad" / "stl"
-OTS_DIR = REPO_ROOT / "cad" / "ots_stl"
-
-
-def _to_m(mesh: trimesh.Trimesh, z_off: float = 0.0) -> m3d.Manifold:
-    pts = mesh.triangles.reshape(-1, 3).astype(np.float64)
-    if abs(z_off) > 1e-6:
-        pts[:, 2] += float(z_off)
-    q = np.round(pts * 10000.0).astype(np.int64)
-    _, uidx, inv = np.unique(q, axis=0, return_index=True, return_inverse=True)
-    mm = m3d.Mesh(vert_properties=pts[uidx].astype(np.float32), tri_verts=inv.reshape(-1, 3).astype(np.uint32))
-    mm.merge()
-    try:
-        return m3d.Manifold(mm)
-    except m3d.ManifoldError:
-        hull = mesh.convex_hull
-        v = np.ascontiguousarray(hull.vertices, dtype=np.float32)
-        if abs(z_off) > 1e-6:
-            v = v.copy()
-            v[:, 2] += float(z_off)
-        return m3d.Manifold(m3d.Mesh(v, np.ascontiguousarray(hull.faces, dtype=np.uint32)))
-
-
-def _group_brep_bolts_and_nuts(comp: bd.Shape) -> list[bd.Shape]:
-    """Merge adjacent head+shank B-Rep primitives into unified bolt shapes while keeping hex nuts distinct."""
-    raw = list(comp.solids())
-    is_nut = [sorted((s.bounding_box().size.X, s.bounding_box().size.Y, s.bounding_box().size.Z))[0] <= 2.65
-              and sorted((s.bounding_box().size.X, s.bounding_box().size.Y, s.bounding_box().size.Z))[2] <= 6.60 for s in raw]
-    used, out = [False] * len(raw), []
-    for i, si in enumerate(raw):
-        if used[i]:
-            continue
-        used[i] = True
-        if is_nut[i]:
-            out.append(si)
-            continue
-        acc: bd.Shape = si
-        for j in range(i + 1, len(raw)):
-            if used[j] or is_nut[j]:
-                continue
-            ba, bb = acc.bounding_box(), raw[j].bounding_box()
-            if (ba.max.X + 0.2 >= bb.min.X and bb.max.X + 0.2 >= ba.min.X
-                    and ba.max.Y + 0.2 >= bb.min.Y and bb.max.Y + 0.2 >= ba.min.Y
-                    and ba.max.Z + 0.2 >= bb.min.Z and bb.max.Z + 0.2 >= ba.min.Z):
-                acc = bd.Compound(children=[*acc.solids(), raw[j]])
-                used[j] = True
-        out.append(acc)
-    return out
-
-
-def _load_m(path: Path, z_off: float = 0.0) -> m3d.Manifold:
-    return _to_m(trimesh.load(path, force="mesh"), z_off=z_off)
-
-
-def _shape_to_m(shape: bd.Shape) -> m3d.Manifold:
-    with tempfile.NamedTemporaryFile(suffix=".stl") as tf:
-        bd.export_stl(shape, tf.name)
-        return _load_m(Path(tf.name))
-
-
-def _group_fastener_solids(shape: bd.Shape) -> list[m3d.Manifold]:
-    """Split a fastener compound into individual physical rigid bodies (fusing multi-part bolt head+shank, keeping nuts separate)."""
-    children = list(shape.children) if hasattr(shape, "children") and len(shape.children) > 0 else list(shape.solids())
-    # Detect explicit triplets in procedural SAE helpers (shank+head + separate STEP nut)
-    manifolds = [_shape_to_m(c) for c in children if len(c.solids()) > 0]
-    is_hex_nut = [len([f for f in c.faces() if f.geom_type == bd.GeomType.PLANE]) >= 7 for c in children if len(c.solids()) > 0]
-    used = [False] * len(manifolds)
-    out: list[m3d.Manifold] = []
-    for i, mi in enumerate(manifolds):
-        if used[i]:
-            continue
-        used[i] = True
-        if is_hex_nut[i]:
-            out.append(mi)
-            continue
-        acc = mi
-        # Merge adjacent non-nut primitives belonging to the same procedural bolt (e.g. cylinder shank + cone/cyl head)
-        for j in range(i + 1, len(manifolds)):
-            if used[j] or is_hex_nut[j]:
-                continue
-            bb_a, bb_b = acc.bounding_box(), manifolds[j].bounding_box()
-            pad = 0.15
-            if (
-                bb_a[3] + pad >= bb_b[0] and bb_b[3] + pad >= bb_a[0]
-                and bb_a[4] + pad >= bb_b[1] and bb_b[4] + pad >= bb_a[1]
-                and bb_a[5] + pad >= bb_b[2] and bb_b[5] + pad >= bb_a[2]
-            ):
-                acc = acc + manifolds[j]
-                used[j] = True
-        out.append(acc)
-    return out
-
-
-_CHUTE_DIRS: tuple[tuple[str, tuple[float, float, float]], ...] = (
-    ("+X", (1.0, 0.0, 0.0)),
-    ("-X", (-1.0, 0.0, 0.0)),
-    ("+Y", (0.0, 1.0, 0.0)),
-    ("-Y", (0.0, -1.0, 0.0)),
-    ("+Z", (0.0, 0.0, 1.0)),
-    ("-Z", (0.0, 0.0, -1.0)),
-    ("+X/+Yf", (22.0, 0.8, 0.0)),
-    ("+X/-Yf", (22.0, -0.8, 0.0)),
-    ("+X/+Yf2", (22.0, 1.5, 0.0)),
-    ("+X/-Yf2", (22.0, -1.5, 0.0)),
-)
-
-
-def _ray_max_ov(pm: m3d.Manifold, host_m: m3d.Manifold, dvec: tuple[float, float, float], dist: float, steps: int) -> float:
-    norm = math.sqrt(dvec[0] ** 2 + dvec[1] ** 2 + dvec[2] ** 2)
-    ux, uy, uz = dvec[0] / norm, dvec[1] / norm, dvec[2] / norm
-    worst = 0.0
-    for s in np.linspace(0.5, dist, steps):
-        ov = float((pm.translate([ux * s, uy * s, uz * s]) ^ host_m).volume())
-        if ov > worst:
-            worst = ov
-        if worst > 0.20:
-            break
-    return worst
-
-
-def _has_rigid_3d_assembly_path(pm: m3d.Manifold, host_m: m3d.Manifold, max_dist: float = 42.0) -> tuple[bool, str, float]:
-    """Universal 1-stage straight OR 2-stage dogleg (slide out of bore/chute into well, then exit) path solver."""
-    best_lbl, best_vol = "NONE", 1e9
-    # 1. Try 1-stage straight extraction to free space
-    for lbl, dvec in _CHUTE_DIRS:
-        ov = _ray_max_ov(pm, host_m, dvec, max_dist, 24)
-        if ov < best_vol:
-            best_vol, best_lbl = ov, lbl
-        if ov <= 0.06:
-            return True, lbl, ov
-
-    # 2. Try 2-stage dogleg: stage 1 moves d1 along a cardinal/chute axis into an open cup/clevis; stage 2 exits 40 mm
-    cardinals = _CHUTE_DIRS[:6]
-    for lbl1, d1 in _CHUTE_DIRS:
-        n1 = math.sqrt(d1[0] ** 2 + d1[1] ** 2 + d1[2] ** 2)
-        u1 = (d1[0] / n1, d1[1] / n1, d1[2] / n1)
-        for dist1 in (8.0, 14.0, 18.0):
-            ov1 = _ray_max_ov(pm, host_m, d1, dist1, 12)
-            if ov1 > 0.06:
-                continue
-            pm_mid = pm.translate([u1[0] * dist1, u1[1] * dist1, u1[2] * dist1])
-            for lbl2, d2 in cardinals:
-                if lbl2 == lbl1:
-                    continue
-                ov2 = _ray_max_ov(pm_mid, host_m, d2, max_dist, 20)
-                tot = max(ov1, ov2)
-                if tot < best_vol:
-                    best_vol, best_lbl = tot, f"{lbl1}({dist1:.0f}mm)->{lbl2}"
-                if tot <= 0.06:
-                    return True, f"{lbl1}({dist1:.0f}mm)->{lbl2}", tot
-    return False, best_lbl, best_vol
 
 
 def test_all_printed_parts_auto_discovered_bores_have_solid_walls() -> None:
@@ -301,10 +158,21 @@ def test_all_hardware_and_modular_joints_have_3d_assembly_paths() -> None:
         for idx, comp in enumerate(parts):
             if len(comp.faces) < 12 or comp.volume < 5.0:
                 continue
-            ok, axis, vol = _has_rigid_3d_assembly_path(_to_m(comp), host_m, max_dist=50.0)
+            ok, axis, vol = _has_rigid_3d_assembly_path(
+                _to_m(comp, allow_hull_for_ots=(stl_path.parent == OTS_DIR)), host_m, max_dist=50.0
+            )
             if not ok:
                 ctr = tuple(round(float(v), 1) for v in comp.centroid)
                 trapped.append(f"{stl_path.name}[{idx}]@{ctr}: best={axis} ({vol:.2f} mm^3)")
+
+    # Modular dovetails must mechanically interlock (blocked > 20 mm^3 when pulled straight apart along ±Y)
+    for jname, pm, host_m, pull_vec in (
+        ("base_core_rear_vs_center", h["base_core_rear"], h["base_core_center"], (0.0, -1.0, 0.0)),
+        ("base_core_front_vs_center", h["base_core_front"], h["base_core_center"], (0.0, 1.0, 0.0)),
+        ("base_electronics_vs_front", h["base_electronics"], h["base_core_front"], (0.0, 1.0, 0.0)),
+    ):
+        pull_ov = _ray_max_ov(pm, host_m, pull_vec, 12.0, 12)
+        assert pull_ov > 20.0, f"Modular dovetail {jname} fails ±Y pull-apart interlock ({pull_ov:.2f} mm^3 <= 20 mm^3)"
 
     # Knob 24mm arcade parity: 3x 22 AWG wires must clear both knob.stl and knob_24mm_arcade.stl
     wh_m = _load_m(OTS_DIR / "ots_wire_harness.stl")
@@ -341,7 +209,14 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
     bolt_count, nut_count = 0, 0
     last_bolt_info: tuple[bd.Vector, bd.Vector, float] | None = None
 
+    base_modules = {
+        "base_core_rear": _load_m(STL_DIR / "base_core_rear.stl"),
+        "base_core_center": _load_m(STL_DIR / "base_core_center.stl"),
+        "base_core_front": _load_m(STL_DIR / "base_core_front.stl"),
+        "base_electronics": _load_m(STL_DIR / "base_electronics.stl"),
+    }
     for gname, comp, bearing_host, driver_host in metric_groups:
+        last_bolt_info: tuple[bd.Vector, bd.Vector, float] | None = None
         for idx, solid in enumerate(_group_brep_bolts_and_nuts(comp)):
             bb = solid.bounding_box()
             dims = sorted((bb.size.X, bb.size.Y, bb.size.Z))
@@ -371,6 +246,12 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
                     clamp_v = float((clamp_cyl ^ all_base_m).volume())
                     if clamp_v < 4.0:
                         bolt_failures.append(f"{gname}_joint[{idx}] clamps 0 printed plastic ({clamp_v:.2f} mm^3) @{nc}")
+                    if gname == "dovetail":
+                        clamped_parts = [mname for mname, mm in base_modules.items() if float((clamp_cyl ^ mm).volume()) >= 4.0]
+                        if len(clamped_parts) < 2:
+                            bolt_failures.append(
+                                f"{gname}_joint[{idx}] clamps only {clamped_parts} (need >=2 distinct parts) @{nc}"
+                            )
                 if ov >= 0.15 or wall_v < 12.0 or seat_fill < 0.45:
                     nut_failures.append(f"{gname}_nut[{idx}]@{bb.center()}: ov={ov:.2f} wall={wall_v:.1f} seat_fill={seat_fill:.2f}")
                 continue

@@ -8,6 +8,7 @@ import build123d as bd
 import manifold3d as m3d
 import numpy as np
 
+from _mesh_helpers import OTS_DIR, REPO_ROOT, STL_DIR, _group_brep_bolts_and_nuts, _load_m
 from cad.b123d import assembly as asm_mod
 from cad.b123d import exporters as exp_mod
 from cad.b123d import fasteners as fast_mod
@@ -19,6 +20,7 @@ from cad.b123d.fasteners import (
     build_euro_strip_fasteners,
     build_switch_fasteners,
 )
+from cad.b123d.helpers import dovetail_prism
 from cad.b123d.registry import build_named_shape
 from cad.b123d.vendor import (
     load_vendor_solid,
@@ -31,7 +33,6 @@ from cad.b123d.vendor import (
 )
 from cad.b123d.vendor_aux import vendor_stop_bolts, vendor_yoke_bolts
 from cad.dfa_kinematics import make_cylinder_segment
-from test_dynamic_cad_guardrails import OTS_DIR, REPO_ROOT, STL_DIR, _group_brep_bolts_and_nuts, _load_m
 
 MAX_NUT_AF_CLEARANCE_MM = 0.25
 MIN_NUT_AF_CLEARANCE_MM = 0.06
@@ -267,8 +268,33 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
         clr = bore_d - b_od
         if not (0.02 <= clr <= 0.09):
             failures.append(f"bearing[{idx}] @X={x_probe:.2f}: loose/tight bore clr={clr:+.3f} mm (bore={bore_d:.3f}, od={b_od:.3f})")
+        # H3: full engaged sleeve length must have >=85% solid bottom-arc (-Z) plastic support under downward plunger load
+        x_in = min(abs(bb.min.X), abs(bb.max.X)) + 0.3
+        x_out = min(P.LEVER_CHEEK_X - 0.3, max(abs(bb.min.X), abs(bb.max.X)) - 0.3)
+        sx = 1.0 if xc > 0 else -1.0
+        sup_box = bd.Pos(sx * 0.5 * (x_in + x_out), bb.center().Y, bb.center().Z - b_od / 2.0 - 0.55) * bd.Box(
+            x_out - x_in, 2.4, 0.90
+        )
+        fill = sum(s.volume for s in (lc & sup_box).solids()) / sup_box.volume
+        if fill < 0.85:
+            failures.append(f"bearing[{idx}] bottom-arc (-Z) support fill={fill:.2f} < 0.85 across |X|=[{x_in:.1f}..{x_out:.1f}]")
 
-    # 2. Auto-discover bottom switch terminal bends (Z < SW_Z_BOT) & assert >=2.5 mm -X stamping/bend relief vs base walls
+    # 2. H4: plunger upper smooth bore must preserve >=4.0 mm upward preload adjustment headroom above 3408A125 body top
+    p_top = load_vendor_solid("mcmaster_3408A125.step", 0).moved(
+        bd.Pos(0.0, 0.0, 5.35 + 12.4968) * bd.Rotation(-90, 0, 0)
+    ).bounding_box().max.Z
+    headroom_cyl = bd.Pos(0.0, 0.0, p_top + 2.05) * bd.Cylinder(radius=15.875 / 2.0, height=4.0)
+    headroom_hit = sum(s.volume for s in (lc & headroom_cyl).solids())
+    if headroom_hit > 0.10:
+        failures.append(f"lever_core blocks >=4.0 mm plunger upward preload travel above Z={p_top:.2f} ({headroom_hit:.1f} mm^3)")
+
+    # 3. C1: gabled dovetail_prism must preserve full Y depth matching non-gabled dovetail_prism
+    p_plain = dovetail_prism(5.30, 10.40, 10.60, ang=87.0, clr=0.0, gable_top=False).bounding_box()
+    p_gable = dovetail_prism(5.30, 10.40, 10.60, ang=87.0, clr=0.0, gable_top=True).bounding_box()
+    if abs(p_gable.max.Y - p_plain.max.Y) > 0.05:
+        failures.append(f"dovetail_prism(gable_top=True) truncated Y extent: {p_gable.max.Y:.2f} vs {p_plain.max.Y:.2f}")
+
+    # 4. Auto-discover bottom switch terminal bends (Z < SW_Z_BOT) & assert >=2.5 mm -X stamping/bend relief vs base walls
     base_ends = _load_m(STL_DIR / "base_core_rear.stl") + _load_m(STL_DIR / "base_core_front.stl")
     for idx, s in enumerate(vendor_switches(include_roller=False).solids()):
         sbb = s.bounding_box()
