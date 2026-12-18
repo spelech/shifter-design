@@ -129,7 +129,7 @@ def test_build123d_native_brep_clearances_against_vendor_steps() -> None:
     pins = vendor_spring_pins()
     for ang in (-13.40, 13.40):
         lever_rot = lever.moved(pivot_rotation(ang))
-        for label, static_s in [("5537T951_pillars", pillars), ("91259A617_pins", pins)]:
+        for label, static_s in [("5537T951_pillars", pillars), ("91259A621_pins", pins)]:
             inter = lever_rot & static_s
             vol = float(inter.volume) if inter else 0.0
             assert vol <= 0.01, f"Native B-Rep ROM interference lever x {label} at {ang:+.2f}°: {vol:.4f} mm^3"

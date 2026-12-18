@@ -154,7 +154,7 @@ def _cached_lever_core() -> bd.Solid:
         -P.LEVER_CHEEK_X, -22.50, 53.20, 2.0 * P.LEVER_CHEEK_X, 45.00, 68.50 - 53.20, 2.0,
         -P.LEVER_CHEEK_X, -38.00, 53.20, P.LEVER_CHEEK_X + 9.20, 76.00, 68.50 - 53.20, 1.6,
     )
-    # Outer tapered beam: flat Z=68.50 out to Y=±41.50 (lands M3x18 keepers at Y=±38.10), tapers to Z=62.40 at Y=±62.80
+    # Outer tapered beam: flat Z=68.50 out to Y=±41.50 (lands 1/4"-20 keepers at Y=±38.10), tapers to Z=62.40 at Y=±62.80
     with bd.BuildPart() as outer_bp:
         with bd.BuildSketch(bd.Plane.YZ.offset(-P.LEVER_CHEEK_X)):
             bd.Polygon(

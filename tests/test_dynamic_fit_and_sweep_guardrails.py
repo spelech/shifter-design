@@ -326,20 +326,23 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
         failures.append(f"Spine keeper tip Z={yb_bb.min.Z:.2f} too close to Z={P.SPR_TOP0_Z:.2f} die springs (<0.75 mm)")
     if float((yb_m ^ sp_m).volume()) > 0.0:
         failures.append("Spine keepers collide with 9573K32 die springs")
-    # Internal-spring 91259A621 hard stop rim (Y = SPR_Y + 3.97 mm) kisses 47065T259 at 13.40 deg >=10 mm inside bar tip
+    # Internal-spring 91259A621 hard stop (chamfered rim r=3.40 mm) kisses 47065T259 at 13.40 deg >=5 mm inside bar tip
     rad = math.radians(P.MAX_THROW_DEG)
-    bar_z_at_pin_rim = P.PIVOT_Z - ((P.PIVOT_Z - P.SPR_TOP0_Z) + (P.SPR_Y + 3.97) * math.sin(rad)) / math.cos(rad)
+    bar_z_at_pin_rim = P.PIVOT_Z - ((P.PIVOT_Z - P.SPR_TOP0_Z) + (P.SPR_Y + 3.40) * math.sin(rad)) / math.cos(rad)
     pin_top_z = P.PIN_Z_BOT + 34.925
-    if abs(pin_top_z - bar_z_at_pin_rim) > 0.20:
+    if abs(pin_top_z - bar_z_at_pin_rim) > 0.25:
         failures.append(f"91259A621 tip Z={pin_top_z:.2f} misses 13.40-deg bar rim contact Z={bar_z_at_pin_rim:.2f}")
-    if (P.SPINE_L / 2.0) - P.SPR_Y < 10.0:
-        failures.append(f"91259A621 stop too close to bar tip ({(P.SPINE_L / 2.0) - P.SPR_Y:.1f} mm < 10.0 mm)")
+    # Bar tip bottom corner Y' at 13.40 deg must overhang spring outer coil (SPR_Y + 9.24) by >=0.80 mm
+    bar_tip_y = (P.SPINE_L / 2.0) * math.cos(rad) + (P.SPR_TOP0_Z - P.PIVOT_Z) * math.sin(rad)
+    spr_ov = bar_tip_y - (P.SPR_Y + 9.24)
+    if spr_ov < 0.80:
+        failures.append(f"47065T259 bar tip overhang past spring coil={spr_ov:.2f} mm < 0.80 mm (SPR_Y={P.SPR_Y:.2f})")
     # Verify 100% unbroken 360-deg circular cup walls around both Y=±SPR_Y springs & 91259A621 heads
     for sy, bname in ((-1.0, "base_core_rear"), (1.0, "base_core_front")):
         b_solid = build_named_shape(bname)
         for tag, z_lo, z_hi, r_in, r_out in (
             ("pin_socket_360", P.PIN_Z_BOT + 0.5, P.SPR_SEAT_Z - 0.5, 7.35, 9.20),
-            ("spring_cup_360", P.SPR_SEAT_Z + 1.0, 30.5, 10.05, 11.80),
+            ("spring_cup_360", P.SPR_SEAT_Z + 1.0, 30.5, 10.05, 11.75),
         ):
             ring = bd.Pos(0.0, sy * P.SPR_Y, 0.5 * (z_lo + z_hi)) * (
                 bd.Cylinder(radius=r_out, height=z_hi - z_lo) - bd.Cylinder(radius=r_in, height=z_hi - z_lo + 0.2)

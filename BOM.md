@@ -25,7 +25,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | 6 | **Adjustable Tactile Detent Ball Plunger** | Slotted `440C` Stainless Ball-Nose Spring Plunger, `5/8"-11` Thread, `7–50 lbf` (without threadlocker, option `3408A125`) | 1 | Each | **3408A87** | $9.96 | $9.96 |
 | 7 | **Hollow Shift Lever & Internal Wire Conduit** | Standard-Wall `304/304L` Stainless Pipe Nipple, `1/4" NPT` Both Ends x `6"` Long | 1 | Each | **4830K138** | $8.58 | $8.58 |
 | 8 | **All-Metal Captive Shaft & Knob Locknuts** *(1x captive in `lever_core` + 1x captive in `knob`, optional 3rd as knob clocking jam nut)* | High-Pressure Machined Brass Hex Pipe Locknut, `1/4" NPSL` Female (`7/8"` Hex, `1/4"` Thick) | 2 | Each | **50785K142** | $3.34 | $6.68 |
-| 9 | **Hardened Internal-Spring Hard Stops & Coil Guides** | Black-Oxide `140 ksi` Alloy-Steel Shoulder Screw, `3/8"` Dia x `5/8"` Shoulder (`5/16"-18` tip, `1.375"` OAL) | 2 | Each | **91259A621** | $3.54 | $7.08 |
+| 9 | **Hardened Internal-Spring Hard Stops & Coil Guides** | Black-Oxide `140 ksi` Alloy-Steel Shoulder Screw, `3/8"` Dia x `5/8"` Shoulder (`5/16"-18` tip, `1.375"` OAL) | 2 | Each | **91259A621** | $3.56 | $7.12 |
 | 10 | **Precision Ground Main Pivot Axle** | Alloy-Steel Socket-Head Shoulder Screw, `5/16"` Dia x `2"` Shoulder (`1/4"-20` thread) | 1 | Each | **91259A591** | $3.59 | $3.59 |
 | 11 | **Oil-Embedded Flanged Pivot Bushings** | SAE 841 Sintered Bronze Flanged Sleeve Bearing, `5/16"` ID x `7/16"` OD x `3/8"` L (`9/16"` x `1/16"` flange) | 2 | Each | **6338K453** | $1.66 | $3.32 |
 | | **Specialty Hardware Subtotal** | *(`10` mandatory SKUs = **$94.13** · `11` SKUs w/ optional heavy springs = **$106.65**)* | | | | | **$94.13** |

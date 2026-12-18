@@ -320,11 +320,11 @@ def run_base_core_front_study() -> dict:
     mask, origin = voxelize_stl(CAD_DIR / "stl" / "base_core_front.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
-    # Bottom flat-bed face rests solidly on 40x80 aluminum extrusion (Z <= 0.8 mm)
-    fixed_nodes = np.nonzero(coords[:, 2] <= 0.8)[0]
+    # Bottom flat-bed face rests on 40x80 extrusion flanges (excludes open 8 mm Slot-8 T-slot |X| < 4.0 mm)
+    fixed_nodes = np.nonzero((coords[:, 2] <= 0.8) & (np.abs(coords[:, 0]) >= 4.0))[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
-    # 915 N downward (-Z) on front Y=STOP_Y hard-stop pedestal + 320 N on front Y=SPR_Y spring seat
+    # 915 N downward (-Z) on front Y=SPR_Y 91259A621 hard-stop pin seat (Z=3.2..7.2) + 320 N on spring cup floor (Z=10.5..15.5)
     stop_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 7.5) & (coords[:, 2] >= 3.2) & (coords[:, 2] <= 7.2))[0]
     spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 10.5) & (coords[:, 2] >= 10.5) & (coords[:, 2] <= 15.5))[0]
     f_vec = np.zeros(3 * len(coords))
@@ -354,7 +354,7 @@ def run_base_core_study() -> dict:
     mask, origin = voxelize_stl(CAD_DIR / "stl" / "base_core.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
-    fixed_nodes = np.nonzero(coords[:, 2] <= 0.8)[0]
+    fixed_nodes = np.nonzero((coords[:, 2] <= 0.8) & (np.abs(coords[:, 0]) >= 4.0))[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
     stop_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 7.5) & (coords[:, 2] >= 3.2) & (coords[:, 2] <= 7.2))[0]
     spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 10.5) & (coords[:, 2] >= 10.5) & (coords[:, 2] <= 15.5))[0]

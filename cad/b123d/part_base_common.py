@@ -203,8 +203,8 @@ def _cached_base_mechanical_blank() -> bd.Solid:
         xb = 17.60 if sx > 0 else -26.20
         body -= box_at(xb, -4.60, 14.80, 8.60, 9.20, 10.40)
 
-    # D. Swing bay (Y=±25.10, 0.91 mm clear of 13.4-deg plunger sweep) + unbroken 360-deg circular spring & 91259A621 pin pockets
-    body -= box_at(-16.60, -25.10, 15.65, 33.20, 50.20, 19.00)
+    # D. Swing bay (Y=±24.70, 0.51 mm clear of 13.4-deg plunger sweep) + unbroken 360-deg circular spring & 91259A621 pin pockets
+    body -= box_at(-16.60, -24.70, 15.65, 33.20, 49.40, 19.00)
     for sy in (-1.0, 1.0):
         body -= cylinder_z(d=19.80, h=21.00, z0=P.SPR_SEAT_Z, y=sy * P.SPR_Y)
         body -= cylinder_z(d=14.45, h=P.SPR_SEAT_Z - P.PIN_Z_BOT + 0.20, z0=P.PIN_Z_BOT, y=sy * P.SPR_Y)

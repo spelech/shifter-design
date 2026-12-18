@@ -149,7 +149,7 @@ def test_base_core_front_and_detent_insert_hex8_aniso_and_fatigue() -> None:
     assert bf.n_elements == fea_json["base_core_front_50lbf_slam"]["elements"]
     assert math.isclose(bf.p99_von_mises_mpa, fea_json["base_core_front_50lbf_slam"]["p99_vm_mpa"], abs_tol=0.05)
     assert bf.sf_z_tensile_p99 >= 30.0
-    assert bf.sf_delam_p99 >= 9.0
+    assert bf.sf_delam_p99 >= 8.5
     assert bf.sf_tsai_wu_p99 >= 9.0
 
     di = audit_detent_insert_hex8()

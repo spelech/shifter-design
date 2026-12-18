@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "stl_sha256": {
-    "base_core.stl": "485710d42d978eef4f9ef3e1e8e843f0a1837db205eaa5d54729aba66a262199",
+    "base_core.stl": "1e8d41e453a92a6e8f6cd5be362b9d2fe8a35a6908d4b1cf7a86c0cead286eee",
     "base_core_center.stl": "12de481b49af168d6b8277b8c80c549b8fa277b11b82b50df6b779ca8eb8695b",
-    "base_core_front.stl": "d4228c681fa9688b3e3c6b00f2763a4aed90e37dd596709098d1736556060d7a",
-    "base_core_rear.stl": "d369f7813c11a106002829eb39a866b78a7dccd6b08bdde08d404fca308f63a0",
+    "base_core_front.stl": "2ad602dc5f77c9fea2dc363808302a78ea4c71941671e2c7224232262478b251",
+    "base_core_rear.stl": "97600bd9d5f2201fcde8bb3e1796e3ce64b2821054f3566015e80054db66e7e2",
     "base_electronics.stl": "5433c8bce8d3d1e148e3bdaac33ed2f83342cf8c1706e00557521d3161e71e54",
     "case_front.stl": "febb577bbee2c220266fbe5156713db75f431ab178791693a6385c1b544ccb54",
     "case_rear.stl": "7c959db80464a3e7207b92f9fe01a3a58cfba1c7b6bfd8156e29d787d6cbc40a",

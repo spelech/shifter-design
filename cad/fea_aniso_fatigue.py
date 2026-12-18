@@ -393,7 +393,7 @@ def audit_base_core_front_hex8(
 
     return _solve_hex8_aniso(
         "base_core_front.stl", spacing, "base_core_front", "50 lbf panic slam (915 N stop + 320 N spring cup)",
-        build_normal, lambda c: c[:, 2] <= 0.8, _load,
+        build_normal, lambda c: (c[:, 2] <= 0.8) & (np.abs(c[:, 0]) >= 4.0), _load,
     )
 
 

@@ -57,8 +57,8 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 | --- | --- | --- |
 | `2×` | `3/8" × 5/8"` alloy-steel shoulder screws *(internal-spring hard-stop & coil-guide pins)* | [BOM Line 9 · `91259A621`](BOM.md) |
 
-1. Drop **`2×` `3/8" × 5/8"` hardened shoulder screws (`91259A621`, head DOWN)** straight into the unbroken 360° `Ø14.45 mm` circular bottom sockets (`Z = 3.28..11.90 mm`) inside both `Y = ±37.50 mm` spring cups.
-2. Each `34.925 mm` OAL pin sits on a `3.28 mm` solid CF-PLA floor directly over the `40×80` extrusion flanges, placing its hardened tip rim at `Z = 38.20 mm` (`13.40°` positive hard stop, `13.3 mm` inside the `47065T259` bar tip — zero separate stop pedestals or locknuts required).
+1. Drop **`2×` `3/8" × 5/8"` hardened shoulder screws (`91259A621`, head DOWN)** straight into the unbroken 360° `Ø14.45 mm` circular bottom sockets (`Z = 3.60..12.15 mm`) inside both `Y = ±36.50 mm` spring cups.
+2. Each `34.925 mm` OAL pin sits on a `3.60 mm` solid CF-PLA floor bridging across the `8 mm` Slot-8 T-slot onto both `40×80` extrusion flanges, placing its hardened chamfered tip at `Z = 38.53 mm` (`13.40°` positive hard stop, `5.5 mm` inside the `47065T259` bar tip — zero separate stop pedestals or locknuts required).
 
 ---
 

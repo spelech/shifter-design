@@ -59,11 +59,11 @@ parts:
     sha256: cdd7bae5369042c249aa840e4d0ad74f882e2aca416727416bb1e168ab82ae52
   - sku: 91259A621
     qty: 2
-    list_price_usd: 3.54
+    list_price_usd: 3.56
     description: "Black-Oxide Alloy Steel Shoulder Screw, 3/8in (9.53mm) Shoulder x 5/8in (15.88mm) L, 5/16-18 Tip (34.93mm OAL, 140 ksi)"
     step_file: cad/vendor/mcmaster_91259A621.step
-    size_bytes: 13424
-    sha256: b90974d175675a2c71983fc5f02c7dcb1155449233e5faa55dad4fc704ba6594
+    size_bytes: 1493309
+    sha256: 8aec65cf0e838003dbb171d231cef250f7a2625c900a7301d6780834e189f54e
   - sku: 91259A591
     qty: 1
     list_price_usd: 3.59

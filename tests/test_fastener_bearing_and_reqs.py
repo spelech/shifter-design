@@ -55,7 +55,7 @@ def test_base_electronics_hinge_boss_envelope_matches_front_hinge_datum() -> Non
 
 def test_all_bolts_and_npt_pipe_achieve_full_locknut_engagement_and_tip_relief() -> None:
     """Every SAE bolt and the 4830K138 1/4 NPT pipe must span 100% of its locknut with >=0.25 mm axial plastic relief."""
-    # Internal-spring 91259A621 shoulder pins (34.925 mm OAL, head DOWN at Z=5.10 -> tip Z=40.025 mm)
+    # Internal-spring 91259A621 shoulder pins (34.925 mm OAL, head DOWN at Z=3.75 -> tip Z=38.675 mm)
     pin_shapes = list(vendor_spring_pins().children)
     assert len(pin_shapes) == 2, f"Expected 2 91259A621 internal-spring stop pins, found {len(pin_shapes)}"
     for pin in pin_shapes:

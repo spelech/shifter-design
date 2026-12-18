@@ -40,7 +40,7 @@ def test_blue_9573k32_passes_coil_bind_and_catalog_stroke_across_tolerances() ->
 
 
 def test_red_9584k32_passes_coil_bind_and_catalog_stroke_across_tolerances() -> None:
-    """With lowered SPR_SEAT_Z=12.90 mm, optional 9584K32 Red spring must have zero coil bind and <=30% stroke."""
+    """With SPR_SEAT_Z=12.15 mm, optional 9584K32 Red spring must have zero coil bind and <=30% stroke."""
     res = evaluate_all_bom_springs(n_samples=20_000)["9584K32"]
     assert res.nominal_coil_bind_margin_mm >= 2.80
     assert res.rss_3sigma_min_coil_bind_margin_mm >= 2.30
@@ -52,7 +52,7 @@ def test_red_9584k32_passes_coil_bind_and_catalog_stroke_across_tolerances() -> 
 
 
 def test_spr_seat_z_sweep_supports_up_to_2p5mm_blue_preload_insert() -> None:
-    """Verify dropping a +2.5 mm rigid preload ring into the lowered 12.90 mm cup stays safe for 9573K32 Blue."""
+    """Verify dropping a +2.5 mm rigid preload ring into the 12.15 mm cup stays safe for 9573K32 Blue."""
     rows = sweep_spr_seat_z(deltas_mm=(0.0, 2.5), n_samples=20_000)
     shimmed = rows[1]["results"]
     blue = shimmed["9573K32"]
@@ -92,4 +92,4 @@ def test_markdown_report_formatter_renders_tables() -> None:
     sweep = sweep_spr_seat_z(deltas_mm=(0.0, -2.5), n_samples=2_000)
     md = format_markdown_report(res, sweep)
     assert "9573K32" in md and "9584K32" in md and "SPR_SEAT_Z" in md
-    assert pytest.approx(res["9573K32"].nominal_preload_mm, abs=1e-3) == 1.60
+    assert pytest.approx(res["9573K32"].nominal_preload_mm, abs=1e-3) == 1.85
