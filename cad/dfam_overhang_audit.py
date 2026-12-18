@@ -418,7 +418,7 @@ def audit_stl(
     comp_count, floating = _detect_floating_islands(mesh)
     bed_area, max_ov_deg, ov_area, ov_islands, largest_ov, max_steep_isl = _audit_overhangs(mesh)
     ceilings = _audit_ceilings_and_bridges(mesh)
-    bridges = [c for c in ceilings if c.kind == "bridge"]
+    bridges = [c for c in ceilings if c.kind in ("bridge", "pierced_ceiling")]
     cants = [c for c in ceilings if c.kind == "cantilever"]
     return PartDfamAudit(
         stl_name=stl_path.name, orientation=orient, material=mat, uses_supports=sup,

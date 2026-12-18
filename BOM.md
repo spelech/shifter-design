@@ -18,7 +18,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | Line | Component & Functional Role | Specification | Qty | UOM | McMaster Part # | Unit MSRP | Line MSRP |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **Outer Side Frame Plates & Rig Mounts** *(includes 8x M8x16 screws & 8x M8 drop-in T-nuts)* | 40 mm T-Slotted Framing Silver Anodized Surface Bracket, `6-1/8"` L x `36 mm` W x `6 mm` T | 2 | Each | **5537T951** | $11.40 | $22.80 |
-| 2 | **Moving Rocker Spine** *(uses 2x included 1/4"-20 screws for clamp + 2x as Steel Hard Stops)* | 1" Series T-Slotted Framing Silver Anodized Bracket, `4"` L x `7/8"` W x `3/16"` T | 1 | Each | **47065T259** | $13.70 | $13.70 |
+| 2 | **Moving Rocker Spine** *(uses 2x included 1/4"-20 screws as Steel Hard Stops; locked in `lever_core` tunnel by 2x M3x18 keepers)* | 1" Series T-Slotted Framing Silver Anodized Bracket, `4"` L x `7/8"` W x `3/16"` T | 1 | Each | **47065T259** | $13.70 | $13.70 |
 | 3 | **Medium Centering Die Springs (GT3 Feel)** | Blue Chrome-Silicon Steel Compression Die Spring, `3/4"` Hole (`1.5"` L, `200 lbf/in`) | 2 | Each | **9573K32** | $6.41 | $12.82 |
 | 4 | **Heavy Centering Die Springs (Rally Feel · Optional)** | Red Chrome-Silicon Steel Compression Die Spring, `3/4"` Hole (`1.5"` L, `320 lbf/in`) | 2 | Each | **9584K32** | $6.26 | $12.52 |
 | 5 | **Upshift & Downshift Snap-Action Switches** | Miniature Roller-Lever Microswitch, `.187"` Quick-Disconnect Terminals, `15A` | 2 | Each | **7779K62** | $2.96 | $5.92 |
@@ -38,7 +38,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | --- | --- | --- | --- | --- | --- | --- |
 | 12 | **Captive Detent Plunger Load Nut** | Grade-5 Steel Thin Hex Jam Nut, `5/8"-11` (`3/8"` high) — `1x` captive inside `lever_core` | `1` pc | Pack of 10 | **94846A213** | $4.67 |
 | 13 | **Curved Detent Insert Washer Seats** | `#10` SAE Thru-Hardened Grade-8 Flat Washer (`0.220"` ID x `0.500"` OD) | `3` pcs | Pack of 100 | **98023A114** | $11.26 |
-| 14 | **Pivot, Rocker Clamp & Hard-Stop Locknuts** | Grade-5 Zinc-Plated Nylon-Insert Locknut, `1/4"-20` | `5` pcs | Pack of 100 | **95615A120** | $7.46 |
+| 14 | **Pivot & Hard-Stop Locknuts** | Grade-5 Zinc-Plated Nylon-Insert Locknut, `1/4"-20` | `3` pcs | Pack of 100 | **95615A120** | $7.46 |
 
 ---
 
@@ -55,7 +55,8 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 
 ## 3. Bench-Stock Small Items (`100% Captive M3 Hex Nuts`)
 
-- **`18x` `M3` Socket Head Cap Screws (`SHCS`) + `12x` Captive `M3` Hex Nuts** *(zero M2 hardware and zero zip-ties — every fastener in the electronics, modular base & enclosure is standard M3)*:
+- **`20x` `M3` Socket Head Cap Screws (`SHCS`) + `14x` Captive `M3` Hex Nuts** *(zero M2 hardware and zero zip-ties — every fastener in the spine keeper, electronics, modular base & enclosure is standard M3)*:
+  - `2x` `M3 x 18 mm` SHCS + `2x` `M3` hex nuts → top-down spine keeper screws at `Y = ±38.10 mm` locking the `47065T259` bar inside [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl)'s enclosed `37 mm` hub tunnel (tips stop `0.60 mm` above the `Z = 48.40 mm` die springs)
   - `4x` `M3 x 18 mm` SHCS + `4x` `M3` hex nuts → mounts both Omron `7779K62` roller-lever microswitches directly into [`cad/stl/base_core.stl`](cad/stl/base_core.stl)'s integrated switch bays
   - `4x` (`2x` `M3 x 8 mm` on `-X` + `2x` `M3 x 12 mm` on `+X`) SHCS + `4x` `M3` hex nuts *(4-Piece Modular Base)* → flush horizontal side-lock bolts securing [`cad/stl/base_core_center.stl`](cad/stl/base_core_center.stl) into `base_core_rear` & `base_core_front` (`2x` top-drop `-X` nuts + `2x` bottom-entry `+X` nuts)
   - `2x` (`1x` `M3 x 8 mm` on `-X` + `1x` `M3 x 12 mm` on `+X`) SHCS + `2x` `M3` hex nuts *(4-Piece Modular Base)* → flush horizontal side-lock bolts securing [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) into [`cad/stl/base_core_front.stl`](cad/stl/base_core_front.stl)'s dovetails

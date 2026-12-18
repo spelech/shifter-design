@@ -199,7 +199,7 @@ def _cached_base_mechanical_blank() -> bd.Solid:
         bd.extrude(amount=7.15, both=True)
     body -= det_pkt.part.solid()
     body -= box_at(-9.00, -20.95, 6.20, 18.00, 41.90, 10.0)
-    body -= box_at(-14.80, -26.00, 7.60, 29.60, 52.00, 8.60)
+    body -= box_at(-14.80, -21.10, 7.60, 29.60, 42.20, 8.60)
 
     # C. Side clearance reliefs for 5537T951 pillars + Slot-8 bosses
     for sx in (-1.0, 1.0):

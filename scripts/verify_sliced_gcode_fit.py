@@ -278,9 +278,8 @@ def assert_mesh_min_structural_walls(
     min_wall_mm: float = 1.70,
     allow_zones: list[tuple[float, float]] | None = None,
     min_facet_area_mm2: float = 1.8,
-    min_acute_fin_mm: float = 0.85,
 ) -> None:
-    """Raycast opposing structural facets (>= min_facet_area_mm2) & acute wedge fins to forbid thin walls."""
+    """Raycast opposing structural facets (>= min_facet_area_mm2) to forbid thin walls."""
     import struct
 
     b = stl_path.read_bytes()

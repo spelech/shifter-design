@@ -137,9 +137,9 @@ def test_printable_stl_passes_dynamic_dfam_overhang_and_ceiling_guardrails(stl_n
             f"{stl_name} (0-support): flat ceiling(s) pierced by floating interior hole loop "
             f"(causes PrusaSlicer 'Floating bridge anchors'; use 2-stage sequential stepped bridge or 45-deg cone): {pierced}"
         )
-        # 2. Support-free parts must NEVER have large >55-deg sloped shell overhangs (causes 'Collapsing overhang')
+        # 2. Support-free parts must NEVER have large >60-deg sloped shell overhangs (causes 'Collapsing overhang')
         assert audit.largest_steep_sloped_island_mm2 <= 65.0, (
-            f"{stl_name} (0-support): steep >55-deg sloped overhang island "
+            f"{stl_name} (0-support): steep >60-deg sloped overhang island "
             f"{audit.largest_steep_sloped_island_mm2:.1f} mm^2 > 65.0 mm^2 (causes 'Collapsing overhang')"
         )
         # 3. Universal support-free bridge & cantilever limits

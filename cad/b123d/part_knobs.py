@@ -31,8 +31,8 @@ def _captive_npt_locknut_cutout() -> bd.Solid:
     z_bridge = z_nut1 + 10.60
     with bd.BuildPart() as tap_bp:
         with bd.BuildSketch(bd.Plane.XY.offset(z_nut1 - 0.02)):
-            with bd.Locations((0.0, -4.50)):
-                bd.Rectangle(22.28, 35.00)
+            with bd.Locations((0.0, -2.50)):
+                bd.Rectangle(22.28, 31.60)
         with bd.BuildSketch(bd.Plane.XY.offset(z_bridge)):
             with bd.Locations((0.0, -0.50)):
                 bd.Rectangle(14.30, 15.20)

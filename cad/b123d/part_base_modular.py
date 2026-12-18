@@ -46,7 +46,7 @@ def _core_end_partition(sy: float = 1.0, clr: float = 0.0) -> bd.Solid:
     vol = box_at(-30.0, P.CORE_SPLIT_Y - clr, -1.0, 70.0, 95.0, 40.0)
     dt_cut = MOD_DT_CLR if clr == 0.0 else 0.0
     dt_y0 = P.CORE_SPLIT_Y - clr - 0.50
-    vol -= bd.Pos(-18.30, dt_y0, -2.0) * dovetail_prism(5.30, 10.40 + clr + 0.50, 10.60, ang=87.0, clr=dt_cut, gable_top=True)
+    vol -= bd.Pos(-18.00, dt_y0, -2.0) * dovetail_prism(5.80, 10.40 + clr + 0.50, 8.80, ang=87.0, clr=dt_cut, gable_top=True)
     vol -= bd.Pos(11.00, dt_y0, -2.0) * dovetail_prism(7.00, 4.80 + clr + 0.50, 6.20, ang=68.0, clr=dt_cut, gable_top=True)
     vol -= bd.Pos(22.00, dt_y0, -2.0) * dovetail_prism(5.40, 10.40 + clr + 0.50, 36.00, ang=80.0, clr=dt_cut)
     solid = vol.solid()
@@ -58,11 +58,11 @@ def _center_dovetail_bolt_cutouts() -> list[bd.Compound]:
     cuts: list[bd.Compound] = []
     for sy in (-1.0, 1.0):
         yc = sy * (P.CORE_SPLIT_Y + 5.30)
-        # -X side-lock: M3x8 SHCS seated at X=-23.28 (clears -26.30 clamshell & leaves 1.72 mm wall to -21.56 socket) into nut at X=-18.30
+        # -X side-lock: M3x8 SHCS seated at X=-23.25 (clears -26.30 clamshell & leaves >=1.75 mm walls) into nut at X=-18.00
         cuts.append(
             m3_side_nut_pocket_x(
-                x_bore=-19.40, x_nut=-18.30, y=yc, z=5.90, bore_len=8.40,
-                nut_w=2.76, nut_slot_y=5.80, drop_h=7.50, cbore_x=-24.75, cbore_len=2.95,
+                x_bore=-18.80, x_nut=-18.00, y=yc, z=5.90, bore_len=10.60,
+                nut_w=2.76, nut_slot_y=5.80, drop_h=5.50, cbore_x=-24.75, cbore_len=2.95,
             )
         )
         # +X side-lock: M3x12 SHCS from X=+34.40 into bottom-entry M3 nut at X=+22.00 (bore stops at X=20.40 -> >=2.4 mm cheek wall)

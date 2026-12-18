@@ -148,8 +148,8 @@ def build_dovetail_fasteners(simple: bool = True) -> bd.Compound:
         ("elec_left", 8.0, -22.20, -15.50, 73.90 + P.D_BASE_SHIFT, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
         ("elec_right", 12.0, 31.35, 21.50, 87.52 + P.D_BASE_SHIFT, 5.90, bd.Rotation(0.0, 90.0, 0.0)),
         # base_core_center <-> base_core_rear / base_core_front (4x)
-        ("ctr_rear_left", 8.0, -23.25, -18.30, -yc_dt, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
-        ("ctr_front_left", 8.0, -23.25, -18.30, yc_dt, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
+        ("ctr_rear_left", 8.0, -23.25, -18.00, -yc_dt, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
+        ("ctr_front_left", 8.0, -23.25, -18.00, yc_dt, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
         ("ctr_rear_right", 10.0, 31.40, 22.00, -yc_dt, 4.60, bd.Rotation(0.0, 90.0, 0.0)),
         ("ctr_front_right", 10.0, 31.40, 22.00, yc_dt, 4.60, bd.Rotation(0.0, 90.0, 0.0)),
     )

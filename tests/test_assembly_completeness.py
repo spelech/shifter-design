@@ -19,7 +19,7 @@ BOM_FILE = REPO_ROOT / "BOM.md"
 # Every McMaster SKU in BOM.md -> the build123d OTS registry target(s) that model it.
 BOM_SKU_TARGETS: dict[str, tuple[str, ...]] = {
     "5537T951": ("ots_pillars", "ots_bolts", "ots_tnuts"),
-    "47065T259": ("ots_yoke", "ots_yoke_bolts", "ots_stop_bolts"),
+    "47065T259": ("ots_yoke", "ots_stop_bolts"),
     "9573K32": ("ots_return_springs",),
     "9584K32": ("ots_return_springs",),
     "7779K62": ("ots_switches",),
@@ -31,7 +31,7 @@ BOM_SKU_TARGETS: dict[str, tuple[str, ...]] = {
     "6338K453": ("ots_bearings",),
     "94846A213": ("ots_ball_plunger",),
     "98023A114": ("ots_detent_washers",),
-    "95615A120": ("ots_yoke_bolts", "ots_stop_bolts", "ots_bolts"),
+    "95615A120": ("ots_stop_bolts", "ots_bolts"),
     "7820K11": ("ots_switches",),
     "7618K614": ("ots_wagos", "ots_bolts"),
     "5862K103": ("ots_case_magnets_rear", "ots_case_magnets_front"),

@@ -133,7 +133,12 @@ def test_dfam_structural_wall_thickness_guardrails() -> None:
 
     for stl_name in EXPECTED_STLS:
         min_wall = 1.20 if stl_name.startswith("case_") else (1.50 if stl_name in {"lever_core.stl", "knob.stl", "knob_24mm_arcade.stl"} else 1.65)
-        allow = [(0.0, 5.5)] if stl_name == "detent_insert.stl" else None
+        # detent_insert: bottom extrusion-backed floor; lever_core: 1.15 mm bushing-to-47065T259 aluminum-backed compression web
+        allow = (
+            [(0.0, 5.5)]
+            if stl_name == "detent_insert.stl"
+            else ([(53.20, 54.75)] if stl_name == "lever_core.stl" else None)
+        )
         assert_mesh_min_structural_walls(STL_DIR / stl_name, min_wall_mm=min_wall, allow_zones=allow)
 
 

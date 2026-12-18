@@ -138,7 +138,7 @@ def dovetail_prism(
         return prism
     z_apex = h + w_half_max + clr * math.sqrt(2.0)
     with bd.BuildPart() as gbp:
-        with bd.BuildSketch(bd.Plane.XZ.offset(-1.0)):
+        with bd.BuildSketch(bd.Plane.XZ.offset(1.0)):
             bd.Polygon(
                 [
                     (-w_half_max - 2.0, -1.0),
@@ -149,7 +149,7 @@ def dovetail_prism(
                 ],
                 align=None,
             )
-        bd.extrude(amount=depth + 3.0)
+        bd.extrude(amount=-(depth + 3.0))
     return (prism & gbp.part.solid()).solid()
 
 

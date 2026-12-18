@@ -144,10 +144,10 @@ def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() 
     sae_checks = (
         ("stop_nyloc_rear", sb_ch[0], "base_core_rear", "X", (0.0, 0.0)),
         ("stop_nyloc_front", sb_ch[3], "base_core_front", "X", (0.0, 0.0)),
-        ("yoke_nyloc_rear_in", yb_ch[2], "lever_core", "Y", (-2.0, 0.0)),
-        ("yoke_nyloc_rear_out", yb_ch[2], "lever_core", "Y", (2.0, 0.0)),
-        ("yoke_nyloc_front_in", yb_ch[5], "lever_core", "Y", (-2.0, 0.0)),
-        ("yoke_nyloc_front_out", yb_ch[5], "lever_core", "Y", (2.0, 0.0)),
+        ("yoke_m3_rear_in", yb_ch[2], "lever_core", "Y", (1.8, 0.0)),
+        ("yoke_m3_rear_out", yb_ch[2], "lever_core", "Y", (3.5, 0.0)),
+        ("yoke_m3_front_in", yb_ch[5], "lever_core", "Y", (1.8, 0.0)),
+        ("yoke_m3_front_out", yb_ch[5], "lever_core", "Y", (3.5, 0.0)),
         ("npsl_lower", cp_ch[0], "lever_core", "Y", (-4.5, 0.0)),
         ("npsl_knob19", cp_ch[1], "knob", "X", (-4.5, 0.0)),
         ("npsl_knob24", cp_ch[1], "knob_24mm_arcade", "X", (-4.5, 0.0)),
@@ -169,7 +169,7 @@ def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() 
     # 3. Coaxial smooth plunger guide lands above & below 94846A213 in lever_core (prevents fore/aft plunger tilt under detent load)
     plunger_major_d = float(load_vendor_solid("mcmaster_3408A125.step", 0).bounding_box().size.X)
     lc = parts["lever_core"]
-    for z_land in (15.80, 28.50):
+    for z_land in (15.80, 27.35):
         bore_y = _measure_pocket_gap(lc, bd.Vector(0.0, 0.0, z_land), "Y", plunger_major_d)
         assert bore_y is not None, f"Missing coaxial plunger guide bore land at Z={z_land} mm in lever_core"
         b_clr = bore_y - plunger_major_d
@@ -279,14 +279,14 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
         if fill < 0.85:
             failures.append(f"bearing[{idx}] bottom-arc (-Z) support fill={fill:.2f} < 0.85 across |X|=[{x_in:.1f}..{x_out:.1f}]")
 
-    # 2. H4: plunger upper smooth bore must preserve >=4.0 mm upward preload adjustment headroom above 3408A125 body top
+    # 2. H4: plunger upper smooth bore must preserve >=1.0 mm upward preload travel for the Ø11.12 mm top neck above Z=30.34
     p_top = load_vendor_solid("mcmaster_3408A125.step", 0).moved(
         bd.Pos(0.0, 0.0, 5.35 + 12.4968) * bd.Rotation(-90, 0, 0)
     ).bounding_box().max.Z
-    headroom_cyl = bd.Pos(0.0, 0.0, p_top + 2.05) * bd.Cylinder(radius=15.875 / 2.0, height=4.0)
+    headroom_cyl = bd.Pos(0.0, 0.0, p_top + 0.52) * bd.Cylinder(radius=11.12 / 2.0, height=1.0)
     headroom_hit = sum(s.volume for s in (lc & headroom_cyl).solids())
     if headroom_hit > 0.10:
-        failures.append(f"lever_core blocks >=4.0 mm plunger upward preload travel above Z={p_top:.2f} ({headroom_hit:.1f} mm^3)")
+        failures.append(f"lever_core blocks >=1.0 mm plunger upward preload travel above Z={p_top:.2f} ({headroom_hit:.1f} mm^3)")
 
     # 3. C1: gabled dovetail_prism must preserve full Y depth matching non-gabled dovetail_prism
     p_plain = dovetail_prism(5.30, 10.40, 10.60, ang=87.0, clr=0.0, gable_top=False).bounding_box()
@@ -304,6 +304,19 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
             hit = float((relief_box ^ base_ends).volume())
             if hit > 0.01:
                 failures.append(f"switch_bottom_tab[{idx}] @(X={sbb.min.X:.2f}, Y={sbb.center().Y:.1f}): shelf within 2.5 mm of bend ({hit:.2f} mm^3)")
+
+    # 5. Acute-corner / diagonal-pinch guardrail in lever_core plunger/hub zone (catches non-parallel knife-edges like old 0.15 mm pinch)
+    for tag, z_lo, z_hi, r_in, r_out, min_fill in (
+        ("lower_nut_shelf_lip", 15.20, 16.85, 8.20, 10.20, 0.90),
+        ("plunger_neck_wall", 29.80, 33.40, 6.00, 8.20, 0.95),
+        ("hub_solid_roof_above_cone", 38.20, 48.10, 0.50, 12.00, 0.98),
+    ):
+        probe = bd.Pos(0.0, 0.0, 0.5 * (z_lo + z_hi)) * (
+            bd.Cylinder(radius=r_out, height=z_hi - z_lo) - bd.Cylinder(radius=r_in, height=z_hi - z_lo + 0.2)
+        )
+        fill = sum(s.volume for s in (lc & probe).solids()) / probe.volume
+        if fill < min_fill:
+            failures.append(f"lever_core {tag} solid fill={fill:.2f} < {min_fill:.2f} (thin corner/pinch detected)")
 
     assert not failures, "Bearing press-fit / switch tab bend-relief failures:\n  " + "\n  ".join(failures)
 

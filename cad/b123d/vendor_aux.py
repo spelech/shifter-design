@@ -10,7 +10,7 @@ import math
 import build123d as bd
 
 from cad.b123d import params as P
-from cad.b123d.helpers import box_at, cylinder_z
+from cad.b123d.helpers import box_at, cylinder_z, hex_prism
 from cad.b123d.vendor import (
     load_vendor_step,
     vendor_pivot_bolt,
@@ -107,13 +107,12 @@ def vendor_stop_bolts() -> bd.Compound:
 
 
 def vendor_yoke_bolts() -> bd.Compound:
-    """2x included 1/4-20 x 1/2\" spine clamp bolts + 95615A120 nylocs (collar DOWN on Z=54.76 CF-PLA shelf)."""
-    nut = load_vendor_step("mcmaster_95615A120.step")
+    """2x top-down M3x18 SHCS spine keeper screws + captive M3 hex nuts at Y=±38.10 mm (tip stops 0.60 mm above Z=48.40 springs)."""
     parts: list[bd.Shape] = []
-    for yc in (-12.70, 12.70):
-        parts.append(cylinder_z(6.35, 12.70, 48.40, y=yc))
-        parts.append(cylinder_z(13.50, 3.20, 45.20, y=yc))
-        parts.append(nut.moved(bd.Pos(0.0, yc, 54.80 + 3.975) * bd.Rotation(0, 0, 90) * bd.Rotation(-90, 0, 0)))
+    for yc in (-38.10, 38.10):
+        parts.append(cylinder_z(3.00, 18.00, 49.00, y=yc))
+        parts.append(cylinder_z(5.50, 3.00, 67.00, y=yc))
+        parts.append(bd.Pos(0.0, yc, 57.40) * hex_prism(6.35, 2.40, center_z=True))
     return bd.Compound(label="OTS_YokeBolts", children=parts)
 
 

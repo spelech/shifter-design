@@ -59,11 +59,14 @@ def test_all_bolts_and_npt_pipe_achieve_full_locknut_engagement_and_tip_relief()
         assert shank_bb.max.Z >= nut_bb.max.Z, "Hard-stop bolt shank does not span top of locknut"
 
     yoke_shapes = list(vendor_yoke_bolts().children)
-    for i in (0, 3):  # rear & front triplets: (shank, head, nut) — collar DOWN on Z=54.76 CF-PLA shelf
+    for i in (0, 3):  # rear & front triplets: (shank, head, nut) — top-down M3x18 keepers at Y=±38.10 mm
         shank_bb = yoke_shapes[i].bounding_box()
         nut_bb = yoke_shapes[i + 2].bounding_box()
-        assert shank_bb.max.Z >= nut_bb.min.Z + 5.80, (
-            f"Spine bolt tip Z={shank_bb.max.Z:.2f} fails to clear nylon collar + >=4.5mm steel threads (nut min Z={nut_bb.min.Z:.2f})"
+        assert shank_bb.min.Z <= nut_bb.min.Z - 5.0 and shank_bb.max.Z >= nut_bb.max.Z, (
+            f"Spine M3 keeper Z=[{shank_bb.min.Z:.2f},{shank_bb.max.Z:.2f}] fails to span nut Z=[{nut_bb.min.Z:.2f},{nut_bb.max.Z:.2f}]"
+        )
+        assert 48.80 <= shank_bb.min.Z <= 50.00, (
+            f"Spine M3 keeper tip Z={shank_bb.min.Z:.2f} must engage 47065T259 (>=3.2 mm) while clearing Z=48.40 springs"
         )
 
     # 4830K138 1/4" NPT pipe: ANSI L2 (~10.2 mm) engagement through BOTH 50785K142 locknuts + axial plastic tip relief
