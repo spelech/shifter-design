@@ -59,18 +59,13 @@ CPL_BOT_Z0 = 73.70
 SHAFT_Z0 = 69.85
 CPL_TOP_Z0 = 212.05
 
-# Base & springs
+# Base, 360-deg circular spring pockets & internal 91259A621 hard-stop shoulder pins
 D_BASE_SHIFT = 4.80
 CORE_SPLIT_Y = 22.95
-SPR_Y = 29.00 + D_BASE_SHIFT  # 33.80 mm
-PIN_Z_BOT = 6.55
-SPR_SEAT_Z = 12.90
+SPR_Y = 32.70 + D_BASE_SHIFT  # 37.50 mm (clears lever_core 13.4-deg sweep by 1.41 mm -> unbroken 360-deg cups)
+PIN_Z_BOT = 3.28  # 91259A621 (34.925 mm OAL) -> tip Z = 38.205 mm = exact 13.40-deg rim contact 13.3 mm inside bar tip
+SPR_SEAT_Z = 11.90  # lowered 1.0 mm -> >=4.6 mm blue & >=3.1 mm red coil-bind margin at SPR_Y=37.50 mm
 SPR_TOP0_Z = 48.40
-
-# Hard-stop bolts
-STOP_X = -4.10
-STOP_Y = 46.12 + D_BASE_SHIFT  # 50.92 mm
-STOP_HEAD_Z = 36.95
 
 # Detent insert bolts & rig bolts (REAR_BOLT_Y=-82.80 gives 4.25 mm rear wall to Y=-91.30 & clears case_rear @ 100 deg)
 REAR_BOLT_Y = -78.00 - D_BASE_SHIFT

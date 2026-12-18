@@ -30,7 +30,7 @@ from cad.b123d.fasteners import (
 from cad.b123d.manifest import PART_TARGETS
 from cad.b123d.registry import build_named_shape
 from cad.b123d.vendor import vendor_couplings, vendor_plunger_and_jam_nut
-from cad.b123d.vendor_aux import vendor_pico_screws, vendor_stop_bolts, vendor_yoke_bolts
+from cad.b123d.vendor_aux import vendor_pico_screws, vendor_yoke_bolts
 from cad.dfa_kinematics import make_cylinder_segment
 
 
@@ -117,7 +117,6 @@ def test_all_hardware_and_modular_joints_have_3d_assembly_paths() -> None:
         ("switch_fasteners", build_switch_fasteners(simple=True), h["base_core_rear"] + h["base_core_front"]),
         ("euro_fasteners", build_euro_strip_fasteners(simple=True), h["base_electronics"]),
         ("pico_screws", vendor_pico_screws(), h["base_electronics"]),
-        ("stop_bolts_and_nuts", vendor_stop_bolts(), h["base_core_rear"] + h["base_core_front"]),
         ("yoke_bolts_and_nuts", vendor_yoke_bolts(), h["lever_core"]),
         ("couplings_knob19", vendor_couplings(), h["lever_core"] + h["knob"]),
         ("couplings_knob24", vendor_couplings(), h["lever_core"] + h["knob_24mm_arcade"]),
@@ -289,13 +288,9 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
                 bolt_failures.append(f"{gname}_bolt[{idx}] missing head bearing shoulder ({b_vol:.2f} mm^3) @{head_c}")
 
     # 2. Auto-discover SAE, NPSL & plunger captive nuts: verify void, walls & >=45% bare-plastic axial seating floor
-    sb_ch = list(vendor_stop_bolts().children)
-    yb_ch = list(vendor_yoke_bolts().children)
     cp_ch = list(vendor_couplings().children)
     pj_nut = list(vendor_plunger_and_jam_nut().children)[1]
     sae_nut_groups = (
-        ("stop_nylocs", [sb_ch[0], sb_ch[3]], base_core_m, 11.15, 7.20, ("-Z", "+Z")),
-        ("yoke_m3_nuts", [yb_ch[2], yb_ch[5]], lc, 5.50, 3.60, ("-Z", "+Z")),
         ("npsl_lower", [cp_ch[0]], lc, 22.10, 14.40, ("-Z",)),
         ("npsl_knob19", [cp_ch[1]], kn19, 22.10, 14.60, ("-Z",)),
         ("npsl_knob24", [cp_ch[1]], kn24, 22.10, 14.60, ("-Z",)),
@@ -318,27 +313,10 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
             if ov >= 0.15 or wall_v < 25.0 or min_fill < 0.45:
                 nut_failures.append(f"{gname}[{idx}]@({cx:.1f},{cy:.1f},{bb.center().Z:.2f}): ov={ov:.2f} wall={wall_v:.1f} seat_fill={min_fill:.2f}")
 
-    # 3. Bolted-joint axial plastic clamping capture (bare printed host between bolt head underside & nut seat)
-    for jtag, nut_sh, head_sh, jhost, od_mm, id_mm, min_v in (
-        ("stop_rear_joint", sb_ch[0], sb_ch[2], base_core_m, 10.80, 7.00, 8.0),
-        ("stop_front_joint", sb_ch[3], sb_ch[5], base_core_m, 10.80, 7.00, 8.0),
-        ("yoke_rear_joint", yb_ch[2], yb_ch[1], lc, 5.40, 3.60, 8.0),
-        ("yoke_front_joint", yb_ch[5], yb_ch[4], lc, 5.40, 3.60, 8.0),
-    ):
-        nbb, hbb = nut_sh.bounding_box(), head_sh.bounding_box()
-        zlo, zhi = min(nbb.center().Z, hbb.center().Z), max(nbb.center().Z, hbb.center().Z)
-        cx, cy = nbb.center().X, nbb.center().Y
-        clamp_ann = make_cylinder_segment((cx, cy, zlo), (cx, cy, zhi), od_mm) - make_cylinder_segment((cx, cy, zlo), (cx, cy, zhi), id_mm)
-        c_vol = float((clamp_ann ^ jhost).volume())
-        if c_vol < min_v:
-            bolt_failures.append(f"{jtag} clamps 0 printed plastic axially ({c_vol:.2f} mm^3 < {min_v:.1f} mm^3)")
-
-    # 4. SAE / M8 bolt driver sweeps
+    # 3. SAE / M8 bolt driver sweeps
     sae_drivers = (
-        ("stop_rear_driver", (P.STOP_X, -P.STOP_Y, P.STOP_HEAD_Z + 0.5), (P.STOP_X, -P.STOP_Y, P.STOP_HEAD_Z + 32.0), 5.0, base_core_m),
-        ("stop_front_driver", (P.STOP_X, P.STOP_Y, P.STOP_HEAD_Z + 0.5), (P.STOP_X, P.STOP_Y, P.STOP_HEAD_Z + 32.0), 5.0, base_core_m),
-        ("yoke_rear_driver", (0.0, -38.10, 70.2), (0.0, -38.10, 100.0), 3.2, lc + yoke),
-        ("yoke_front_driver", (0.0, 38.10, 70.2), (0.0, 38.10, 100.0), 3.2, lc + yoke),
+        ("yoke_rear_driver", (0.0, -38.10, 65.5), (0.0, -38.10, 100.0), 5.0, lc + yoke),
+        ("yoke_front_driver", (0.0, 38.10, 65.5), (0.0, 38.10, 100.0), 5.0, lc + yoke),
         ("m8_rear_driver", (0.0, P.REAR_BOLT_Y, 14.5), (0.0, P.REAR_BOLT_Y, 85.0), 7.5, all_base_m + pillars),
         ("m8_front_driver", (0.0, P.FRONT_BOLT_Y, 14.5), (0.0, P.FRONT_BOLT_Y, 85.0), 7.5, all_base_m + pillars),
     )
@@ -348,7 +326,7 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
             bolt_failures.append(f"{dname} driver blocked ({ov:.2f} mm^3)")
 
     assert bolt_count == 18, f"Expected all 18 metric bolts, found {bolt_count}"
-    assert nut_count == 20, f"Expected 20 captive nut instances evaluated, found {nut_count}"
+    assert nut_count == 16, f"Expected 16 captive nut instances evaluated, found {nut_count}"
     assert not (nut_failures or bolt_failures), (
         "Gate 5 captive nut floor / bolted-joint clamping / driver failures:\n  "
         + "\n  ".join([*nut_failures, *bolt_failures])

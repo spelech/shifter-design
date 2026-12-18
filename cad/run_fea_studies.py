@@ -325,8 +325,8 @@ def run_base_core_front_study() -> dict:
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
     # 915 N downward (-Z) on front Y=STOP_Y hard-stop pedestal + 320 N on front Y=SPR_Y spring seat
-    stop_nodes = np.nonzero((np.hypot(coords[:, 0] - P.STOP_X, coords[:, 1] - P.STOP_Y) <= 9.0) & (coords[:, 2] >= 19.0) & (coords[:, 2] <= 23.5))[0]
-    spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 10.5) & (coords[:, 2] >= 8.0) & (coords[:, 2] <= 16.5))[0]
+    stop_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 7.5) & (coords[:, 2] >= 3.2) & (coords[:, 2] <= 7.2))[0]
+    spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 10.5) & (coords[:, 2] >= 10.5) & (coords[:, 2] <= 15.5))[0]
     f_vec = np.zeros(3 * len(coords))
     f_vec[3 * stop_nodes + 2] -= 915.0 / len(stop_nodes)
     f_vec[3 * spr_nodes + 2] -= 320.0 / len(spr_nodes)
@@ -356,8 +356,8 @@ def run_base_core_study() -> dict:
 
     fixed_nodes = np.nonzero(coords[:, 2] <= 0.8)[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
-    stop_nodes = np.nonzero((np.hypot(coords[:, 0] - P.STOP_X, coords[:, 1] - P.STOP_Y) <= 9.0) & (coords[:, 2] >= 19.0) & (coords[:, 2] <= 23.5))[0]
-    spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 10.5) & (coords[:, 2] >= 8.0) & (coords[:, 2] <= 16.5))[0]
+    stop_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 7.5) & (coords[:, 2] >= 3.2) & (coords[:, 2] <= 7.2))[0]
+    spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 10.5) & (coords[:, 2] >= 10.5) & (coords[:, 2] <= 15.5))[0]
     f_vec = np.zeros(3 * len(coords))
     f_vec[3 * stop_nodes + 2] -= 915.0 / len(stop_nodes)
     f_vec[3 * spr_nodes + 2] -= 320.0 / len(spr_nodes)

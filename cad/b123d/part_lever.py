@@ -187,14 +187,12 @@ def _cached_lever_core() -> bd.Solid:
     # A. 47065T259 spine slot (Z=48.35..53.23; leaves unbroken 360-deg bottom arc under Z=54.38 bushing seats)
     body -= box_at(-11.24, -75.0, 48.35, 22.48, 150.0, 4.88)
 
-    # B. Y = ±38.10 mm top-down M3x18 spine keeper screws + open-top (+X print-up) captive M3 hex nut chutes
-    # Center hub (Y=±18.50) forms a 360-deg enclosed 37 mm tunnel locking ±X/±Z/pitch with zero cutouts near plunger/pivot
+    # B. Y = ±38.10 mm top-down self-tapping 1/4"-20 x 1/2" spine keeper screws (included w/ 47065T259, 0 nuts!)
+    # Ø5.55 mm pilot (7 full threads in Z=53.23..62.00 CF-PLA) + recessed Ø14.10 mm head pocket; Ø6.35 shank locks bar to ±0.09 mm
     for sy in (-1.0, 1.0):
         yc = sy * 38.10
-        body -= cylinder_z(d=3.40, h=14.60, z0=52.80, x=0.0, y=yc)
-        body -= cylinder_z(d=6.00, h=3.50, z0=67.00, x=0.0, y=yc)
-        body -= bd.Pos(0.0, yc, 57.40) * hex_prism(6.54, 2.64, center_z=True)
-        body -= box_at(0.0, yc - 2.83, 56.08, 10.50, 5.66, 2.64)
+        body -= cylinder_z(d=5.55, h=9.40, z0=52.80, x=0.0, y=yc)
+        body -= cylinder_z(d=14.10, h=7.00, z0=62.00, x=0.0, y=yc)
 
     # C. 6338K453 flanged bronze bushing press/draw seats (Ø11.24 mm vs Ø11.176 mm OD) + 45-deg cones + pivot bore
     for sx in (-1.0, 1.0):
@@ -213,9 +211,9 @@ def _cached_lever_core() -> bd.Solid:
         )
     body -= bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=8.40 / 2.0, height=42.0)
 
-    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (XY-planar +0.16 mm AF slip fit) + Ø14.00 pipe bore
-    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.065) * hex_prism(25.70, 6.48)
-    body -= box_at(0.0, -11.13, P.CPL_BOT_Z0 - 0.065, 18.00, 22.26, 6.48)
+    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (22.35 mm AF = +0.125 mm over 7/8" brass, thumb-push fit) + Ø14.00 pipe bore
+    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.065) * hex_prism(25.81, 6.48)
+    body -= box_at(0.0, -11.175, P.CPL_BOT_Z0 - 0.065, 18.00, 22.35, 6.48)
     body -= cylinder_z(d=14.00, h=16.50, z0=P.CPL_BOT_Z0 - 4.20)
     body -= cone_z(14.00, 15.20, 1.00, z0=82.60)
     with bd.BuildPart() as gable_d:
@@ -228,7 +226,7 @@ def _cached_lever_core() -> bd.Solid:
     body -= cone_z(8.40, 13.80, 2.20, z0=67.60)
     body -= _wire_conduit_cutout()
 
-    # F. Close-fit Ø15.98 mm coaxial plunger guide (Z=14.90..27.80) + stepped Ø11.80 mm neck bore (+3.1 mm travel) + 94846A213 nut
+    # F. Close-fit Ø15.98 mm coaxial plunger guide (Z=14.90..27.80) + stepped Ø11.80 mm neck bore (+2.2 mm travel) + 94846A213 nut
     body -= cylinder_z(d=15.98, h=12.90, z0=14.90)
     body -= cone_z(16.65, 15.98, 0.40, z0=14.95)
     body -= cone_z(15.98, 11.80, 2.10, z0=27.75)

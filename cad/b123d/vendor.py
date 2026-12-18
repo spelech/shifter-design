@@ -90,11 +90,10 @@ def vendor_bearings() -> bd.Compound:
 
 
 def vendor_spring_pins() -> bd.Compound:
-    """2x genuine McMaster 91259A617.step 3/8-inch hardened shoulder screw spring pins."""
-    pin = load_vendor_step("mcmaster_91259A617.step")
-    rot = bd.Rotation(180, 0, 0)
-    parts = [pin.moved(bd.Pos(0.0, sy * P.SPR_Y, P.PIN_Z_BOT + 6.35) * rot) for sy in (-1.0, 1.0)]
-    return bd.Compound(label="OTS_91259A617_SpringPins", children=parts)
+    """2x McMaster 91259A621 (3/8" dia x 5/8" shoulder, 5/16"-18 x 1/2" thread, 34.925 mm OAL) internal-spring hard-stop pins."""
+    pin = load_vendor_step("mcmaster_91259A621.step")
+    parts = [pin.moved(bd.Pos(0.0, sy * P.SPR_Y, P.PIN_Z_BOT + 6.35)) for sy in (-1.0, 1.0)]
+    return bd.Compound(label="OTS_91259A621_StopPins", children=parts)
 
 
 def vendor_pivot_bolt() -> bd.Compound:

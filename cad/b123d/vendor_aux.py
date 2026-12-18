@@ -10,7 +10,7 @@ import math
 import build123d as bd
 
 from cad.b123d import params as P
-from cad.b123d.helpers import box_at, cylinder_z, hex_prism
+from cad.b123d.helpers import box_at, cylinder_z
 from cad.b123d.vendor import (
     load_vendor_step,
     vendor_pivot_bolt,
@@ -91,28 +91,13 @@ def vendor_return_springs() -> bd.Compound:
     return bd.Compound(label="OTS_9573K32_DieSprings", children=parts)
 
 
-def vendor_stop_bolts() -> bd.Compound:
-    """2x 1/4-20 flanged button-head hard-stop bolts + genuine 95615A120 locknuts."""
-    nut = load_vendor_step("mcmaster_95615A120.step")
-    parts: list[bd.Shape] = []
-    for sy in (-1.0, 1.0):
-        y = sy * P.STOP_Y
-        parts.append(nut.moved(bd.Pos(P.STOP_X, y, 21.65 + 3.975) * bd.Rotation(90, 0, 0)))
-        parts.append(cylinder_z(6.35, 12.70, P.STOP_HEAD_Z - 3.20 - 12.70, x=P.STOP_X, y=y))
-        parts.append(
-            bd.Pos(P.STOP_X, y, P.STOP_HEAD_Z - 3.20)
-            * bd.Cone(13.50 / 2.0, 10.50 / 2.0, 3.20, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-        )
-    return bd.Compound(label="OTS_StopBolts", children=parts)
-
-
 def vendor_yoke_bolts() -> bd.Compound:
-    """2x top-down M3x18 SHCS spine keeper screws + captive M3 hex nuts at Y=±38.10 mm (tip stops 0.60 mm above Z=48.40 springs)."""
+    """2x included 1/4"-20 x 1/2" self-tapping spine keeper screws at Y=±38.10 mm (0 nuts, ±0.09 mm dowel lock, stops 0.90 mm above springs)."""
     parts: list[bd.Shape] = []
     for yc in (-38.10, 38.10):
-        parts.append(cylinder_z(3.00, 18.00, 49.00, y=yc))
-        parts.append(cylinder_z(5.50, 3.00, 67.00, y=yc))
-        parts.append(bd.Pos(0.0, yc, 57.40) * hex_prism(6.35, 2.40, center_z=True))
+        # Uniform Ø5.50 mm minor-thread core clears Ø5.55 CF-PLA pilot on rigid +Z assembly path (nominal 1/4"-20 OD = Ø6.35 mm)
+        screw = (cylinder_z(5.50, 12.70, 49.30, y=yc) + cylinder_z(13.50, 3.20, 62.00, y=yc)).solid()
+        parts.append(screw)
     return bd.Compound(label="OTS_YokeBolts", children=parts)
 
 

@@ -18,7 +18,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '12,994 tris',
+    tris: '11,130 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
@@ -27,7 +27,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '7,510 tris',
+    tris: '6,586 tris',
     href: '/downloads/stl/base_core_rear.stl'
   },
   {
@@ -36,7 +36,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '3,036 tris',
+    tris: '2,988 tris',
     href: '/downloads/stl/base_core_center.stl'
   },
   {
@@ -45,7 +45,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '7,840 tris',
+    tris: '6,916 tris',
     href: '/downloads/stl/base_core_front.stl'
   },
   {
@@ -72,7 +72,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay coplanar -X cheek flat on bed (organic supports)',
     settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '13,396 tris',
+    tris: '12,656 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
@@ -99,7 +99,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Weighted PLA',
     orientation: 'Upright (0 supports · 45° cone)',
     settings: '5 walls · 50%+ gyroid',
-    tris: '6,310 tris',
+    tris: '6,292 tris',
     href: '/downloads/stl/knob.stl'
   },
   {
@@ -108,7 +108,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Weighted PLA',
     orientation: 'Upright (0 supports · coarse M24x2.0)',
     settings: '5 walls · 50%+ gyroid',
-    tris: '5,722 tris',
+    tris: '5,704 tris',
     href: '/downloads/stl/knob_24mm_arcade.stl'
   }
 ]

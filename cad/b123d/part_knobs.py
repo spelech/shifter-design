@@ -24,15 +24,15 @@ def _captive_npt_locknut_cutout() -> bd.Solid:
     z_nut1 = P.CPL_TOP_Z0 + P.CPL_LEN + 0.45  # +0.45 mm bridge sag clearance (> 0.35 mm gate)
     # 1. Lower pipe guide bore up to top of nut cavity
     cut = cylinder_z(14.20, z_nut1 - (P.KNOB_Z0 - P.EPS), z0=P.KNOB_Z0 - P.EPS)
-    # 2. Captive 50785K142 hex pocket (+0.18 mm XY-planar AF slip fit) + -Y insertion chute
-    cut += bd.Pos(0.0, 0.0, z_nut0) * bd.Rotation(0, 0, 30) * hex_prism(25.72, z_nut1 - z_nut0)
-    cut += box_at(-11.14, -22.00, z_nut0, 22.28, 22.00, z_nut1 - z_nut0)
+    # 2. Captive 50785K142 hex pocket (22.35 mm AF = +0.125 mm over 7/8" brass, thumb-push fit) + -Y insertion chute
+    cut += bd.Pos(0.0, 0.0, z_nut0) * bd.Rotation(0, 0, 30) * hex_prism(25.81, z_nut1 - z_nut0)
+    cut += box_at(-11.175, -22.00, z_nut0, 22.35, 22.00, z_nut1 - z_nut0)
     # 3. <=44-deg self-supporting taper over the outer -Y chute mouth & ±X flanks up to z_bridge
     z_bridge = z_nut1 + 10.60
     with bd.BuildPart() as tap_bp:
         with bd.BuildSketch(bd.Plane.XY.offset(z_nut1 - 0.02)):
             with bd.Locations((0.0, -2.50)):
-                bd.Rectangle(22.28, 31.60)
+                bd.Rectangle(22.35, 31.60)
         with bd.BuildSketch(bd.Plane.XY.offset(z_bridge)):
             with bd.Locations((0.0, -0.50)):
                 bd.Rectangle(14.30, 15.20)

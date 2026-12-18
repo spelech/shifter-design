@@ -19,8 +19,14 @@ from cad.b123d.part_base_modular import (  # noqa: E402
 )
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade  # noqa: E402
 from cad.b123d.part_lever import build_lever_core  # noqa: E402
-from cad.b123d.vendor import vendor_couplings, vendor_detent_washers, vendor_pico, vendor_stick  # noqa: E402
-from cad.b123d.vendor_aux import vendor_stop_bolts, vendor_yoke_bolts  # noqa: E402
+from cad.b123d.vendor import (  # noqa: E402
+    vendor_couplings,
+    vendor_detent_washers,
+    vendor_pico,
+    vendor_spring_pins,
+    vendor_stick,
+)
+from cad.b123d.vendor_aux import vendor_yoke_bolts  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -49,25 +55,23 @@ def test_base_electronics_hinge_boss_envelope_matches_front_hinge_datum() -> Non
 
 def test_all_bolts_and_npt_pipe_achieve_full_locknut_engagement_and_tip_relief() -> None:
     """Every SAE bolt and the 4830K138 1/4 NPT pipe must span 100% of its locknut with >=0.25 mm axial plastic relief."""
-    stop_shapes = list(vendor_stop_bolts().children)
-    for i in (0, 3):  # rear & front triplets: (nut, shank, head)
-        nut_bb = stop_shapes[i].bounding_box()
-        shank_bb = stop_shapes[i + 1].bounding_box()
-        assert shank_bb.min.Z <= nut_bb.min.Z - 0.30, (
-            f"Hard-stop bolt tip Z={shank_bb.min.Z:.2f} fails to clear locknut nylon collar bottom Z={nut_bb.min.Z:.2f}"
+    # Internal-spring 91259A621 shoulder pins (34.925 mm OAL, head DOWN at Z=5.10 -> tip Z=40.025 mm)
+    pin_shapes = list(vendor_spring_pins().children)
+    assert len(pin_shapes) == 2, f"Expected 2 91259A621 internal-spring stop pins, found {len(pin_shapes)}"
+    for pin in pin_shapes:
+        pbb = pin.bounding_box()
+        assert abs(pbb.min.Z - P.PIN_Z_BOT) < 0.05 and abs(pbb.max.Z - (P.PIN_Z_BOT + 34.925)) < 0.05, (
+            f"91259A621 pin Z=[{pbb.min.Z:.2f},{pbb.max.Z:.2f}] does not match 34.925 mm OAL at Z0={P.PIN_Z_BOT:.2f}"
         )
-        assert shank_bb.max.Z >= nut_bb.max.Z, "Hard-stop bolt shank does not span top of locknut"
 
     yoke_shapes = list(vendor_yoke_bolts().children)
-    for i in (0, 3):  # rear & front triplets: (shank, head, nut) — top-down M3x18 keepers at Y=±38.10 mm
-        shank_bb = yoke_shapes[i].bounding_box()
-        nut_bb = yoke_shapes[i + 2].bounding_box()
-        assert shank_bb.min.Z <= nut_bb.min.Z - 5.0 and shank_bb.max.Z >= nut_bb.max.Z, (
-            f"Spine M3 keeper Z=[{shank_bb.min.Z:.2f},{shank_bb.max.Z:.2f}] fails to span nut Z=[{nut_bb.min.Z:.2f},{nut_bb.max.Z:.2f}]"
+    assert len(yoke_shapes) == 2, f"Expected 2 self-tapping spine keeper screws, found {len(yoke_shapes)}"
+    for screw in yoke_shapes:  # rear & front 1/4"-20 x 1/2" self-tapping keepers at Y=±38.10 mm
+        sbb = screw.bounding_box()
+        assert 49.00 <= sbb.min.Z <= 49.60, (
+            f"Spine keeper tip Z={sbb.min.Z:.2f} must engage 47065T259 (>=3.5 mm) while clearing Z=48.40 springs by >=0.60 mm"
         )
-        assert 48.80 <= shank_bb.min.Z <= 50.00, (
-            f"Spine M3 keeper tip Z={shank_bb.min.Z:.2f} must engage 47065T259 (>=3.2 mm) while clearing Z=48.40 springs"
-        )
+        assert sbb.max.Z <= 68.50, f"Spine keeper head Z={sbb.max.Z:.2f} must sit recessed below Z=68.50 beam top"
 
     # 4830K138 1/4" NPT pipe: ANSI L2 (~10.2 mm) engagement through BOTH 50785K142 locknuts + axial plastic tip relief
     pipe = vendor_stick()
