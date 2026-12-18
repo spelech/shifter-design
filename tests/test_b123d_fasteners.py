@@ -98,19 +98,11 @@ def test_iso_internal_threads_match_expected_dimensions(major_d: float, pitch: f
 
 def test_all_metric_fasteners_zero_brep_interference_against_printed_parts() -> None:
     """Dynamically verify every build_*_fasteners group has <= 0.5 mm^3 B-Rep overlap with all printed parts."""
-    from cad.b123d.manifest import PART_TARGETS_BY_NAME
+    from cad.b123d.manifest import PART_TARGETS, PART_TARGETS_BY_NAME
     from cad.b123d.registry import build_named_shape
 
-    printed_names = (
-        "base_core_rear",
-        "base_core_center",
-        "base_core_front",
-        "base_electronics",
-        "detent_insert",
-        "case_rear",
-        "case_front",
-        "lever_core",
-        "knob",
+    printed_names = tuple(
+        t.name for t in PART_TARGETS if t.is_printed and t.name not in ("base_core", "knob_24mm_arcade")
     )
     printed = []
     for name in printed_names:
