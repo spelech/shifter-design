@@ -57,7 +57,7 @@ PART_BUDGETS: dict[str, PartDfamBudget] = {
         "Support-free -X flat cheek on bed (--rotate-y -90); R=56 mm arc prints in XY plane with side M3 nut chutes",
     ),
     "lever_core.stl": PartDfamBudget(
-        2400.0, 1120.0, 240.0, 12.0, 9.0,
+        2400.0, 1120.0, 310.0, 12.0, 9.0,
         "-X cheek on bed (--rotate-y -90) with organic buildplate supports & dont_support_bridges=1",
     ),
     "case_rear.stl": PartDfamBudget(

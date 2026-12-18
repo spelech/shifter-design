@@ -194,15 +194,13 @@ def vendor_usb_cable() -> bd.Compound:
 def wire_harness_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
     """Return (wire_id, od_mm, waypoints) for 3x 22 AWG (Ø1.70 mm) leads routed from knob through pipe & lever_core conduit."""
     # 3x 22 AWG wires in a tight triangle (offset radius 1.15 mm -> circumcircle Ø4.0 mm inside Ø7.0 mm conduit)
-    offsets = ((-1.00, -0.58), (1.00, -0.58), (0.00, 1.15))
+    offsets = ((-0.95, -0.55), (0.95, -0.55), (0.00, 1.10))
     centerline = [
-        (0.00, 0.00, 245.00),
-        (0.00, 0.00, 73.00),
-        (1.80, 2.40, 68.40),
-        (5.50, 7.40, 65.60),
-        (9.20, 13.50, 63.40),
-        (11.60, 20.80, 61.50),
-        (16.20, 28.50, 61.00),
+        (0.00, 0.00, P.KNOB_Z0 + 83.00),
+        (0.00, 0.00, 75.00),
+        (0.60, 1.60, 69.10),
+        (5.50, 14.50, 67.60),
+        (13.50, 29.00, 65.00),
     ]
     return [
         (f"shaft_22awg_{idx}", 1.70, [(x + dx, y + dy, z) for x, y, z in centerline])
@@ -222,7 +220,7 @@ def sloop_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]
         (
             "sloop_bundle",
             2.00,
-            [(12.5, 23.0, 58.0), (24.0, 34.0, 32.0), (30.2, 42.0, 12.5), (30.2, 82.0, 12.5)],
+            [(13.5, 29.0, 65.2), (24.0, 36.0, 38.0), (30.2, 44.0, 12.5), (30.2, 82.0, 12.5)],
         ),
     ]
 

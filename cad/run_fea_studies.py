@@ -289,10 +289,10 @@ def run_lever_core_study() -> dict:
     )[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
-    # Apply 9.8 N*m bending couple (15 lbf @ 150 mm above socket) across hex socket walls (Z = 70..82.5)
-    top_hex = np.nonzero((coords[:, 2] >= 78.5) & (coords[:, 2] <= 83.0) & (np.hypot(coords[:, 0], coords[:, 1]) <= 12.0))[0]
-    bot_hex = np.nonzero((coords[:, 2] >= 69.5) & (coords[:, 2] <= 73.5) & (np.hypot(coords[:, 0], coords[:, 1]) <= 12.0))[0]
-    f_couple = 9800.0 / 9.0  # 1089 N couple over ~9 mm vertical lever arm inside hex socket
+    # Apply 9.8 N*m bending couple (15 lbf @ 150 mm above socket) across pipe-guide collar & 50785K142 locknut seat
+    top_hex = np.nonzero((coords[:, 2] >= P.CPL_BOT_Z0 + 5.5) & (coords[:, 2] <= P.CPL_BOT_Z0 + 10.0) & (np.hypot(coords[:, 0], coords[:, 1]) <= 13.5))[0]
+    bot_hex = np.nonzero((coords[:, 2] >= P.CPL_BOT_Z0 - 4.0) & (coords[:, 2] <= P.CPL_BOT_Z0) & (np.hypot(coords[:, 0], coords[:, 1]) <= 13.5))[0]
+    f_couple = 9800.0 / 9.5  # 1032 N couple over ~9.5 mm vertical lever arm (pipe guide to lower relief bore)
     f_vec = np.zeros(3 * len(coords))
     f_vec[3 * top_hex + 1] = +f_couple / len(top_hex)
     f_vec[3 * bot_hex + 1] = -f_couple / len(bot_hex)

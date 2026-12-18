@@ -65,10 +65,10 @@ def _clamshell_outer_body(is_front: bool) -> bd.Solid:
     ox_neg, ox_pos, z_bot = P.CLAMSHELL_OUTER_X_NEG, P.CLAMSHELL_OUTER_X_POS, 0.40
     if not is_front:
         stations = [
-            (P.CASE_Y_REAR, 2.0, z_bot, 78.6, 0.0, 7.0),
-            (P.CASE_Y_REAR + 0.8, 2.0, 79.0, 4.0, 0.7, 6.5),
-            (P.CASE_Y_REAR + 2.4, 2.0, 83.0, 3.0, 2.1, 5.6),
-            (P.CASE_Y_REAR + 5.0, 2.0, 86.0, 3.0, 4.6, 4.4),
+            (P.CASE_Y_REAR, 2.0, z_bot, 81.6, 0.0, 7.0),
+            (P.CASE_Y_REAR + 0.8, 2.0, 82.0, 4.0, 0.7, 6.5),
+            (P.CASE_Y_REAR + 2.4, 2.0, 86.0, 3.0, 2.1, 5.6),
+            (P.CASE_Y_REAR + 5.0, 2.0, 89.0, 3.0, 4.6, 4.4),
         ]
     else:
         stations = [
@@ -76,10 +76,10 @@ def _clamshell_outer_body(is_front: bool) -> bd.Solid:
             (-2.0, 134.5 + P.D_BASE_SHIFT, 34.0, 6.0, 0.0, 6.8),
             (-2.0, 127.0 + P.D_BASE_SHIFT, 40.0, 11.0, 0.0, 6.6),
             (-2.0, 116.5 + P.D_BASE_SHIFT, 51.0, 13.0, 0.0, 6.4),
-            (-2.0, 104.5 + P.D_BASE_SHIFT, 64.0, 15.0, 0.0, 6.2),
-            (-2.0, 93.5 + P.D_BASE_SHIFT, 79.0, 4.0, 0.7, 6.0),
-            (-2.0, 89.5 + P.D_BASE_SHIFT, 83.0, 3.0, 2.1, 5.4),
-            (-2.0, 86.5 + P.D_BASE_SHIFT, 86.0, 3.0, 4.6, 4.4),
+            (-2.0, 104.5 + P.D_BASE_SHIFT, 64.0, 18.0, 0.0, 6.2),
+            (-2.0, 93.5 + P.D_BASE_SHIFT, 82.0, 4.0, 0.7, 6.0),
+            (-2.0, 89.5 + P.D_BASE_SHIFT, 86.0, 3.0, 2.1, 5.4),
+            (-2.0, 86.5 + P.D_BASE_SHIFT, 89.0, 3.0, 4.6, 4.4),
         ]
     body = _loft_stations(ox_neg, ox_pos, stations)
     # Compact <=45-deg local -X pivot-head dome
@@ -111,9 +111,9 @@ def _clamshell_inner_cavity() -> bd.Solid:
         (P.CASE_Y_REAR + 2.6, 131.0 + P.D_BASE_SHIFT, 33.0, 6.0, 0.0, 4.4),
         (P.CASE_Y_REAR + 2.6, 123.5 + P.D_BASE_SHIFT, 39.0, 11.0, 0.0, 4.2),
         (P.CASE_Y_REAR + 2.6, 113.0 + P.D_BASE_SHIFT, 50.0, 13.0, 0.0, 4.0),
-        (P.CASE_Y_REAR + 2.6, 101.0 + P.D_BASE_SHIFT, 63.0, 16.0, 0.0, 3.8),
-        (P.CASE_Y_REAR + 3.0, 90.0 + P.D_BASE_SHIFT, 79.0, 3.5, 0.5, 3.6),
-        (P.CASE_Y_REAR + 4.4, 86.0 + P.D_BASE_SHIFT, 82.5, 2.5, 1.8, 3.2),
+        (P.CASE_Y_REAR + 2.6, 101.0 + P.D_BASE_SHIFT, 63.0, 19.0, 0.0, 3.8),
+        (P.CASE_Y_REAR + 3.0, 90.0 + P.D_BASE_SHIFT, 82.0, 3.5, 0.5, 3.6),
+        (P.CASE_Y_REAR + 4.4, 86.0 + P.D_BASE_SHIFT, 85.5, 2.5, 1.8, 3.2),
     ]
     cav = _loft_stations(in_x_neg, in_x_pos, stations)
     cav += _box_hull_x(-31.80, 5.70, -6.20, 12.40, 53.60, 12.80, -26.30, 0.40, -9.80, 19.60, 49.80, 20.40)
@@ -131,11 +131,11 @@ def _clamshell_magnet_bosses(is_front: bool) -> list[bd.Solid]:
     y0 = 0.15 if is_front else -8.15
     y0_top = 0.15 if is_front else -13.15
     bosses: list[bd.Solid] = []
-    # 3x upper bosses anchored to Z=85 roof (Z=78.25 clears Z=78.00 aluminum side plates by +0.25 mm)
+    # 3x upper bosses anchored to Z=88 roof (Z=81.25 clears raised lever_core collar & Z=78.00 aluminum side plates)
     for mx in (-19.50, 18.00, 31.00):
-        f_bot = _rect_xy(mx - 4.6, mx + 4.6, y0, y0 + 8.0, 78.25)
-        f_mid = _rect_xy(mx - 5.2, mx + 5.2, y0_top, y0_top + 13.0, 84.50)
-        f_top = _rect_xy(mx - 5.2, mx + 5.2, y0_top, y0_top + 13.0, 86.50)
+        f_bot = _rect_xy(mx - 4.6, mx + 4.6, y0, y0 + 8.0, 81.25)
+        f_mid = _rect_xy(mx - 5.2, mx + 5.2, y0_top, y0_top + 13.0, 87.50)
+        f_top = _rect_xy(mx - 5.2, mx + 5.2, y0_top, y0_top + 13.0, 89.50)
         bosses.append(bd.loft([f_bot, f_mid, f_top], ruled=True).solid())
     # Mid-far boss anchored to +36.30 inner wall with 45-deg gusset
     f_l = _rect_xy(26.80, 36.80, y0, y0 + 8.0, 33.40)
@@ -164,7 +164,7 @@ def _cached_case_half(is_front: bool) -> bd.Solid:
     if is_front:
         for ax in (-14.50, 14.50):
             cone = (
-                bd.Pos(ax, y_split_gap + 0.5 - 1.1, 87.00)
+                bd.Pos(ax, y_split_gap + 0.5 - 1.1, 90.00)
                 * bd.Rotation(90, 0, 0)
                 * bd.Cone(bottom_radius=1.80, top_radius=0.60, height=2.20)
             )
@@ -201,7 +201,7 @@ def _cached_case_half(is_front: bool) -> bd.Solid:
     if not is_front:
         for ax in (-14.50, 14.50):
             dimple = (
-                bd.Pos(ax, -(y_split_gap - 0.1) - 1.05, 87.00)
+                bd.Pos(ax, -(y_split_gap - 0.1) - 1.05, 90.00)
                 * bd.Rotation(90, 0, 0)
                 * bd.Cone(bottom_radius=2.05, top_radius=0.85, height=2.10)
             )

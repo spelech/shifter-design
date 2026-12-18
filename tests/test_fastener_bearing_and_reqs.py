@@ -318,6 +318,55 @@ def test_dovetail_fasteners_and_routed_3x22awg_wires_have_zero_interference() ->
         assert ov < 0.05, f"ots_wire_harness (3x 22AWG) collides with {part.name}: {ov:.3f} mm^3"
 
 
+def test_all_structural_bores_have_360_deg_solid_enclosure() -> None:
+    """Every structural through-bore & bearing seat across all printed parts must have an unbroken 360-deg wall."""
+    from cad.b123d.part_base_modular import build_base_core, build_base_electronics
+    from cad.b123d.part_knobs import build_knob
+    from cad.b123d.part_lever import build_lever_core
+
+    parts = {
+        "lever_core": build_lever_core(),
+        "base_core": build_base_core(),
+        "base_electronics": build_base_electronics(),
+        "knob": build_knob(),
+    }
+
+    # (label, part_key, center_xyz, axis, bore_r, wall_t, probe_len, min_fill)
+    # Note: side-printed lever_core Z-bores include an intentional +X 45-deg print gable (~5-8% arc);
+    # spring guide-pin seats wrap >270 deg around the round 91259A617 cap head (facing the center detent bay).
+    bores: tuple[tuple[str, str, tuple[float, float, float], str, float, float, float, float], ...] = (
+        ("lever pivot bore", "lever_core", (0.0, 0.0, P.PIVOT_Z), "X", 4.20, 1.30, 3.0, 0.99),
+        ("lever -X bronze bushing bore", "lever_core", (-11.35, 0.0, P.PIVOT_Z), "X", (P.BUSHING_OD + 0.174) / 2.0, 1.20, 4.0, 0.98),
+        ("lever +X bronze bushing bore", "lever_core", (11.35, 0.0, P.PIVOT_Z), "X", (P.BUSHING_OD + 0.174) / 2.0, 1.20, 4.0, 0.98),
+        ("lever plunger lower bore", "lever_core", (0.0, 0.0, 16.00), "Z", 8.10, 1.30, 1.8, 0.94),
+        ("lever plunger upper recess bore", "lever_core", (0.0, 0.0, 31.00), "Z", 8.10, 1.30, 4.0, 0.94),
+        ("lever upper pipe guide collar", "lever_core", (0.0, 0.0, P.CPL_BOT_Z0 + 8.00), "Z", 7.00, 1.30, 2.0, 0.90),
+        ("base front hard-stop bore", "base_core", (P.STOP_X, P.STOP_Y, 30.80), "Z", 3.40, 1.30, 1.6, 0.98),
+        ("base rear hard-stop bore", "base_core", (P.STOP_X, -P.STOP_Y, 30.80), "Z", 3.40, 1.30, 1.6, 0.98),
+        ("base front spring guide-pin seat", "base_core", (0.0, P.SPR_Y, 9.50), "Z", 7.225, 1.30, 3.0, 0.74),
+        ("base rear spring guide-pin seat", "base_core", (0.0, -P.SPR_Y, 9.50), "Z", 7.225, 1.30, 3.0, 0.74),
+        ("base rear M8 rig mount bore", "base_core", (0.0, P.REAR_BOLT_Y, 3.00), "Z", 4.30, 1.50, 4.0, 0.98),
+        ("base front M8 rig mount bore", "base_core", (0.0, P.FRONT_BOLT_Y, 3.00), "Z", 4.30, 1.50, 4.0, 0.98),
+        ("elec Euro-strip -X M3 bore", "base_electronics", (P.TB_XC - 16.0, P.TB_YC, 8.00), "Z", 1.70, 1.30, 3.0, 0.98),
+        ("elec Euro-strip +X M3 bore", "base_electronics", (P.TB_XC + 16.0, P.TB_YC, 8.00), "Z", 1.70, 1.30, 3.0, 0.98),
+        ("knob lower pipe bore", "knob", (0.0, 0.0, P.KNOB_Z0 + 20.0), "Z", 7.10, 1.50, 6.0, 0.99),
+        ("knob upper pipe headroom bore", "knob", (0.0, 0.0, P.CPL_TOP_Z0 + 12.0), "Z", 7.10, 1.50, 6.0, 0.99),
+    )
+
+    failures: list[str] = []
+    for label, part_key, (cx, cy, cz), axis, bore_r, wall_t, probe_len, min_fill in bores:
+        rot = bd.Rotation(0, 90, 0) if axis == "X" else bd.Rotation(0, 0, 0)
+        ring = (
+            bd.Pos(cx, cy, cz)
+            * rot
+            * (bd.Cylinder(radius=bore_r + wall_t, height=probe_len) - bd.Cylinder(radius=bore_r + 0.12, height=probe_len + 0.4))
+        )
+        fill = (parts[part_key] & ring).volume / ring.volume
+        if fill < min_fill:
+            failures.append(f"{label} ({part_key}): 360-deg wall fill={fill:.3f} < {min_fill:.2f}")
+    assert not failures, "Structural bore 360-deg enclosure failures:\n  " + "\n  ".join(failures)
+
+
 def test_requirements_traceability_matrix_is_complete() -> None:
     """Every REQ-* entry in REQUIREMENTS.md must point to existing cad/b123d/ files and test files."""
     req_path = REPO_ROOT / "REQUIREMENTS.md"

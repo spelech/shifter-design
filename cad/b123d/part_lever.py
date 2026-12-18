@@ -148,17 +148,15 @@ def _gabled_slot_cut(yc_a: float, z0_a: float, h_a: float, yc_b: float, z0_b: fl
 
 
 def _wire_conduit_cutout() -> bd.Solid:
-    """Self-supporting +X-peaked teardrop 3D wire conduit swept along smooth filleted centerline."""
+    """Smooth filleted Ø6.80 mm wire conduit exiting vertically from pipe & steering along front arm (+Y)."""
     pts = [
-        (0.00, 0.00, 71.50),
-        (0.00, 0.00, 67.40),
-        (8.80, 11.80, 64.40),
-        (9.40, 20.50, 61.00),
-        (16.20, 28.50, 61.00),
+        (0.00, 0.00, 76.00),
+        (0.00, 0.00, 69.50),
+        (5.50, 14.50, 67.60),
+        (13.50, 29.00, 65.00),
     ]
-    wire = bd.FilletPolyline(*pts, radius=4.0)
-    r = 3.70
-    # Swept circular conduit (self-supporting diameter + exit pocket)
+    wire = bd.FilletPolyline(*pts, radius=4.5)
+    r = 3.40
     plane0 = bd.Plane(origin=wire @ 0, z_dir=wire % 0)
     with bd.BuildPart() as bp:
         with bd.BuildSketch(plane0):
@@ -194,13 +192,13 @@ def _cached_lever_core() -> bd.Solid:
     # 3. Switch striker pads at +-13.40 deg
     pads = _striker_pad_with_gusset(1.0) + _striker_pad_with_gusset(-1.0)
 
-    # 4. Upper 50785K142 captive 1/4" NPSL brass locknut collar (full -X wall through Z=77.40, +X clears Z=78.2 magnet bosses)
+    # 4. Upper 50785K142 captive 1/4" NPSL brass locknut collar (+3.0 mm raised, beefy 3.6 mm +-Y walls & 3.35 mm -X spine)
     collar = _loft_rboxes(
-        -P.LEVER_CHEEK_X, -14.80, 67.50, 2.0 * P.LEVER_CHEEK_X, 29.60, 6.80, 2.2,
-        -13.60, -12.90, 77.00, 24.60, 25.80, 0.60, 2.0,
+        -P.LEVER_CHEEK_X, -15.20, 67.50, 2.0 * P.LEVER_CHEEK_X, 30.40, 6.80, 2.2,
+        -14.40, -14.80, 77.00, 26.80, 29.60, 4.00, 2.0,
     ) + _loft_rboxes(
-        -13.60, -12.90, 77.00, 24.60, 25.80, 0.60, 2.0,
-        -11.00, -11.50, 79.40, 22.00, 23.00, 2.60, 2.0,
+        -14.40, -14.80, 80.60, 26.80, 29.60, 0.40, 2.0,
+        -12.40, -11.50, 83.20, 24.00, 23.00, 0.80, 2.0,
     )
 
     # 5. Lower 5/8"-11 nut housing (full Y=+-14.15 down to z_bot=15.00 -> uniform 2.07 mm walls, 0 thin corners)
@@ -239,19 +237,19 @@ def _cached_lever_core() -> bd.Solid:
         )
     body -= bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=8.40 / 2.0, height=42.0)
 
-    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (Z=69.40..76.00) + Ø14.00 mm pipe guide bore
+    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (Z=73.60..80.20) + Ø14.00 pipe bore & L2 tip relief (Z=69.50)
     body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.10) * hex_prism(25.86, 6.60)
     body -= box_at(0.0, -11.20, P.CPL_BOT_Z0 - 0.10, 18.00, 22.40, 6.60)
-    body -= cylinder_z(d=14.00, h=14.00, z0=P.CPL_BOT_Z0 - 0.50)
-    body -= cone_z(14.00, 15.20, 1.00, z0=81.10)
+    body -= cylinder_z(d=14.00, h=16.50, z0=P.CPL_BOT_Z0 - 4.20)
+    body -= cone_z(14.00, 15.20, 1.00, z0=82.60)
     with bd.BuildPart() as gable_d:
         with bd.BuildSketch(bd.Plane.XY.offset(P.CPL_BOT_Z0 - 0.50)):
             bd.Polygon([(5.60, -2.80), (6.50, -2.80), (9.00, -0.40), (9.00, 0.40), (6.50, 2.80), (5.60, 2.80)], align=None)
-        bd.extrude(amount=14.00)
+        bd.extrude(amount=16.00)
     body -= gable_d.part.solid()
 
-    # E. Wide wire conduit funnel (Ø12.2 -> Ø9.2 mm under 50785K142) + Ø7.60 mm swept conduit + exit pocket
-    body -= cone_z(9.20, 12.20, 3.20, z0=67.60)
+    # E. Smooth wire entry funnel (Ø8.4 -> Ø13.8 mm below pipe-tip relief) + Ø6.80 mm C2-spline conduit
+    body -= cone_z(8.40, 13.80, 2.20, z0=67.60)
     body -= _wire_conduit_cutout()
     body -= box_at(7.20, 8.00, 60.50, 5.60, 11.50, 3.20)
 

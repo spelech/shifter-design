@@ -72,7 +72,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay coplanar -X cheek flat on bed (organic supports)',
     settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '19,896 tris',
+    tris: '15,632 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {

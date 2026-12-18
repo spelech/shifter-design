@@ -55,9 +55,9 @@ CPL_AF = 22.10
 CPL_HEX_D = 25.18
 CPL_LEN = 6.35
 CPL_BORE = 12.70
-CPL_BOT_Z0 = 70.70
-SHAFT_Z0 = 70.40
-CPL_TOP_Z0 = 215.20
+CPL_BOT_Z0 = 73.70
+SHAFT_Z0 = 69.85
+CPL_TOP_Z0 = 212.05
 
 # Base & springs
 D_BASE_SHIFT = 4.80
@@ -119,7 +119,7 @@ TB_YC = 96.65 + D_BASE_SHIFT  # 101.45 mm
 TB_Z0 = 11.85
 
 # Case & clamshell
-GATE_Z0 = 85.00
+GATE_Z0 = 88.00
 GATE_H = 8.50
 CASE_X_EXTRA_NEG = 3.50
 CASE_X_EXTRA = 13.50
@@ -143,16 +143,16 @@ CASE_MAG_T = 3.175
 CASE_MAG_D = 6.55    # +0.20 mm press/CA fit (fits 5862K103 1/4"x1/8" or metric Ø6x3 mm)
 CASE_MAG_H = 3.30    # +0.125 mm depth clearance
 CASE_MAG_POSITIONS: tuple[tuple[float, float], ...] = (
-    (-19.50, 83.20),
-    (18.00, 83.20),
-    (31.00, 83.20),
+    (-19.50, 86.20),
+    (18.00, 86.20),
+    (31.00, 86.20),
     (31.00, 38.00),
 )
 
 # Knob & swept ROM simulation parameters
-KNOB_Z0 = 162.00
+KNOB_Z0 = 158.85
 KNOB_H = 107.00
-KNOB_ARM_MM = 143.0
+KNOB_ARM_MM = 140.0
 BTN_MOUNT_D = 19.0
 BTN_PITCH = 1.0
 SWEEP_ANGLES_DEG: tuple[float, ...] = (
