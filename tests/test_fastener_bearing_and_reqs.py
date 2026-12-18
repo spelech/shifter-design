@@ -91,3 +91,38 @@ def test_requirements_traceability_matrix_is_complete() -> None:
     assert len(req_ids) >= 10, f"Expected >= 10 REQ-* rows, found {len(req_ids)}"
     for rel in re.findall(r"`((?:cad|tests)/[A-Za-z0-9_./-]+\.py)`", text):
         assert (REPO_ROOT / rel).exists(), f"REQUIREMENTS.md references missing file: {rel}"
+
+
+def test_exported_stls_match_live_brep_and_switch_ports_have_full_qd_sleeves() -> None:
+    """Gate 6: Forbid stale `--only` STL caches and require every switch TerminalPort to carry an insulated QD solid."""
+    import numpy as np
+    import trimesh
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+
+    from cad.b123d.electrical import TERMINAL_PORTS
+    from cad.b123d.manifest import PART_TARGETS
+    from cad.b123d.registry import build_named_shape
+    from cad.b123d.vendor import vendor_switches
+
+    stl_dir, ots_dir = REPO_ROOT / "cad" / "stl", REPO_ROOT / "cad" / "ots_stl"
+    stale: list[str] = []
+    for spec in PART_TARGETS:
+        stl_p = (stl_dir if spec.is_printed else ots_dir) / f"{spec.name}.stl"
+        assert stl_p.exists(), f"Missing exported target STL: {stl_p}"
+        tm = trimesh.load(stl_p, force="mesh")
+        bb = build_named_shape(spec.name).bounding_box()
+        brep_min = np.array([bb.min.X, bb.min.Y, bb.min.Z])
+        brep_max = np.array([bb.max.X, bb.max.Y, bb.max.Z])
+        err = float(max(np.max(np.abs(tm.bounds[0] - brep_min)), np.max(np.abs(tm.bounds[1] - brep_max))))
+        if err > 0.15:
+            stale.append(f"{stl_p.name}: STL bbox drifts {err:.2f} mm from live B-Rep (stale --only cache!)")
+    assert not stale, "Stale exported STLs out of sync with live B-Rep:\n  " + "\n  ".join(stale)
+
+    qd_solids = [s for s in vendor_switches().solids() if 80.0 <= s.volume <= 1800.0]
+    assert len(qd_solids) >= 4, f"Expected >= 4 full-envelope QD connectors (2x flag + 2x straight), found {len(qd_solids)}"
+    for port in TERMINAL_PORTS.values():
+        if port.host_part != "switches":
+            continue
+        vtx = bd.Vertex(*port.xyz)
+        min_d = min(float(BRepExtrema_DistShapeShape(vtx.wrapped, qd.wrapped).Value()) for qd in qd_solids)
+        assert min_d <= 2.50, f"Switch port {port.port_id!r} at {port.xyz} lacks a mated QD connector solid (d={min_d:.2f} mm)"
