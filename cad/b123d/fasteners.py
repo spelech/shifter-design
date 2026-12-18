@@ -86,7 +86,7 @@ def build_euro_strip_fasteners(simple: bool = True) -> bd.Compound:
     for tag, xt in (("left", P.TB_XC - 16.00), ("right", P.TB_XC + 16.00)):
         b = bolt.moved(bd.Pos(xt, P.TB_YC, z_head_seat))
         b.label = f"euro_strip_m3x20_{tag}"
-        n = nut.moved(bd.Pos(xt, P.TB_YC, 3.05) * bd.Rotation(0.0, 0.0, 30.0))
+        n = nut.moved(bd.Pos(xt, P.TB_YC, 3.05))
         n.label = f"euro_strip_m3_nut_{tag}"
         children.extend([b, n])
     return bd.Compound(label="Fasteners_Euro_Strip", children=children)
@@ -142,16 +142,16 @@ def build_dovetail_fasteners(simple: bool = True) -> bd.Compound:
     """6x horizontal M3 SHCS + 6x captive M3 hex nuts locking `base_electronics` (2x) and `base_core_center` (4x)."""
     nut_centered = m3_hex_nut(simple=simple).moved(bd.Pos(0.0, 0.0, -1.20))
     nut_rot = bd.Rotation(0.0, 90.0, 0.0)
-    yc_dt = P.CORE_SPLIT_Y + 4.90  # ±27.50 mm center dovetail tenons
+    yc_dt = P.CORE_SPLIT_Y + 5.30  # center of 10.40 mm dovetail tenons
     specs = (
         # base_electronics <-> base_core_front (2x)
-        ("elec_left", 8.0, -21.25, -16.10, 74.60 + P.D_BASE_SHIFT, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
-        ("elec_right", 12.0, 31.35, 21.50, 87.80 + P.D_BASE_SHIFT, 5.90, bd.Rotation(0.0, 90.0, 0.0)),
+        ("elec_left", 8.0, -22.20, -15.50, 73.90 + P.D_BASE_SHIFT, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
+        ("elec_right", 12.0, 31.35, 21.50, 87.52 + P.D_BASE_SHIFT, 5.90, bd.Rotation(0.0, 90.0, 0.0)),
         # base_core_center <-> base_core_rear / base_core_front (4x)
-        ("ctr_rear_left", 8.0, -23.10, -20.10, -yc_dt, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
-        ("ctr_front_left", 8.0, -23.10, -20.10, yc_dt, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
-        ("ctr_rear_right", 12.0, 31.40, 22.00, -yc_dt, 4.60, bd.Rotation(0.0, 90.0, 0.0)),
-        ("ctr_front_right", 12.0, 31.40, 22.00, yc_dt, 4.60, bd.Rotation(0.0, 90.0, 0.0)),
+        ("ctr_rear_left", 8.0, -23.25, -18.30, -yc_dt, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
+        ("ctr_front_left", 8.0, -23.25, -18.30, yc_dt, 5.90, bd.Rotation(0.0, -90.0, 0.0)),
+        ("ctr_rear_right", 10.0, 31.40, 22.00, -yc_dt, 4.60, bd.Rotation(0.0, 90.0, 0.0)),
+        ("ctr_front_right", 10.0, 31.40, 22.00, yc_dt, 4.60, bd.Rotation(0.0, 90.0, 0.0)),
     )
     children: list[bd.Shape] = []
     for tag, length, x_seat, x_nut, y, z, rot in specs:

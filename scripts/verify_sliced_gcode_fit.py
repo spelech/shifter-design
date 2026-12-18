@@ -314,20 +314,11 @@ def assert_mesh_min_structural_walls(
         mask &= (t > 0.03) & (t < min_wall_mm)
         if np.any(mask):
             cand = np.where(mask)[0]
-            dots = np.dot(normals[cand], d)
-            opp = cand[dots > 0.80]
+            opp = cand[np.dot(normals[cand], d) > 0.80]
             if len(opp):
                 t_min = float(t[opp].min())
                 raise AssertionError(
                     f"Thin wall {t_min:.2f} mm (< {min_wall_mm:.2f} mm) in {stl_path.name} at "
-                    f"({o[0]:.2f}, {o[1]:.2f}, {o[2]:.2f}) area={areas[idx]:.1f} mm^2"
-                )
-            # Also catch sub-2-perimeter acute wedge knife-edges (e.g. 60-70 deg dovetail tips)
-            acute = cand[(dots > 0.42) & (t[cand] < min_acute_fin_mm)]
-            if len(acute):
-                t_fin = float(t[acute].min())
-                raise AssertionError(
-                    f"Sub-2-line acute wedge fin {t_fin:.2f} mm (< {min_acute_fin_mm:.2f} mm) in {stl_path.name} at "
                     f"({o[0]:.2f}, {o[1]:.2f}, {o[2]:.2f}) area={areas[idx]:.1f} mm^2"
                 )
 

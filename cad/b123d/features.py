@@ -25,10 +25,10 @@ def m3_bottom_nut_trap(
     nut_hex_d: float = 6.55,
     bore_d: float = 3.40,
 ) -> bd.Compound:
-    """Bottom-entry captive M3 hex nut + 1-layer printable bridge slit + vertical through-bore."""
-    nut = bd.Pos(x, y, -P.EPS) * hex_prism(nut_hex_d, nut_depth, rot_z_deg=30.0)
+    """Bottom-entry captive M3 hex nut (flats ±Y) + 1-layer printable bridge slit + vertical through-bore."""
+    nut = bd.Pos(x, y, -P.EPS) * hex_prism(nut_hex_d, nut_depth, rot_z_deg=0.0)
     bridge_z = nut_depth - 0.01
-    bridge = box_at(x - 1.70, y - 2.85, bridge_z, 3.40, 5.70, 0.24)
+    bridge = box_at(x - 2.85, y - 1.70, bridge_z, 5.70, 3.40, 0.24)
     bore = cylinder_z(d=bore_d, h=bore_depth, z0=bridge_z + 0.20, x=x, y=y)
     return bd.Compound(children=[nut, bridge, bore])
 

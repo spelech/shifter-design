@@ -14,18 +14,32 @@ from cad.b123d.helpers import (
     export_step_and_stl,
     hex_prism,
     metric_thread_bore,
+    sequential_bridge_bore_z,
 )
 
 
 def _captive_npt_locknut_cutout() -> bd.Solid:
-    """Flat-roofed -Y side-entry captive 50785K142 (1/4\" NPSL) hex locknut chute + Ø14.20 mm pipe bore."""
+    """2-stage sequential-bridged -Y side-entry 50785K142 (1/4\" NPSL) locknut chute + Ø14.20 mm pipe bore."""
     z_nut0 = P.CPL_TOP_Z0 - 0.15
-    z_nut1 = P.CPL_TOP_Z0 + P.CPL_LEN + 0.30  # 6.80 mm tall (+0.45 mm bridge margin)
-    # 50785K142 oriented with flats parallel to Y (X=+-11.05, Y=+-12.59) -> rot=30 deg on hex_prism
-    cut = bd.Pos(0.0, 0.0, z_nut0) * bd.Rotation(0, 0, 30) * hex_prism(25.98, z_nut1 - z_nut0)
+    z_nut1 = P.CPL_TOP_Z0 + P.CPL_LEN + 0.45  # +0.45 mm bridge sag clearance (> 0.35 mm gate)
+    # 1. Lower pipe guide bore up to top of nut cavity
+    cut = cylinder_z(14.20, z_nut1 - (P.KNOB_Z0 - P.EPS), z0=P.KNOB_Z0 - P.EPS)
+    # 2. Captive 50785K142 hex pocket + -Y insertion chute
+    cut += bd.Pos(0.0, 0.0, z_nut0) * bd.Rotation(0, 0, 30) * hex_prism(25.98, z_nut1 - z_nut0)
     cut += box_at(-11.25, -22.00, z_nut0, 22.50, 22.00, z_nut1 - z_nut0)
-    # Full-height Ø14.20 mm cylindrical guide bore for 4830K138 pipe + 3x 22 AWG wire conduit
-    cut += cylinder_z(14.20, (P.KNOB_Z0 + 78.50) - (P.KNOB_Z0 - P.EPS), z0=P.KNOB_Z0 - P.EPS)
+    # 3. <=44-deg self-supporting taper over the outer -Y chute mouth & ±X flanks up to z_bridge
+    z_bridge = z_nut1 + 10.60
+    with bd.BuildPart() as tap_bp:
+        with bd.BuildSketch(bd.Plane.XY.offset(z_nut1 - 0.02)):
+            with bd.Locations((0.0, -4.50)):
+                bd.Rectangle(22.50, 35.00)
+        with bd.BuildSketch(bd.Plane.XY.offset(z_bridge)):
+            with bd.Locations((0.0, -0.50)):
+                bd.Rectangle(14.30, 15.20)
+        bd.loft(ruled=True)
+    cut += tap_bp.part.solid()
+    # 4. 2-stage sequential stepped bridge (2x 0.30 mm = 2 layers per stage @ 0.15 mm) into upper Ø14.20 mm wire conduit
+    cut += sequential_bridge_bore_z(14.20, z_roof=z_bridge - 0.01, z_top=P.KNOB_Z0 + 78.60, span_x=14.35, layer_h=0.30)
     return cut.solid()
 
 
@@ -53,7 +67,8 @@ def _cached_knob() -> bd.Solid:
     body -= bd.Pos(0.0, 0.0, P.KNOB_Z0 + P.KNOB_H - 9.8) * metric_thread_bore(
         d_major=P.BTN_MOUNT_D + 0.25, pitch=P.BTN_PITCH, length=7.3
     )
-    body -= cylinder_z(23.0, 14.65, z0=P.KNOB_Z0 + 82.75)
+    body -= cylinder_z(23.0, 12.10, z0=P.KNOB_Z0 + 82.75)
+    body -= cone_z(23.0, 18.10, 2.60, z0=P.KNOB_Z0 + 94.80)
     body -= cone_z(14.20, 23.0, 4.40, z0=P.KNOB_Z0 + 78.40)
     body -= _captive_npt_locknut_cutout()
     return body.solid()
@@ -80,7 +95,8 @@ def _cached_knob_24mm_arcade() -> bd.Solid:
     body -= bd.Pos(0.0, 0.0, P.KNOB_Z0 + knob_h_24 - 13.2) * metric_thread_bore(
         d_major=24.35, pitch=2.0, length=11.0
     )
-    body -= cylinder_z(25.20, 19.30, z0=P.KNOB_Z0 + 83.90)
+    body -= cylinder_z(25.20, 17.65, z0=P.KNOB_Z0 + 83.90)
+    body -= cone_z(25.20, 22.15, 1.75, z0=P.KNOB_Z0 + 101.50)
     body -= cone_z(14.20, 25.20, 5.55, z0=P.KNOB_Z0 + 78.40)
     body -= _captive_npt_locknut_cutout()
     return body.solid()

@@ -127,7 +127,7 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 | `1×` | `1/4" NPT × 6"` hollow `304SS` pipe shaft | [BOM Line 7 · `4830K138`](BOM.md) |
 | `3–4×` | `22 AWG` lighted-button conduit leads | [BOM Sec. 3](BOM.md) |
 
-1. Slide the **`47065T259` aluminum spine bar** horizontally through `lever_core`'s `Y` window, drop **`2×` `95615A120` locknuts** (`collar UP`) into the upper `+X` chutes, and clamp metal-on-metal with **`2×` `1/4"-20 × 1/2"` screws** (`5/32"` hex key).
+1. Slide the **`47065T259` aluminum spine bar** horizontally through `lever_core`'s `Y` window, slide **`2×` `95615A120` locknuts** (**nylon collar DOWN** onto the `1.53 mm` captive CF-PLA clamping shelf at `Z = 54.76 mm`) into the upper `+X` chutes, and clamp the bar and `lever_core` shelf solidly together with **`2×` `1/4"-20 × 1/2"` screws** (`5/32"` hex key).
 2. Slide **`1×` `50785K142` brass hex locknut** into `lever_core`'s `+X` captive hex chute (`Z = 70.60..77.20 mm`), then thread the `4830K138` `1/4" NPT` stainless pipe down through the `Ø14.0 mm` guide collar into the locknut until wrench-tight (`~6.7 mm` full engagement).
 3. Feed **`3–4×` `22 AWG` button leads** down the hollow **`4830K138` stainless pipe**, through `lever_core`'s `Ø12.2 → Ø9.2 mm` entry funnel & `Ø7.40 mm` swept conduit, and out the `+X/+Y` hub exit (`Z = 61.0 mm`).
 

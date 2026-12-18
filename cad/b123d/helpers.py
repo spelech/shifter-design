@@ -109,22 +109,65 @@ def metric_thread_bore(d_major: float = 19.25, pitch: float = 1.0, length: float
     return bp.part.solid()
 
 
-def dovetail_prism(w_neck: float, depth: float, h: float, ang: float = 60.0, clr: float = 0.0) -> Solid:
-    """Flat-bed sliding/drop-in dovetail prism along +Y with optional clearance offset."""
+def dovetail_prism(
+    w_neck: float,
+    depth: float,
+    h: float,
+    ang: float = 60.0,
+    clr: float = 0.0,
+    gable_top: bool = False,
+) -> Solid:
+    """Flat-bed sliding dovetail prism along +Y with optional clearance offset and 45-deg self-supporting gable roof."""
     flare = depth / math.tan(math.radians(ang))
+    w_half_max = w_neck / 2.0 + flare + abs(clr) * 1.5
     pts = [
         (-w_neck / 2.0, -0.05),
         (w_neck / 2.0, -0.05),
         (w_neck / 2.0 + flare, depth),
         (-w_neck / 2.0 - flare, depth),
     ]
+    ext_h = (h + w_half_max + 2.0) if gable_top else h
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.XY):
             bd.Polygon(pts, align=None)
             if abs(clr) > 1e-6:
                 bd.offset(amount=clr, kind=bd.Kind.INTERSECTION)
-        bd.extrude(amount=h)
-    return bp.part.solid()
+        bd.extrude(amount=ext_h)
+    prism = bp.part.solid()
+    if not gable_top:
+        return prism
+    z_apex = h + w_half_max + clr * math.sqrt(2.0)
+    with bd.BuildPart() as gbp:
+        with bd.BuildSketch(bd.Plane.XZ.offset(-1.0)):
+            bd.Polygon(
+                [
+                    (-w_half_max - 2.0, -1.0),
+                    (w_half_max + 2.0, -1.0),
+                    (w_half_max + 2.0, h - 2.0 + clr * math.sqrt(2.0)),
+                    (0.0, z_apex),
+                    (-w_half_max - 2.0, h - 2.0 + clr * math.sqrt(2.0)),
+                ],
+                align=None,
+            )
+        bd.extrude(amount=depth + 3.0)
+    return (prism & gbp.part.solid()).solid()
+
+
+def sequential_bridge_bore_z(
+    bore_d: float,
+    z_roof: float,
+    z_top: float,
+    span_x: float,
+    x: float = 0.0,
+    y: float = 0.0,
+    layer_h: float = 0.32,
+) -> Solid:
+    """2-stage sequential stepped bridge above a flat side-chute pocket (eliminates Floating bridge anchors)."""
+    s1 = box_at(x - span_x / 2.0, y - bore_d / 2.0, z_roof - 0.02, span_x, bore_d, layer_h + 0.04)
+    s2 = box_at(x - bore_d / 2.0, y - bore_d / 2.0, z_roof + layer_h - 0.02, bore_d, bore_d, layer_h + 0.04)
+    z3 = z_roof + 2.0 * layer_h - 0.02
+    s3 = cylinder_z(bore_d, max(0.4, z_top - z3), z0=z3, x=x, y=y)
+    return (s1 + s2 + s3).solid()
 
 
 def export_step_and_stl(

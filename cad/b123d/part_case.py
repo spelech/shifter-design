@@ -74,11 +74,11 @@ def _clamshell_outer_body(is_front: bool) -> bd.Solid:
         stations = [
             (-2.0, P.CASE_Y_FRONT, z_bot, 33.6, 0.0, 7.0),
             (-2.0, 134.5 + P.D_BASE_SHIFT, 34.0, 6.0, 0.0, 6.8),
-            (-2.0, 127.0 + P.D_BASE_SHIFT, 40.0, 11.0, 0.0, 6.6),
-            (-2.0, 116.5 + P.D_BASE_SHIFT, 51.0, 13.0, 0.0, 6.4),
-            (-2.0, 104.5 + P.D_BASE_SHIFT, 64.0, 18.0, 0.0, 6.2),
-            (-2.0, 93.5 + P.D_BASE_SHIFT, 82.0, 4.0, 0.7, 6.0),
-            (-2.0, 89.5 + P.D_BASE_SHIFT, 86.0, 3.0, 2.1, 5.4),
+            (-2.0, 126.5 + P.D_BASE_SHIFT, 40.0, 11.0, 0.0, 6.6),
+            (-2.0, 113.5 + P.D_BASE_SHIFT, 51.0, 13.0, 0.0, 6.4),
+            (-2.0, 95.5 + P.D_BASE_SHIFT, 64.0, 18.0, 0.0, 6.2),
+            (-2.0, 91.7 + P.D_BASE_SHIFT, 82.0, 4.0, 0.7, 6.0),
+            (-2.0, 89.0 + P.D_BASE_SHIFT, 86.0, 3.0, 2.1, 5.4),
             (-2.0, 86.5 + P.D_BASE_SHIFT, 89.0, 3.0, 4.6, 4.4),
         ]
     body = _loft_stations(ox_neg, ox_pos, stations)
@@ -109,11 +109,11 @@ def _clamshell_inner_cavity() -> bd.Solid:
     stations = [
         (P.CASE_Y_REAR + 2.6, P.CASE_Y_FRONT - 2.6, -P.EPS, 33.0, 0.0, 4.6),
         (P.CASE_Y_REAR + 2.6, 131.0 + P.D_BASE_SHIFT, 33.0, 6.0, 0.0, 4.4),
-        (P.CASE_Y_REAR + 2.6, 123.5 + P.D_BASE_SHIFT, 39.0, 11.0, 0.0, 4.2),
-        (P.CASE_Y_REAR + 2.6, 113.0 + P.D_BASE_SHIFT, 50.0, 13.0, 0.0, 4.0),
-        (P.CASE_Y_REAR + 2.6, 101.0 + P.D_BASE_SHIFT, 63.0, 19.0, 0.0, 3.8),
-        (P.CASE_Y_REAR + 3.0, 90.0 + P.D_BASE_SHIFT, 82.0, 3.5, 0.5, 3.6),
-        (P.CASE_Y_REAR + 4.4, 86.0 + P.D_BASE_SHIFT, 85.5, 2.5, 1.8, 3.2),
+        (P.CASE_Y_REAR + 2.6, 123.0 + P.D_BASE_SHIFT, 39.0, 11.0, 0.0, 4.2),
+        (P.CASE_Y_REAR + 2.6, 110.0 + P.D_BASE_SHIFT, 50.0, 13.0, 0.0, 4.0),
+        (P.CASE_Y_REAR + 2.6, 92.0 + P.D_BASE_SHIFT, 63.0, 19.0, 0.0, 3.8),
+        (P.CASE_Y_REAR + 3.0, 88.2 + P.D_BASE_SHIFT, 82.0, 3.5, 0.5, 3.6),
+        (P.CASE_Y_REAR + 4.4, 85.6 + P.D_BASE_SHIFT, 85.5, 2.5, 1.8, 3.2),
     ]
     cav = _loft_stations(in_x_neg, in_x_pos, stations)
     cav += _box_hull_x(-31.80, 5.70, -6.20, 12.40, 53.60, 12.80, -26.30, 0.40, -9.80, 19.60, 49.80, 20.40)

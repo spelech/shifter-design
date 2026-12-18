@@ -147,13 +147,27 @@ def _gabled_slot_cut(yc_a: float, z0_a: float, h_a: float, yc_b: float, z0_b: fl
     return res.solid()
 
 
+def _gabled_stadium_cut(yc_a: float, yc_b: float, z0: float, h: float, r: float = 7.20) -> bd.Solid:
+    """Single-extrusion +X-gabled stadium slot (avoids coplanar loft degeneracy)."""
+    with bd.BuildPart() as bp:
+        with bd.BuildSketch(bd.Plane.XY.offset(z0)):
+            for yc in (yc_a, yc_b):
+                with bd.Locations((0.0, yc)):
+                    bd.Circle(r)
+                with bd.Locations((9.40, yc)):
+                    bd.Circle(0.60)
+            bd.make_hull()
+        bd.extrude(amount=h)
+    return bp.part.solid()
+
+
 def _wire_conduit_cutout() -> bd.Solid:
     """Smooth filleted Ø6.80 mm wire conduit exiting vertically from pipe & steering along front arm (+Y)."""
     pts = [
         (0.00, 0.00, 76.00),
-        (0.00, 0.00, 69.50),
-        (5.50, 14.50, 67.60),
-        (13.50, 29.00, 65.00),
+        (0.00, 0.00, 69.70),
+        (5.50, 14.50, 68.85),
+        (13.50, 29.00, 67.20),
     ]
     wire = bd.FilletPolyline(*pts, radius=4.5)
     r = 3.40
@@ -209,16 +223,25 @@ def _cached_lever_core() -> bd.Solid:
 
     body = hub + beam_mid + beam_outer + pads + collar + lower
 
-    # A. 47065T259 spine slot
-    body -= box_at(-11.24, -75.0, 48.35, 22.48, 150.0, 4.95)
+    # A. 47065T259 spine slot (Z=48.35..53.23) + outer bushing-only bottom tangent reliefs (|X|=5.75..11.30)
+    body -= box_at(-11.24, -75.0, 48.35, 22.48, 150.0, 4.88)
+    for x_rel in (-11.30, 5.75):
+        body -= box_at(x_rel, -2.65, 52.90, 5.55, 5.30, 2.15)
 
-    # B. Y = +-12.70 mm spine clamp bores, stepped Y-slot counterbores & +X nyloc chutes
+    # B. Y = ±12.70 mm spine clamp bores, full-drop bolt stadium slots, -Z hex-key grooves & Z=54.76 solid-floored +X nyloc chutes
     for sy in (-1.0, 1.0):
         yc = sy * 12.70
-        body -= cylinder_z(d=6.60, h=17.0, z0=46.0, x=0.0, y=yc)
-        body -= _gabled_slot_cut(yc, 41.35, 7.07, yc + sy * 8.0, 38.55, 9.87)
-        body -= _gabled_slot_cut(yc + sy * 3.6, 32.00, 16.42, yc + sy * 8.8, 22.00, 26.42)
-        body -= nyloc_chute_x(yc=yc, z0=53.25, h=9.00, y_exit_off=sy * 1.5)
+        body -= cylinder_z(d=6.60, h=18.50, z0=46.00, x=0.0, y=yc)
+        body -= _gabled_stadium_cut(yc, yc + sy * 8.80, z0=31.60, h=16.82)
+        body -= _gabled_slot_cut(yc + sy * 3.6, 28.00, 20.42, yc + sy * 8.8, 22.00, 26.42)
+        y_slot0 = (yc - 2.80) if sy > 0 else (yc - 5.60)
+        body -= box_at(-2.90, y_slot0, 14.50, 5.80, 8.40, 17.50)
+        with bd.BuildPart() as drv_g:
+            with bd.BuildSketch(bd.Plane.XY.offset(14.50)):
+                bd.Polygon([(2.85, y_slot0), (5.70, y_slot0 + 2.85), (5.70, y_slot0 + 5.55), (2.85, y_slot0 + 8.40)], align=None)
+            bd.extrude(amount=17.50)
+        body -= drv_g.part.solid()
+        body -= nyloc_chute_x(yc=yc, z0=54.76, h=8.30, y_exit_off=sy * 1.5)
 
     # C. 6338K453 flanged bronze bushing seats + 45-deg internal cones + pivot bore
     for sx in (-1.0, 1.0):
@@ -248,17 +271,17 @@ def _cached_lever_core() -> bd.Solid:
         bd.extrude(amount=16.00)
     body -= gable_d.part.solid()
 
-    # E. Smooth wire entry funnel (Ø8.4 -> Ø13.8 mm below pipe-tip relief) + Ø6.80 mm C2-spline conduit
+    # E. Smooth wire entry funnel (Ø8.4 -> Ø13.8 mm below pipe-tip relief) + Ø6.80 mm conduit (orphaned Z=60.50 notch removed)
     body -= cone_z(8.40, 13.80, 2.20, z0=67.60)
     body -= _wire_conduit_cutout()
-    body -= box_at(7.20, 8.00, 60.50, 5.60, 11.50, 3.20)
 
-    # F. Smooth bare Ø16.20 mm plunger recess bore (no threads, Z=14.90..35.50) + +X gable + lowered captive 94846A213 nut pocket (Z=17.00..27.00)
-    body -= cylinder_z(d=16.20, h=20.60, z0=14.90)
+    # F. Smooth bare Ø16.20 mm plunger recess bore (no threads, Z=14.90..30.70, clears Z=30.34 plunger) + +X gable + 94846A213 nut
+    body -= cylinder_z(d=16.20, h=15.80, z0=14.90)
+    body -= cone_z(16.20, 4.20, 1.80, z0=30.65)
     with bd.BuildPart() as gable_f:
         with bd.BuildSketch(bd.Plane.XY.offset(14.90)):
             bd.Polygon([(5.55, -3.05), (6.55, -3.05), (9.60, -0.40), (9.60, 0.40), (6.55, 3.05), (5.55, 3.05)], align=None)
-        bd.extrude(amount=20.60)
+        bd.extrude(amount=15.80)
     body -= gable_f.part.solid()
     body -= bd.Pos(0.0, 0.0, 22.00) * hex_prism(27.90, 10.00, center_z=True)
     body -= box_at(0.0, -12.08, 17.00, 18.00, 24.16, 10.00)
