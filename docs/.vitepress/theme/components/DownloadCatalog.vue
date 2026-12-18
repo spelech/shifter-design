@@ -18,7 +18,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '12,962 tris',
+    tris: '12,994 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
@@ -27,7 +27,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '7,518 tris',
+    tris: '7,534 tris',
     href: '/downloads/stl/base_core_rear.stl'
   },
   {
@@ -45,7 +45,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '7,848 tris',
+    tris: '7,864 tris',
     href: '/downloads/stl/base_core_front.stl'
   },
   {
@@ -72,7 +72,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay coplanar -X cheek flat on bed (organic supports)',
     settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '12,356 tris',
+    tris: '13,046 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {

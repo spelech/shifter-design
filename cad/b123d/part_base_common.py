@@ -230,6 +230,7 @@ def _cached_base_mechanical_blank() -> bd.Solid:
     #    with NO through-counterbore so the Ø5.5 mm M3 SHCS head clamps solidly against the cartridge wall.
     sw_cut = (
         box_at(P.SW_X_OFF - 14.15, P.SW_Y - 5.22, P.SW_Z_BOT - 0.05, 28.30, 10.45, 21.00)
+        + box_at(-12.00, P.SW_Y - 5.22, 5.50, 9.00, 10.45, P.SW_Z_BOT - 5.40)
         + box_at(-3.20, P.SW_Y - 5.60, 5.50, 12.80, 11.40, P.SW_Z_BOT - 5.40)
         + box_at(7.50, P.SW_Y - 5.60, 5.50, 14.50, 11.40, 27.50)
         + box_at(9.00, P.SW_Y - 17.00, 5.50, 13.00, 11.80, 9.00)
@@ -242,6 +243,7 @@ def _cached_base_mechanical_blank() -> bd.Solid:
             y_nut=P.SW_Y - 8.68,
             z=mhz,
             bore_len=24.0,
+            bore_d=3.50,
             cbore_y=None,
         ).solids():
             sw_cut += s

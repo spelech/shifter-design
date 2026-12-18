@@ -243,17 +243,17 @@ def _cached_lever_core() -> bd.Solid:
         body -= drv_g.part.solid()
         body -= nyloc_chute_x(yc=yc, z0=54.76, h=8.30, y_exit_off=sy * 0.80)
 
-    # C. 6338K453 flanged bronze bushing seats + 45-deg internal cones + pivot bore
+    # C. 6338K453 flanged bronze bushing press/draw seats (Ø11.24 mm vs Ø11.176 mm OD) + 45-deg cones + pivot bore
     for sx in (-1.0, 1.0):
         rot = bd.Rotation(0, 90 if sx > 0 else -90, 0)
         body -= bd.Pos(sx * 11.35, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(
-            radius=(P.BUSHING_OD + 0.174) / 2.0, height=10.50
+            radius=(P.BUSHING_OD + 0.064) / 2.0, height=10.50
         )
         body -= bd.Pos(sx * 5.30, 0.0, P.PIVOT_Z) * rot * bd.Cone(
-            bottom_radius=8.40 / 2.0, top_radius=(P.BUSHING_OD + 0.174) / 2.0, height=1.62
+            bottom_radius=8.40 / 2.0, top_radius=(P.BUSHING_OD + 0.064) / 2.0, height=1.56
         )
         body -= bd.Pos(sx * (P.LEVER_CHEEK_X - 0.10), 0.0, P.PIVOT_Z) * rot * bd.Cone(
-            bottom_radius=(P.BUSHING_OD + 0.174) / 2.0, top_radius=(P.BUSHING_OD + 1.05) / 2.0, height=0.60
+            bottom_radius=(P.BUSHING_OD + 0.064) / 2.0, top_radius=(P.BUSHING_OD + 1.05) / 2.0, height=0.60
         )
         body -= bd.Pos(sx * (P.LEVER_CHEEK_X + 1.60), 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(
             radius=(P.BUSHING_FLG_D + 0.70) / 2.0, height=3.20
