@@ -23,9 +23,11 @@ from cad.b123d.registry import build_named_shape
 from cad.b123d.vendor import (
     load_vendor_solid,
     load_vendor_step,
+    vendor_bearings,
     vendor_couplings,
     vendor_plunger_and_jam_nut,
     vendor_stick,
+    vendor_switches,
 )
 from cad.b123d.vendor_aux import vendor_stop_bolts, vendor_yoke_bolts
 from cad.dfa_kinematics import make_cylinder_segment
@@ -245,3 +247,37 @@ def test_unclocked_rotating_nut_360_circumcircle_rom_sweep() -> None:
     jam_corners_d = max(jam_bb.size.X, jam_bb.size.Y, jam_bb.size.Z)
     lower_jam_hit = _sweep_circumcylinder(9.17, 9.83, jam_corners_d)
     assert lower_jam_hit > 1.0, f"360-deg circumcircle sweep failed to detect 94846A213 vs 9573K32 spring collision ({lower_jam_hit:.3f})"
+
+
+def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
+    """Auto-discovered sleeve bearings must hold [0.02, 0.09] mm press/draw fit; switch tab bends need >=2.5 mm relief."""
+    lc = build_named_shape("lever_core")
+    failures: list[str] = []
+
+    # 1. Auto-discover sleeve bearing cylindrical OD faces from vendor_bearings() & check lever_core bore clearance
+    for idx, brg in enumerate(vendor_bearings().solids()):
+        bb = brg.bounding_box()
+        xc = 0.5 * (bb.min.X + bb.max.X)
+        # Measure sleeve OD away from outer thrust flange (inboard half toward X=0)
+        x_probe = xc * 0.85
+        inboard_sl = brg & (bd.Pos(x_probe, bb.center().Y, bb.center().Z) * bd.Box(0.35, 20.0, 20.0))
+        b_od = float(bd.Compound(inboard_sl.solids()).bounding_box().size.Y)
+        bore_d = _measure_pocket_gap(lc, bd.Vector(x_probe, bb.center().Y, bb.center().Z), "Y", b_od)
+        assert bore_d is not None, f"Missing sleeve bearing bore wall at X={x_probe:.2f} in lever_core"
+        clr = bore_d - b_od
+        if not (0.02 <= clr <= 0.09):
+            failures.append(f"bearing[{idx}] @X={x_probe:.2f}: loose/tight bore clr={clr:+.3f} mm (bore={bore_d:.3f}, od={b_od:.3f})")
+
+    # 2. Auto-discover bottom switch terminal bends (Z < SW_Z_BOT) & assert >=2.5 mm -X stamping/bend relief vs base walls
+    base_ends = _load_m(STL_DIR / "base_core_rear.stl") + _load_m(STL_DIR / "base_core_front.stl")
+    for idx, s in enumerate(vendor_switches(include_roller=False).solids()):
+        sbb = s.bounding_box()
+        if sbb.min.Z < P.SW_Z_BOT - 0.5 and sbb.max.Z <= P.SW_Z_BOT + 0.2:
+            # Stamped L-tab exiting switch bottom: require >=2.5 mm unobstructed -X bend relief envelope
+            relief_box = m3d.Manifold.cube([2.5, sbb.size.Y, sbb.size.Z], False).translate([sbb.min.X - 2.5, sbb.min.Y, sbb.min.Z])
+            hit = float((relief_box ^ base_ends).volume())
+            if hit > 0.01:
+                failures.append(f"switch_bottom_tab[{idx}] @(X={sbb.min.X:.2f}, Y={sbb.center().Y:.1f}): shelf within 2.5 mm of bend ({hit:.2f} mm^3)")
+
+    assert not failures, "Bearing press-fit / switch tab bend-relief failures:\n  " + "\n  ".join(failures)
+
