@@ -1,0 +1,247 @@
+"""Gate 7: Dynamic pocket-play bounds, male-thread axial overlap, 360-deg circumcircle sweep & zero-flag OTS checks."""
+from __future__ import annotations
+
+import inspect
+import math
+
+import build123d as bd
+import manifold3d as m3d
+import numpy as np
+
+from cad.b123d import assembly as asm_mod
+from cad.b123d import exporters as exp_mod
+from cad.b123d import fasteners as fast_mod
+from cad.b123d import params as P
+from cad.b123d import vendor as vendor_mod
+from cad.b123d import vendor_aux as vaux_mod
+from cad.b123d.fasteners import (
+    build_dovetail_fasteners,
+    build_euro_strip_fasteners,
+    build_switch_fasteners,
+)
+from cad.b123d.registry import build_named_shape
+from cad.b123d.vendor import (
+    load_vendor_solid,
+    load_vendor_step,
+    vendor_couplings,
+    vendor_plunger_and_jam_nut,
+    vendor_stick,
+)
+from cad.b123d.vendor_aux import vendor_stop_bolts, vendor_yoke_bolts
+from cad.dfa_kinematics import make_cylinder_segment
+from tests.test_dynamic_cad_guardrails import OTS_DIR, REPO_ROOT, STL_DIR, _group_brep_bolts_and_nuts, _load_m
+
+MAX_NUT_AF_CLEARANCE_MM = 0.25
+MIN_NUT_AF_CLEARANCE_MM = 0.06
+MAX_PLUNGER_GUIDE_RADIAL_PLAY_MM = 0.16
+
+
+def _measure_pocket_gap(host: bd.Shape, center: bd.Vector, ax: str, nut_span: float, off_perp: tuple[float, float] = (0.0, 0.0)) -> float | None:
+    """Measure exact B-Rep opposing-wall pocket span along `ax` ('X', 'Y', or 'Z') at `center + off_perp`."""
+    dx, dy, dz = (
+        (nut_span + 2.4, 0.35, 0.35)
+        if ax == "X"
+        else ((0.35, nut_span + 2.4, 0.35) if ax == "Y" else (0.35, 0.35, nut_span + 2.4))
+    )
+    px = center.X + (off_perp[0] if ax != "X" else 0.0)
+    py = center.Y + (off_perp[1] if ax == "Z" else (off_perp[0] if ax == "X" else 0.0))
+    pz = center.Z + (off_perp[1] if ax != "Z" else 0.0)
+    hit = host & (bd.Pos(px, py, pz) * bd.Box(dx, dy, dz))
+    sols = hit.solids()
+    c_val = getattr(center, ax)
+    neg = [s.bounding_box() for s in sols if getattr(s.bounding_box().center(), ax) < c_val]
+    pos = [s.bounding_box() for s in sols if getattr(s.bounding_box().center(), ax) > c_val]
+    if not (neg and pos):
+        return None
+    return float(min(getattr(b.min, ax) for b in pos) - max(getattr(b.max, ax) for b in neg))
+
+
+def test_zero_optional_boolean_hardware_flags_and_bom_sync() -> None:
+    """Every hardware SKU configuration in BOM/ASSEMBLY must be unconditionally built and swept (zero `bool = False` flags)."""
+    flag_violations: list[str] = []
+    for mod in (vendor_mod, vaux_mod, fast_mod, asm_mod, exp_mod):
+        for fn_name, fn in inspect.getmembers(mod, inspect.isfunction):
+            if fn.__module__ != mod.__name__ or fn_name.startswith("_"):
+                continue
+            for p_name, param in inspect.signature(fn).parameters.items():
+                if p_name in ("exploded", "local"):
+                    continue
+                if param.default is False:
+                    flag_violations.append(f"{mod.__name__}.{fn_name}({p_name}={param.default!r})")
+
+    bom_txt = (REPO_ROOT / "BOM.md").read_text(encoding="utf-8").lower()
+    asm_txt = (REPO_ROOT / "ASSEMBLY.md").read_text(encoding="utf-8").lower()
+    doc_violations: list[str] = []
+    if "2nd` lower jam nut" in bom_txt or "2nd lower jam nut" in bom_txt or "1–2` pcs" in bom_txt:
+        doc_violations.append("BOM.md still advertises an untested 2nd lower 5/8\"-11 jam nut")
+    if "optional external `5/8\"-11` jam nut" in asm_txt:
+        doc_violations.append("ASSEMBLY.md still lists a wrench for an external 5/8\"-11 jam nut")
+
+    assert not (flag_violations or doc_violations), (
+        "Optional boolean hardware flags / stale 2nd jam-nut docs found:\n  "
+        + "\n  ".join([*flag_violations, *doc_violations])
+    )
+
+
+def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() -> None:
+    """All 20 auto-discovered captive nut pockets must hold [0.06, 0.25] mm planar AF slip-fit; plunger bore <= +0.16 mm."""
+    parts = {
+        k: build_named_shape(k)
+        for k in (
+            "base_core_rear",
+            "base_core_center",
+            "base_core_front",
+            "base_electronics",
+            "lever_core",
+            "knob",
+            "knob_24mm_arcade",
+        )
+    }
+    failures: list[str] = []
+    checked_nuts = 0
+
+    # 1. Auto-discovered metric M3 captive nuts across base modules
+    m3_groups = (
+        ("dovetail", _group_brep_bolts_and_nuts(build_dovetail_fasteners())),
+        ("switch", _group_brep_bolts_and_nuts(build_switch_fasteners())),
+        ("euro", _group_brep_bolts_and_nuts(build_euro_strip_fasteners())),
+    )
+    base_assy = bd.Compound(
+        children=[
+            parts["base_core_rear"],
+            parts["base_core_center"],
+            parts["base_core_front"],
+            parts["base_electronics"],
+        ]
+    )
+    for gname, items in m3_groups:
+        for idx, solid in enumerate(items):
+            bb = solid.bounding_box()
+            dims = sorted((bb.size.X, bb.size.Y, bb.size.Z))
+            if not (dims[0] <= 2.65 and dims[2] <= 6.60):
+                continue
+            checked_nuts += 1
+            c = bb.center()
+            # Identify across-flats axis (span ~ 5.50 mm) against mated base chassis
+            af_axes = [ax for ax, sp in (("X", bb.size.X), ("Y", bb.size.Y), ("Z", bb.size.Z)) if 5.35 <= sp <= 5.65]
+            assert af_axes, f"Could not identify ~5.50 mm AF axis on {gname}[{idx}] ({bb.size})"
+            ax = af_axes[0]
+            span = getattr(bb.size, ax)
+            pw = _measure_pocket_gap(base_assy, c, ax, span)
+            assert pw is not None, f"Missing opposing AF walls for {gname}[{idx}] in mated base along {ax}"
+            clr = pw - span
+            if not (MIN_NUT_AF_CLEARANCE_MM <= clr <= MAX_NUT_AF_CLEARANCE_MM):
+                failures.append(f"{gname}[{idx}] in mated_base ({ax}): AF clr={clr:+.3f} mm (pocket={pw:.3f}, nut={span:.3f})")
+
+    # 2. Auto-discovered SAE, NPSL & 5/8"-11 captive nuts (probe offset off bore centerline where central bore pierces Y/X)
+    sb_ch = list(vendor_stop_bolts().children)
+    yb_ch = list(vendor_yoke_bolts().children)
+    cp_ch = list(vendor_couplings().children)
+    pj_nut = list(vendor_plunger_and_jam_nut().children)[1]
+    sae_checks = (
+        ("stop_nyloc_rear", sb_ch[0], "base_core_rear", "X", (0.0, 0.0)),
+        ("stop_nyloc_front", sb_ch[3], "base_core_front", "X", (0.0, 0.0)),
+        ("yoke_nyloc_rear_in", yb_ch[2], "lever_core", "Y", (-2.0, 0.0)),
+        ("yoke_nyloc_rear_out", yb_ch[2], "lever_core", "Y", (2.0, 0.0)),
+        ("yoke_nyloc_front_in", yb_ch[5], "lever_core", "Y", (-2.0, 0.0)),
+        ("yoke_nyloc_front_out", yb_ch[5], "lever_core", "Y", (2.0, 0.0)),
+        ("npsl_lower", cp_ch[0], "lever_core", "Y", (-4.5, 0.0)),
+        ("npsl_knob19", cp_ch[1], "knob", "X", (-4.5, 0.0)),
+        ("npsl_knob24", cp_ch[1], "knob_24mm_arcade", "X", (-4.5, 0.0)),
+        ("plunger_jam_nut", pj_nut, "lever_core", "Y", (-5.0, 0.0)),
+    )
+    seen_nut_ids: set[int] = set()
+    for tag, nut_sh, hname, ax, off in sae_checks:
+        if id(nut_sh) not in seen_nut_ids or "knob24" in tag:
+            checked_nuts += 1
+            seen_nut_ids.add(id(nut_sh))
+        bb = nut_sh.bounding_box()
+        span = getattr(bb.size, ax)
+        pw = _measure_pocket_gap(parts[hname], bb.center(), ax, span, off_perp=off)
+        assert pw is not None, f"Missing opposing AF walls for {tag} in {hname} along {ax}"
+        clr = pw - span
+        if not (MIN_NUT_AF_CLEARANCE_MM <= clr <= MAX_NUT_AF_CLEARANCE_MM):
+            failures.append(f"{tag} in {hname} ({ax}): AF clr={clr:+.3f} mm (pocket={pw:.3f}, nut={span:.3f})")
+
+    # 3. Coaxial smooth plunger guide lands above & below 94846A213 in lever_core (prevents fore/aft plunger tilt under detent load)
+    plunger_major_d = float(load_vendor_solid("mcmaster_3408A125.step", 0).bounding_box().size.X)
+    lc = parts["lever_core"]
+    for z_land in (15.80, 28.50):
+        bore_y = _measure_pocket_gap(lc, bd.Vector(0.0, 0.0, z_land), "Y", plunger_major_d)
+        assert bore_y is not None, f"Missing coaxial plunger guide bore land at Z={z_land} mm in lever_core"
+        b_clr = bore_y - plunger_major_d
+        if not (0.04 <= b_clr <= MAX_PLUNGER_GUIDE_RADIAL_PLAY_MM):
+            failures.append(
+                f"lever_core plunger guide land @Z={z_land:.2f}: dia clr={b_clr:+.3f} mm "
+                f"(bore={bore_y:.3f}, plunger={plunger_major_d:.3f})"
+            )
+
+    assert checked_nuts == 20, f"Expected 20 captive nuts checked for pocket play, checked {checked_nuts}"
+    assert not failures, "Captive nut pocket / guide bore anti-slop bounds violated:\n  " + "\n  ".join(failures)
+
+
+def test_captive_nuts_engage_verified_male_thread_span() -> None:
+    """Every load-bearing threaded OTS interface must engage full male thread major diameter across >=80% of nut height."""
+    plunger_assy = vendor_plunger_and_jam_nut()
+    p_body = load_vendor_solid("mcmaster_3408A125.step", 0).moved(
+        bd.Pos(0.0, 0.0, 5.35 + 12.4968) * bd.Rotation(-90, 0, 0)
+    )
+    p_nut = list(plunger_assy.children)[1]
+    stick = vendor_stick()
+    cp_lower, cp_upper = list(vendor_couplings().children)
+
+    pairs = (
+        ("plunger_94846A213", p_nut, p_body, 15.875 * 0.92),
+        ("shaft_lower_50785K142", cp_lower, stick, 13.10 * 0.92),
+        ("shaft_upper_50785K142", cp_upper, stick, 13.10 * 0.92),
+    )
+    failures: list[str] = []
+    for tag, nut_s, male_s, min_major_d in pairs:
+        nbb = nut_s.bounding_box()
+        zs = np.linspace(nbb.min.Z + 0.12 * nbb.size.Z, nbb.max.Z - 0.12 * nbb.size.Z, 7)
+        engaged = 0
+        for z in zs:
+            sl = male_s & (bd.Pos(0.0, 0.0, float(z)) * bd.Box(30.0, 30.0, 0.25))
+            sols = sl.solids()
+            if sols:
+                sbb = bd.Compound(sols).bounding_box()
+                if max(sbb.size.X, sbb.size.Y) >= min_major_d:
+                    engaged += 1
+        frac = engaged / len(zs)
+        if frac < 0.80:
+            failures.append(f"{tag}: male threads engage only {frac * 100:.0f}% of nut height (< 80% — on unthreaded neck!)")
+
+    assert not failures, "Male-thread axial overlap failures:\n  " + "\n  ".join(failures)
+
+
+def test_unclocked_rotating_nut_360_circumcircle_rom_sweep() -> None:
+    """Any unclocked external clocking nut (and negative control on lower plunger nut) is swept as a 360-deg circumcylinder."""
+    static_m = m3d.Manifold()
+    for sname in ("base_core_rear", "base_core_center", "base_core_front", "base_electronics", "detent_insert", "case_rear", "case_front"):
+        static_m = static_m + _load_m(STL_DIR / f"{sname}.stl")
+    springs_m = _load_m(OTS_DIR / "ots_return_springs.stl")
+    obstacles = static_m + springs_m
+
+    def _sweep_circumcylinder(z0: float, h: float, d_corners: float) -> float:
+        max_hit = 0.0
+        for deg in P.SWEEP_ANGLES_DEG:
+            rad = math.radians(float(deg))
+            y0 = -(z0 - P.PIVOT_Z) * math.sin(rad)
+            z_a = P.PIVOT_Z + (z0 - P.PIVOT_Z) * math.cos(rad)
+            y1 = -((z0 + h) - P.PIVOT_Z) * math.sin(rad)
+            z_b = P.PIVOT_Z + ((z0 + h) - P.PIVOT_Z) * math.cos(rad)
+            cyl = make_cylinder_segment((0.0, y0, z_a), (0.0, y1, z_b), d_corners)
+            max_hit = max(max_hit, float((cyl ^ obstacles).volume()))
+        return max_hit
+
+    # 1. BOM-advertised optional 3rd 50785K142 knob clocking jam nut immediately below knob base must clear 360-deg sweep
+    npsl_bb = load_vendor_step("mcmaster_50785K142.step").bounding_box()
+    npsl_corners_d = max(npsl_bb.size.X, npsl_bb.size.Y, npsl_bb.size.Z)
+    knob_jam_hit = _sweep_circumcylinder(P.KNOB_Z0 - P.CPL_LEN - 0.5, P.CPL_LEN, npsl_corners_d)
+    assert knob_jam_hit == 0.0, f"Optional 3rd 50785K142 knob clocking nut collides during 360-deg sweep ({knob_jam_hit:.3f} mm^3)"
+
+    # 2. Regression self-check: prove 360-deg sweep catches a lower 94846A213 jam nut colliding with 9573K32 die springs
+    jam_bb = load_vendor_step("mcmaster_94846A213.step").bounding_box()
+    jam_corners_d = max(jam_bb.size.X, jam_bb.size.Y, jam_bb.size.Z)
+    lower_jam_hit = _sweep_circumcylinder(9.17, 9.83, jam_corners_d)
+    assert lower_jam_hit > 1.0, f"360-deg circumcircle sweep failed to detect 94846A213 vs 9573K32 spring collision ({lower_jam_hit:.3f})"
