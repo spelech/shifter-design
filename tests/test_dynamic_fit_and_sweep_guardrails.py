@@ -31,7 +31,7 @@ from cad.b123d.vendor import (
 )
 from cad.b123d.vendor_aux import vendor_stop_bolts, vendor_yoke_bolts
 from cad.dfa_kinematics import make_cylinder_segment
-from tests.test_dynamic_cad_guardrails import OTS_DIR, REPO_ROOT, STL_DIR, _group_brep_bolts_and_nuts, _load_m
+from test_dynamic_cad_guardrails import OTS_DIR, REPO_ROOT, STL_DIR, _group_brep_bolts_and_nuts, _load_m
 
 MAX_NUT_AF_CLEARANCE_MM = 0.25
 MIN_NUT_AF_CLEARANCE_MM = 0.06
