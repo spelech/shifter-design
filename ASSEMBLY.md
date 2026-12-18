@@ -10,7 +10,7 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 ## 1. Tools & Bench Supplies Required
 
 - **Hex Keys:** `2.5 mm` (`M3` SHCS), `5/32"` (`1/4"-20` flanged screws & `5/16"` shoulder pivot), `5 mm` or `6 mm` (`M8` rig bolts)
-- **Wrenches:** `7/16"` (`1/4"-20` locknuts), `7/8"` (`50785K142` `1/4" NPSL` brass locknuts), `15/16"` (optional external `5/8"-11` jam nut)
+- **Wrenches:** `7/16"` (`1/4"-20` locknuts), `7/8"` (`50785K142` `1/4" NPSL` brass locknuts)
 - **Flathead Screwdriver:** Small (`3 mm` blade for `7618K614` Euro strip clamps) & wide (`5/8"-11` ball plunger slot)
 - **Consumables:** Cyanoacrylate (CA) superglue (`3× #10` washers & optional magnet seating) + light PTFE grease film
 

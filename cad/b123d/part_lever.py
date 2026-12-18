@@ -241,7 +241,7 @@ def _cached_lever_core() -> bd.Solid:
                 bd.Polygon([(2.85, y_slot0), (5.70, y_slot0 + 2.85), (5.70, y_slot0 + 5.55), (2.85, y_slot0 + 8.40)], align=None)
             bd.extrude(amount=17.50)
         body -= drv_g.part.solid()
-        body -= nyloc_chute_x(yc=yc, z0=54.76, h=8.30, y_exit_off=sy * 1.5)
+        body -= nyloc_chute_x(yc=yc, z0=54.76, h=8.30, y_exit_off=sy * 0.80)
 
     # C. 6338K453 flanged bronze bushing seats + 45-deg internal cones + pivot bore
     for sx in (-1.0, 1.0):
@@ -260,9 +260,9 @@ def _cached_lever_core() -> bd.Solid:
         )
     body -= bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=8.40 / 2.0, height=42.0)
 
-    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (Z=73.60..80.20) + Ø14.00 pipe bore & L2 tip relief (Z=69.50)
-    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.10) * hex_prism(25.86, 6.60)
-    body -= box_at(0.0, -11.20, P.CPL_BOT_Z0 - 0.10, 18.00, 22.40, 6.60)
+    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (XY-planar +0.16 mm AF slip fit) + Ø14.00 pipe bore
+    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.065) * hex_prism(25.70, 6.48)
+    body -= box_at(0.0, -11.13, P.CPL_BOT_Z0 - 0.065, 18.00, 22.26, 6.48)
     body -= cylinder_z(d=14.00, h=16.50, z0=P.CPL_BOT_Z0 - 4.20)
     body -= cone_z(14.00, 15.20, 1.00, z0=82.60)
     with bd.BuildPart() as gable_d:
@@ -275,16 +275,17 @@ def _cached_lever_core() -> bd.Solid:
     body -= cone_z(8.40, 13.80, 2.20, z0=67.60)
     body -= _wire_conduit_cutout()
 
-    # F. Smooth bare Ø16.20 mm plunger recess bore (no threads, Z=14.90..30.70, clears Z=30.34 plunger) + +X gable + 94846A213 nut
-    body -= cylinder_z(d=16.20, h=15.80, z0=14.90)
-    body -= cone_z(16.20, 4.20, 1.80, z0=30.65)
+    # F. Close-fit Ø15.98 mm coaxial plunger guide lands (Z=14.90..30.70) + +X gable + XY-planar slip-fit 94846A213 nut pocket
+    body -= cylinder_z(d=15.98, h=15.80, z0=14.90)
+    body -= cone_z(16.65, 15.98, 0.40, z0=14.95)
+    body -= cone_z(15.98, 4.20, 1.80, z0=30.65)
     with bd.BuildPart() as gable_f:
         with bd.BuildSketch(bd.Plane.XY.offset(14.90)):
-            bd.Polygon([(5.55, -3.05), (6.55, -3.05), (9.60, -0.40), (9.60, 0.40), (6.55, 3.05), (5.55, 3.05)], align=None)
+            bd.Polygon([(5.45, -2.95), (6.45, -2.95), (9.50, -0.40), (9.50, 0.40), (6.45, 2.95), (5.45, 2.95)], align=None)
         bd.extrude(amount=15.80)
     body -= gable_f.part.solid()
-    body -= bd.Pos(0.0, 0.0, 22.00) * hex_prism(27.90, 10.00, center_z=True)
-    body -= box_at(0.0, -12.08, 17.00, 18.00, 24.16, 10.00)
+    body -= bd.Pos(0.0, 0.0, 21.915) * hex_prism(27.70, 9.95, center_z=True)
+    body -= box_at(0.0, -11.995, 16.94, 18.00, 23.99, 9.95)
 
     return body.solid()
 

@@ -109,11 +109,11 @@ def nyloc_chute_x(
     yc: float,
     z0: float,
     h: float = 9.00,
-    y_exit_off: float = 1.50,
-    hex_d: float = 13.05,
+    y_exit_off: float = 0.80,
+    hex_d: float = 12.92,
     reach_x: float = 22.0,
 ) -> bd.Solid:
-    """+X open-top captive hex nyloc insertion chute."""
+    """+X open-top captive hex nyloc insertion chute (single straight flare, +0.08..0.23 mm AF fit)."""
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.XY.offset(z0)):
             with bd.Locations((0.0, yc)):

@@ -136,21 +136,21 @@ def vendor_pico() -> bd.Compound:
     return bd.Compound(label="OTS_RaspberryPi_Pico_R3", children=[pico.moved(loc)])
 
 
-def vendor_plunger_and_jam_nut(dual_nut: bool = False) -> bd.Compound:
-    """Genuine McMaster 3408A125.step ball plunger + 94846A213.step thin hex jam nut(s)."""
+def vendor_plunger_and_jam_nut() -> bd.Compound:
+    """Genuine McMaster 3408A125.step ball plunger + captive 94846A213.step thin hex jam nut."""
     plunger = load_vendor_step("mcmaster_3408A125.step")
     nut = load_vendor_step("mcmaster_94846A213.step")
     # 3408A125.step: Y=[-12.4968..+14.9352] (ball at +Y), rotate -90 around X puts ball at -Z
     # Match exact assembly Z (body Z=5.35..30.34, ball nose down to Z=2.91)
     p_loc = bd.Pos(0.0, 0.0, 5.35 + 12.4968) * bd.Rotation(-90, 0, 0)
     n_rot = bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)
-    children = [
-        plunger.moved(p_loc),
-        nut.moved(bd.Pos(0.0, 0.0, 17.00 + 4.915) * n_rot),
-    ]
-    if dual_nut:
-        children.append(nut.moved(bd.Pos(0.0, 0.0, 7.00 + 4.915) * n_rot))
-    return bd.Compound(label="OTS_3408A125_Plunger", children=children)
+    return bd.Compound(
+        label="OTS_3408A125_Plunger",
+        children=[
+            plunger.moved(p_loc),
+            nut.moved(bd.Pos(0.0, 0.0, 17.00 + 4.915) * n_rot),
+        ],
+    )
 
 
 def vendor_plunger_body_step() -> bd.Compound:

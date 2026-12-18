@@ -46,7 +46,6 @@ def pivot_rotation(angle_deg: float) -> bd.Location:
 def build_assembly(
     angle_deg: float = 0.0,
     open_deg: float = 0.0,
-    dual_nut: bool = False,
 ) -> bd.Compound:
     """Full native OpenCASCADE B-Rep assembly mated via RigidJoint & RevoluteJoint.
 
@@ -113,7 +112,7 @@ def build_assembly(
             vendor_couplings(),
             vendor_stick(),
             vendor_bearings(),
-            vendor_plunger_and_jam_nut(dual_nut=dual_nut),
+            vendor_plunger_and_jam_nut(),
         ],
     )
     if abs(angle_deg) > 1e-9:

@@ -50,7 +50,6 @@ def export_assembly_glb(
     exploded: bool = False,
     angle_deg: float = 0.0,
     open_deg: float = 0.0,
-    dual_nut: bool = False,
     assembly: bd.Compound | None = None,
     linear_deflection: float = 0.1,
     angular_deflection: float = 0.2,
@@ -58,7 +57,7 @@ def export_assembly_glb(
     """Export a color-coded multi-part glTF 2.0 binary (.glb) from a build123d assembly."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     asm = assembly if assembly is not None else build_assembly(
-        angle_deg=angle_deg, open_deg=open_deg, dual_nut=dual_nut
+        angle_deg=angle_deg, open_deg=open_deg
     )
     styled = style_assembly(asm, exploded=exploded)
     ok = bd.export_gltf(
@@ -79,12 +78,11 @@ def export_glb_pair(
     *,
     angle_deg: float = 0.0,
     open_deg: float = 0.0,
-    dual_nut: bool = False,
     linear_deflection: float = 0.1,
     angular_deflection: float = 0.2,
 ) -> tuple[Path, Path]:
     """Export both assembled and exploded color-coded .glb files from a single assembly build."""
-    asm = build_assembly(angle_deg=angle_deg, open_deg=open_deg, dual_nut=dual_nut)
+    asm = build_assembly(angle_deg=angle_deg, open_deg=open_deg)
     assembled_p = export_assembly_glb(
         out_dir / "sequential_shifter_b123d.glb",
         exploded=False,

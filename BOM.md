@@ -36,7 +36,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 
 | Line | Component & Functional Role | Specification | Pieces Used | McMaster Pack | McMaster Part # | Pack MSRP |
 | --- | --- | --- | --- | --- | --- | --- |
-| 12 | **Detent Plunger Load & Optional Jam Nut** | Grade-5 Steel Thin Hex Jam Nut, `5/8"-11` (`3/8"` high) — `1` captive + optional `2nd` lower jam nut | `1–2` pcs | Pack of 10 | **94846A213** | $4.67 |
+| 12 | **Captive Detent Plunger Load Nut** | Grade-5 Steel Thin Hex Jam Nut, `5/8"-11` (`3/8"` high) — `1x` captive inside `lever_core` | `1` pc | Pack of 10 | **94846A213** | $4.67 |
 | 13 | **Curved Detent Insert Washer Seats** | `#10` SAE Thru-Hardened Grade-8 Flat Washer (`0.220"` ID x `0.500"` OD) | `3` pcs | Pack of 100 | **98023A114** | $11.26 |
 | 14 | **Pivot, Rocker Clamp & Hard-Stop Locknuts** | Grade-5 Zinc-Plated Nylon-Insert Locknut, `1/4"-20` | `5` pcs | Pack of 100 | **95615A120** | $7.46 |
 
