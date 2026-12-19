@@ -187,13 +187,7 @@ def export_step_and_stl(
 
 def min_brep_distance_mm(shape_a: Shape, shape_b: Shape) -> float:
     """Exact OpenCASCADE B-Rep minimum Euclidean distance (mm) between two shapes (0.0 if touching/overlapping)."""
-    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
-
-    dist = BRepExtrema_DistShapeShape(shape_a.wrapped, shape_b.wrapped)
-    dist.Perform()
-    if not dist.IsDone():
-        raise RuntimeError("OpenCASCADE BRepExtrema_DistShapeShape failed to converge")
-    return float(dist.Value())
+    return float(shape_a.distance_to(shape_b))
 
 
 def clone_solid(solid: Solid, label: str | None = None) -> Solid:

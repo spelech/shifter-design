@@ -18,7 +18,6 @@ from _mesh_helpers import (
     _shape_to_m,
     _to_m,
 )
-from OCP.BRepAdaptor import BRepAdaptor_Surface
 
 from cad.b123d import params as P
 from cad.b123d.fasteners import (
@@ -49,10 +48,9 @@ def test_all_printed_parts_auto_discovered_bores_have_solid_walls() -> None:
             r = float(f.radius)
             if r < 1.25 or r > 12.0:
                 continue
-            surf = BRepAdaptor_Surface(f.wrapped)
-            ax = surf.Cylinder().Axis()
-            ax_loc = bd.Vector(ax.Location().X(), ax.Location().Y(), ax.Location().Z())
-            ax_dir = bd.Vector(ax.Direction().X(), ax.Direction().Y(), ax.Direction().Z())
+            ax = f.axis_of_rotation
+            ax_loc = ax.position
+            ax_dir = ax.direction
             pt = f.center()
             nrm = f.normal_at(pt)
             v = pt - ax_loc
@@ -258,10 +256,9 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
             for f in solid.faces():
                 if f.geom_type != bd.GeomType.CYLINDER:
                     continue
-                surf = BRepAdaptor_Surface(f.wrapped)
-                ax = surf.Cylinder().Axis()
-                loc = bd.Vector(ax.Location().X(), ax.Location().Y(), ax.Location().Z())
-                adir = bd.Vector(ax.Direction().X(), ax.Direction().Y(), ax.Direction().Z())
+                ax = f.axis_of_rotation
+                loc = ax.position
+                adir = ax.direction
                 c_rel = f.bounding_box().center() - loc
                 cyls.append((float(f.radius), loc + adir * c_rel.dot(adir), adir))
             if len(cyls) < 2:

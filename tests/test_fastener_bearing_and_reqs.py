@@ -103,7 +103,6 @@ def test_exported_stls_match_live_brep_and_switch_ports_have_full_qd_sleeves() -
     """Gate 6: Forbid stale `--only` STL caches and require every switch TerminalPort to carry an insulated QD solid."""
     import numpy as np
     import trimesh
-    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 
     from cad.b123d.electrical import TERMINAL_PORTS
     from cad.b123d.manifest import PART_TARGETS
@@ -130,5 +129,5 @@ def test_exported_stls_match_live_brep_and_switch_ports_have_full_qd_sleeves() -
         if port.host_part != "switches":
             continue
         vtx = bd.Vertex(*port.xyz)
-        min_d = min(float(BRepExtrema_DistShapeShape(vtx.wrapped, qd.wrapped).Value()) for qd in qd_solids)
+        min_d = min(float(vtx.distance_to(qd)) for qd in qd_solids)
         assert min_d <= 2.50, f"Switch port {port.port_id!r} at {port.xyz} lacks a mated QD connector solid (d={min_d:.2f} mm)"
