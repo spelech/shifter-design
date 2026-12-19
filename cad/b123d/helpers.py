@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import build123d as bd
+from bd_warehouse.thread import IsoThread
 
 if TYPE_CHECKING:
     from build123d import Shape, Solid
@@ -87,26 +88,22 @@ def teardrop_y(d: float, h: float, up: int = 1) -> Solid:
     return bp.part.solid()
 
 
-def metric_thread_bore(d_major: float = 19.25, pitch: float = 1.0, length: float = 7.3) -> Solid:
-    """Internal metric thread cutter (helical triangular groove + minor-diameter core) along +Z."""
-    r_major = d_major / 2.0
-    thread_depth = 0.55 * pitch if pitch <= 1.2 else 0.50 * pitch
-    r_minor = r_major - thread_depth
-    # Clean coaxial V-ring profile (exact ISO 60-deg pitch geometry, ultra-fast B-Rep boolean)
-    pts: list[tuple[float, float]] = [(0.0, 0.0), (r_minor, 0.0)]
-    z = 0.0
-    while z < length - 1e-6:
-        z_mid = min(z + pitch * 0.5, length)
-        z_next = min(z + pitch, length)
-        pts.append((r_major, z_mid))
-        pts.append((r_minor, z_next))
-        z = z_next
-    pts.append((0.0, length))
-    with bd.BuildPart() as bp:
-        with bd.BuildSketch(bd.Plane.XZ):
-            bd.Polygon(pts, align=None)
-        bd.revolve(axis=bd.Axis.Z, revolution_arc=360.0)
-    return bp.part.solid()
+def metric_thread_bore(d_major: float = 19.30, pitch: float = 1.0, length: float = 7.3) -> Solid:
+    """True helical internal ISO metric thread cutter along +Z (with fade-in/out lead)."""
+    r_core = d_major / 2.0 - 0.55 * pitch
+    helix = IsoThread(
+        major_diameter=d_major,
+        pitch=pitch,
+        length=length,
+        external=True,
+        end_finishes=("fade", "fade"),
+    )
+    core = bd.Cylinder(
+        radius=r_core,
+        height=length,
+        align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+    )
+    return (core + helix).solid()
 
 
 def dovetail_prism(

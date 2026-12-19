@@ -39,11 +39,11 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 | --- | --- | --- |
 | `1×` ea | [`base_core_rear.stl`](cad/stl/base_core_rear.stl), [`base_core_center.stl`](cad/stl/base_core_center.stl), [`base_core_front.stl`](cad/stl/base_core_front.stl) *(or 1-pc [`base_core.stl`](cad/stl/base_core.stl))* | Printed |
 | `1×` | [`base_electronics.stl`](cad/stl/base_electronics.stl) | Printed |
-| `4×` | `2× M3 × 8 mm` (`-X`) + `2× M3 × 12 mm` (`+X`) SHCS + `4×` `M3` hex nuts *(center dovetail locks)* | [BOM Sec. 3](BOM.md) |
+| `4×` | `2× M3 × 8 mm` (`-X`) + `2× M3 × 10 mm` (`+X`) SHCS + `4×` `M3` hex nuts *(center dovetail locks)* | [BOM Sec. 3](BOM.md) |
 | `2×` | `1× M3 × 8 mm` (`-X`) + `1× M3 × 12 mm` (`+X`) SHCS + `2×` `M3` hex nuts *(electronics dovetail locks)* | [BOM Sec. 3](BOM.md) |
 | `2×` | `M3` hex nuts *(bottom Euro-strip captive traps)* | [BOM Sec. 3](BOM.md) |
 
-1. **Pre-load the `-X` top-drop `M3` hex nuts** into `base_core_center`'s `-X` dovetail tenons first (before mating, since `base_core_rear`/`base_core_front` cap the top of those slots), then slide `base_core_rear`, `base_core_center`, and `base_core_front` together along their flat-bed dovetails (or start with 1-piece `base_core.stl`). Press **`2×` `M3` hex nuts** up into the bottom-entry `+X` pockets under `base_core_center` (`Y = ±27.5 mm`) and lock all four dovetails with **`2×` `M3 × 8 mm` (`-X`)** and **`2×` `M3 × 12 mm` (`+X`)** SHCS.
+1. **Pre-load the `-X` top-drop `M3` hex nuts** into `base_core_center`'s `-X` dovetail tenons first (before mating, since `base_core_rear`/`base_core_front` cap the top of those slots), then slide `base_core_rear`, `base_core_center`, and `base_core_front` together along their flat-bed dovetails (or start with 1-piece `base_core.stl`). Press **`2×` `M3` hex nuts** up into the bottom-entry `+X` pockets under `base_core_center` (`Y = ±27.5 mm`) and lock all four dovetails with **`2×` `M3 × 8 mm` (`-X`)** and **`2×` `M3 × 10 mm` (`+X`)** SHCS.
 2. Engage `base_electronics.stl` onto the front `3×` dovetails, drop **`2×` `M3` hex nuts** into the top-drop side-lock pockets, and snug **`1×` `M3 × 8 mm` (`-X`)** + **`1×` `M3 × 12 mm` (`+X`)** SHCS.
 3. Press **`2×` `M3` hex nuts** into the bottom Euro-strip hex pockets under `base_electronics.stl` (`X = -4.5, +27.5 mm, Y = +101.45 mm`)—once bolted to your `40×80` arm, all bottom-entry nuts are permanently trapped.
 
@@ -157,8 +157,8 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 | `1×` | `1/4"-20` nylon-insert locknut + `1×` `1/4"` flat washer | [BOM Line 14 · `95615A120`](BOM.md) |
 
 1. Set **`2×` die springs (`9573K32` Blue or `9584K32` Red)** over the `3/8"` steel guide pins and lower the assembled `lever_core` between the `5537T951` side plates.
-2. Slide the **`91259A591` `5/16" × 2"` shoulder screw** from `-X` through both bronze bushings to `+X`; install `1×` `1/4"` flat washer + **`1×` `95615A120` locknut** (`5/32"` hex + `7/16"` wrench). The `50.80 mm` shoulder stops `1.20 mm` inside the `52.00 mm` plate span so the axle clamps rigidly without pinching the rocker.
-3. Slam-test shifts open-frame: verify both `7779K62` rollers click cleanly at `±11.4°` before hitting the `±13.4°` steel stops, and fine-tune plunger preload.
+2. Slide the **`91259A591` `5/16" × 2"` shoulder screw** from `-X` through both bronze bushings to `+X`; install `1×` `1/4"` flat washer + **`1×` `95615A120` locknut** (`5/32"` hex + `7/16"` wrench). Snug the nylon-insert locknut to zero axial play **without over-torquing** (the `50.80 mm` shoulder ends `1.20 mm` inside the `+X` outer plate face, so cranking the nut tight will bow the cantilevered `+X` plate inward).
+3. Slam-test shifts open-frame: verify both `7779K62` rollers click cleanly at `±12.7°` (just before the `±12.9°` detent snap and `±13.4°` steel stops), and fine-tune plunger preload.
 
 ---
 
@@ -171,7 +171,7 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 | `1×` | `6`-circuit touch-safe screw-clamp Euro terminal strip | [BOM Line 16 · `7618K614`](BOM.md) |
 | `2×` | `M3 × 20 mm` SHCS *(bolts Euro strip into Step 1 trapped nuts)* | [BOM Sec. 3](BOM.md) |
 | `1×` | Raspberry Pi Pico (`RP2040`, prebuilt [`shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2)) + `6×` `22 AWG` jumpers | [BOM Sec. 3](BOM.md) |
-| `2×` | `M3 × 8 mm` SHCS *(horizontal Pico keepers)* | [BOM Sec. 3](BOM.md) |
+| `2×` | `M3 × 5 mm` SHCS *(horizontal Pico keepers — stops `0.48 mm` clear of PCB)* | [BOM Sec. 3](BOM.md) |
 | `1×` | Machined brass `1/4" NPSL` hex locknut *(upper, captive in `knob`)* | [BOM Line 8 · `50785K142`](BOM.md) |
 | `1×` | [`knob.stl`](cad/stl/knob.stl) *(19 mm)* or [`knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(24 mm)* + lighted pushbutton | Printed / [BOM Sec. 3](BOM.md) |
 

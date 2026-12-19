@@ -65,7 +65,7 @@ def _center_dovetail_bolt_cutouts() -> list[bd.Compound]:
                 nut_w=2.76, nut_slot_y=5.80, drop_h=5.50, cbore_x=-24.75, cbore_len=2.95,
             )
         )
-        # +X side-lock: M3x12 SHCS from X=+34.40 into bottom-entry M3 nut at X=+22.00 (bore stops at X=20.40 -> >=2.4 mm cheek wall)
+        # +X side-lock: M3x10 SHCS from X=+34.40 into bottom-entry M3 nut at X=+22.00 (bore stops at X=20.40 -> >=2.4 mm cheek wall)
         cuts.append(
             m3_side_nut_pocket_x(
                 x_bore=27.50, x_nut=22.00, y=yc, z=4.60, bore_len=14.20,

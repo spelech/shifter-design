@@ -28,7 +28,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | 9 | **Hardened Internal-Spring Hard Stops & Coil Guides** | Black-Oxide `140 ksi` Alloy-Steel Shoulder Screw, `3/8"` Dia x `5/8"` Shoulder (`5/16"-18` tip, `1.375"` OAL) | 2 | Each | **91259A621** | $3.56 | $7.12 |
 | 10 | **Precision Ground Main Pivot Axle** | Alloy-Steel Socket-Head Shoulder Screw, `5/16"` Dia x `2"` Shoulder (`1/4"-20` thread) | 1 | Each | **91259A591** | $3.59 | $3.59 |
 | 11 | **Oil-Embedded Flanged Pivot Bushings** | SAE 841 Sintered Bronze Flanged Sleeve Bearing, `5/16"` ID x `7/16"` OD x `3/8"` L (`9/16"` x `1/16"` flange) | 2 | Each | **6338K453** | $1.66 | $3.32 |
-| | **Specialty Hardware Subtotal** | *(`10` mandatory SKUs = **$94.13** · `11` SKUs w/ optional heavy springs = **$106.65**)* | | | | | **$94.13** |
+| | **Specialty Hardware Subtotal** | *(`10` mandatory SKUs = **$94.49** · `11` SKUs w/ optional heavy springs = **$107.01**)* | | | | | **$94.49** |
 
 ---
 
@@ -49,7 +49,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | 15 | **Right-Angle Switch Disconnects (`7779K62`)** | Fully Insulated Nylon `90°` Flag Female Quick-Disconnect (`22–18 AWG`, `0.187" × 0.020"` tab) | 1 | Pack of 25 | **7820K11** | $12.64 | $12.64 |
 | 16 | **Bolt-Down Touch-Safe Euro Terminal Strip** | Short-Resistant Screw-Clamp Terminal Block (`Molex M800-01-06-5-M1`, `6` Circuits, `8.0 mm` Pitch, `45.5 × 18.3 × 19.1 mm`, `22–12 AWG`, `M3` Wire-Protector Clamps) *(or cut `6` poles from `12`-circuit cut-to-length strip `7618K618`)* | 1 | Each | **7618K614** | $2.66 | $2.66 |
 | 17 | **Clamshell Seam Closure Magnets** *(cheaper `Ø6 × 3 mm` or `1/4" × 1/8"` generic N52 discs also fit with CA glue)* | N52 Nickel-Plated Neodymium Disc Magnet, `1/4"` (`6.35 mm`) OD × `1/8"` (`3.175 mm`) Thick, Through-Thickness, `2.8 lb` Pull | 8 | Each | **5862K103** | $1.03 | $8.24 |
-| | **Complete 17-Line 1-Box Order MSRP** | *(Mechanical kit `$130.04` + `3` optional electrical/enclosure items `$23.54`)* | | | | | **$153.58** |
+| | **Complete 17-Line 1-Box Order MSRP** | *(Mechanical kit `$130.40` + `3` optional electrical/enclosure items `$23.54`)* | | | | | **$153.94** |
 
 ---
 
@@ -57,10 +57,10 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 
 - **`18x` `M3` Socket Head Cap Screws (`SHCS`) + `12x` Captive `M3` Hex Nuts** *(zero M2 hardware and zero zip-ties — every fastener in the electronics, modular base & enclosure is standard M3)*:
   - `4x` `M3 x 18 mm` SHCS + `4x` `M3` hex nuts → mounts both Omron `7779K62` roller-lever microswitches directly into [`cad/stl/base_core.stl`](cad/stl/base_core.stl)'s integrated switch bays
-  - `4x` (`2x` `M3 x 8 mm` on `-X` + `2x` `M3 x 12 mm` on `+X`) SHCS + `4x` `M3` hex nuts *(4-Piece Modular Base)* → flush horizontal side-lock bolts securing [`cad/stl/base_core_center.stl`](cad/stl/base_core_center.stl) into `base_core_rear` & `base_core_front` (`2x` top-drop `-X` nuts + `2x` bottom-entry `+X` nuts)
+  - `4x` (`2x` `M3 x 8 mm` on `-X` + `2x` `M3 x 10 mm` on `+X`) SHCS + `4x` `M3` hex nuts *(4-Piece Modular Base)* → flush horizontal side-lock bolts securing [`cad/stl/base_core_center.stl`](cad/stl/base_core_center.stl) into `base_core_rear` & `base_core_front` (`2x` top-drop `-X` nuts + `2x` bottom-entry `+X` nuts)
   - `2x` (`1x` `M3 x 8 mm` on `-X` + `1x` `M3 x 12 mm` on `+X`) SHCS + `2x` `M3` hex nuts *(4-Piece Modular Base)* → flush horizontal side-lock bolts securing [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) into [`cad/stl/base_core_front.stl`](cad/stl/base_core_front.stl)'s dovetails
   - `4x` `M3 x 10 mm` SHCS *(2-Piece Hinged Clamshell — fixed-axle pivots, `0` nuts needed!)* → thread directly into the `Ø2.85 mm` self-tapping rear (`base_core`) & front (`base_electronics`) hinge lugs while `case_rear`/`case_front`'s `Ø3.60 mm` outer ears pivot freely around the stationary `M3` shank
-  - `2x` `M3 x 8 mm` SHCS *(Pi Pico M3 Keepers, `0` nuts needed!)* → `1x` top vertical-lock screw (`Y = 109.8, Z = 34.4`) + `1x` side anti-tilt screw through the `+X` guard pillar (`Y = 88.6, Z = 21.0`) locking the on-edge Pico with zero `M2` screws
+  - `2x` `M3 x 5 mm` SHCS *(Pi Pico M3 Keepers, `0` nuts needed!)* → `1x` top vertical-lock screw (`Y = 109.8, Z = 34.4`) + `1x` side anti-tilt screw through the `+X` guard pillar (`Y = 88.6, Z = 21.0`, stops `0.48 mm` clear of the Pico PCB) locking the on-edge Pico with zero `M2` screws
   - `8x` (`4` pairs) `1/4" × 1/8"` (`6.35 × 3.175 mm`, Line 17 **`5862K103`** — or budget `Ø6 × 3 mm` discs w/ CA glue) Neodymium Disc Magnets *(2-Piece Hinged Clamshell)* → press-fit into the `Y = 0` split seam (`3` pairs flanking the upper gate roof + `1` pair on the `+X` mid-wall) for tool-free snap closure without removing the shift knob
   - `2x` `M3 x 20 mm` SHCS + `2x` `M3` hex nuts → bolts the transverse **`7618K614`** touch-safe Euro terminal strip (`12.19 mm` inter-pole mounting saddles) directly onto [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl)'s `32.0 mm` (`4 × 8.0 mm`) mounting grid (**`0` zip-ties**!)
 - **`1x` `1/4"` Flat Washer + `6x` `M8` (`or 5/16"`) Flat Washers** → under the main pivot locknut (`X = +26 mm`) and `40x80` rig mounting screws

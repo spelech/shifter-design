@@ -362,6 +362,13 @@ def _audit_ceilings_and_bridges(
             continue
 
         dists = _point_to_segments_min_dist(pts2d, p0[sup_mask], p1[sup_mask])
+        if len(bsegs) > 0:
+            d_pts_below = np.where(
+                _points_in_segs(pts2d, bsegs),
+                0.0,
+                _point_to_segments_min_dist(pts2d, bsegs[:, 0, :], bsegs[:, 1, :]),
+            )
+            dists = np.minimum(dists, d_pts_below)
         max_d = float(dists.max())
 
         # Check for floating interior bore loops piercing the flat ceiling ("Floating bridge anchors")

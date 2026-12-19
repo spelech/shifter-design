@@ -29,10 +29,12 @@ MIN_SLACK_MM = 5.0
 MIN_SLACK_RATIO = 1.05
 
 # Lever conduit exit mouth from cad/b123d/part_lever.py (_wire_conduit_cutout)
-_CONDUIT_EXIT_PT = np.array([16.20, 28.50, 60.80], dtype=np.float64)
-_CONDUIT_EXIT_DIR = np.array([5.80, 8.00, 0.0], dtype=np.float64) / math.hypot(5.80, 8.00)
+_CONDUIT_EXIT_PT = np.array([13.50, 29.00, 67.20], dtype=np.float64)
+_CONDUIT_EXIT_RAW = np.array([8.00, 14.50, -1.65], dtype=np.float64)
+_CONDUIT_EXIT_DIR = _CONDUIT_EXIT_RAW / float(np.linalg.norm(_CONDUIT_EXIT_RAW))
 _CONDUIT_EXIT_LAT = np.array([-_CONDUIT_EXIT_DIR[1], _CONDUIT_EXIT_DIR[0], 0.0], dtype=np.float64)
-_CONDUIT_EXIT_UP = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+_CONDUIT_EXIT_LAT /= float(np.linalg.norm(_CONDUIT_EXIT_LAT))
+_CONDUIT_EXIT_UP = np.cross(_CONDUIT_EXIT_DIR, _CONDUIT_EXIT_LAT)
 
 FLAG_7820K11_SIZE_XYZ = (9.0, 6.4, 6.8)
 FLAG_7820K11_X_OFFSET = 3.0
@@ -225,9 +227,12 @@ def _flex_ctrl_points(
     e_off: tuple[float, float], tx: float, z3: float, ang_deg: float, bow_scale: float
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     t = sim_flex_wire_targets()
-    p0 = _rot_pt_pivot(_CONDUIT_EXIT_PT + e_off[0] * _CONDUIT_EXIT_LAT + e_off[1] * _CONDUIT_EXIT_UP, ang_deg)
-    p1 = p0 + (22.0 + 1.5 * bow_scale) * _rot_vec_pivot(_CONDUIT_EXIT_DIR, ang_deg) + np.array([1.2 * bow_scale, 0.0, 0.0])
-    p2 = np.array([27.5 + 2.2 * bow_scale + e_off[0], 64.0, 41.5 + 1.2 * bow_scale + e_off[1]])
+    p0 = _rot_pt_pivot(
+        _CONDUIT_EXIT_PT + 2.5 * _CONDUIT_EXIT_DIR + e_off[0] * _CONDUIT_EXIT_LAT + e_off[1] * _CONDUIT_EXIT_UP,
+        ang_deg,
+    )
+    p1 = p0 + (24.0 + 1.5 * bow_scale) * _rot_vec_pivot(_CONDUIT_EXIT_DIR, ang_deg) + np.array([1.2 * bow_scale, 0.0, 0.0])
+    p2 = np.array([24.0 + 2.2 * bow_scale + e_off[0], 68.0, 28.0 + 1.2 * bow_scale + e_off[1]])
     return p0, p1, p2, np.array([tx - 0.70, 76.0, z3]), np.array([tx, t["TB_WIRE_Y_NEG"], t["TB_WIRE_Z"]])
 
 

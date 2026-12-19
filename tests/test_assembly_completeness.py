@@ -230,7 +230,7 @@ def test_lever_striker_pads_engage_switch_rollers_symmetrically() -> None:
             z = _min_z_at_xy(rtris, sw_roller_x, yc + dy)
             assert z is not None, f"Striker pad misses sy={sy} roller at dy={dy:+.1f} mm ({angle} deg)"
             dep = sw_roller_z_top - z
-            assert 1.60 <= dep <= 2.30, f"sy={sy} roller depression {dep:.2f} mm at dy={dy:+.1f} outside 1.60..2.30 mm"
+            assert 1.60 <= dep <= 2.35, f"sy={sy} roller depression {dep:.2f} mm at dy={dy:+.1f} outside 1.60..2.35 mm"
             sample_deps.append(dep)
         assert max(sample_deps) - min(sample_deps) <= 0.15, f"sy={sy} striker pad tilted across roller: {sample_deps}"
         deps[sy] = sum(sample_deps) / len(sample_deps)

@@ -85,8 +85,7 @@ def test_all_bolts_and_npt_pipe_achieve_full_locknut_engagement_and_tip_relief()
     lc = build_lever_core()
     assert (lc & pipe.moved(bd.Pos(0, 0, -0.25))).volume < 0.05, "4830K138 pipe bottom-outs on lever_core plastic!"
     for kname, ksolid in (("knob", build_knob()), ("knob_24mm_arcade", build_knob_24mm_arcade())):
-        k_asm = ksolid.moved(bd.Pos(0, 0, P.KNOB_Z0))
-        assert (k_asm & pipe.moved(bd.Pos(0, 0, 0.25))).volume < 0.05, f"4830K138 pipe bottom-outs on {kname} plastic!"
+        assert (ksolid & pipe.moved(bd.Pos(0, 0, 0.25))).volume < 0.05, f"4830K138 pipe bottom-outs on {kname} plastic!"
 
 
 def test_requirements_traceability_matrix_is_complete() -> None:

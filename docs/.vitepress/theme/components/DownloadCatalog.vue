@@ -99,7 +99,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Weighted PLA',
     orientation: 'Upright (0 supports · 45° cone)',
     settings: '5 walls · 50%+ gyroid',
-    tris: '6,292 tris',
+    tris: '11,768 tris',
     href: '/downloads/stl/knob.stl'
   },
   {
@@ -108,7 +108,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Weighted PLA',
     orientation: 'Upright (0 supports · coarse M24x2.0)',
     settings: '5 walls · 50%+ gyroid',
-    tris: '5,704 tris',
+    tris: '9,564 tris',
     href: '/downloads/stl/knob_24mm_arcade.stl'
   }
 ]

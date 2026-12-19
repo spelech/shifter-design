@@ -65,7 +65,7 @@ def _cached_knob() -> bd.Solid:
     )
     body -= cone_z(bezel_seat_d, dish_top_d, 2.9, z0=P.KNOB_Z0 + P.KNOB_H - 2.8)
     body -= bd.Pos(0.0, 0.0, P.KNOB_Z0 + P.KNOB_H - 9.8) * metric_thread_bore(
-        d_major=P.BTN_MOUNT_D + 0.25, pitch=P.BTN_PITCH, length=7.3
+        d_major=P.BTN_MOUNT_D + 0.30, pitch=P.BTN_PITCH, length=7.3
     )
     body -= cylinder_z(23.0, 12.10, z0=P.KNOB_Z0 + 82.75)
     body -= cone_z(23.0, 18.10, 2.60, z0=P.KNOB_Z0 + 94.80)

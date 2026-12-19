@@ -64,7 +64,7 @@ D_BASE_SHIFT = 4.80
 CORE_SPLIT_Y = 22.95
 SPR_Y = 31.70 + D_BASE_SHIFT  # 36.50 mm (+1.0 mm bar overhang past spring coil + unbroken 360-deg cups)
 PIN_Z_BOT = 3.60  # genuine 91259A621 (34.925 mm OAL, chamfered r=3.40 rim) -> tip Z = 38.525 mm = exact 13.40-deg stop
-SPR_SEAT_Z = 12.15  # 1.85 mm nominal preload -> >=4.6 mm blue & >=3.1 mm red coil-bind margin at SPR_Y=36.50 mm
+SPR_SEAT_Z = 11.40  # 1.10 mm nominal preload -> >=2.85 mm blue & >=1.33 mm red outer-coil bind margin at SPR_Y=36.50 mm
 SPR_TOP0_Z = 48.40
 
 # Detent insert bolts & rig bolts (REAR_BOLT_Y=-82.80 gives 4.25 mm rear wall to Y=-91.30 & clears case_rear @ 100 deg)
@@ -84,9 +84,9 @@ SW_ROLLER_X = SW_X_OFF - SW_ROLLER_ARM  # -13.478 mm
 SW_ROLLER_Z = SW_Z_BOT + 22.70  # 34.90 mm
 SW_ROLLER_Z_TOP = SW_ROLLER_Z + SW_ROLLER_D / 2.0  # 37.30 mm
 SW_ROLLER_HINGE_Z = SW_Z_BOT + SW_H  # 28.10 mm
-SW_PAD_DEP = 2.00
-SW_ENGAGE_DEG = 10.55
-SW_FIRE_DEG = 11.40
+SW_PAD_DEP = 2.30
+SW_ENGAGE_DEG = 11.23
+SW_FIRE_DEG = 12.74
 
 # Modular base dovetail split planes (switch bays integrated into base_core in v8.2)
 MOD_DT_CLR = 0.18

@@ -154,12 +154,12 @@ def vendor_sw_roller(sy: float) -> bd.Compound:
 
 
 def vendor_pico_screws() -> bd.Compound:
-    """2x M3x8 SHCS Pi Pico keeper screws seated flush against inner Pico cradle ear faces."""
+    """2x M3x5 SHCS Pi Pico keeper screws seated flush against outer Pico cradle ear/pillar faces."""
     parts = [
         _cyl_x(2.75, 5.00, -25.75, 105.00 + P.D_BASE_SHIFT, 34.40),
         _cyl_x(5.50, 3.00, -20.75, 105.00 + P.D_BASE_SHIFT, 34.40),
-        _cyl_x(2.75, 5.40, -19.45, 83.80 + P.D_BASE_SHIFT, 21.00),
-        _cyl_x(5.50, 3.00, -14.00, 83.80 + P.D_BASE_SHIFT, 21.00),
+        _cyl_x(2.75, 5.00, -19.02, 83.80 + P.D_BASE_SHIFT, 21.00),
+        _cyl_x(5.50, 3.00, -14.02, 83.80 + P.D_BASE_SHIFT, 21.00),
     ]
     return bd.Compound(label="OTS_PicoScrews", children=parts)
 
