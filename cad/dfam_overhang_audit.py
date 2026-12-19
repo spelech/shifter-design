@@ -54,7 +54,6 @@ PRINT_SPECS: dict[str, PartPrintSpec] = {
 @dataclass(frozen=True)
 class FloatingIsland:
     """Unsupported floating 3D component or mid-air Z-slice island."""
-
     z_mm: float
     area_mm2: float
     centroid_xy: tuple[float, float]
@@ -63,11 +62,10 @@ class FloatingIsland:
 
 @dataclass(frozen=True)
 class CeilingFeature:
-    """Horizontal ceiling (normal_z < -0.95) classified as bridge, cantilever, or floating."""
-
+    """Horizontal ceiling (normal_z < -0.95) classified as bridge, cantilever, pierced, or floating."""
     z_mm: float
     area_mm2: float
-    kind: str  # "bridge" | "cantilever" | "floating_ceiling"
+    kind: str  # "bridge" | "cantilever" | "pierced_ceiling" | "floating_ceiling"
     span_mm: float
     centroid_xy: tuple[float, float]
 
@@ -75,7 +73,6 @@ class CeilingFeature:
 @dataclass(frozen=True)
 class PartDfamAudit:
     """Complete DfAM overhang, bridge, and bed-adhesion audit for one STL."""
-
     stl_name: str
     orientation: str
     material: str
@@ -89,6 +86,7 @@ class PartDfamAudit:
     overhang_area_mm2: float
     overhang_island_count: int
     largest_overhang_island_mm2: float
+    largest_steep_sloped_island_mm2: float
     bridge_count: int
     max_bridge_span_mm: float
     cantilever_count: int
@@ -267,8 +265,8 @@ def _audit_overhangs(
     mesh: trimesh.Trimesh,
     angle_thresh_deg: float = 45.0,
     bed_tol_mm: float = 0.25,
-) -> tuple[float, float, float, int, float]:
-    """Measure bed contact area and cluster non-bed downward faces (> angle_thresh_deg)."""
+) -> tuple[float, float, float, int, float, float]:
+    """Measure bed contact area, non-bed downward faces, and steep non-bridge sloped overhang islands."""
     normals = mesh.face_normals
     areas = mesh.area_faces
     tris = mesh.triangles
@@ -281,26 +279,27 @@ def _audit_overhangs(
     nz_thresh = -math.cos(math.radians(angle_thresh_deg))
     ov_idx = np.where((normals[:, 2] < nz_thresh) & (~bed_mask) & (z_cent > bed_tol_mm))[0]
     if len(ov_idx) == 0:
-        return bed_area, 0.0, 0.0, 0, 0.0
+        return bed_area, 0.0, 0.0, 0, 0.0, 0.0
 
     max_ov_deg = float(np.degrees(np.arcsin(np.clip(-normals[ov_idx, 2], 0.0, 1.0))).max())
     total_ov_area = float(areas[ov_idx].sum())
     islands = _cluster_faces(mesh, ov_idx)
     island_areas = [float(areas[fids].sum()) for fids in islands.values()]
-    return bed_area, max_ov_deg, total_ov_area, len(island_areas), max(island_areas)
+
+    # Steep non-horizontal sloped faces (>60 deg from vertical / <30 deg from horizontal, excluding flat ceilings)
+    nz_steep = -math.sin(math.radians(60.0))
+    steep_idx = np.where((normals[:, 2] < nz_steep) & (normals[:, 2] >= -0.965) & (~bed_mask) & (z_cent > 0.60))[0]
+    max_steep_isl = 0.0
+    if len(steep_idx) > 0:
+        steep_islands = _cluster_faces(mesh, steep_idx)
+        max_steep_isl = max(float(areas[fids].sum()) for fids in steep_islands.values())
+    return bed_area, max_ov_deg, total_ov_area, len(island_areas), max(island_areas), max_steep_isl
 
 
 def _sample_tris_2d(tris_xy: np.ndarray, areas: np.ndarray) -> np.ndarray:
     """Sample vertices, edge midpoints, centroids, and interior points for 2D triangles."""
-    pts = [
-        tris_xy[:, 0, :],
-        tris_xy[:, 1, :],
-        tris_xy[:, 2, :],
-        0.5 * (tris_xy[:, 0, :] + tris_xy[:, 1, :]),
-        0.5 * (tris_xy[:, 1, :] + tris_xy[:, 2, :]),
-        0.5 * (tris_xy[:, 2, :] + tris_xy[:, 0, :]),
-        tris_xy.mean(axis=1),
-    ]
+    v0, v1, v2 = tris_xy[:, 0, :], tris_xy[:, 1, :], tris_xy[:, 2, :]
+    pts = [v0, v1, v2, 0.5 * (v0 + v1), 0.5 * (v1 + v2), 0.5 * (v2 + v0), tris_xy.mean(axis=1)]
     big = np.where(areas > 2.0)[0]
     if len(big):
         bary = np.array([(i / 5.0, j / 5.0, (5 - i - j) / 5.0) for i in range(1, 5) for j in range(1, 5 - i)])
@@ -363,7 +362,40 @@ def _audit_ceilings_and_bridges(
             continue
 
         dists = _point_to_segments_min_dist(pts2d, p0[sup_mask], p1[sup_mask])
+        if len(bsegs) > 0:
+            d_pts_below = np.where(
+                _points_in_segs(pts2d, bsegs),
+                0.0,
+                _point_to_segments_min_dist(pts2d, bsegs[:, 0, :], bsegs[:, 1, :]),
+            )
+            dists = np.minimum(dists, d_pts_below)
         max_d = float(dists.max())
+
+        # Check for floating interior bore loops piercing the flat ceiling ("Floating bridge anchors")
+        uniq_v, inv_v = np.unique(bedges, return_inverse=True)
+        inv_e = inv_v.reshape(-1, 2)
+        eg = csr_matrix((np.ones(len(inv_e)), (inv_e[:, 0], inv_e[:, 1])), shape=(len(uniq_v), len(uniq_v)))
+        n_loops, v_lbl = connected_components(eg + eg.T, directed=False)
+        has_floating_hole = False
+        if n_loops >= 2:
+            elens = np.linalg.norm(p1 - p0, axis=1)
+            e_lbl = v_lbl[inv_e[:, 0]]
+            loop_bboxes = {lb: float(np.ptp(p0[e_lbl == lb], axis=0).max()) for lb in range(n_loops) if np.any(e_lbl == lb)}
+            outer_lb = max(loop_bboxes, key=loop_bboxes.get)
+            for lb, span_xy in loop_bboxes.items():
+                if lb == outer_lb:
+                    continue
+                lm = e_lbl == lb
+                perim = float(elens[lm].sum())
+                sup_perim = float(elens[lm & sup_mask].sum())
+                if perim >= 8.0 and span_xy >= 2.4 and (sup_perim / max(perim, 1e-6)) < 0.45:
+                    has_floating_hole = True
+                    break
+
+        if has_floating_hole:
+            features.append(CeilingFeature(round(zc, 2), round(area, 2), "pierced_ceiling", round(2.0 * max_d, 2), cxy))
+            continue
+
         p_far = pts2d[int(np.argmax(dists))]
         vecs = mids[sup_mask] - p_far[None, :]
         vlen = np.linalg.norm(vecs, axis=1, keepdims=True)
@@ -381,46 +413,29 @@ def _audit_ceilings_and_bridges(
 
 
 def audit_stl(
-    stl_path: Path,
-    orientation: str | None = None,
-    material: str | None = None,
-    uses_supports: bool | None = None,
+    stl_path: Path, orientation: str | None = None, material: str | None = None, uses_supports: bool | None = None
 ) -> PartDfamAudit:
     """Run full print-bed, floating-island, overhang, and bridge audit on one STL."""
     spec = PRINT_SPECS.get(stl_path.name, PartPrintSpec(stl_path.name))
-    orient = orientation or spec.orientation
-    mat = material or spec.material
+    orient, mat = orientation or spec.orientation, material or spec.material
     sup = spec.uses_supports if uses_supports is None else uses_supports
-
-    raw_mesh = trimesh.load(stl_path, force="mesh")
-    mesh = orient_for_print_bed(raw_mesh, orient)
+    mesh = orient_for_print_bed(trimesh.load(stl_path, force="mesh"), orient)
     ext = mesh.extents
     bbox_xy_area = max(float(ext[0] * ext[1]), 1e-6)
-
     comp_count, floating = _detect_floating_islands(mesh)
-    bed_area, max_ov_deg, ov_area, ov_islands, largest_ov = _audit_overhangs(mesh)
+    bed_area, max_ov_deg, ov_area, ov_islands, largest_ov, max_steep_isl = _audit_overhangs(mesh)
     ceilings = _audit_ceilings_and_bridges(mesh)
-
-    bridges = [c for c in ceilings if c.kind == "bridge"]
+    bridges = [c for c in ceilings if c.kind in ("bridge", "pierced_ceiling")]
     cants = [c for c in ceilings if c.kind == "cantilever"]
     return PartDfamAudit(
-        stl_name=stl_path.name,
-        orientation=orient,
-        material=mat,
-        uses_supports=sup,
-        z_height_mm=round(float(ext[2]), 2),
-        component_count=comp_count,
-        bed_contact_area_mm2=round(bed_area, 2),
-        bed_footprint_ratio=round(bed_area / bbox_xy_area, 3),
-        floating_islands=floating,
-        max_overhang_deg=round(max_ov_deg, 1),
-        overhang_area_mm2=round(ov_area, 2),
-        overhang_island_count=ov_islands,
-        largest_overhang_island_mm2=round(largest_ov, 2),
-        bridge_count=len(bridges),
-        max_bridge_span_mm=round(max((b.span_mm for b in bridges), default=0.0), 2),
-        cantilever_count=len(cants),
-        max_cantilever_reach_mm=round(max((c.span_mm for c in cants), default=0.0), 2),
+        stl_name=stl_path.name, orientation=orient, material=mat, uses_supports=sup,
+        z_height_mm=round(float(ext[2]), 2), component_count=comp_count,
+        bed_contact_area_mm2=round(bed_area, 2), bed_footprint_ratio=round(bed_area / bbox_xy_area, 3),
+        floating_islands=floating, max_overhang_deg=round(max_ov_deg, 1), overhang_area_mm2=round(ov_area, 2),
+        overhang_island_count=ov_islands, largest_overhang_island_mm2=round(largest_ov, 2),
+        largest_steep_sloped_island_mm2=round(max_steep_isl, 2),
+        bridge_count=len(bridges), max_bridge_span_mm=round(max((b.span_mm for b in bridges), default=0.0), 2),
+        cantilever_count=len(cants), max_cantilever_reach_mm=round(max((c.span_mm for c in cants), default=0.0), 2),
         ceilings=ceilings,
     )
 

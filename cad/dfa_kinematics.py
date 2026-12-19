@@ -27,20 +27,13 @@ CLAMSHELL_TARGETS: tuple[str, ...] = (
     "ots_pillars",
 )
 
-# Documented operational constraints & tracked geometric regression bounds:
+# Documented operational constraint:
 # - case_front x ots_usb_cable: BOM.md explicitly specifies unplugging the straight Micro-USB cable
 #   before swinging case_front open 90 deg+.
-# - case_rear x base_core: minor 0.5 mm corner graze at +X rear flange (X=[13.8..27.9], Y=[-71.6..-71.1],
-#   Z=[3.8..6.0]) for open_deg >= 60 deg (peak 8.86 mm^3 @ 80 deg). TODO: add +X bottom rear relief cut
-#   in cad/b123d/part_case.py during the next STL/media rebuild.
 CLAMSHELL_TRACKED_BOUNDS: dict[tuple[str, str], tuple[float, str]] = {
     ("case_front", "ots_usb_cable"): (
         65.0,
         "Documented BOM.md constraint: unplug straight Micro-USB cable before opening case_front past 20 deg",
-    ),
-    ("case_rear", "base_core"): (
-        9.5,
-        "TODO tracked regression bound: +X rear flange corner graze at X=[13.8..27.9] Y=[-71.6..-71.1] Z=[3.8..6.0] (60..100 deg)",
     ),
 }
 

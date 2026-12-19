@@ -7,7 +7,7 @@ import math
 import build123d as bd
 
 from cad.b123d import params as P
-from cad.b123d.features import nyloc_chute_x, x_axis_joint_loc
+from cad.b123d.features import x_axis_joint_loc
 from cad.b123d.helpers import (
     box_at,
     clone_solid,
@@ -122,38 +122,13 @@ def _striker_pad_with_gusset(sy: float) -> bd.Solid:
     return (bp.part.solid() + anchor).solid()
 
 
-def _gabled_slot_cut(yc_a: float, z0_a: float, h_a: float, yc_b: float, z0_b: float, h_b: float) -> bd.Solid:
-    """45-deg +X-gabled circular counterbore slot bridged via ruled loft."""
-    r = 7.20
-    # Exact 2D convex hull in XY of circle(r=7.2) + gable apex(x=9.4, r=0.6) extruded & lofted
-    def _gable_face(yc: float, z: float) -> bd.Face:
-        with bd.BuildSketch(bd.Plane.XY.offset(z)) as sk:
-            with bd.Locations((0.0, yc)):
-                bd.Circle(r)
-            with bd.Locations((9.40, yc)):
-                bd.Circle(0.60)
-            bd.make_hull()
-        return sk.sketch.face()
-
-    s_a = bd.extrude(_gable_face(yc_a, z0_a), h_a)
-    s_b = bd.extrude(_gable_face(yc_b, z0_b), h_b)
-    # Connect bottom/top across Y via loft
-    bridge = bd.loft([_gable_face(yc_a, z0_a), _gable_face(yc_b, z0_b)], ruled=True)
-    z_top = max(z0_a + h_a, z0_b + h_b)
-    mid_top = bd.loft([_gable_face(yc_a, z0_a + h_a), _gable_face(yc_b, z_top)], ruled=True) if abs(z0_a + h_a - z_top) > 1e-4 else None
-    res = s_a + s_b + bridge
-    if mid_top is not None:
-        res = res + mid_top
-    return res.solid()
-
-
 def _wire_conduit_cutout() -> bd.Solid:
     """Smooth filleted Ø6.80 mm wire conduit exiting vertically from pipe & steering along front arm (+Y)."""
     pts = [
         (0.00, 0.00, 76.00),
-        (0.00, 0.00, 69.50),
-        (5.50, 14.50, 67.60),
-        (13.50, 29.00, 65.00),
+        (0.00, 0.00, 69.70),
+        (5.50, 14.50, 68.85),
+        (13.50, 29.00, 67.20),
     ]
     wire = bd.FilletPolyline(*pts, radius=4.5)
     r = 3.40
@@ -179,11 +154,11 @@ def _cached_lever_core() -> bd.Solid:
         -P.LEVER_CHEEK_X, -22.50, 53.20, 2.0 * P.LEVER_CHEEK_X, 45.00, 68.50 - 53.20, 2.0,
         -P.LEVER_CHEEK_X, -38.00, 53.20, P.LEVER_CHEEK_X + 9.20, 76.00, 68.50 - 53.20, 1.6,
     )
-    # Outer tapered beam: YZ taper from Z=68.50 at Y=±38 to Z=62.40 at Y=±62.80
+    # Outer tapered beam: flat Z=68.50 out to Y=±41.50 (lands 1/4"-20 keepers at Y=±38.10), tapers to Z=62.40 at Y=±62.80
     with bd.BuildPart() as outer_bp:
         with bd.BuildSketch(bd.Plane.YZ.offset(-P.LEVER_CHEEK_X)):
             bd.Polygon(
-                [(-62.80, 53.20), (62.80, 53.20), (62.80, 62.40), (38.00, 68.50), (-38.00, 68.50), (-62.80, 62.40)],
+                [(-62.80, 53.20), (62.80, 53.20), (62.80, 62.40), (41.50, 68.50), (-41.50, 68.50), (-62.80, 62.40)],
                 align=None,
             )
         bd.extrude(amount=P.LEVER_CHEEK_X + 9.20)
@@ -209,37 +184,36 @@ def _cached_lever_core() -> bd.Solid:
 
     body = hub + beam_mid + beam_outer + pads + collar + lower
 
-    # A. 47065T259 spine slot
-    body -= box_at(-11.24, -75.0, 48.35, 22.48, 150.0, 4.95)
+    # A. 47065T259 spine slot (Z=48.35..53.23; leaves unbroken 360-deg bottom arc under Z=54.38 bushing seats)
+    body -= box_at(-11.24, -75.0, 48.35, 22.48, 150.0, 4.88)
 
-    # B. Y = +-12.70 mm spine clamp bores, stepped Y-slot counterbores & +X nyloc chutes
+    # B. Y = ±38.10 mm top-down self-tapping 1/4"-20 x 1/2" spine keeper screws (included w/ 47065T259, 0 nuts!)
+    # Ø5.55 mm pilot (7 full threads in Z=53.23..62.00 CF-PLA) + recessed Ø14.10 mm head pocket; Ø6.35 shank locks bar to ±0.09 mm
     for sy in (-1.0, 1.0):
-        yc = sy * 12.70
-        body -= cylinder_z(d=6.60, h=17.0, z0=46.0, x=0.0, y=yc)
-        body -= _gabled_slot_cut(yc, 41.35, 7.07, yc + sy * 8.0, 38.55, 9.87)
-        body -= _gabled_slot_cut(yc + sy * 3.6, 32.00, 16.42, yc + sy * 8.8, 22.00, 26.42)
-        body -= nyloc_chute_x(yc=yc, z0=53.25, h=9.00, y_exit_off=sy * 1.5)
+        yc = sy * 38.10
+        body -= cylinder_z(d=5.55, h=9.40, z0=52.80, x=0.0, y=yc)
+        body -= cylinder_z(d=14.10, h=7.00, z0=62.00, x=0.0, y=yc)
 
-    # C. 6338K453 flanged bronze bushing seats + 45-deg internal cones + pivot bore
+    # C. 6338K453 flanged bronze bushing press/draw seats (Ø11.24 mm vs Ø11.176 mm OD) + 45-deg cones + pivot bore
     for sx in (-1.0, 1.0):
         rot = bd.Rotation(0, 90 if sx > 0 else -90, 0)
         body -= bd.Pos(sx * 11.35, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(
-            radius=(P.BUSHING_OD + 0.174) / 2.0, height=10.50
+            radius=(P.BUSHING_OD + 0.064) / 2.0, height=10.50
         )
         body -= bd.Pos(sx * 5.30, 0.0, P.PIVOT_Z) * rot * bd.Cone(
-            bottom_radius=8.40 / 2.0, top_radius=(P.BUSHING_OD + 0.174) / 2.0, height=1.62
+            bottom_radius=8.40 / 2.0, top_radius=(P.BUSHING_OD + 0.064) / 2.0, height=1.56
         )
         body -= bd.Pos(sx * (P.LEVER_CHEEK_X - 0.10), 0.0, P.PIVOT_Z) * rot * bd.Cone(
-            bottom_radius=(P.BUSHING_OD + 0.174) / 2.0, top_radius=(P.BUSHING_OD + 1.05) / 2.0, height=0.60
+            bottom_radius=(P.BUSHING_OD + 0.064) / 2.0, top_radius=(P.BUSHING_OD + 1.05) / 2.0, height=0.60
         )
         body -= bd.Pos(sx * (P.LEVER_CHEEK_X + 1.60), 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(
             radius=(P.BUSHING_FLG_D + 0.70) / 2.0, height=3.20
         )
     body -= bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=8.40 / 2.0, height=42.0)
 
-    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (Z=73.60..80.20) + Ø14.00 pipe bore & L2 tip relief (Z=69.50)
-    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.10) * hex_prism(25.86, 6.60)
-    body -= box_at(0.0, -11.20, P.CPL_BOT_Z0 - 0.10, 18.00, 22.40, 6.60)
+    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (22.35 mm AF = +0.125 mm over 7/8" brass, thumb-push fit) + Ø14.00 pipe bore
+    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.065) * hex_prism(25.81, 6.48)
+    body -= box_at(0.0, -11.175, P.CPL_BOT_Z0 - 0.065, 18.00, 22.35, 6.48)
     body -= cylinder_z(d=14.00, h=16.50, z0=P.CPL_BOT_Z0 - 4.20)
     body -= cone_z(14.00, 15.20, 1.00, z0=82.60)
     with bd.BuildPart() as gable_d:
@@ -248,20 +222,23 @@ def _cached_lever_core() -> bd.Solid:
         bd.extrude(amount=16.00)
     body -= gable_d.part.solid()
 
-    # E. Smooth wire entry funnel (Ø8.4 -> Ø13.8 mm below pipe-tip relief) + Ø6.80 mm C2-spline conduit
+    # E. Smooth wire entry funnel (Ø8.4 -> Ø13.8 mm below pipe-tip relief) + Ø6.80 mm conduit (orphaned Z=60.50 notch removed)
     body -= cone_z(8.40, 13.80, 2.20, z0=67.60)
     body -= _wire_conduit_cutout()
-    body -= box_at(7.20, 8.00, 60.50, 5.60, 11.50, 3.20)
 
-    # F. Smooth bare Ø16.20 mm plunger recess bore (no threads, Z=14.90..35.50) + +X gable + lowered captive 94846A213 nut pocket (Z=17.00..27.00)
-    body -= cylinder_z(d=16.20, h=20.60, z0=14.90)
+    # F. Close-fit Ø15.98 mm coaxial plunger guide (Z=14.90..27.80) + stepped Ø11.80 mm neck bore (+2.2 mm travel) + 94846A213 nut
+    body -= cylinder_z(d=15.98, h=12.90, z0=14.90)
+    body -= cone_z(16.65, 15.98, 0.40, z0=14.95)
+    body -= cone_z(15.98, 11.80, 2.10, z0=27.75)
+    body -= cylinder_z(d=11.80, h=3.65, z0=29.80)
+    body -= cone_z(11.80, 3.00, 4.40, z0=33.40)
     with bd.BuildPart() as gable_f:
         with bd.BuildSketch(bd.Plane.XY.offset(14.90)):
-            bd.Polygon([(5.55, -3.05), (6.55, -3.05), (9.60, -0.40), (9.60, 0.40), (6.55, 3.05), (5.55, 3.05)], align=None)
-        bd.extrude(amount=20.60)
+            bd.Polygon([(5.45, -2.95), (6.45, -2.95), (9.50, -0.40), (9.50, 0.40), (6.45, 2.95), (5.45, 2.95)], align=None)
+        bd.extrude(amount=12.90)
     body -= gable_f.part.solid()
-    body -= bd.Pos(0.0, 0.0, 22.00) * hex_prism(27.90, 10.00, center_z=True)
-    body -= box_at(0.0, -12.08, 17.00, 18.00, 24.16, 10.00)
+    body -= bd.Pos(0.0, 0.0, 21.915) * hex_prism(27.70, 9.95, center_z=True)
+    body -= box_at(0.0, -11.995, 16.94, 18.00, 23.99, 9.95)
 
     return body.solid()
 

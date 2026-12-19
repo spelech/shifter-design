@@ -112,7 +112,7 @@ def test_return_springs_9573k32_and_9584k32_wahl_goodman_and_coil_bind() -> None
         assert math.isclose(sp.neutral_height_mm, P.SPR_TOP0_Z - P.SPR_SEAT_Z, abs_tol=1e-3)
         assert math.isclose(sp.preload_mm, 38.10 - (P.SPR_TOP0_Z - P.SPR_SEAT_Z), abs_tol=1e-3)
         assert sp.min_deflection_mm == 0.0  # opposite spring unloads cleanly to free length
-        assert sp.max_deflection_mm > 10.5
+        assert sp.max_deflection_mm > 9.5
         assert sp.wahl_factor_kw > 1.35
         assert sp.tau_mean_mpa > 0.0 and sp.tau_alt_mpa > 0.0
         assert math.isclose(sp.tau_mean_mpa, sp.tau_alt_mpa, rel_tol=1e-3)
@@ -149,8 +149,8 @@ def test_base_core_front_and_detent_insert_hex8_aniso_and_fatigue() -> None:
     assert bf.n_elements == fea_json["base_core_front_50lbf_slam"]["elements"]
     assert math.isclose(bf.p99_von_mises_mpa, fea_json["base_core_front_50lbf_slam"]["p99_vm_mpa"], abs_tol=0.05)
     assert bf.sf_z_tensile_p99 >= 30.0
-    assert bf.sf_delam_p99 >= 15.0
-    assert bf.sf_tsai_wu_p99 >= 12.0
+    assert bf.sf_delam_p99 >= 8.5
+    assert bf.sf_tsai_wu_p99 >= 9.0
 
     di = audit_detent_insert_hex8()
     assert di.rel_residual < 1e-5

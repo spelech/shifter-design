@@ -11,7 +11,7 @@ const BG = [0.043, 0.067, 0.125, 1.0] // #0b1120 dark slate studio backdrop
 
 // 10-Step Lego-Style Progressive Build Visibility Lists
 const S1_BASE = ['base_core_rear', 'base_core_ctr', 'base_core_front', 'base_elec', 'dovetail_bolts']
-const S2_STOPS = [...S1_BASE, 'stop_bolts', 'spring_pins']
+const S2_STOPS = [...S1_BASE, 'spring_pins']
 const S3_SWITCHES = [...S2_STOPS, 'sw_cart_f', 'sw_cart_r', 'sw_base', 'sw_roller_f', 'sw_roller_r', 'switch_bolts', 'raceway_wires']
 const S4_RIG = [...S3_SWITCHES, 'simlab', 'tnuts', 'pillars', 'fixed_bolts']
 const S5_LEVER_CORE = ['lever_core', 'bearings', 'plunger_body', 'plunger_ball']

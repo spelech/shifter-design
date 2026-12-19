@@ -10,7 +10,7 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 ## 1. Tools & Bench Supplies Required
 
 - **Hex Keys:** `2.5 mm` (`M3` SHCS), `5/32"` (`1/4"-20` flanged screws & `5/16"` shoulder pivot), `5 mm` or `6 mm` (`M8` rig bolts)
-- **Wrenches:** `7/16"` (`1/4"-20` locknuts), `7/8"` (`50785K142` `1/4" NPSL` brass locknuts), `15/16"` (optional external `5/8"-11` jam nut)
+- **Wrenches:** `7/16"` (`1/4"-20` locknuts), `7/8"` (`50785K142` `1/4" NPSL` brass locknuts)
 - **Flathead Screwdriver:** Small (`3 mm` blade for `7618K614` Euro strip clamps) & wide (`5/8"-11` ball plunger slot)
 - **Consumables:** Cyanoacrylate (CA) superglue (`3× #10` washers & optional magnet seating) + light PTFE grease film
 
@@ -39,29 +39,26 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 | --- | --- | --- |
 | `1×` ea | [`base_core_rear.stl`](cad/stl/base_core_rear.stl), [`base_core_center.stl`](cad/stl/base_core_center.stl), [`base_core_front.stl`](cad/stl/base_core_front.stl) *(or 1-pc [`base_core.stl`](cad/stl/base_core.stl))* | Printed |
 | `1×` | [`base_electronics.stl`](cad/stl/base_electronics.stl) | Printed |
-| `4×` | `2× M3 × 8 mm` (`-X`) + `2× M3 × 12 mm` (`+X`) SHCS + `4×` `M3` hex nuts *(center dovetail locks)* | [BOM Sec. 3](BOM.md) |
+| `4×` | `2× M3 × 8 mm` (`-X`) + `2× M3 × 10 mm` (`+X`) SHCS + `4×` `M3` hex nuts *(center dovetail locks)* | [BOM Sec. 3](BOM.md) |
 | `2×` | `1× M3 × 8 mm` (`-X`) + `1× M3 × 12 mm` (`+X`) SHCS + `2×` `M3` hex nuts *(electronics dovetail locks)* | [BOM Sec. 3](BOM.md) |
 | `2×` | `M3` hex nuts *(bottom Euro-strip captive traps)* | [BOM Sec. 3](BOM.md) |
 
-1. Slide `base_core_rear`, `base_core_center`, and `base_core_front` together along their flat-bed dovetails (or start with 1-piece `base_core.stl`). Before bolting to the rig, press **`2×` `M3` hex nuts** up into the bottom-entry `+X` pockets under `base_core_center` (`Y = ±27.5 mm`) and drop **`2×` `M3` hex nuts** into the top-drop `-X` pockets; lock with **`2×` `M3 × 8 mm` (`-X`)** and **`2×` `M3 × 12 mm` (`+X`)** SHCS.
+1. **Pre-load the `-X` top-drop `M3` hex nuts** into `base_core_center`'s `-X` dovetail tenons first (before mating, since `base_core_rear`/`base_core_front` cap the top of those slots), then slide `base_core_rear`, `base_core_center`, and `base_core_front` together along their flat-bed dovetails (or start with 1-piece `base_core.stl`). Press **`2×` `M3` hex nuts** up into the bottom-entry `+X` pockets under `base_core_center` (`Y = ±27.5 mm`) and lock all four dovetails with **`2×` `M3 × 8 mm` (`-X`)** and **`2×` `M3 × 10 mm` (`+X`)** SHCS.
 2. Engage `base_electronics.stl` onto the front `3×` dovetails, drop **`2×` `M3` hex nuts** into the top-drop side-lock pockets, and snug **`1×` `M3 × 8 mm` (`-X`)** + **`1×` `M3 × 12 mm` (`+X`)** SHCS.
 3. Press **`2×` `M3` hex nuts** into the bottom Euro-strip hex pockets under `base_electronics.stl` (`X = -4.5, +27.5 mm, Y = +101.45 mm`)—once bolted to your `40×80` arm, all bottom-entry nuts are permanently trapped.
 
 ---
 
-### Step 2 — Install Hard-Stop Pedestals & `3/8"` Steel Spring Guide Pins
+### Step 2 — Drop In `3/8" × 5/8"` Internal-Spring Hard-Stop Shoulder Pins
 
-![Step 2 — Steel Hard-Stop Bolts & 3/8" Shoulder Spring Pins](docs/assembly_assets/step_02_stops_and_pins.png)
+![Step 2 — Hardened 3/8"×5/8" Internal-Spring Hard-Stop Shoulder Pins](docs/assembly_assets/step_02_stops_and_pins.png)
 
 | Qty | Part / Hardware | Source |
 | --- | --- | --- |
-| `2×` | `1/4"-20 × 1/2"` steel flanged screws *(from spine bracket kit)* | [BOM Line 2 · `47065T259`](BOM.md) |
-| `2×` | `1/4"-20` nylon-insert locknuts | [BOM Line 14 · `95615A120`](BOM.md) |
-| `2×` | `3/8" × 3/8"` alloy-steel shoulder screws *(spring guide pins)* | [BOM Line 9 · `91259A617`](BOM.md) |
+| `2×` | `3/8" × 5/8"` alloy-steel shoulder screws *(internal-spring hard-stop & coil-guide pins)* | [BOM Line 9 · `91259A621`](BOM.md) |
 
-1. Slide **`2×` `1/4"-20` locknuts (`95615A120`, nylon collar DOWN)** into the spring-cup-entry side chutes (`-Y` front / `+Y` rear, `Z = 21.45..29.80 mm`) at `X = -4.10, Y = ±50.92 mm` **before** dropping in the spring guide pins.
-2. Thread **`2×` `1/4"-20 × 1/2"` flanged screws** down through those locknuts (`5/32"` hex key) until the head crown sits at `Z = 36.95 mm` (`~5.1 mm` above the pedestal deck, `100%` steel + nylon engagement).
-3. Drop **`2×` `3/8"` hardened shoulder screws (`91259A617`, head DOWN)** into the snug `Ø14.45 mm` bottom seats of both `Y = ±33.80 mm` spring cups (`Z = 12.90 mm` spring seat floor).
+1. Drop **`2×` `3/8" × 5/8"` hardened shoulder screws (`91259A621`, head DOWN)** straight into the unbroken 360° `Ø14.45 mm` circular bottom sockets (`Z = 3.60..12.15 mm`) inside both `Y = ±36.50 mm` spring cups.
+2. Each `34.925 mm` OAL pin sits on a `3.60 mm` solid CF-PLA floor bridging across the `8 mm` Slot-8 T-slot onto both `40×80` extrusion flanges, placing its hardened chamfered tip at `Z = 38.53 mm` (`13.40°` positive hard stop, `5.5 mm` inside the `47065T259` bar tip — zero separate stop pedestals or locknuts required).
 
 ---
 
@@ -109,25 +106,24 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 | `1×` | `5/8"-11` thin hex jam nut *(captive inside lowered `Z=17..27 mm` chute)* | [BOM Line 12 · `94846A213`](BOM.md) |
 | `1×` | `5/8"-11` `440C` ball-nose spring plunger (`3408A125`) | [BOM Line 6 · `3408A87`](BOM.md) |
 
-1. **Seat Both Flanged Bronze Bushings (`6338K453`):** Push one bushing into each `Ø11.35 mm` cheek bore by hand until its `1/16"` flange rests flush against `X = ±16.15 mm`.
-2. **Slide Captive `94846A213` Nut into Lowered `+X` Chute:** Orient parallel hex flats front/rear (`±Y`) and push the `9.83 mm`-tall nut fully into the lowered `Z = 17.0..27.0 mm` chute (`2.07 mm` full-perimeter side walls).
-3. **Thread in `3408A87` Ball Plunger:** Thread the plunger (`ball DOWN`) through the bottom `Ø16.20 mm` bore and all `100%` (`9.83 mm`) of the captive nut so its slotted top recesses cleanly into the smooth unthreaded `Z = 27.0..35.5 mm` upper bore (`~9.7 mm` protruding below `lever_core` at neutral).
+1. **Seat Both Flanged Bronze Bushings (`6338K453`):** Push one bushing into each `Ø11.24 mm` cheek bore by hand or bolt-draw until its `1/16"` flange rests flush against `X = ±16.15 mm`.
+2. **Slide Captive `94846A213` Nut into Lowered `+X` Chute:** Orient parallel hex flats front/rear (`±Y`) and push the `9.83 mm`-tall nut fully into the lowered `Z = 16.94..26.89 mm` chute (`23.99 × 9.95 mm`, `2.16 mm` full-perimeter side walls).
+3. **Thread in `3408A87` Ball Plunger:** Thread the plunger (`ball DOWN`) through the bottom `Ø15.98 mm` coaxial guide bore and all `100%` (`9.83 mm`) of the captive nut so its slotted neck recesses cleanly into the stepped `Ø11.80 mm` upper bore (`+2.2 mm` upward preload travel under `10.55 mm` of solid hub plastic, `~9.7 mm` protruding below `lever_core` at neutral).
 
 ---
 
-### Step 6 — Clamp `47065T259` Spine Bar, Lower Brass Coupling & `6"` Stainless Shaft
+### Step 6 — Lock `47065T259` Spine Bar, Lower Brass Coupling & `6"` Stainless Shaft
 
 ![Step 6 — Assembled Lever Core, 4" Aluminum Spine Bar & 6" Stainless Shaft](docs/assembly_assets/step_06_lever_spine_and_shaft.png)
 
 | Qty | Part / Hardware | Source |
 | --- | --- | --- |
-| `1×` | `4"` silver anodized aluminum spine bar *(incl. `2× 1/4"-20 × 1/2"` screws)* | [BOM Line 2 · `47065T259`](BOM.md) |
-| `2×` | `1/4"-20` nylon-insert locknuts | [BOM Line 14 · `95615A120`](BOM.md) |
+| `1×` | `4"` silver anodized aluminum spine bar *(incl. `2× 1/4"-20 × 1/2"` self-tapping keeper screws)* | [BOM Line 2 · `47065T259`](BOM.md) |
 | `1×` | Machined brass `1/4" NPSL` hex locknut *(lower, captive in `lever_core`)* | [BOM Line 8 · `50785K142`](BOM.md) |
 | `1×` | `1/4" NPT × 6"` hollow `304SS` pipe shaft | [BOM Line 7 · `4830K138`](BOM.md) |
 | `3–4×` | `22 AWG` lighted-button conduit leads | [BOM Sec. 3](BOM.md) |
 
-1. Slide the **`47065T259` aluminum spine bar** horizontally through `lever_core`'s `Y` window, drop **`2×` `95615A120` locknuts** (`collar UP`) into the upper `+X` chutes, and clamp metal-on-metal with **`2×` `1/4"-20 × 1/2"` screws** (`5/32"` hex key).
+1. Slide the **`47065T259` aluminum spine bar** horizontally through `lever_core`'s `37 mm` enclosed center hub tunnel until its outer `Ø6.53 mm` holes align with `Y = ±38.10 mm`, then thread **`2×` included `1/4"-20 × 1/2"` screws** down from the top (`5/32"` hex key, self-tapping into the `Ø5.55 mm` CF-PLA pilots — `0` nuts needed) until recessed flush at `Z = 62.0 mm` (`±0.09 mm` zero-slop dowel lock, tips stop `0.90 mm` above the die-spring face).
 2. Slide **`1×` `50785K142` brass hex locknut** into `lever_core`'s `+X` captive hex chute (`Z = 70.60..77.20 mm`), then thread the `4830K138` `1/4" NPT` stainless pipe down through the `Ø14.0 mm` guide collar into the locknut until wrench-tight (`~6.7 mm` full engagement).
 3. Feed **`3–4×` `22 AWG` button leads** down the hollow **`4830K138` stainless pipe**, through `lever_core`'s `Ø12.2 → Ø9.2 mm` entry funnel & `Ø7.40 mm` swept conduit, and out the `+X/+Y` hub exit (`Z = 61.0 mm`).
 
@@ -161,8 +157,8 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 | `1×` | `1/4"-20` nylon-insert locknut + `1×` `1/4"` flat washer | [BOM Line 14 · `95615A120`](BOM.md) |
 
 1. Set **`2×` die springs (`9573K32` Blue or `9584K32` Red)** over the `3/8"` steel guide pins and lower the assembled `lever_core` between the `5537T951` side plates.
-2. Slide the **`91259A591` `5/16" × 2"` shoulder screw** from `-X` through both bronze bushings to `+X`; install `1×` `1/4"` flat washer + **`1×` `95615A120` locknut** (`5/32"` hex + `7/16"` wrench). The `50.80 mm` shoulder stops `1.20 mm` inside the `52.00 mm` plate span so the axle clamps rigidly without pinching the rocker.
-3. Slam-test shifts open-frame: verify both `7779K62` rollers click cleanly at `±11.4°` before hitting the `±13.4°` steel stops, and fine-tune plunger preload.
+2. Slide the **`91259A591` `5/16" × 2"` shoulder screw** from `-X` through both bronze bushings to `+X`; install `1×` `1/4"` flat washer + **`1×` `95615A120` locknut** (`5/32"` hex + `7/16"` wrench). Snug the nylon-insert locknut to zero axial play **without over-torquing** (the `50.80 mm` shoulder ends `1.20 mm` inside the `+X` outer plate face, so cranking the nut tight will bow the cantilevered `+X` plate inward).
+3. Slam-test shifts open-frame: verify both `7779K62` rollers click cleanly at `±12.7°` (just before the `±12.9°` detent snap and `±13.4°` steel stops), and fine-tune plunger preload.
 
 ---
 
@@ -175,7 +171,7 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 | `1×` | `6`-circuit touch-safe screw-clamp Euro terminal strip | [BOM Line 16 · `7618K614`](BOM.md) |
 | `2×` | `M3 × 20 mm` SHCS *(bolts Euro strip into Step 1 trapped nuts)* | [BOM Sec. 3](BOM.md) |
 | `1×` | Raspberry Pi Pico (`RP2040`, prebuilt [`shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2)) + `6×` `22 AWG` jumpers | [BOM Sec. 3](BOM.md) |
-| `2×` | `M3 × 8 mm` SHCS *(horizontal Pico keepers)* | [BOM Sec. 3](BOM.md) |
+| `2×` | `M3 × 5 mm` SHCS *(horizontal Pico keepers — stops `0.48 mm` clear of PCB)* | [BOM Sec. 3](BOM.md) |
 | `1×` | Machined brass `1/4" NPSL` hex locknut *(upper, captive in `knob`)* | [BOM Line 8 · `50785K142`](BOM.md) |
 | `1×` | [`knob.stl`](cad/stl/knob.stl) *(19 mm)* or [`knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(24 mm)* + lighted pushbutton | Printed / [BOM Sec. 3](BOM.md) |
 

@@ -91,29 +91,13 @@ def vendor_return_springs() -> bd.Compound:
     return bd.Compound(label="OTS_9573K32_DieSprings", children=parts)
 
 
-def vendor_stop_bolts() -> bd.Compound:
-    """2x 1/4-20 flanged button-head hard-stop bolts + genuine 95615A120 locknuts."""
-    nut = load_vendor_step("mcmaster_95615A120.step")
-    parts: list[bd.Shape] = []
-    for sy in (-1.0, 1.0):
-        y = sy * P.STOP_Y
-        parts.append(nut.moved(bd.Pos(P.STOP_X, y, 21.65 + 3.975) * bd.Rotation(90, 0, 0)))
-        parts.append(cylinder_z(6.35, 12.70, P.STOP_HEAD_Z - 3.20 - 12.70, x=P.STOP_X, y=y))
-        parts.append(
-            bd.Pos(P.STOP_X, y, P.STOP_HEAD_Z - 3.20)
-            * bd.Cone(13.50 / 2.0, 10.50 / 2.0, 3.20, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-        )
-    return bd.Compound(label="OTS_StopBolts", children=parts)
-
-
 def vendor_yoke_bolts() -> bd.Compound:
-    """2x 1/4-20 spine clamp bolts + 95615A120 nylocs."""
-    nut = load_vendor_step("mcmaster_95615A120.step")
+    """2x included 1/4"-20 x 1/2" self-tapping spine keeper screws at Y=±38.10 mm (0 nuts, ±0.09 mm dowel lock, stops 0.90 mm above springs)."""
     parts: list[bd.Shape] = []
-    for yc in (-12.70, 12.70):
-        parts.append(cylinder_z(6.35, 12.70, 48.40, y=yc))
-        parts.append(cylinder_z(13.50, 3.20, 45.20, y=yc))
-        parts.append(nut.moved(bd.Pos(0.0, yc, 54.05 + 3.975) * bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)))
+    for yc in (-38.10, 38.10):
+        # Uniform Ø5.50 mm minor-thread core clears Ø5.55 CF-PLA pilot on rigid +Z assembly path (nominal 1/4"-20 OD = Ø6.35 mm)
+        screw = (cylinder_z(5.50, 12.70, 49.30, y=yc) + cylinder_z(13.50, 3.20, 62.00, y=yc)).solid()
+        parts.append(screw)
     return bd.Compound(label="OTS_YokeBolts", children=parts)
 
 
@@ -170,12 +154,12 @@ def vendor_sw_roller(sy: float) -> bd.Compound:
 
 
 def vendor_pico_screws() -> bd.Compound:
-    """2x M3x8 SHCS Pi Pico keeper screws."""
+    """2x M3x5 SHCS Pi Pico keeper screws seated flush against outer Pico cradle ear/pillar faces."""
     parts = [
-        _cyl_x(2.75, 5.50, -25.00, 105.00 + P.D_BASE_SHIFT, 34.40),
-        _cyl_x(5.50, 3.00, -19.50, 105.00 + P.D_BASE_SHIFT, 34.40),
-        _cyl_x(2.75, 5.40, -19.45, 83.80 + P.D_BASE_SHIFT, 21.00),
-        _cyl_x(5.50, 3.00, -14.00, 83.80 + P.D_BASE_SHIFT, 21.00),
+        _cyl_x(2.75, 5.00, -25.75, 105.00 + P.D_BASE_SHIFT, 34.40),
+        _cyl_x(5.50, 3.00, -20.75, 105.00 + P.D_BASE_SHIFT, 34.40),
+        _cyl_x(2.75, 5.00, -19.02, 83.80 + P.D_BASE_SHIFT, 21.00),
+        _cyl_x(5.50, 3.00, -14.02, 83.80 + P.D_BASE_SHIFT, 21.00),
     ]
     return bd.Compound(label="OTS_PicoScrews", children=parts)
 
@@ -197,10 +181,10 @@ def wire_harness_paths() -> list[tuple[str, float, list[tuple[float, float, floa
     offsets = ((-0.95, -0.55), (0.95, -0.55), (0.00, 1.10))
     centerline = [
         (0.00, 0.00, P.KNOB_Z0 + 83.00),
-        (0.00, 0.00, 75.00),
-        (0.60, 1.60, 69.10),
-        (5.50, 14.50, 67.60),
-        (13.50, 29.00, 65.00),
+        (0.00, 0.00, 75.20),
+        (0.55, 1.50, 68.75),
+        (5.50, 14.50, 68.55),
+        (13.50, 29.00, 67.20),
     ]
     return [
         (f"shaft_22awg_{idx}", 1.70, [(x + dx, y + dy, z) for x, y, z in centerline])
@@ -220,7 +204,7 @@ def sloop_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]
         (
             "sloop_bundle",
             2.00,
-            [(13.5, 29.0, 65.2), (24.0, 36.0, 38.0), (30.2, 44.0, 12.5), (30.2, 82.0, 12.5)],
+            [(13.5, 29.0, 67.2), (24.0, 36.0, 38.0), (30.2, 44.0, 12.5), (30.2, 82.0, 12.5)],
         ),
     ]
 

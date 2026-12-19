@@ -129,9 +129,11 @@ def _kinematics(
     neutral_h = np.asarray(spr_top0_z, dtype=np.float64) - np.asarray(spr_seat_z, dtype=np.float64)
     preload = np.asarray(l0, dtype=np.float64) - neutral_h
     theta = np.radians(np.asarray(throw_deg, dtype=np.float64))
-    stroke = np.asarray(spr_y, dtype=np.float64) * np.sin(theta) + (
+    # Exact tilted-plane vertical drop at fixed world Y = spr_y:
+    # z_bar(y) = pivot_z - (pivot_z - spr_top0_z) / cos(theta) - y * tan(theta)
+    stroke = np.asarray(spr_y, dtype=np.float64) * np.tan(theta) + (
         np.asarray(pivot_z, dtype=np.float64) - np.asarray(spr_top0_z, dtype=np.float64)
-    ) * (1.0 - np.cos(theta))
+    ) * (1.0 / np.cos(theta) - 1.0)
     d_max = preload + stroke
     min_h = neutral_h - stroke
     coil_bind_margin = min_h - np.asarray(h_solid, dtype=np.float64)

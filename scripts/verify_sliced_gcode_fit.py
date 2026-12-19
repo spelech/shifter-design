@@ -186,7 +186,7 @@ def verify_base_core_sliced(gcode_path: Path, stl_path: Path | None = None) -> d
     em = parse_gcode_to_cad(gcode_path, cad_min, cad_max, "upright")
 
     hw_checks = {
-        "spring_pin_heads_91259A617": np.vstack([
+        "spring_pin_heads_91259A621": np.vstack([
             sample_cylinder_z(0.0, -P.SPR_Y, 14.29 / 2 - 0.12, P.PIN_Z_BOT + 0.30, P.SPR_SEAT_Z - 0.30),
             sample_cylinder_z(0.0, P.SPR_Y, 14.29 / 2 - 0.12, P.PIN_Z_BOT + 0.30, P.SPR_SEAT_Z - 0.30),
         ]),
@@ -197,10 +197,6 @@ def verify_base_core_sliced(gcode_path: Path, stl_path: Path | None = None) -> d
         "microswitches_7779K62": np.vstack([
             sample_box(-18.80, 8.80, P.SW_Y - 5.05, P.SW_Y + 5.05, 12.50, 28.00),
             sample_box(-18.80, 8.80, -P.SW_Y - 5.05, -P.SW_Y + 5.05, 12.50, 28.00),
-        ]),
-        "stop_nylocs_95615A120": np.vstack([
-            sample_cylinder_z(P.STOP_X, P.STOP_Y, 11.11 / 2 - 0.15, 24.20, 31.20),
-            sample_cylinder_z(P.STOP_X, -P.STOP_Y, 11.11 / 2 - 0.15, 24.20, 31.20),
         ]),
         "bottom_detent_m3_nuts": np.vstack([
             sample_cylinder_z(P.DET_BOLT_X, P.DET_BOLT_Y, 5.50 / 2 - 0.15, 0.35, 2.20),
@@ -277,9 +273,9 @@ def assert_mesh_min_structural_walls(
     stl_path: Path,
     min_wall_mm: float = 1.70,
     allow_zones: list[tuple[float, float]] | None = None,
-    min_facet_area_mm2: float = 8.0,
+    min_facet_area_mm2: float = 1.8,
 ) -> None:
-    """Raycast opposing structural facets (>= min_facet_area_mm2) to forbid unintended thin walls."""
+    """Raycast opposing structural facets (>= min_facet_area_mm2) to forbid thin walls."""
     import struct
 
     b = stl_path.read_bytes()

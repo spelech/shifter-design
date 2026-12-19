@@ -26,47 +26,49 @@ MOD_PICO_Y = P.MOD_PICO_Y
 
 
 def _mod_elec_partition(clr: float = 0.0) -> bd.Solid:
+    """Vertical (+Z drop-in) opposing-flare dovetail partition through the Z=11.80 front stub deck (0 ceilings)."""
     body = (
         box_at(-30.0, MOD_PICO_Y - clr, -1.0, 16.00 + clr, 70.0, 45.0)
         + box_at(-14.00 - clr, MOD_ELEC_Y - clr, -1.0, 54.00 + clr, 65.0, 45.0)
-        + bd.Pos(-16.10, MOD_PICO_Y + 0.05, -1.0) * bd.Rotation(0, 0, 180) * dovetail_prism(5.60, 5.40, 14.0, ang=70.0, clr=clr)
+        + bd.Pos(-15.50, MOD_PICO_Y + 0.05, -1.0)
+        * bd.Rotation(0, 0, 180)
+        * dovetail_prism(5.40, 6.20, 16.00, ang=82.0, clr=clr)
     )
     dt_cut = MOD_DT_CLR if clr == 0.0 else 0.0
     dt_y0 = MOD_ELEC_Y - clr - 0.50
-    body -= bd.Pos(-1.00, dt_y0, -2.0) * dovetail_prism(8.40, 5.50 + clr + 0.50, 16.0, ang=60.0, clr=dt_cut)
-    body -= bd.Pos(21.50, dt_y0, -2.0) * dovetail_prism(7.40, 7.20 + clr + 0.50, 16.0, ang=65.0, clr=dt_cut)
+    body -= bd.Pos(-1.00, dt_y0, -2.0) * dovetail_prism(8.20, 5.50 + clr + 0.50, 18.00, ang=68.0, clr=dt_cut)
+    body -= bd.Pos(21.50, dt_y0, -2.0) * dovetail_prism(7.20, 7.92 + clr + 0.50, 18.00, ang=80.0, clr=dt_cut)
     return body.solid()
 
 
 def _core_end_partition(sy: float = 1.0, clr: float = 0.0) -> bd.Solid:
-    """Split base_core into rear/center/front at Y=±CORE_SPLIT_Y with 2 full-open bolted dovetails + 1 mid key."""
+    """Split base_core into rear/center/front at Y=±CORE_SPLIT_Y with 45-deg gabled blind dovetails + full-height +X."""
     vol = box_at(-30.0, P.CORE_SPLIT_Y - clr, -1.0, 70.0, 95.0, 40.0)
     dt_cut = MOD_DT_CLR if clr == 0.0 else 0.0
     dt_y0 = P.CORE_SPLIT_Y - clr - 0.50
-    # -X dovetail Z=0..11.80 (X=-20.10, w=5.60, ang=86 deg -> >=1.77 mm walls all around nut & cheeks); +X full height
-    vol -= bd.Pos(-20.10, dt_y0, -2.0) * dovetail_prism(5.60, 9.80 + clr + 0.50, 13.80, ang=86.0, clr=dt_cut)
-    vol -= bd.Pos(11.00, dt_y0, -2.0) * dovetail_prism(7.20, 4.80 + clr + 0.50, 9.60, ang=62.0, clr=dt_cut)
-    vol -= bd.Pos(22.00, dt_y0, -2.0) * dovetail_prism(5.00, 9.80 + clr + 0.50, 36.00, ang=80.0, clr=dt_cut)
+    vol -= bd.Pos(-18.00, dt_y0, -2.0) * dovetail_prism(5.80, 10.40 + clr + 0.50, 8.80, ang=87.0, clr=dt_cut, gable_top=True)
+    vol -= bd.Pos(11.00, dt_y0, -2.0) * dovetail_prism(7.00, 4.80 + clr + 0.50, 6.20, ang=68.0, clr=dt_cut, gable_top=True)
+    vol -= bd.Pos(22.00, dt_y0, -2.0) * dovetail_prism(5.40, 10.40 + clr + 0.50, 36.00, ang=80.0, clr=dt_cut)
     solid = vol.solid()
     return solid.mirror(bd.Plane.XZ) if sy < 0 else solid
 
 
 def _center_dovetail_bolt_cutouts() -> list[bd.Compound]:
-    """4x horizontal M3 side-lock bores + captive M3 hex nut traps across Y=±27.50 center dovetail tenons."""
+    """4x horizontal M3 side-lock bores + captive M3 hex nut traps across Y=±(CORE_SPLIT_Y + 5.30) tenons."""
     cuts: list[bd.Compound] = []
     for sy in (-1.0, 1.0):
-        yc = sy * (P.CORE_SPLIT_Y + 4.90)  # ±27.50 mm (center of 9.80 mm dovetail tenon -> >=1.8 mm end & split walls)
-        # -X side-lock: M3x8 SHCS from X=-25.40 (open cbore X=-26.30..-23.10, clears -26.30 clamshell) into nut at X=-20.10, Z=5.90
+        yc = sy * (P.CORE_SPLIT_Y + 5.30)
+        # -X side-lock: M3x8 SHCS seated at X=-23.25 (clears -26.30 clamshell & leaves >=1.75 mm walls) into nut at X=-18.00
         cuts.append(
             m3_side_nut_pocket_x(
-                x_bore=-20.60, x_nut=-20.10, y=yc, z=5.90, bore_len=12.60,
-                nut_w=2.76, nut_slot_y=5.90, drop_h=7.50, cbore_x=-24.70, cbore_len=3.20,
+                x_bore=-18.80, x_nut=-18.00, y=yc, z=5.90, bore_len=10.60,
+                nut_w=2.76, nut_slot_y=5.80, drop_h=5.50, cbore_x=-24.75, cbore_len=2.95,
             )
         )
-        # +X side-lock: M3x12 SHCS from X=+34.40 (open flush cbore X=31.40..35.40) into bottom-entry M3 nut at X=+22.00, Z=4.60
+        # +X side-lock: M3x10 SHCS from X=+34.40 into bottom-entry M3 nut at X=+22.00 (bore stops at X=20.40 -> >=2.4 mm cheek wall)
         cuts.append(
             m3_side_nut_pocket_x(
-                x_bore=26.20, x_nut=22.00, y=yc, z=4.60, bore_len=17.00,
+                x_bore=27.50, x_nut=22.00, y=yc, z=4.60, bore_len=14.20,
                 nut_w=2.76, nut_slot_y=5.90, drop_h=5.20, cbore_x=33.40, cbore_len=4.00,
                 slot_z0=-0.50,
             )
@@ -82,19 +84,19 @@ def _build_base_core_raw(mech_blank: bd.Solid) -> bd.Solid:
 
     body -= _mod_elec_partition(clr=MOD_DT_CLR)
 
-    # Horizontal -X & +X M3x16 side-lock bores & captive M3 nuts for base_electronics (via feature wizard)
-    y_l = 74.60 + P.D_BASE_SHIFT
-    y_r = 87.80 + P.D_BASE_SHIFT
+    # Horizontal -X & +X M3 side-lock bores & captive M3 nuts for base_electronics (via feature wizard)
+    y_l = 73.90 + P.D_BASE_SHIFT
+    y_r = 87.52 + P.D_BASE_SHIFT
     body = subtract_feature(
         body,
         m3_side_nut_pocket_x(
-            x_bore=-19.50, x_nut=-16.10, y=y_l, z=5.90, bore_len=12.00,
-            nut_w=2.76, nut_slot_y=5.90, cbore_x=-23.85, cbore_len=5.20,
+            x_bore=-19.35, x_nut=-15.50, y=y_l, z=5.90, bore_len=10.60,
+            nut_w=2.76, nut_slot_y=5.90, cbore_x=-24.40, cbore_len=4.40,
         ),
     )
     body = subtract_feature(
         body,
-        m3_side_nut_pocket_x(x_bore=24.50, x_nut=21.50, y=y_r, z=5.90, bore_len=12.00),
+        m3_side_nut_pocket_x(x_bore=25.00, x_nut=21.50, y=y_r, z=5.90, bore_len=11.60, nut_slot_y=5.60),
     )
 
     # Re-drill rear hinge bores & relieve +X rear flange top corner for 100 deg clamshell clearance
@@ -214,11 +216,11 @@ def _cached_base_electronics() -> bd.Solid:
     body -= bd.Pos(-15.40, 83.80, 21.00) * teardrop_x(d=2.85, h=4.50)
 
     # C. Dovetail side-lock M3x16 bores & DT0 top-drop nut slot (via feature wizard)
-    body -= bd.Pos(28.50, 87.80, 5.90) * teardrop_x(d=3.40, h=13.00)
-    body -= bd.Pos(34.45, 87.80, 5.90) * teardrop_x(d=6.20, h=6.20)
+    body -= bd.Pos(28.50, 87.52, 5.90) * teardrop_x(d=3.40, h=13.00)
+    body -= bd.Pos(34.45, 87.52, 5.90) * teardrop_x(d=6.20, h=6.20)
     body = subtract_feature(
         body,
-        m3_side_nut_pocket_x(x_bore=-18.80, x_nut=-16.10, y=74.60, z=5.90, bore_len=12.00),
+        m3_side_nut_pocket_x(x_bore=-19.35, x_nut=-15.50, y=73.90, z=5.90, bore_len=10.60),
     )
 
     # D. Front fixed-axle M3 hinge pilot bores

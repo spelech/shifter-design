@@ -37,7 +37,7 @@ test.describe('VitePress Showcase E2E & Layout Stability Audit', () => {
     await expect(page.locator('.qo-pre')).not.toContainText('98023A114 1')
     await page.getByRole('button', { name: /1-Box All Bulk Packs/i }).click()
     await expect(page.locator('.qo-pre')).toContainText('98023A114 1')
-    await expect(page.locator('.qo-pre')).toContainText('91259A617 2')
+    await expect(page.locator('.qo-pre')).toContainText('91259A621 2')
   })
 
   test('Assembly manual loads step renders and animated GIFs without broken images', async ({ page }) => {

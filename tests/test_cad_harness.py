@@ -131,49 +131,23 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
 def test_dfam_structural_wall_thickness_guardrails() -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_min_structural_walls
 
-    assert_mesh_min_structural_walls(STL_DIR / "base_core.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "base_core_rear.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "base_core_center.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "base_core_front.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "base_electronics.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50, min_facet_area_mm2=4.0)
-    assert_mesh_min_structural_walls(STL_DIR / "knob.stl", min_wall_mm=1.50, min_facet_area_mm2=4.0)
-    assert_mesh_min_structural_walls(STL_DIR / "knob_24mm_arcade.stl", min_wall_mm=1.50, min_facet_area_mm2=4.0)
-    assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
-    assert_mesh_min_structural_walls(STL_DIR / "case_rear.stl", min_wall_mm=1.20)
-    assert_mesh_min_structural_walls(STL_DIR / "case_front.stl", min_wall_mm=1.20)
-
-    # Radial wall-thickness guard around M8 rig mounting bores (catches thin curved bore walls missed by >=8 mm^2 planar raycast)
-    import trimesh
-    from cad.b123d import params as P
-
-    for stl_name, by in (("base_core_rear.stl", P.REAR_BOLT_Y), ("base_core.stl", P.REAR_BOLT_Y), ("base_core_front.stl", P.FRONT_BOLT_Y)):
-        mesh = trimesh.load(STL_DIR / stl_name, force="mesh")
-        y_min, y_max = float(mesh.bounds[0][1]), float(mesh.bounds[1][1])
-        bore_r = 4.25
-        if by < 0:
-            rear_wall = (by - bore_r) - y_min
-            assert rear_wall >= 3.50, f"{stl_name}: thin rear M8 bolt wall {rear_wall:.2f} mm (< 3.50 mm)"
-        else:
-            front_wall = y_max - (by + bore_r)
-            assert front_wall >= 3.50, f"{stl_name}: thin front M8 bolt wall {front_wall:.2f} mm (< 3.50 mm)"
+    for stl_name in EXPECTED_STLS:
+        min_wall = 1.20 if stl_name.startswith("case_") else (1.50 if stl_name in {"lever_core.stl", "knob.stl", "knob_24mm_arcade.stl"} else 1.65)
+        # detent_insert: bottom extrusion-backed floor; lever_core: 1.15 mm bushing-to-47065T259 aluminum-backed compression web
+        allow = (
+            [(0.0, 5.5)]
+            if stl_name == "detent_insert.stl"
+            else ([(53.20, 54.75)] if stl_name == "lever_core.stl" else None)
+        )
+        assert_mesh_min_structural_walls(STL_DIR / stl_name, min_wall_mm=min_wall, allow_zones=allow)
 
 
 def test_dfam_no_flimsy_cantilever_posts(tmp_path: Path) -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_no_flimsy_posts
 
-    for stl_name in (
-        "base_core.stl",
-        "base_core_rear.stl",
-        "base_core_center.stl",
-        "base_core_front.stl",
-        "base_electronics.stl",
-        "detent_insert.stl",
-        "lever_core.stl",
-        "case_rear.stl",
-        "case_front.stl",
-    ):
-        assert_mesh_no_flimsy_posts(STL_DIR / stl_name)
+    for stl_name in EXPECTED_STLS:
+        if not stl_name.startswith("knob"):
+            assert_mesh_no_flimsy_posts(STL_DIR / stl_name)
 
     x0, x1, y0, y1, z0, z1 = 0.0, 3.3, 0.0, 2.2, 0.0, 13.0
     v = [

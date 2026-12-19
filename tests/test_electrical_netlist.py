@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 
 bd = pytest.importorskip("build123d")
-BRepExtrema_DistShapeShape = pytest.importorskip("OCP.BRepExtrema").BRepExtrema_DistShapeShape
 
 from cad.b123d.electrical import NETLIST, TERMINAL_PORTS  # noqa: E402
 from cad.b123d.vendor import vendor_pico, vendor_switches  # noqa: E402
@@ -17,10 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _min_distance_to_shape(pt: tuple[float, float, float], shape: bd.Shape) -> float:
-    vtx = bd.Vertex(*pt)
-    ext = BRepExtrema_DistShapeShape(vtx.wrapped, shape.wrapped)
-    assert ext.IsDone(), f"BRepExtrema failed for point {pt}"
-    return float(ext.Value())
+    return float(bd.Vertex(*pt).distance_to(shape))
 
 
 def test_euro_strip_is_oriented_upright_with_screws_facing_up() -> None:

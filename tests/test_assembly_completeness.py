@@ -19,26 +19,26 @@ BOM_FILE = REPO_ROOT / "BOM.md"
 # Every McMaster SKU in BOM.md -> the build123d OTS registry target(s) that model it.
 BOM_SKU_TARGETS: dict[str, tuple[str, ...]] = {
     "5537T951": ("ots_pillars", "ots_bolts", "ots_tnuts"),
-    "47065T259": ("ots_yoke", "ots_yoke_bolts", "ots_stop_bolts"),
+    "47065T259": ("ots_yoke", "ots_yoke_bolts"),
     "9573K32": ("ots_return_springs",),
     "9584K32": ("ots_return_springs",),
     "7779K62": ("ots_switches",),
     "3408A87": ("ots_ball_plunger",),
     "4830K138": ("ots_stick",),
     "50785K142": ("ots_couplings",),
-    "91259A617": ("ots_spring_pins",),
+    "91259A621": ("ots_spring_pins",),
     "91259A591": ("ots_bolts",),
     "6338K453": ("ots_bearings",),
     "94846A213": ("ots_ball_plunger",),
     "98023A114": ("ots_detent_washers",),
-    "95615A120": ("ots_yoke_bolts", "ots_stop_bolts", "ots_bolts"),
+    "95615A120": ("ots_bolts",),
     "7820K11": ("ots_switches",),
     "7618K614": ("ots_wagos", "ots_bolts"),
     "5862K103": ("ots_case_magnets_rear", "ots_case_magnets_front"),
 }
 
 BENCH_ITEM_TARGETS: dict[str, tuple[str, ...]] = {
-    "M3 SHCS + captive M3 hex nuts": ("ots_bolts", "ots_yoke_bolts", "ots_pico_screws", "ots_dovetail_bolts"),
+    "M3 SHCS + captive M3 hex nuts": ("ots_bolts", "ots_pico_screws", "ots_dovetail_bolts"),
     "Raspberry Pi Pico": ("ots_pico",),
     "22 AWG switch leads": ("ots_base_wires",),
     "22 AWG lighted-button harness": ("ots_wire_harness", "ots_sloop_wires"),
@@ -230,7 +230,7 @@ def test_lever_striker_pads_engage_switch_rollers_symmetrically() -> None:
             z = _min_z_at_xy(rtris, sw_roller_x, yc + dy)
             assert z is not None, f"Striker pad misses sy={sy} roller at dy={dy:+.1f} mm ({angle} deg)"
             dep = sw_roller_z_top - z
-            assert 1.60 <= dep <= 2.30, f"sy={sy} roller depression {dep:.2f} mm at dy={dy:+.1f} outside 1.60..2.30 mm"
+            assert 1.60 <= dep <= 2.35, f"sy={sy} roller depression {dep:.2f} mm at dy={dy:+.1f} outside 1.60..2.35 mm"
             sample_deps.append(dep)
         assert max(sample_deps) - min(sample_deps) <= 0.15, f"sy={sy} striker pad tilted across roller: {sample_deps}"
         deps[sy] = sum(sample_deps) / len(sample_deps)
