@@ -43,12 +43,12 @@ def _mod_elec_partition(clr: float = 0.0) -> bd.Solid:
 
 def _core_end_partition(sy: float = 1.0, clr: float = 0.0) -> bd.Solid:
     """Split base_core into rear/center/front at Y=±CORE_SPLIT_Y with 45-deg gabled blind dovetails + full-height +X."""
-    vol = box_at(-30.0, P.CORE_SPLIT_Y - clr, -1.0, 70.0, 95.0, 40.0)
+    vol = box_at(-30.0, P.CORE_SPLIT_Y - clr, -1.0, 70.0, 95.0, 68.0)
     dt_cut = MOD_DT_CLR if clr == 0.0 else 0.0
     dt_y0 = P.CORE_SPLIT_Y - clr - 0.50
     vol -= bd.Pos(-18.00, dt_y0, -2.0) * dovetail_prism(5.80, 10.40 + clr + 0.50, 8.80, ang=87.0, clr=dt_cut, gable_top=True)
     vol -= bd.Pos(11.00, dt_y0, -2.0) * dovetail_prism(7.00, 4.80 + clr + 0.50, 6.20, ang=68.0, clr=dt_cut, gable_top=True)
-    vol -= bd.Pos(22.00, dt_y0, -2.0) * dovetail_prism(5.40, 10.40 + clr + 0.50, 36.00, ang=80.0, clr=dt_cut)
+    vol -= bd.Pos(22.00, dt_y0, -2.0) * dovetail_prism(5.40, 10.40 + clr + 0.50, 17.65, ang=80.0, clr=dt_cut, gable_top=True)
     solid = vol.solid()
     return solid.mirror(bd.Plane.XZ) if sy < 0 else solid
 

@@ -128,14 +128,22 @@ def evaluate_angle(angle_deg: float, cfg: TactileConfig) -> ForceAngleSample:
     net_spr_n = cfg.spring_rate_n_mm * (active_comp - opp_comp)
     spr_torque_nm = sgn * net_spr_n * (P.SPR_Y * math.cos(rad) * 1e-3)
 
-    # Microswitch roller resistance
+    # Microswitch roller resistance (ramp slope torque during SW_ENGAGE_DEG..SW_DWELL_START_DEG; pure rolling friction in concentric dwell)
     if u_deg <= P.SW_ENGAGE_DEG:
         sw_dep = 0.0
         sw_force_n = 0.0
+        sw_tangential_n = 0.0
     else:
-        sw_dep = min(P.SW_PAD_DEP, ((u_deg - P.SW_ENGAGE_DEG) / (P.MAX_THROW_DEG - P.SW_ENGAGE_DEG)) * P.SW_PAD_DEP)
+        ramp_span = max(0.1, P.SW_DWELL_START_DEG - P.SW_ENGAGE_DEG)
+        sw_dep = min(P.SW_PAD_DEP, ((u_deg - P.SW_ENGAGE_DEG) / ramp_span) * P.SW_PAD_DEP)
         sw_force_n = 0.55 + 0.85 * min(1.0, sw_dep / 1.40) + 0.35 * sw_dep
-    sw_torque_nm = sgn * sw_force_n * (P.SW_Y * 1e-3)
+        # On the ramp: dr/dtheta / R_dwell adds tangential cam torque; in concentric dwell (dr/dtheta = 0): rolling friction only (mu=0.05)
+        if u_deg < P.SW_DWELL_START_DEG:
+            slope_tan = P.SW_PAD_DEP / (P.SW_CAM_R_DWELL * math.radians(ramp_span))
+            sw_tangential_n = sw_force_n * (slope_tan + 0.05)
+        else:
+            sw_tangential_n = sw_force_n * 0.05
+    sw_torque_nm = sgn * sw_tangential_n * (P.SW_CAM_R_DWELL * 1e-3)
 
     # Pivot bronze bushing friction torque (conservative radial load sum)
     r_pivot_m = (P.PIVOT_SH_D / 2.0) * 1e-3

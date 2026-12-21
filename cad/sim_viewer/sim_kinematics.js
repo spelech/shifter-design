@@ -12,13 +12,17 @@ const {
   SPR_SEAT_Z,
   SPR_TOP0_Z,
   KNOB_ARM_MM,
+  SW_X_CTR,
   SW_Y,
-  SW_X_OFF,
+  SW_Z_CTR,
+  SW_ROLLER_HINGE_Y,
   SW_ROLLER_HINGE_Z,
   SW_ROLLER_ARM,
   SW_PAD_DEP,
+  SW_CAM_R_DWELL,
   SW_ENGAGE_DEG,
   SW_FIRE_DEG,
+  SW_DWELL_START_DEG,
   HINGE_REAR_Y,
   HINGE_REAR_Z,
   HINGE_FRONT_Y,
@@ -194,9 +198,14 @@ function getKinematics(angDeg) {
   const retAtShiftLbf = (state.retRate * (state.retPreload + SPR_Y * Math.sin(pRad)) / 4.44822) * (SPR_Y * Math.cos(pRad) / KNOB_ARM_MM);
   const safetyFactor = holdKnobLbf > 0.05 ? (retAtShiftLbf / holdKnobLbf) : 9.9;
 
-  const swDepMm = uDeg <= SW_ENGAGE_DEG ? 0.0 : Math.min(SW_PAD_DEP, ((uDeg - SW_ENGAGE_DEG) / (MAX_THROW_DEG - SW_ENGAGE_DEG)) * SW_PAD_DEP);
+  const rampSpan = Math.max(0.1, SW_DWELL_START_DEG - SW_ENGAGE_DEG);
+  const swDepMm = uDeg <= SW_ENGAGE_DEG ? 0.0 : Math.min(SW_PAD_DEP, ((uDeg - SW_ENGAGE_DEG) / rampSpan) * SW_PAD_DEP);
   const swRollerForceN = swDepMm <= 0.0 ? 0.0 : (0.55 + 0.85 * Math.min(1.0, swDepMm / 1.40) + 0.35 * swDepMm);
-  const swKnobN = sgn * swRollerForceN * (SW_Y / KNOB_ARM_MM);
+  const swSlopeTan = uDeg > SW_ENGAGE_DEG && uDeg < SW_DWELL_START_DEG
+    ? SW_PAD_DEP / (SW_CAM_R_DWELL * (rampSpan * Math.PI / 180))
+    : 0.0;
+  const swTangentialN = swDepMm <= 0.0 ? 0.0 : swRollerForceN * (swSlopeTan + 0.05);
+  const swKnobN = sgn * swTangentialN * (SW_CAM_R_DWELL / KNOB_ARM_MM);
 
   return {
     zDrop, fnLbf, fLen, rLen, activeComp, retKnobN, detKnobN, swDepMm,

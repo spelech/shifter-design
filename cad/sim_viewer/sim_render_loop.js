@@ -231,11 +231,14 @@
       } else if (m.group === "btn_cap") {
         model = m4Mul(leverRot, m4Mul(expMat, m4Translate(0, 0, -state.btnMm)));
       } else if (m.group === "sw_roller_f" || m.group === "sw_roller_r") {
-        const active = (m.group === "sw_roller_f" && state.angle > SW_ENGAGE_DEG) || (m.group === "sw_roller_r" && state.angle < -SW_ENGAGE_DEG);
+        const sy = m.group === "sw_roller_f" ? 1.0 : -1.0;
+        const active = (sy > 0 && state.angle > SW_ENGAGE_DEG) || (sy < 0 && state.angle < -SW_ENGAGE_DEG);
         const dep = active ? kin.swDepMm : 0.0;
-        // Pivot around the genuine 7779K62 lever hinge pin (-3.10, 27.50) with 10.38 mm arm to roller (-13.48)
-        const hingeDeg = -(Math.atan2(dep, 10.38) * 180 / Math.PI);
-        const hingeRot = m4Mul(m4Translate(-3.10, 0, 27.50), m4Mul(m4RotY(hingeDeg), m4Translate(3.10, 0, -27.50)));
+        // Pivot around the genuine YZ-plane 7779K62 lever hinge pin (Y=±SW_ROLLER_HINGE_Y, Z=SW_ROLLER_HINGE_Z) around X
+        const hy = sy * SW_ROLLER_HINGE_Y;
+        const hz = SW_ROLLER_HINGE_Z;
+        const hingeDeg = sy * (Math.atan2(dep, SW_ROLLER_ARM) * 180 / Math.PI);
+        const hingeRot = m4Mul(m4Translate(0, hy, hz), m4Mul(m4RotX(hingeDeg), m4Translate(0, -hy, -hz)));
         model = m4Mul(expMat, hingeRot);
       } else if (m.group === "case_rear") {
         model = m4Mul(expMat, rearHingeRot);
@@ -291,7 +294,7 @@
     const fN = Math.abs(kin.knobForceN);
     document.getElementById("statForce").textContent = `${throwMm.toFixed(1)} mm \u00b7 ${(fN*0.224809).toFixed(1)} lbf (${fN.toFixed(0)} N)`;
     document.getElementById("statPlunger").textContent = `Drop ${kin.zDrop.toFixed(2)}mm \u00b7 ${kin.fnLbf.toFixed(0)} lbf`;
-    document.getElementById("statShaft").textContent = `Steel Bolts + Flat Strikers`;
+    document.getElementById("statShaft").textContent = `Steel Bolts + YZ Dwell Cam`;
     document.getElementById("statSafety").textContent = `${kin.safetyFactor.toFixed(1)}x Return SF`;
 
     drawForceChart();

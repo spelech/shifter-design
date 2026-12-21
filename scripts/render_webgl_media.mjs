@@ -44,7 +44,8 @@ for (const fname of readdirSync(ASM_DIR)) {
 }
 
 const browser = await chromium.launch({
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
+  headless: !process.env.SHIFTER_HEADFUL,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 })
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 840 } })

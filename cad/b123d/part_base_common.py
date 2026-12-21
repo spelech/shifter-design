@@ -6,7 +6,7 @@ from functools import lru_cache
 import build123d as bd
 
 from cad.b123d import params as P
-from cad.b123d.features import m3_side_nut_pocket_y
+from cad.b123d.features import m3_side_nut_pocket_x
 from cad.b123d.helpers import (
     box_at,
     clone_solid,
@@ -151,12 +151,13 @@ def _cached_base_mechanical_blank() -> bd.Solid:
     ) - box_at(-15.42, 78.80, -0.50, 1.45, 1.45, 13.00)
     body += front_stub.moved(bd.Pos(0.0, P.D_BASE_SHIFT, 0.0))
 
-    # 2. Front & rear spring cups + switch flanks + side locator blocks
+    # 2. Front & rear spring cups + YZ vertical switch towers + side locator blocks
     for sy in (-1.0, 1.0):
         yb = (18.4 + P.D_BASE_SHIFT) if sy > 0 else -(66.8 + P.D_BASE_SHIFT)
         body += bd.Pos(-tray_x, yb, 11.60) * rbox(tray_x * 2.0, 48.4, 20.20, r=1.8)
-        ysw_flank = (43.5 + P.D_BASE_SHIFT) if sy > 0 else -(66.8 + P.D_BASE_SHIFT)
-        body += bd.Pos(-22.25, ysw_flank, 0.00) * rbox(6.50, 23.30, 31.80, r=1.4)
+        # YZ switch mount wall: thickened -X captive-nut tower (X=[-26.05..-20.00], Y=±[50.50..71.60], Z=[0..64.20]); +X open for 7820K11 flags & +X M3x16 bolts
+        ysw_hi = 50.50 if sy > 0 else -71.60
+        body += bd.Pos(-26.05, ysw_hi, 0.00) * rbox(6.05, 21.10, 64.20, r=0.8)
         yl = (23.2 + P.D_BASE_SHIFT) if sy > 0 else -(36.0 + P.D_BASE_SHIFT)
         body += bd.Pos(-(tray_x + P.CASE_X_EXTRA_NEG), yl, 0.00) * rbox(
             (tray_x + P.CASE_X_EXTRA_NEG) + (tray_x + P.CASE_X_EXTRA), 12.8, 31.8, r=1.4
@@ -203,32 +204,32 @@ def _cached_base_mechanical_blank() -> bd.Solid:
         xb = 17.60 if sx > 0 else -26.20
         body -= box_at(xb, -4.60, 14.80, 8.60, 9.20, 10.40)
 
-    # D. Swing bay (Y=±24.70, 0.51 mm clear of 13.4-deg plunger sweep) + unbroken 360-deg circular spring & 91259A621 pin pockets
-    body -= box_at(-16.60, -24.70, 15.65, 33.20, 49.40, 19.00)
+    # D. Swing bay (X=±18.90 clears widened LEVER_CHEEK_X=18.30, Y=±24.70 clears 13.4-deg plunger sweep) + 360-deg spring & pin pockets
+    body -= box_at(-18.90, -24.70, 15.65, 37.80, 49.40, 19.00)
     for sy in (-1.0, 1.0):
         body -= cylinder_z(d=19.80, h=21.00, z0=P.SPR_SEAT_Z, y=sy * P.SPR_Y)
         body -= cylinder_z(d=14.45, h=P.SPR_SEAT_Z - P.PIN_Z_BOT + 0.20, z0=P.PIN_Z_BOT, y=sy * P.SPR_Y)
 
-    # E. Omron 7779K62 switch pockets + flag bays + captive M3 nut slots (REQ-SW-01)
-    #    Outer switch cartridge wall (Y=68.62..71.45, 2.83 mm thick) uses a clean Ø3.4 mm M3 clearance bore
-    #    with NO through-counterbore so the Ø5.5 mm M3 SHCS head clamps solidly against the cartridge wall.
+    # E. YZ-plane Omron 7779K62 (VERT_TABS_UP, SW_Z_CTR=49.00) open-+X switch bay + captive -X M3 nut traps (REQ-SW-01)
+    #    Switch clamps against X=[-26.05..-20.00] -X wall (captive M3 nuts at X=-23.02, >=1.72 mm walls); M3x16 SHCS insert from open +X.
+    #    At SW_Z_CTR=49.00 the roller sits at Z=40.52 (depressed Z_min>=36.0 > 31.80 deck), clearing base_core across full alpha=0..16 deg.
     sw_cut = (
-        box_at(P.SW_X_OFF - 14.15, P.SW_Y - 5.22, P.SW_Z_BOT - 0.05, 28.30, 10.45, 21.00)
-        + box_at(-12.00, P.SW_Y - 5.22, 5.50, 9.00, 10.45, P.SW_Z_BOT - 5.40)
-        + box_at(-3.20, P.SW_Y - 5.60, 5.50, 12.80, 11.40, P.SW_Z_BOT - 5.40)
-        + box_at(7.50, P.SW_Y - 5.60, 5.50, 14.50, 11.40, 27.50)
-        + box_at(9.00, P.SW_Y - 17.00, 5.50, 13.00, 11.80, 9.00)
-        + box_at(11.00, P.SW_Y - 17.00, 5.50, 11.00, 11.80, 27.50)
+        box_at(-20.00, 52.20, 28.00, 42.00, 20.50, 38.00)
+        + box_at(-20.00, 52.20, 11.80, 20.00, 20.50, 18.00)
+        + box_at(11.00, 46.40, 11.80, 11.00, 12.00, 21.70)
     )
-    for mhx, mhz in ((P.SW_X_OFF - 11.10, P.SW_Z_BOT + 2.80), (P.SW_X_OFF + 11.10, P.SW_Z_BOT + 13.10)):
-        for s in m3_side_nut_pocket_y(
-            x=mhx,
-            y_bore=P.SW_Y,
-            y_nut=P.SW_Y - 8.68,
+    for mhy, mhz in (P.SW_HOLE_LOWER, P.SW_HOLE_UPPER):
+        for s in m3_side_nut_pocket_x(
+            x_bore=P.SW_NUT_X,
+            x_nut=P.SW_NUT_X,
+            y=mhy,
             z=mhz,
-            bore_len=24.0,
+            bore_len=7.0,
+            nut_w=2.60,
+            nut_slot_y=5.70,
             bore_d=3.50,
-            cbore_y=None,
+            drop_h=65.50 - mhz,
+            cbore_x=None,
         ).solids():
             sw_cut += s
     body -= sw_cut

@@ -12,7 +12,9 @@ import build123d as bd
 from cad.b123d import params as P
 from cad.b123d.helpers import box_at, cylinder_z
 from cad.b123d.vendor import (
+    is_switch_roller_solid,
     load_vendor_step,
+    switch_placement,
     vendor_pivot_bolt,
     vendor_plunger_ball_step,
     vendor_plunger_body_step,
@@ -146,10 +148,10 @@ def vendor_plunger_ball() -> bd.Solid:
 
 
 def vendor_sw_roller(sy: float) -> bd.Compound:
-    """Genuine McMaster 7779K62.step hinged roller lever & wheel for animated switch actuation."""
+    """Genuine McMaster 7779K62.step hinged roller lever & wheel for animated YZ switch actuation."""
     sw = load_vendor_step("mcmaster_7779K62.step")
-    sw_placed = sw.moved(bd.Pos(P.SW_X_OFF, sy * P.SW_Y, P.SW_Z_BOT + P.SW_H / 2.0) * bd.Rotation(90, 0, 0))
-    lever_solids = [s for s in sw_placed.solids() if s.bounding_box().max.Z > 32.0]
+    sw_placed = sw.moved(switch_placement(sy))
+    lever_solids = [s for s in sw_placed.solids() if is_switch_roller_solid(s)]
     return bd.Compound(label=f"OTS_SwRoller_{'F' if sy > 0 else 'R'}", children=lever_solids)
 
 

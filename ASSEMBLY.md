@@ -1,4 +1,4 @@
-# Illustrated Assembly Manual — Sequential Sim Shifter (`v8.4`)
+# Illustrated Assembly Manual — Sequential Sim Shifter (`v8.5`)
 
 Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Metal Sequential Sim Shifter** (`±13.4°` throw). Every step lists its exact [BOM](BOM.md) Line #, McMaster SKU, printed `.stl` file(s), and fastener count—verified automatically by `pytest` so zero parts are left unaccounted for.
 
@@ -69,12 +69,12 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 | Qty | Part / Hardware | Source |
 | --- | --- | --- |
 | `2×` | Omron V-15G5 short roller-lever microswitches | [BOM Line 5 · `7779K62`](BOM.md) |
-| `2×` | `90°` insulated flag `.187"` quick-disconnects *(NO tabs)* | [BOM Line 15 · `7820K11`](BOM.md) |
-| `4×` | `M3 × 18 mm` SHCS + `4×` `M3` hex nuts | [BOM Sec. 3](BOM.md) |
+| `4×` | `90°` insulated flag `.187"` quick-disconnects *(both `NO` & `COM` tabs, pointing `+X`)* | [BOM Line 15 · `7820K11`](BOM.md) |
+| `4×` | `M3 × 16 mm` SHCS + `4×` `M3` hex nuts | [BOM Sec. 3](BOM.md) |
 
-1. Crimp `22 AWG` leads onto **`2×` `7820K11` `90°` flag spades** (NO tabs) and bottom COM tabs of both **`7779K62`** switches.
-2. Drop **`4×` `M3` hex nuts** into the integrated inner drop chutes (`Y = ±63.40 mm`), seat both **`7779K62`** switches (**both stainless rollers facing inward `-X`**), and clamp each switch with **`2×` `M3 × 18 mm` SHCS**.
-3. Route the rear switch trunk leads forward along the `+X` covered raceway toward `base_electronics`.
+1. Crimp `22 AWG` leads onto **`4×` `7820K11` `90°` flag spades** (both `NO` and `COM` tabs of both **`7779K62`** switches, blade-aligned with crimp barrels pointing straight `+X` toward the wire raceway).
+2. Drop **`4×` `M3` hex nuts** into the captive top-drop chutes in the `-X` switch tower walls (`X = -23.02 mm`, `Y = ±55.35 / ±65.65 mm`), drop both pre-wired **`7779K62`** switches into the open-`+X` `YZ` switch bays (**tabs UP `+Z`, stainless rollers trailing DOWN facing inward `∓Y`**, roller axle parallel to `X`), and clamp each switch from the open `+X` side with **`2×` `M3 × 16 mm` SHCS**.
+3. Route all `4` switch leads straight `+X` from the `7820K11` flags and smoothly down into the `+X` covered raceway toward `base_electronics`.
 
 ---
 
@@ -106,7 +106,7 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 | `1×` | `5/8"-11` thin hex jam nut *(captive inside lowered `Z=17..27 mm` chute)* | [BOM Line 12 · `94846A213`](BOM.md) |
 | `1×` | `5/8"-11` `440C` ball-nose spring plunger (`3408A125`) | [BOM Line 6 · `3408A87`](BOM.md) |
 
-1. **Seat Both Flanged Bronze Bushings (`6338K453`):** Push one bushing into each `Ø11.24 mm` cheek bore by hand or bolt-draw until its `1/16"` flange rests flush against `X = ±16.15 mm`.
+1. **Seat Both Flanged Bronze Bushings (`6338K453`):** Push one bushing into each `Ø11.24 mm` cheek bore by hand or bolt-draw until its `1/16"` flange rests flush against `X = ±18.30 mm` (`0.09 mm/side` free-running clearance inside `5537T951`'s `±20.00 mm` side plates).
 2. **Slide Captive `94846A213` Nut into Lowered `+X` Chute:** Orient parallel hex flats front/rear (`±Y`) and push the `9.83 mm`-tall nut fully into the lowered `Z = 16.94..26.89 mm` chute (`23.99 × 9.95 mm`, `2.16 mm` full-perimeter side walls).
 3. **Thread in `3408A87` Ball Plunger:** Thread the plunger (`ball DOWN`) through the bottom `Ø15.98 mm` coaxial guide bore and all `100%` (`9.83 mm`) of the captive nut so its slotted neck recesses cleanly into the stepped `Ø11.80 mm` upper bore (`+2.2 mm` upward preload travel under `10.55 mm` of solid hub plastic, `~9.7 mm` protruding below `lever_core` at neutral).
 
@@ -125,7 +125,7 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 
 1. Slide the **`47065T259` aluminum spine bar** horizontally through `lever_core`'s `37 mm` enclosed center hub tunnel until its outer `Ø6.53 mm` holes align with `Y = ±38.10 mm`, then thread **`2×` included `1/4"-20 × 1/2"` screws** down from the top (`5/32"` hex key, self-tapping into the `Ø5.55 mm` CF-PLA pilots — `0` nuts needed) until recessed flush at `Z = 62.0 mm` (`±0.09 mm` zero-slop dowel lock, tips stop `0.90 mm` above the die-spring face).
 2. Slide **`1×` `50785K142` brass hex locknut** into `lever_core`'s `+X` captive hex chute (`Z = 70.60..77.20 mm`), then thread the `4830K138` `1/4" NPT` stainless pipe down through the `Ø14.0 mm` guide collar into the locknut until wrench-tight (`~6.7 mm` full engagement).
-3. Feed **`3–4×` `22 AWG` button leads** down the hollow **`4830K138` stainless pipe**, through `lever_core`'s `Ø12.2 → Ø9.2 mm` entry funnel & `Ø7.40 mm` swept conduit, and out the `+X/+Y` hub exit (`Z = 61.0 mm`).
+3. Feed **`3–4×` `22 AWG` button leads** down the hollow **`4830K138` stainless pipe**, through `lever_core`'s `Ø8.4 → Ø13.8 mm` entry funnel & `Ø6.80 mm` swept conduit, and out the `+X/+Y` hub exit (`Z = 61.0 mm`).
 
 ---
 
@@ -158,7 +158,7 @@ Step-by-step **10-stage Lego-style build guide** for the **52 mm Enclosed All-Me
 
 1. Set **`2×` die springs (`9573K32` Blue or `9584K32` Red)** over the `3/8"` steel guide pins and lower the assembled `lever_core` between the `5537T951` side plates.
 2. Slide the **`91259A591` `5/16" × 2"` shoulder screw** from `-X` through both bronze bushings to `+X`; install `1×` `1/4"` flat washer + **`1×` `95615A120` locknut** (`5/32"` hex + `7/16"` wrench). Snug the nylon-insert locknut to zero axial play **without over-torquing** (the `50.80 mm` shoulder ends `1.20 mm` inside the `+X` outer plate face, so cranking the nut tight will bow the cantilevered `+X` plate inward).
-3. Slam-test shifts open-frame: verify both `7779K62` rollers click cleanly at `±12.7°` (just before the `±12.9°` detent snap and `±13.4°` steel stops), and fine-tune plunger preload.
+3. Slam-test shifts open-frame: verify both `7779K62` rollers roll smoothly up the `YZ` cam ramp, click cleanly at `±9.5°`, and dwell at constant `~1.88 mm` plunger-axis travel (`2.35 mm` radial cam depth, `0.48 mm` spare overtravel margin) all the way to the `±12.9°` detent snap and `±13.4°` steel stops; fine-tune plunger preload.
 
 ---
 
@@ -204,9 +204,9 @@ flowchart LR
 [Interactive Mermaid Studio](https://preview.wileyriley.com/m-shifter-v8-harness/) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqNVF1P2zAU_StXeSoqKUko_UAa0pqWdSqFioBgWvbgOm7jkdiR45B2wH_ftVNpa5nQ8hLn-p7j03OP--JQmTDnHJxVJmuaEqXh6jYWgE9ZLdeKFCnMhFx-jx3zgpY_hDwHqSDomkXG16lmCSwrraU4ip0fDdg8Iy0QNrI7cH0DJxDezKENV5NxGz_w5UKru4EggM8PX_5gmUgOFEQpWWnkmsoMZYJ_0oXrxR0seMEMH3tmCkKp2N7xZhcxceV5yWDYCc6M3sJA3AvILIZKkVRcm0L720n7EdJqCWzD9QdaRqQ0tHOZVBlR9tOejUIulRQaJhmjGleclnCnyHZPVFTfF4i-ZQgta65pChRNVzxZM-j3-8NZL0Cm_iDwZr4Pq4ysS2ihMkUoq8n26IBtbCxuzv1fuj2GSaWkGZLMtDuWtYB-zx_Men4Xem7IFTXu3MmKpm5EVsy2Q4T8BbSCDcxPN4F3dOA6NYQ3wp0YDZdS1UQlWLY70HIfITSFUJEkY8dIXuCOKOG00xl8lIGw8T1wFxSmXKwxdJek1EtCnyDMSF6mLMug5cEDV6zcFxVKnDaCoxqBJQw9N2HrNsiCCTD5WPZ3syu1IibRMOdUSfc-GgFRNH0vC7MNLsbGRhAXr7Ez3gqScwqRm0n8Ua1buPgEftDpYe6OwYOyyDi1yl6tjw2RCcSOwALOOvaC7cZ92DsW_-gta8aK_U47p6azt4EylXivtSxcZmbys8oLpjBWf_v-aufToO2kGnT0zhDbGqKZixB8z_Ng-gumX8dokXMMTs5UTnhi_lFeYkenLMdLeQ6xkxD1FDtvpodUWkZbQbGuVYUZcKoiIZqNOcFR57vy22-TS2UN)
 
 1. Bolt **`7618K614`** onto `base_electronics.stl` with **`2×` `M3 × 20 mm` SHCS**.
-2. Flash [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) onto the Pico, solder **`6×` short `22 AWG` jumpers** onto top-edge `Pins 3–8` (`Pin 7 = GP5 → Pole 0`, `Pin 8 = Button GND → Pole 1`, `Pin 6 = GP4 → Pole 2`, `Pin 5 = GP3 → Pole 3`, `Pin 3 = Switch GND → Pole 4`, `Pin 4 = GP2 → Pole 5`), slide the Pico straight down on-edge (`X = -20.0 mm`, USB `+Y`), and lock with **`2×` `M3 × 8 mm` SHCS**.
+2. Flash [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) onto the Pico, solder **`6×` short `22 AWG` jumpers** onto top-edge `Pins 3–8` (`Pin 7 = GP5 → Pole 0`, `Pin 8 = Button GND → Pole 1`, `Pin 6 = GP4 → Pole 2`, `Pin 5 = GP3 → Pole 3`, `Pin 3 = Switch GND → Pole 4`, `Pin 4 = GP2 → Pole 5`), slide the Pico straight down on-edge (`X = -20.0 mm`, USB `+Y`), and lock with **`2×` `M3 × 5 mm` SHCS**.
 3. Clamp all `6` Pico jumpers (`+Y` side) and `8` harness leads (`-Y` side: `Pole 0 = LED+`, `Pole 1 = Button COM + LED-`, `Pole 2 = Button NO`, `Pole 3 = Front NO`, `Pole 4 = Front COM + Rear COM`, `Pole 5 = Rear NO`).
-4. Slide the **second `50785K142` brass locknut** into the `-Y` captive hex chute of [`knob.stl`](cad/stl/knob.stl) *(or [`knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl))*, thread the knob onto the top `1/4" NPT` pipe threads (optionally with a `3rd` `50785K142` underneath as a clocking jam nut), then pull the `3–4× 22 AWG` wires through the `Ø7.40 mm` conduit & `Ø9.25 mm` pipe bore and wire/thread in the lighted pushbutton.
+4. Slide the **second `50785K142` brass locknut** into the `-Y` captive hex chute of [`knob.stl`](cad/stl/knob.stl) *(or [`knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl))*, thread the knob onto the top `1/4" NPT` pipe threads (optionally with a `3rd` `50785K142` underneath as a clocking jam nut), then pull the `3–4× 22 AWG` wires through the `Ø6.80 mm` conduit & `Ø9.25 mm` pipe bore and wire/thread in the lighted pushbutton.
 
 ---
 

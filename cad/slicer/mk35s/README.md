@@ -6,8 +6,8 @@ Built on PrusaSlicer `0.20mm STRUCTURAL @MK3.5 0.4` and `0.15mm STRUCTURAL @MK3.
 
 | Part(s) | Orientation & Supports | Print Profile | Filament Profile | Resolved `--load` Config |
 | :--- | :--- | :--- | :--- | :--- |
-| `base_core_*.stl`, `base_electronics.stl`, `switch_cartridge_*.stl` (`or base_core.stl`) | Flat on bed (**`0` supports**) | `0.20mm STRUCTURAL - Shifter Modular Base (4W 30% Cubic) @MK3.5 0.4` | `Shifter CF-PLA (228C / 55C Bed) @MK3.5` | `resolved/modular_base_cf_pla.ini` |
-| `lever_core.stl` | **`-X` cheek flat on bed `--rotate-y -90`**, `organic` buildplate supports, `dont_support_bridges = 1` | `0.20mm STRUCTURAL - Shifter Lever & Detent (5W 50% Cubic) @MK3.5 0.4` | `Shifter CF-PLA (228C / 55C Bed) @MK3.5` | `resolved/lever_detent_cf_pla.ini` |
-| `detent_insert.stl` | Upright, build-plate `snug` supports | `0.15mm STRUCTURAL - Shifter Detent Insert (5W 50% Cubic) @MK3.5 0.4` | `Shifter CF-PLA (228C / 55C Bed) @MK3.5` | `resolved/detent_insert_cf_pla.ini` |
+| `base_core_*.stl`, `base_electronics.stl` *(or monolithic `base_core.stl`)* | Flat on bed (**`0` supports**) | `0.20mm STRUCTURAL - Shifter Modular Base (4W 30% Cubic) @MK3.5 0.4` | `Shifter CF-PLA (228C / 55C Bed) @MK3.5` | `resolved/modular_base_cf_pla.ini` |
+| `lever_core.stl` | **`-X` cheek flat on bed `--rotate-y -90`**, `organic` buildplate supports, `dont_support_bridges = 1`, `0.15–0.20 mm` elephant-foot comp (`0.185 mm` total pivot axial clearance) | `0.20mm STRUCTURAL - Shifter Lever & Detent (5W 50% Cubic) @MK3.5 0.4` | `Shifter CF-PLA (228C / 55C Bed) @MK3.5` | `resolved/lever_detent_cf_pla.ini` |
+| `detent_insert.stl` | **`-X` side flat on bed `--rotate-y -90`** (**`0` supports**) | `0.15mm STRUCTURAL - Shifter Detent Insert (5W 50% Cubic) @MK3.5 0.4` | `Shifter CF-PLA (228C / 55C Bed) @MK3.5` | `resolved/detent_insert_cf_pla.ini` |
 | `case_rear.stl` & `case_front.stl` | Flip `180°` upside-down on flat roof (**`0` supports**) | `0.20mm STRUCTURAL - Shifter Hinged Clamshell (4W 35% Gyroid) @MK3.5 0.4` | `Shifter CF-PLA (228C / 55C Bed) @MK3.5` | `resolved/clamshell_cf_pla.ini` |
 | `knob.stl` (`19 mm`) & `knob_24mm_arcade.stl` (`24 mm`) | Upright, `5 mm` outer brim (**`0` supports**) | `0.15mm STRUCTURAL - Shifter Knob (5W 50% Cubic) @MK3.5 0.4` | `Shifter CF-PLA (228C / 55C Bed) @MK3.5` | `resolved/knob_cf_pla.ini` |

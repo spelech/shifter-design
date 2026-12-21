@@ -9,7 +9,7 @@
     {
       "pair": ["ots_base_wires", "ots_switches"],
       "max_volume_mm3": 60.0,
-      "reason": "22 AWG switch leads terminate inside 7820K11 NO flag funnels and full 19.5 mm straight .187 COM insulated crimp barrels"
+      "reason": "22 AWG switch leads terminate inside 4x blade-aligned 7820K11 NO & COM flag insulated crimp barrels"
     },
     {
       "pair": ["ots_pico", "ots_usb_cable"],
@@ -25,12 +25,6 @@
       "pair": ["ots_couplings", "ots_stick"],
       "max_volume_mm3": 120.0,
       "reason": "1/4-inch NPT tapered stainless pipe threads through 50785K142 1/4-inch NPSL brass hex locknuts"
-    },
-    {
-      "pair": ["lever_core", "ots_switches"],
-      "angles": [-13.4, 13.4],
-      "max_volume_mm3": 45.0,
-      "reason": "Lever striker pads depress free Omron 7779K62 roller levers by ~1.9 mm at hard stop"
     },
     {
       "pair": ["ots_ball_plunger", "ots_detent_washers"],

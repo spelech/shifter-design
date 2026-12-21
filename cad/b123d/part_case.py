@@ -131,17 +131,19 @@ def _clamshell_magnet_bosses(is_front: bool) -> list[bd.Solid]:
     y0 = 0.15 if is_front else -8.15
     y0_top = 0.15 if is_front else -13.15
     bosses: list[bd.Solid] = []
-    # 3x upper bosses anchored to Z=88 roof (Z=81.25 clears raised lever_core collar & Z=78.00 aluminum side plates)
-    for mx in (-19.50, 18.00, 31.00):
+    # 3x upper bosses anchored to Z=88 roof (shifted to X=-21.00/+20.00 -> >=1.5 mm clearance to lever_core collar at +-13.4 deg)
+    for mx, mz in P.CASE_MAG_POSITIONS:
+        if mz <= 60.0:
+            continue
         f_bot = _rect_xy(mx - 4.6, mx + 4.6, y0, y0 + 8.0, 81.25)
         f_mid = _rect_xy(mx - 5.2, mx + 5.2, y0_top, y0_top + 13.0, 87.50)
         f_top = _rect_xy(mx - 5.2, mx + 5.2, y0_top, y0_top + 13.0, 89.50)
         bosses.append(bd.loft([f_bot, f_mid, f_top], ruled=True).solid())
-    # Mid-far boss anchored to +36.30 inner wall with 45-deg gusset
+    # Mid-far boss anchored to +36.30 inner wall with flush 44.4-deg upside-down gusset (0 horizontal shelf)
     f_l = _rect_xy(26.80, 36.80, y0, y0 + 8.0, 33.40)
     f_l2 = _rect_xy(26.80, 36.80, y0, y0 + 8.0, 42.60)
-    f_r2 = _rect_xy(34.50, 37.00, y0_top, y0_top + 13.0, 49.40)
-    bosses.append((bd.loft([f_l, f_l2, f_r2], ruled=True) + box_at(34.50, y0_top, 33.40, 2.5, 13.0, 16.0)).solid())
+    f_r2 = _rect_xy(36.30, 37.00, y0, y0 + 8.0, 52.30)
+    bosses.append(bd.loft([f_l, f_l2, f_r2], ruled=True).solid())
     return bosses
 
 
@@ -187,7 +189,7 @@ def _cached_case_half(is_front: bool) -> bd.Solid:
         bd.SlotOverall(2.0 * y_ch + 22.60, 22.60, rotation=90)
     body -= bd.loft([ch_b.sketch.face(), ch_t.sketch.face()], ruled=True)
 
-    # 2. 4x flush magnet pockets facing Y = 0 (Z=83.20 leaves >= 1.675 mm floor above Z=78.25 boss bottom)
+    # 2. 4x flush magnet pockets facing Y = 0 (Z=86.20 leaves >= 1.675 mm floor above Z=81.25 boss bottom)
     for mx, mz in P.CASE_MAG_POSITIONS:
         y_start = (y_split_gap - 0.2) if is_front else -(y_split_gap + P.CASE_MAG_H)
         h_mag = P.CASE_MAG_H + 0.2

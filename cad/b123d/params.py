@@ -26,7 +26,7 @@ BUSHING_OD = 11.176
 BUSHING_L = 9.525
 BUSHING_FLG_D = 14.300
 BUSHING_FLG_T = 1.5875
-LEVER_CHEEK_X = 16.15
+LEVER_CHEEK_X = 18.30
 
 # Aluminum spine bar (47065T259)
 SPINE_W = 22.225
@@ -71,22 +71,32 @@ SPR_TOP0_Z = 48.40
 REAR_BOLT_Y = -78.00 - D_BASE_SHIFT
 FRONT_BOLT_Y = 74.50 + D_BASE_SHIFT
 
-# Omron V-15G5 roller switches (7779K62) & lever striker kinematics
-SW_Y = 58.60 + D_BASE_SHIFT  # 63.40 mm
-SW_Z_BOT = 12.20
-SW_X_OFF = -5.00
+# Omron V-15G5 roller switches (7779K62) rotated 90 deg into YZ shift plane (VERT_TABS_UP: hinge ABOVE roller, trailing-link!)
+SW_X_CTR = -14.80
+SW_Y = 60.50
+SW_Z_CTR = 49.00
 SW_LEN = 27.8
 SW_H = 15.9
 SW_W = 10.3
 SW_ROLLER_D = 4.80
-SW_ROLLER_ARM = 8.478
-SW_ROLLER_X = SW_X_OFF - SW_ROLLER_ARM  # -13.478 mm
-SW_ROLLER_Z = SW_Z_BOT + 22.70  # 34.90 mm
-SW_ROLLER_Z_TOP = SW_ROLLER_Z + SW_ROLLER_D / 2.0  # 37.30 mm
-SW_ROLLER_HINGE_Z = SW_Z_BOT + SW_H  # 28.10 mm
-SW_PAD_DEP = 2.30
-SW_ENGAGE_DEG = 11.23
-SW_FIRE_DEG = 12.74
+SW_ROLLER_Y_FREE = 43.35  # inner tangent face of free roller wheel
+SW_ROLLER_Y_CTR = 45.75
+SW_ROLLER_Z = 40.522
+SW_ROLLER_HINGE_Y = 54.455
+SW_ROLLER_HINGE_Z = 49.00
+SW_ROLLER_ARM = math.hypot(SW_ROLLER_Y_CTR - SW_ROLLER_HINGE_Y, SW_ROLLER_Z - SW_ROLLER_HINGE_Z)  # 12.152 mm
+SW_PAD_DEP = 2.35  # radial dwell depth -> ~1.88 mm plunger-axis (Y) travel (>1.60 mm max pretravel, 0.48 mm spare OT margin)
+SW_CAM_R_FREE = math.hypot(SW_ROLLER_Y_CTR, PIVOT_Z - SW_ROLLER_Z) - SW_ROLLER_D / 2.0  # 47.324 mm
+SW_CAM_R_DWELL = SW_CAM_R_FREE + SW_PAD_DEP  # 49.674 mm
+SW_ENGAGE_DEG = 7.15
+SW_FIRE_DEG = 9.50
+SW_DWELL_START_DEG = 10.20
+SW_HOLE_UPPER = (65.65, 60.10)  # (|Y|, Z) upper-outer M3x16 bore
+SW_HOLE_LOWER = (55.35, 37.90)  # (|Y|, Z) lower-inner M3x16 bore
+SW_NO_TAB_Z = SW_Z_CTR + 21.60  # 70.60 mm (center of top NO .187" tab)
+SW_COM_TAB_Z = SW_Z_CTR + 9.00  # 58.00 mm (center of outer COM .187" tab)
+SW_BOLT_HEAD_X = -9.65  # M3x16 SHCS inserted from open +X side into captive M3 nut in -X tower wall
+SW_NUT_X = -23.02  # Captive M3 hex nut centered in X=[-26.05..-20.00] -X tower wall (>=1.72 mm walls)
 
 # Modular base dovetail split planes (switch bays integrated into base_core in v8.2)
 MOD_DT_CLR = 0.18
@@ -138,8 +148,8 @@ CASE_MAG_T = 3.175
 CASE_MAG_D = 6.55    # +0.20 mm press/CA fit (fits 5862K103 1/4"x1/8" or metric Ø6x3 mm)
 CASE_MAG_H = 3.30    # +0.125 mm depth clearance
 CASE_MAG_POSITIONS: tuple[tuple[float, float], ...] = (
-    (-19.50, 86.20),
-    (18.00, 86.20),
+    (-21.00, 86.20),
+    (20.00, 86.20),
     (31.00, 86.20),
     (31.00, 38.00),
 )
@@ -181,13 +191,17 @@ def sim_kinematics_payload() -> dict[str, float]:
         "SPR_SEAT_Z": SPR_SEAT_Z,
         "SPR_TOP0_Z": SPR_TOP0_Z,
         "KNOB_ARM_MM": KNOB_ARM_MM,
+        "SW_X_CTR": SW_X_CTR,
         "SW_Y": SW_Y,
-        "SW_X_OFF": SW_X_OFF,
+        "SW_Z_CTR": SW_Z_CTR,
+        "SW_ROLLER_HINGE_Y": SW_ROLLER_HINGE_Y,
         "SW_ROLLER_HINGE_Z": SW_ROLLER_HINGE_Z,
-        "SW_ROLLER_ARM": SW_ROLLER_ARM,
+        "SW_ROLLER_ARM": round(SW_ROLLER_ARM, 4),
         "SW_PAD_DEP": SW_PAD_DEP,
+        "SW_CAM_R_DWELL": round(SW_CAM_R_DWELL, 4),
         "SW_ENGAGE_DEG": SW_ENGAGE_DEG,
         "SW_FIRE_DEG": SW_FIRE_DEG,
+        "SW_DWELL_START_DEG": SW_DWELL_START_DEG,
         "HINGE_REAR_Y": HINGE_REAR_Y,
         "HINGE_REAR_Z": HINGE_REAR_Z,
         "HINGE_FRONT_Y": HINGE_FRONT_Y,

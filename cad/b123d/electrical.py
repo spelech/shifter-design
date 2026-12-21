@@ -74,24 +74,23 @@ def pico_pin_port(pin_num: int, label: str) -> TerminalPort:
 
 
 def switch_tab_port(which: str, tab: str) -> TerminalPort:
-    """Return the .187-in quick-disconnect tab TerminalPort for front/rear 7779K62 switch."""
+    """Return the .187-in quick-disconnect tab TerminalPort for front/rear VERT_TABS_UP YZ-plane 7779K62 switch."""
     assert which in ("front", "rear") and tab in ("no", "com")
     sy = 1.0 if which == "front" else -1.0
-    yc = sy * P.SW_Y
     if tab == "no":
-        # Lower +X side tab (X[8.90..18.90], Z[16.10..16.86])
+        # Top NO tab (X[-18.66..-10.94], Y=±64.17, Z=SW_NO_TAB_Z) with blade-aligned 7820K11 flag pointing +X
         return TerminalPort(
             port_id=f"sw_{which}_no",
             host_part="switches",
-            xyz=(17.20, yc, 16.48),
+            xyz=(-10.94, sy * 64.17, P.SW_NO_TAB_Z),
             entry_dir=(1.0, 0.0, 0.0),
             description=f"{which.title()} 7779K62 NO tab",
         )
-    # Bottom COM tab (X[-2.35..+7.65], Z[9.56..12.20])
+    # Outer COM tab (X[-18.66..-10.94], Y=±69.77, Z=SW_COM_TAB_Z) with blade-aligned 7820K11 flag pointing +X
     return TerminalPort(
         port_id=f"sw_{which}_com",
         host_part="switches",
-        xyz=(6.50, yc, 10.88),
+        xyz=(-10.94, sy * 69.77, P.SW_COM_TAB_Z),
         entry_dir=(1.0, 0.0, 0.0),
         description=f"{which.title()} 7779K62 COM tab",
     )
@@ -181,10 +180,10 @@ def base_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]]
         p_sw = TERMINAL_PORTS[net.from_port].xyz
         p_euro = TERMINAL_PORTS[net.to_port].xyz
         rx = raceway_x_offsets[idx]
-        # Route out +X from switch tab into the +X raceway, forward to Y=84, then up into Euro -Y bore
+        # Exit straight +X out of blade-aligned 7820K11 flag crimp barrels, sweep smoothly down to +X covered raceway
         pts = [
             p_sw,
-            (22.0, p_sw[1], max(p_sw[2], 12.6)),
+            (18.0, p_sw[1], p_sw[2]),
             (rx, p_sw[1], 13.0 + (idx % 2) * 1.4),
             (rx, 84.5, 13.0 + (idx % 2) * 1.4),
             (p_euro[0], p_euro[1] - 4.0, p_euro[2]),

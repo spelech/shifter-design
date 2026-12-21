@@ -185,17 +185,16 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
     be, lc = _load_m(STL_DIR / "base_electronics.stl"), _load_m(STL_DIR / "lever_core.stl")
     cr, cf = _load_m(STL_DIR / "case_rear.stl"), _load_m(STL_DIR / "case_front.stl")
     kn19, kn24 = _load_m(STL_DIR / "knob.stl"), _load_m(STL_DIR / "knob_24mm_arcade.stl")
-    euro, pico = _load_m(OTS_DIR / "ots_wagos.stl"), _load_m(OTS_DIR / "ots_pico.stl")
+    euro, pico, switches = _load_m(OTS_DIR / "ots_wagos.stl"), _load_m(OTS_DIR / "ots_pico.stl"), _load_m(OTS_DIR / "ots_switches.stl")
     yoke, pillars = _load_m(OTS_DIR / "ots_yoke.stl"), _load_m(OTS_DIR / "ots_pillars.stl")
 
     base_core_m = bcr + bcc + bcf
     all_base_m = base_core_m + be
 
     # 1. Auto-discover every metric bolt across all 5 metric groups: verify head bearing shoulder & outward driver access
-    # Note: switch bolts tighten before attaching base_electronics (verified by sequencing test)
     metric_groups = (
         ("dovetail", build_dovetail_fasteners(simple=True), all_base_m, all_base_m),
-        ("switch", build_switch_fasteners(simple=True), base_core_m, base_core_m),
+        ("switch", build_switch_fasteners(simple=True), base_core_m + switches, base_core_m),
         ("euro", build_euro_strip_fasteners(simple=True), be + euro, be),
         ("hinge", build_hinge_fasteners(simple=True), all_base_m + cr + cf, all_base_m),
         ("pico", vendor_pico_screws(), be + pico, be),

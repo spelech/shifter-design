@@ -255,43 +255,25 @@ def default_tool_access_checks() -> list[ToolAccessCheck]:
                 )
             )
 
-    # 2. M3 switch cartridge bolts (4x M3x16 SHCS, +-Y external access)
-    # Note: m3_switch_front_lower sits 10.8 mm behind base_electronics' Pico cradle (MOD_PICO_Y = 83.60 mm);
-    # in modular assembly order it is tightened before mating base_electronics (or with a <=10 mm stubby hex key).
+    # 2. M3 switch bolts (4x M3x16 SHCS, unobstructed +X horizontal side access into -X captive nut towers)
     sw_holes = (
-        ("lower", P.SW_X_OFF - 11.10, P.SW_Z_BOT + 2.80),
-        ("upper", P.SW_X_OFF + 11.10, P.SW_Z_BOT + 13.10),
+        ("lower", P.SW_HOLE_LOWER[0], P.SW_HOLE_LOWER[1]),
+        ("upper", P.SW_HOLE_UPPER[0], P.SW_HOLE_UPPER[1]),
     )
+    x_head_top = P.SW_BOLT_HEAD_X + 3.20
+    x_end = x_head_top + 45.0
     for side_tag, sy in (("rear", -1.0), ("front", 1.0)):
-        y_head_top = sy * (P.SW_Y + 6.20 + 3.20)
-        y_end = y_head_top + sy * 45.0
-        for h_tag, mx, mz in sw_holes:
-            obs = (
-                ("base_core", "ots_pillars")
-                if (side_tag == "front" and h_tag == "lower")
-                else ("base_core", "base_electronics", "ots_pillars")
-            )
+        for h_tag, mhy, mhz in sw_holes:
             checks.append(
                 ToolAccessCheck(
                     name=f"m3_switch_{side_tag}_{h_tag}",
                     fastener_group="M3_switch",
-                    p_start=(mx, y_head_top, mz),
-                    p_end=(mx, y_end, mz),
+                    p_start=(x_head_top, sy * mhy, mhz),
+                    p_end=(x_end, sy * mhy, mhz),
                     tool_diameter_mm=4.2,  # 2.5 mm hex bit / shaft
-                    obstacles=obs,
+                    obstacles=("base_core", "base_electronics", "ots_pillars"),
                 )
             )
-    # Also check post-electronics stubby hex-key clearance (10.0 mm axial reach) on front lower switch bolt
-    checks.append(
-        ToolAccessCheck(
-            name="m3_switch_front_lower_stubby",
-            fastener_group="M3_switch",
-            p_start=(P.SW_X_OFF - 11.10, P.SW_Y + 9.40, P.SW_Z_BOT + 2.80),
-            p_end=(P.SW_X_OFF - 11.10, P.SW_Y + 19.40, P.SW_Z_BOT + 2.80),
-            tool_diameter_mm=4.2,
-            obstacles=("base_core", "base_electronics", "ots_pillars"),
-        )
-    )
 
     # 3. M3 Euro strip mounting bolts (2x M3x20 SHCS) & 6x terminal clamp screws (+Z access)
     for tag, xt in (("left", P.TB_XC - 16.00), ("right", P.TB_XC + 16.00)):

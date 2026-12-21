@@ -53,21 +53,25 @@ def test_clamshell_usb_unplug_window_and_zero_rear_base_graze() -> None:
     assert not rear_base_hits, f"case_rear grazes base_core during hinge sweep: {rear_base_hits}"
 
 
-def test_dfa_front_lower_switch_bolt_sequencing_constraint() -> None:
-    """Straight 45 mm driver on `m3_switch_front_lower` hits `base_electronics` at Y>=83.6 mm (tighten pre-electronics)."""
-    post_elec_check = ToolAccessCheck(
-        name="m3_switch_front_lower_post_elec",
-        fastener_group="M3_switch",
-        p_start=(P.SW_X_OFF - 11.10, P.SW_Y + 9.40, P.SW_Z_BOT + 2.80),
-        p_end=(P.SW_X_OFF - 11.10, P.SW_Y + 54.40, P.SW_Z_BOT + 2.80),
-        tool_diameter_mm=4.2,
-        obstacles=("base_electronics",),
-    )
-    res = run_tool_access_audit(checks=[post_elec_check])[0]
-    assert not res.unobstructed, "Expected straight 45 mm driver to confirm Pico cradle interference post-electronics"
-    obs, vol, bmin, _ = res.hits[0]
-    assert obs == "base_electronics"
-    assert vol > 10.0 and bmin[1] >= P.MOD_PICO_Y - 0.5
+def test_dfa_all_switch_bolts_unobstructed_post_electronics() -> None:
+    """All 4x horizontal +X M3x16 switch bolts have unobstructed 45 mm driver access even with base_electronics mounted."""
+    checks = []
+    x_head_top = P.SW_BOLT_HEAD_X + 3.20
+    for side_tag, sy in (("rear", -1.0), ("front", 1.0)):
+        for h_tag, (mhy, mhz) in (("lower", P.SW_HOLE_LOWER), ("upper", P.SW_HOLE_UPPER)):
+            checks.append(
+                ToolAccessCheck(
+                    name=f"m3_switch_{side_tag}_{h_tag}_post_elec",
+                    fastener_group="M3_switch",
+                    p_start=(x_head_top, sy * mhy, mhz),
+                    p_end=(x_head_top + 45.0, sy * mhy, mhz),
+                    tool_diameter_mm=4.2,
+                    obstacles=("base_core", "base_electronics", "ots_pillars"),
+                )
+            )
+    results = run_tool_access_audit(checks=checks)
+    blocked = [r for r in results if not r.unobstructed]
+    assert not blocked, f"Expected unobstructed +X hex driver access on all 4x YZ switch bolts: {blocked}"
 
 
 def test_tactile_force_curve_symmetry_and_realistic_breakaway() -> None:

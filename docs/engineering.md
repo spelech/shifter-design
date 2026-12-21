@@ -1,4 +1,4 @@
-# Mechanical Design & Structural Verification (`v8.4`)
+# Mechanical Design & Structural Verification (`v8.5`)
 
 Most DIY 3D-printed sequential shifters fail in the same three places: **printed threads strip** under repeated 20–50 lbf slam shifts, **plastic detent ramps wear smooth** within weeks, and **microswitch levers get crushed** when forced to act as mechanical end stops.
 
@@ -17,7 +17,7 @@ flowchart TD
     Spine --> Plunger["5/8-11 Stainless Ball-Nose Spring Plunger<br/>Adjustable 7-50 lbf Tactile Snap"]
     Spine --> Springs["Dual 3/4 in Chrome-Silicon Die Springs<br/>Solid Flat-Bed Pads + 3/8 in Steel Guide Pins"]
     Spine --> Stops["Dual 1/4-20 Steel Hard-Stop Pedestals<br/>Metal-on-Aluminum Over-Travel Limit @ ±13.4°"]
-    Spine --> Cams["Flat Lever Striker Pads (2.00 mm Dep.)<br/>Omron Roller Microswitches -> 7618K614 -> Pi Pico USB"]
+    Spine --> Cams["YZ Rolling Dwell Cam (~1.88 mm Y Travel)<br/>Omron Roller Microswitches -> 7618K614 -> Pi Pico USB"]
     Plunger --> Insert["Top-Drop Bolt-In Curved R = 56 mm Insert<br/>Three CA-Bonded #10 Grade-8 Steel Washers"]
 ```
 
@@ -25,8 +25,8 @@ flowchart TD
 
 ### Core Subsystem Roles
 
-- **Precision Bronze Bushing Pivot:** A ground `5/16" × 2"` alloy-steel socket-head shoulder screw (`91259A591`) rides inside `2x` SAE 841 oil-embedded sintered bronze flanged sleeve bearings (`6338K453`, `5/16"` ID × `7/16"` OD × `3/8"` L). Because the `50.80 mm` shoulder stops `1.20 mm` inside the `52.00 mm` aluminum side-plate span, tightening the `1/4"-20` locknut clamps the axle rigidly without ever pinching the moving rocker (`+0.16 mm` oil-film clearance per bronze flange).
-- **Captive `1/4" NPSL` Brass Locknuts & Internal Wire Conduit:** Both ends of the hollow `1/4" NPT x 6"` stainless steel shaft (`4830K138`, `Ø9.25 mm` ID) thread `~6.7 mm` wrench-tight into captive machined brass `1/4" NPSL` hex locknuts (`50785K142`, `22.10 mm` AF × `6.35 mm` H) trapped inside flat-roofed side-entry chutes in `lever_core` (`+X` entry under a tapered `Ø14.0 mm` guide collar) and `knob.stl` / `knob_24mm_arcade.stl` (`-Y` entry). Below the lower locknut, a `Ø12.2 → Ø9.2 mm` entry funnel transitions into a `Ø7.40 mm` swept wire conduit routing `3–4× 22 AWG` button leads cleanly out the `+X/+Y` hub exit with zero M3 set screws.
+- **Precision Bronze Bushing Pivot:** A ground `5/16" × 2"` alloy-steel socket-head shoulder screw (`91259A591`) rides inside `2x` SAE 841 oil-embedded sintered bronze flanged sleeve bearings (`6338K453`, `5/16"` ID × `7/16"` OD × `3/8"` L). Because the `50.80 mm` shoulder stops `1.20 mm` inside the `52.00 mm` aluminum side-plate span, tightening the `1/4"-20` locknut clamps the axle rigidly without ever pinching the moving rocker (`0.0925 mm/side` axial thrust clearance per bronze flange).
+- **Captive `1/4" NPSL` Brass Locknuts & Internal Wire Conduit:** Both ends of the hollow `1/4" NPT x 6"` stainless steel shaft (`4830K138`, `Ø9.25 mm` ID) thread `~6.7 mm` wrench-tight into captive machined brass `1/4" NPSL` hex locknuts (`50785K142`, `22.10 mm` AF × `6.35 mm` H) trapped inside flat-roofed side-entry chutes in `lever_core` (`+X` entry under a tapered `Ø14.0 mm` guide collar) and `knob.stl` / `knob_24mm_arcade.stl` (`-Y` entry). Below the lower locknut, a `Ø8.4 → Ø13.8 mm` entry funnel transitions into a `Ø6.80 mm` swept wire conduit routing `3–4× 22 AWG` button leads cleanly out the `+X/+Y` hub exit with zero M3 set screws.
 - **Flat-Bed Modular Base, Unbroken 360° Spring/Stop Cups & Boltless Detent Insert:** `base_core` (`187.5 mm` 1-piece or 3 MK3.5S dovetailed sections `rear`/`center`/`front` locked with `4x` horizontal M3 bolts & `2x` top-drop `-X` / `2x` bottom-entry `+X` captive M3 nuts) and `base_electronics` all print **100% flat on `Z = 0` with zero supports**. Shifting `SPR_Y` to `±36.50 mm` clears `lever_core`'s `±13.4°` plunger sweep while keeping `+1.0 mm` bar overhang past the outer spring coil and eliminating separate hard-stop pedestals/locknuts, creating unbroken 360° circular spring cups (`Ø19.80 mm`) and top-drop `Ø14.45 mm` sockets for **`2× 91259A621`** (`3/8" × 5/8"` shoulder, genuine `.STEP`) internal-spring hard-stop pins (`Z_tip = 38.53 mm`, `5.5 mm` inside the `47065T259` bar tip). The swappable boltless curved `R = 56 mm` `detent_insert.stl` seats `3x` CA-bonded `#10` Grade-8 steel washers (`0.000 mm³` base overlap).
 - **2-Piece Hinged Fastback Clamshell:** `case_rear.stl` and `case_front.stl` pivot `90°+` open on `4x` `M3 × 10 mm` fixed-axle hinge bolts (`Y = -76.8` & `+140.3 mm`, self-tapping `Ø2.85 mm` lugs) and snap shut magnetically via `8x` `1/4" × 1/8"` (`5862K103`) neodymium disc magnets without ever removing the shift knob.
 
@@ -37,7 +37,7 @@ flowchart TD
 Every primary mechanical nut and M3 fastener is verified directly in 3D CAD (`tests/test_fastener_bearing_and_reqs.py`):
 
 - **Captive Side-Entry Locknut Chutes (`50785K142`, `94846A213`, `95615A120`):** Verified for `100%` thread/nylon-collar engagement, per-side closed wall thickness, flat bridgeable roofs, and `0.0000 mm³` 3D `manifold3d` insertion-path sweeps.
-- **Verified Fastener Head Bearing & 3D DFA (`tests/test_fastener_bearing_and_reqs.py`):** Every structural bolt (`4x` switch `M3 × 18` SHCS, `6x` modular dovetail `M3 × 8 / M3 × 12` SHCS, `2x` top `M8` rig bolts, `2x` Euro-strip `M3 × 20` SHCS) is verified via annular B-Rep probe rings to clamp onto a solid bearing shoulder (`0` pass-through counterbores), and all `4x` center dovetail M3 nuts (`-X` top-drop, `+X` bottom-entry) plus both `50785K142` shaft locknuts pass real 3D insertion sweeps alongside zero-interference `3× 22 AWG` wire routing.
+- **Verified Fastener Head Bearing & 3D DFA (`tests/test_fastener_bearing_and_reqs.py`):** Every structural bolt (`4x` switch `M3 × 16` SHCS, `6x` modular dovetail `M3 × 8 / M3 × 12` SHCS, `2x` top `M8` rig bolts, `2x` Euro-strip `M3 × 20` SHCS) is verified via annular B-Rep probe rings to clamp onto a solid bearing shoulder (`0` pass-through counterbores), and all `4x` center dovetail M3 nuts (`-X` top-drop, `+X` bottom-entry) plus both `50785K142` shaft locknuts pass real 3D insertion sweeps alongside zero-interference `3× 22 AWG` wire routing.
 
 ---
 
@@ -53,11 +53,11 @@ Solved directly on the exported `.stl` solids (`relative CG residual < 1e-6`):
 | **1B · Side Plate Yaw Torsion (Naked Frame)** | `6063-T6` (`145 MPa`) | `4,028` | `9.8 / 12.5 MPa` | `0.122 mm` | **`14.7x`** | Stress concentrates around `Z=+20 mm` hole; `14.7x` below yield |
 | **1B · Side Plate Yaw Torsion (Case-Braced)** | `6063-T6` (`145 MPa`) | `4,028` | `0.9 / 1.5 MPa` | `0.0008 mm` | **`157.5x`** | Clamshell + base saddle bracing cuts yaw deflection `150x` |
 | **2 · Rocker Spine (`15 lbf` Hard-Stop)** | `6063-T6` (`145 MPa`) | `3,312` | `53.4 / 59.3 MPa` | `0.189 mm` | **`2.72x`** | Real hole `Kt` captured; mechanical fuse sits near `~40 lbf` |
-| **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `7,867` | `9.6 / 14.5 MPa` | `0.129 mm` | **`5.24x`** | Raised `+3.0 mm` captive `50785K142` locknut, `37 mm` enclosed solid spine tunnel + `2× 1/4"-20` self-tapping keepers (`Y=±38.10`, `±0.09 mm` dowel lock), unbroken `360°` `Ø11.24 mm` bushing seats, `2.30 mm` overtravel-start striker pads, stepped plunger neck bore (`+2.2 mm` travel) & `Ø6.8 mm` wire conduit |
-| **4 · `base_core_front.stl` Split Section (`50 lbf`)** | CF-PLA (`50 MPa`) | `4,518` | `3.4 / 6.8 MPa` | `0.008 mm` | **`14.56x`** | MK3.5S front split (`SPR_Y=36.50 mm`, `SPR_SEAT_Z=11.40 mm` unbroken `360°` circular spring + `91259A621` hard-stop cup bridging `8 mm` Slot-8 T-slot, `X=-12.0 mm` switch tab bend relief & full-depth `45°` gabled dovetails) |
+| **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `7,942` | `8.5 / 13.0 MPa` | `0.102 mm` | **`5.91x`** | Widened `X = ±18.30 mm` cheeks (`0.0925 mm/side` bronze thrust clearance inside `5537T951`), captive `50785K142` locknut collar (`X = [-14.40..+12.40]`, `Y = ±16.50 / ±13.00`, `Z = 84.40 mm` with `>= 1.00 mm` clamshell hard-stop clearance), `37 mm` solid spine tunnel + `2× 1/4"-20` keepers, unbroken `360°` `Ø11.24 mm` bushing seats, `4.40 mm` `YZ` trailing-link pivot-concentric dwell cam (`~1.88 mm` plunger-axis `Y` travel across `10.5°..14.5°`, `0.48 mm` OT margin), stepped plunger neck bore & `Ø6.8 mm` wire conduit |
+| **4 · `base_core_front.stl` Split Section (`50 lbf`)** | CF-PLA (`50 MPa`) | `5,320` | `3.4 / 7.1 MPa` | `0.009 mm` | **`14.94x`** | MK3.5S front split (`SPR_Y=36.50 mm`, `SPR_SEAT_Z=11.40 mm` unbroken `360°` circular spring + `91259A621` hard-stop cup bridging `8 mm` Slot-8 T-slot, open-`+X` `YZ` `VERT_TABS_UP` switch bay at `SW_Z_CTR=49.00 mm` with `-X` captive M3 nuts & `+X` `M3×16` bolts, full-depth `45°` gabled dovetails) |
 | **5 · `detent_insert.stl` Puck (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `1,010` | `1.8 / 2.6 MPa` | `0.006 mm` | **`27.2x`** | Boltless support-free side-printed (`-X` cheek) keyed wedge holds `6 µm` max deflection at `50 lbf` |
-| **6 · `case_front.stl` Fastback Clamshell Brace** | CF-PLA (`50 MPa`) | `4,466` | `0.5 / 0.9 MPa` | `0.015 mm` | **`104.1x`** | `<=46°` self-supporting fastback slope (`0` slicer overhang warnings) + hinge ears & magnetic seam |
-| **7 · `base_core.stl` Unified Core (`50 lbf`)** | CF-PLA (`50 MPa`) | `7,109` | `2.4 / 8.3 MPa` | `0.014 mm` | **`21.32x`** | Full dovetailed core with unbroken `360°` circular `91259A621` internal-spring hard-stop cups (honest `8 mm` T-slot BC) carries `50 lbf` slam with `21.3x` margin |
+| **6 · `case_front.stl` Fastback Clamshell Brace** | CF-PLA (`50 MPa`) | `4,466` | `0.5 / 0.9 MPa` | `0.015 mm` | **`110.2x`** | `<=46°` self-supporting fastback slope, widened upper magnet boss clearance (`-21.0 / +20.0 mm`) & flush `44.4°` `+X` mid-wall magnet boss gusset (`0` mid-air cantilevers) + hinge ears & magnetic seam |
+| **7 · `base_core.stl` Unified Core (`50 lbf`)** | CF-PLA (`50 MPa`) | `8,220` | `2.1 / 8.8 MPa` | `0.015 mm` | **`23.66x`** | Full dovetailed core with unbroken `360°` circular `91259A621` internal-spring hard-stop cups (honest `8 mm` T-slot BC) carries `50 lbf` slam with `23.7x` margin |
 
 ![FEA Study 1A — Aluminum Side Plate 50 lbf Panic Slam](/fea/fea_01_side_plate_slam.png)
 
@@ -121,8 +121,8 @@ flowchart LR
         DOCS["BOM.md · ASSEMBLY.md<br/>REQUIREMENTS.md · CHANGELOG.md"]
     end
     subgraph Build["Deterministic Generators (<=500 LOC)"]
-        EXP["build_colored_assembly.py<br/>15 Printed + 30 OTS STLs & 2 GLBs"]
-        SIM["build_motion_simulator.py<br/>37-Group WebGL Bundle (0.4s Cached)"]
+        EXP["build_colored_assembly.py<br/>11 Printed + 35 OTS STLs & 2 GLBs"]
+        SIM["build_motion_simulator.py<br/>40-Group WebGL Bundle (0.4s Cached)"]
         FEA["run_fea_studies.py + fea_tet.py<br/>3D HEX8 & Gmsh TET4 FEA"]
         SYNC["scripts/sync_site_assets.py<br/>Zero-Dup VitePress Stage"]
     end

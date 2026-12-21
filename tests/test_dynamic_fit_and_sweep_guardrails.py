@@ -29,7 +29,6 @@ from cad.b123d.vendor import (
     vendor_couplings,
     vendor_plunger_and_jam_nut,
     vendor_stick,
-    vendor_switches,
 )
 from cad.b123d.vendor_aux import vendor_yoke_bolts
 from cad.dfa_kinematics import make_cylinder_segment
@@ -286,16 +285,39 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
     if abs(p_gable.max.Y - p_plain.max.Y) > 0.05:
         failures.append(f"dovetail_prism(gable_top=True) truncated Y extent: {p_gable.max.Y:.2f} vs {p_plain.max.Y:.2f}")
 
-    # 4. Auto-discover bottom switch terminal bends (Z < SW_Z_BOT) & assert >=2.5 mm -X stamping/bend relief vs base walls
+    # 4. C-01: Axial pivot thrust clearance — seated 6338K453 flanges must clear 5537T951 inner faces (±20.00 mm) by 0.05..0.25 mm/side
+    for idx, brg in enumerate(vendor_bearings().solids()):
+        bb = brg.bounding_box()
+        outer_x = max(abs(bb.min.X), abs(bb.max.X))
+        axial_clr = P.RAIL_HALF_X - outer_x
+        if not (0.05 <= axial_clr <= 0.25):
+            failures.append(
+                f"C-01 pivot axial clearance on bearing[{idx}]={axial_clr:.3f} mm outside 0.05..0.25 mm "
+                f"(flange outer |X|={outer_x:.3f} vs pillar inner {P.RAIL_HALF_X:.2f})"
+            )
+
+    # 4b. H-07: Actual YZ switch NO/COM +X 7820K11 flag wire exits must clear base_core_rear & base_core_front walls
     base_ends = _load_m(STL_DIR / "base_core_rear.stl") + _load_m(STL_DIR / "base_core_front.stl")
-    for idx, s in enumerate(vendor_switches(include_roller=False).solids()):
-        sbb = s.bounding_box()
-        if sbb.min.Z < P.SW_Z_BOT - 0.5 and sbb.max.Z <= P.SW_Z_BOT + 0.2:
-            # Stamped L-tab exiting switch bottom: require >=2.5 mm unobstructed -X bend relief envelope
-            relief_box = m3d.Manifold.cube([2.5, sbb.size.Y, sbb.size.Z], False).translate([sbb.min.X - 2.5, sbb.min.Y, sbb.min.Z])
-            hit = float((relief_box ^ base_ends).volume())
+    for sy in (-1.0, 1.0):
+        for tag, yc, zc in (("NO", sy * 64.17, P.SW_NO_TAB_Z), ("COM", sy * 69.77, P.SW_COM_TAB_Z)):
+            exit_box = m3d.Manifold.cube([20.0, 4.0, 4.0], False).translate([-10.94, yc - 2.0, zc - 2.0])
+            hit = float((exit_box ^ base_ends).volume())
             if hit > 0.01:
-                failures.append(f"switch_bottom_tab[{idx}] @(X={sbb.min.X:.2f}, Y={sbb.center().Y:.1f}): shelf within 2.5 mm of bend ({hit:.2f} mm^3)")
+                failures.append(f"switch_{tag} sy={sy:+.0f} +X flag exit blocked by base wall ({hit:.2f} mm^3)")
+
+    # 4c. H-08: Clamshell halves (printed upside-down) must have 0 horizontal cantilevers > 1.00 mm (magnet boss gusset fixed)
+    from cad.dfam_overhang_audit import audit_stl
+
+    for case_name in ("case_front.stl", "case_rear.stl"):
+        rep = audit_stl(STL_DIR / case_name, "flip_x_180", "CF-PLA", "none")
+        if rep.max_cantilever_reach_mm > 1.00:
+            failures.append(f"H-08 {case_name} upside-down max_cantilever={rep.max_cantilever_reach_mm:.2f} mm > 1.00 mm")
+
+    # 4d. C-04: Zero stale M3x8 / M3 × 8 Pico keeper strings in ASSEMBLY.md or manifest.py
+    for doc_p in (REPO_ROOT / "ASSEMBLY.md", REPO_ROOT / "cad" / "b123d" / "manifest.py"):
+        txt = doc_p.read_text(encoding="utf-8")
+        if "M3x8_Pico" in txt or "M3x8 Horizontal Pico" in txt or "lock with **`2×` `M3 × 8 mm`" in txt:
+            failures.append(f"C-04 stale M3x8 Pico keeper string found in {doc_p.name}")
 
     # 5. Acute-corner / diagonal-pinch guardrail in lever_core plunger/hub zone (catches non-parallel knife-edges like old 0.15 mm pinch)
     for tag, z_lo, z_hi, r_in, r_out, min_fill in (

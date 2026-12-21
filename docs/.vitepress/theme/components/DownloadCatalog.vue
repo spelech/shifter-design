@@ -18,7 +18,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '11,130 tris',
+    tris: '10,128 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
@@ -27,7 +27,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '6,586 tris',
+    tris: '6,190 tris',
     href: '/downloads/stl/base_core_rear.stl'
   },
   {
@@ -36,7 +36,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '2,988 tris',
+    tris: '3,044 tris',
     href: '/downloads/stl/base_core_center.stl'
   },
   {
@@ -45,7 +45,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 40% gyroid',
-    tris: '6,916 tris',
+    tris: '6,550 tris',
     href: '/downloads/stl/base_core_front.stl'
   },
   {
@@ -68,11 +68,11 @@ const rigidParts: PartItem[] = [
   },
   {
     file: 'lever_core.stl',
-    title: 'Bronze Bushing Rocker + Flat Striker Pads & Captive 1/4" NPSL Locknut Collar',
+    title: 'Bronze Bushing Rocker + YZ Rolling Dwell Cam & Captive 1/4" NPSL Locknut Collar',
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay coplanar -X cheek flat on bed (organic supports)',
     settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '12,656 tris',
+    tris: '12,996 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
@@ -81,7 +81,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '6,038 tris',
+    tris: '6,068 tris',
     href: '/downloads/stl/case_rear.stl'
   },
   {
@@ -90,7 +90,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '6,252 tris',
+    tris: '6,324 tris',
     href: '/downloads/stl/case_front.stl'
   },
   {
@@ -139,7 +139,7 @@ const cadBundles = [
 
 <template>
   <div>
-    <h2>1. Core Printable Parts (13 Rigid CF-PLA STLs · Modular Base, Clamshell &amp; 19/24 mm Knobs)</h2>
+    <h2>1. Core Printable Parts (11 Rigid CF-PLA STLs · Modular Base, Clamshell &amp; 19/24 mm Knobs)</h2>
     <div class="dl-grid">
       <div v-for="p in rigidParts" :key="p.file" class="dl-card">
         <div class="dl-top">

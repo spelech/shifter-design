@@ -93,26 +93,22 @@ def build_euro_strip_fasteners(simple: bool = True) -> bd.Compound:
 
 
 def build_switch_fasteners(simple: bool = True) -> bd.Compound:
-    """4x M3x18 SHCS + 4x captive M3 hex nuts for both Omron V-15G5 switches (`Y = ±SW_Y`)."""
-    bolt = m3_shcs(18.0, simple=simple)
+    """4x horizontal +X-entry M3x16 SHCS + 4x captive M3 hex nuts in -X tower wall for both YZ-plane 7779K62 switches."""
+    bolt = m3_shcs(16.0, simple=simple)
     nut = m3_hex_nut(simple=simple)
-    # Center hex nut along its Z axis (`2.40 mm` thick -> `-1.20 mm`) before Y-axis rotation
     nut_centered = nut.moved(bd.Pos(0.0, 0.0, -1.20))
-    nut_rot = bd.Rotation(90.0, 0.0, 0.0) * bd.Rotation(0.0, 0.0, 30.0)
+    nut_rot = bd.Rotation(0.0, 90.0, 0.0)
+    bolt_rot = bd.Rotation(0.0, 90.0, 0.0)  # head in +X, shank extending -X through switch into captive -X nut
     holes = (
-        ("lower", P.SW_X_OFF - 11.10, P.SW_Z_BOT + 2.80),
-        ("upper", P.SW_X_OFF + 11.10, P.SW_Z_BOT + 13.10),
+        ("lower", P.SW_HOLE_LOWER[0], P.SW_HOLE_LOWER[1]),
+        ("upper", P.SW_HOLE_UPPER[0], P.SW_HOLE_UPPER[1]),
     )
     children: list[bd.Shape] = []
     for side, sy in (("rear", -1.0), ("front", 1.0)):
-        bolt_rot = bd.Rotation(-90.0 * sy, 0.0, 0.0)
-        # Seat SHCS head flush on outer integrated switch bay wall (Y = ±71.60 mm)
-        y_head_seat = sy * 71.63
-        y_nut = sy * (P.SW_Y - 8.68)
-        for h_tag, mx, mz in holes:
-            b = bolt.moved(bd.Pos(mx, y_head_seat, mz) * bolt_rot)
-            b.label = f"switch_{side}_{h_tag}_m3x18"
-            n = nut_centered.moved(bd.Pos(mx, y_nut, mz) * nut_rot)
+        for h_tag, mhy, mhz in holes:
+            b = bolt.moved(bd.Pos(P.SW_BOLT_HEAD_X, sy * mhy, mhz) * bolt_rot)
+            b.label = f"switch_{side}_{h_tag}_m3x16"
+            n = nut_centered.moved(bd.Pos(P.SW_NUT_X, sy * mhy, mhz) * nut_rot)
             n.label = f"switch_{side}_{h_tag}_m3_nut"
             children.extend([b, n])
     return bd.Compound(label="Fasteners_Switches", children=children)

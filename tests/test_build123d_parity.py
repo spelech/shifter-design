@@ -176,6 +176,10 @@ def test_build123d_minimum_running_clearances() -> None:
     """SolidWorks-style BRepExtrema minimum-clearance floors on critical moving & USB interfaces."""
     lever = build_lever_core()
     pillars = vendor_pillars()
-    assert min_brep_distance_mm(lever, pillars) >= 3.50, "lever_core cheek clearance to 5537T951 plates shrunk below 3.50 mm"
-    assert min_brep_distance_mm(vendor_bearings(), pillars) >= 2.20, "bronze bushing flange clearance to 5537T951 plates below 2.20 mm"
+    assert 1.65 <= min_brep_distance_mm(lever, pillars) <= 1.85, (
+        "lever_core cheek clearance to 5537T951 plates must sit in 1.65..1.85 mm (1.5875 mm bronze flange + 0.09 mm/side clearance)"
+    )
+    assert 0.05 <= min_brep_distance_mm(vendor_bearings(), pillars) <= 0.25, (
+        "bronze bushing flange clearance to 5537T951 plates must sit in 0.05..0.25 mm/side (C-01 free-running axial fit)"
+    )
     assert min_brep_distance_mm(build_case_front(), vendor_pico()) >= 2.50, "case_front clearance to genuine Pico-R3 STEP below 2.50 mm"
