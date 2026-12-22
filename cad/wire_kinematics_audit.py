@@ -213,27 +213,29 @@ def _sample_cubic_bezier(p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, p3: np.
     return (u**3) * p0 + 3.0 * (u**2) * t * p1 + 3.0 * u * (t**2) * p2 + (t**3) * p3
 
 
-def _flex_wire_specs() -> list[tuple[str, tuple[float, float], float, float]]:
+def _flex_wire_specs() -> list[tuple[str, tuple[float, float], float, float, float]]:
     t = sim_flex_wire_targets()
     return [
-        ("flex_p2_btn_no", (0.80, 0.80), t["TB_P2_X"], 22.10),
-        ("flex_p0_led_pwm", (-0.80, 0.80), t["TB_P0_X"], 22.10),
-        ("flex_p1a_btn_com", (0.80, -0.80), t["TB_P1_X"] + 0.70, 21.60),
-        ("flex_p1b_led_gnd", (-0.80, -0.80), t["TB_P1_X"] - 0.70, 21.60),
+        ("flex_p2_btn_no", (0.80, 0.80), t["TB_P2_X"], t["TB_P2_Y"], 22.10),
+        ("flex_p0_led_pwm", (-0.80, 0.80), t["TB_P0_X"], t["TB_P0_Y"], 22.10),
+        ("flex_p1a_btn_com", (0.80, -0.80), t["TB_P1_X"], t["TB_P1_Y"] + 0.70, 21.60),
+        ("flex_p1b_led_gnd", (-0.80, -0.80), t["TB_P1_X"], t["TB_P1_Y"] - 0.70, 21.60),
     ]
 
 
 def _flex_ctrl_points(
-    e_off: tuple[float, float], tx: float, z3: float, ang_deg: float, bow_scale: float
+    e_off: tuple[float, float], tx: float, ty: float, z3: float, ang_deg: float, bow_scale: float
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     t = sim_flex_wire_targets()
     p0 = _rot_pt_pivot(
         _CONDUIT_EXIT_PT + 2.5 * _CONDUIT_EXIT_DIR + e_off[0] * _CONDUIT_EXIT_LAT + e_off[1] * _CONDUIT_EXIT_UP,
         ang_deg,
     )
-    p1 = p0 + (24.0 + 1.5 * bow_scale) * _rot_vec_pivot(_CONDUIT_EXIT_DIR, ang_deg) + np.array([1.2 * bow_scale, 0.0, 0.0])
-    p2 = np.array([24.0 + 2.2 * bow_scale + e_off[0], 68.0, 28.0 + 1.2 * bow_scale + e_off[1]])
-    return p0, p1, p2, np.array([tx - 0.70, 76.0, z3]), np.array([tx, t["TB_WIRE_Y_NEG"], t["TB_WIRE_Z"]])
+    # Gentle upward C-arch inside X<=22.0: R_min >= 13.5 mm, slack >= 8 mm, > 4 mm clear of symmetric ±26.30 shell!
+    d = _rot_vec_pivot(_CONDUIT_EXIT_DIR, ang_deg)
+    p1 = p0 + (16.0 + 1.0 * bow_scale) * d + np.array([-0.5 * bow_scale, 0.0, 14.0 + 2.2 * bow_scale])
+    p2 = np.array([21.2 + 0.4 * e_off[0], 78.0, 60.0 + 2.5 * bow_scale + e_off[1]])
+    return p0, p1, p2, np.array([tx + 2.40, ty - 10.0, z3]), np.array([tx, ty, t["TB_WIRE_Z"]])
 
 
 def dynamic_flex_loop_paths(
@@ -241,17 +243,17 @@ def dynamic_flex_loop_paths(
 ) -> dict[str, dict[float, tuple[np.ndarray, np.ndarray]]]:
     """Solve inextensible constant-arc-length 3D flex-loop curves across lever sweep angles."""
     out: dict[str, dict[float, tuple[np.ndarray, np.ndarray]]] = {}
-    for wire_id, e_off, tx, z3 in _flex_wire_specs():
-        l_ref = polyline_arc_length(_sample_cubic_bezier(*_flex_ctrl_points(e_off, tx, z3, -P.MAX_THROW_DEG, 0.0)[:4], steps))
+    for wire_id, e_off, tx, ty, z3 in _flex_wire_specs():
+        l_ref = polyline_arc_length(_sample_cubic_bezier(*_flex_ctrl_points(e_off, tx, ty, z3, -P.MAX_THROW_DEG, 0.0)[:4], steps))
         per_ang: dict[float, tuple[np.ndarray, np.ndarray]] = {}
         for ang in angles:
             s_sol = float(brentq(
-                lambda s, eo=e_off, x=tx, z=z3, a=ang, lt=l_ref: (
-                    polyline_arc_length(_sample_cubic_bezier(*_flex_ctrl_points(eo, x, z, a, s)[:4], steps)) - lt
+                lambda s, eo=e_off, x=tx, y=ty, z=z3, a=ang, lt=l_ref: (
+                    polyline_arc_length(_sample_cubic_bezier(*_flex_ctrl_points(eo, x, y, z, a, s)[:4], steps)) - lt
                 ),
-                -3.0, 12.0,
+                -0.5, 24.0,
             ))
-            q0, q1, q2, q3, q4 = _flex_ctrl_points(e_off, tx, z3, ang, s_sol)
+            q0, q1, q2, q3, q4 = _flex_ctrl_points(e_off, tx, ty, z3, ang, s_sol)
             per_ang[ang] = (_sample_cubic_bezier(q0, q1, q2, q3, steps), np.linspace(q3, q4, 10))
         out[wire_id] = per_ang
     return out

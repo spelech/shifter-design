@@ -2,6 +2,17 @@
 
 All notable design milestones and releases of the **Sequential Sim Shifter** are documented in this file.
 
+## [v8.6] — 2026-12-22 — Symmetric `57.6 mm` Slide-In Clamshell, 2-Piece Modular Base, Flat-Printed Switch Cartridges & `100%` Captive M3 Fasteners
+- **Symmetric `57.6 mm` Slide-In Bolted Fastback Clamshell (`0` Hinges, `0` Magnets):**
+  - Replaced the `v8.1` hinged/magnetic clamshell with self-supporting `45°` horizontal `±X` slide rails, split `45°` pivot teardrops, and `4× M3 × 10 mm` semi-flush rail-lock SHCS into captive `M3` nuts (`case_rear.stl` + `case_front.stl`, mated via `bd.LinearJoint`, `0.000 mm³` interference across `0..120 mm` linear slide-out even with Micro-USB plugged in; FEA SF `41.15×`).
+- **2-Piece Modular Base (`11` Watertight STLs) & Flat-Printed Switch Cartridges:**
+  - Retired the 3-piece `base_core_{rear,center,front}` split in favor of unified `base_core.stl` (`185.8 × 51.6 × 31.8 mm`, fits `250 × 210 mm` MK3.5S bed with `64.2 mm` spare, `20.86×` slam SF) + symmetric `base_electronics.stl` (`90°` rotated longitudinal `7618K614` Euro strip with `2× M3×22` SHCS).
+  - Replaced tall vertical switch towers with flat-printed (`--rotate-y +90`, `0` supports) `switch_mount_{rear,front}.stl` cartridges (`20 mm` vertical dovetail keys + `2× M3×8` locks) aligned concentrically with genuine `mcmaster_7779K62.step` mounting holes (`4× M3×14`, `0.000 mm³` switch-body interference).
+  - Added non-conductive neat PLA/PETG `pico_keeper.stl` vertical bar dropping into a tight blind floor slot in front of the Raspberry Pi Pico and clamping horizontally from `+X` with `1× M3×10` SHCS into a `-X` captive `M3` nut on `base_electronics`'s raised top tab (`Z = 36.5 mm`, `5.0 mm` above Pico, `98%` nut engagement, `0` self-tapping screws).
+- **Open Wire Routing & Hardened CI Guardrails:**
+  - Removed blind floor wire tunnels (`ots_base_wires` routes along the open `+X` corridor) and promoted `ots_sloop_wires` (upward C-arch flex loop) to `"static"` in the all-pairs `collision_check.py` matrix (`0` unexpected collisions).
+  - Tightened Gate 1 (`>= 140°` for small screw bores), added vendor-host B-Rep fastener collision checks (`ots_switches`, `ots_wagos`, `ots_pico`), and enforced `>= 80%` captive-nut engagement across all `15×` metric `M3` bolts.
+
 ## [v8.1] — 2026-12-15 — Pre-Print Finalization: Real `5862K103` Magnets, Real `3408A125` Plunger, Lowered Nut, Boltless Detent & 10-Step Lego Assembly
 - **Interactive Parts/Explode Inspector, M3 Fasteners & Wiring Alignment (PR #47):**
   - Added the interactive WebGL parts/explode inspector, full metric M3 fastener groups (`hinge_bolts`, `dovetail_bolts`, `switch_bolts`, `euro_bolts`), and aligned flex-loop wiring.

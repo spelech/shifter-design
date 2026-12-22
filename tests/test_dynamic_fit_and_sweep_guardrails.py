@@ -86,13 +86,13 @@ def test_zero_optional_boolean_hardware_flags_and_bom_sync() -> None:
 
 
 def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() -> None:
-    """All 20 auto-discovered captive nut pockets must hold [0.06, 0.25] mm planar AF slip-fit; plunger bore <= +0.16 mm."""
+    """All auto-discovered captive nut pockets must hold [0.06, 0.25] mm planar AF slip-fit; plunger bore <= +0.16 mm."""
+    from cad.b123d.vendor_aux import vendor_pico_screws
+
     parts = {
         k: build_named_shape(k)
         for k in (
-            "base_core_rear",
-            "base_core_center",
-            "base_core_front",
+            "base_core",
             "base_electronics",
             "lever_core",
             "knob",
@@ -102,18 +102,19 @@ def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() 
     failures: list[str] = []
     checked_nuts = 0
 
-    # 1. Auto-discovered metric M3 captive nuts across base modules
+    # 1. Auto-discovered metric M3 captive nuts across base modules (dovetail + switch + euro + pico_keeper)
     m3_groups = (
         ("dovetail", _group_brep_bolts_and_nuts(build_dovetail_fasteners())),
         ("switch", _group_brep_bolts_and_nuts(build_switch_fasteners())),
         ("euro", _group_brep_bolts_and_nuts(build_euro_strip_fasteners())),
+        ("pico_keeper", _group_brep_bolts_and_nuts(vendor_pico_screws())),
     )
     base_assy = bd.Compound(
         children=[
-            parts["base_core_rear"],
-            parts["base_core_center"],
-            parts["base_core_front"],
+            parts["base_core"],
             parts["base_electronics"],
+            build_named_shape("switch_mount_rear"),
+            build_named_shape("switch_mount_front"),
         ]
     )
     for gname, items in m3_groups:
@@ -170,7 +171,7 @@ def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() 
                 f"(bore={bore_y:.3f}, plunger={plunger_major_d:.3f})"
             )
 
-    assert checked_nuts == 16, f"Expected 16 captive nuts checked for pocket play, checked {checked_nuts}"
+    assert checked_nuts == 15, f"Expected 15 captive nuts checked for pocket play, checked {checked_nuts}"
     assert not failures, "Captive nut pocket / guide bore anti-slop bounds violated:\n  " + "\n  ".join(failures)
 
 
@@ -211,7 +212,7 @@ def test_captive_nuts_engage_verified_male_thread_span() -> None:
 def test_unclocked_rotating_nut_360_circumcircle_rom_sweep() -> None:
     """Any unclocked external clocking nut (and negative control on lower plunger nut) is swept as a 360-deg circumcylinder."""
     static_m = m3d.Manifold()
-    for sname in ("base_core_rear", "base_core_center", "base_core_front", "base_electronics", "detent_insert", "case_rear", "case_front"):
+    for sname in ("base_core", "base_electronics", "detent_insert", "case_rear", "case_front"):
         static_m = static_m + _load_m(STL_DIR / f"{sname}.stl")
     springs_m = _load_m(OTS_DIR / "ots_return_springs.stl")
     obstacles = static_m + springs_m
@@ -296,8 +297,8 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
                 f"(flange outer |X|={outer_x:.3f} vs pillar inner {P.RAIL_HALF_X:.2f})"
             )
 
-    # 4b. H-07: Actual YZ switch NO/COM +X 7820K11 flag wire exits must clear base_core_rear & base_core_front walls
-    base_ends = _load_m(STL_DIR / "base_core_rear.stl") + _load_m(STL_DIR / "base_core_front.stl")
+    # 4b. H-07: Actual YZ switch NO/COM +X 7820K11 flag wire exits must clear base_core walls
+    base_ends = _load_m(STL_DIR / "base_core.stl")
     for sy in (-1.0, 1.0):
         for tag, yc, zc in (("NO", sy * 64.17, P.SW_NO_TAB_Z), ("COM", sy * 69.77, P.SW_COM_TAB_Z)):
             exit_box = m3d.Manifold.cube([20.0, 4.0, 4.0], False).translate([-10.94, yc - 2.0, zc - 2.0])
@@ -360,8 +361,8 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
     if spr_ov < 0.80:
         failures.append(f"47065T259 bar tip overhang past spring coil={spr_ov:.2f} mm < 0.80 mm (SPR_Y={P.SPR_Y:.2f})")
     # Verify 100% unbroken 360-deg circular cup walls around both Y=±SPR_Y springs & 91259A621 heads
-    for sy, bname in ((-1.0, "base_core_rear"), (1.0, "base_core_front")):
-        b_solid = build_named_shape(bname)
+    b_solid = build_named_shape("base_core")
+    for sy in (-1.0, 1.0):
         for tag, z_lo, z_hi, r_in, r_out in (
             ("pin_socket_360", P.PIN_Z_BOT + 0.5, P.SPR_SEAT_Z - 0.5, 7.35, 9.20),
             ("spring_cup_360", P.SPR_SEAT_Z + 1.0, 30.5, 10.05, 11.75),
@@ -371,7 +372,7 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
             )
             fill = sum(s.volume for s in (b_solid & ring).solids()) / ring.volume
             if fill < 0.98:
-                failures.append(f"{bname} {tag} wall not 360-deg unbroken (fill={fill:.2f} < 0.98)")
+                failures.append(f"base_core (sy={sy:+.0f}) {tag} wall not 360-deg unbroken (fill={fill:.2f} < 0.98)")
 
     assert not failures, "Bearing press-fit / switch tab bend-relief failures:\n  " + "\n  ".join(failures)
 

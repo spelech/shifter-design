@@ -181,13 +181,3 @@ def vendor_plunger_ball_step() -> bd.Solid:
     bb = ball.bounding_box()
     c = bb.center()
     return ball.moved(bd.Rotation(-90, 0, 0) * bd.Pos(-c.X, -c.Y, -c.Z))
-
-
-def vendor_case_magnets(is_front: bool) -> bd.Compound:
-    """4x genuine McMaster 5862K103.step 1/4in x 1/8in N52 disc magnets seated in rear or front clamshell pockets."""
-    mag = load_vendor_step("mcmaster_5862K103.step")
-    rot = bd.Rotation(90, 0, 0)
-    yc = (P.CASE_SPLIT_GAP + P.CASE_MAG_T / 2.0) if is_front else -(P.CASE_SPLIT_GAP + P.CASE_MAG_T / 2.0)
-    parts = [mag.moved(bd.Pos(mx, yc, mz) * rot) for mx, mz in P.CASE_MAG_POSITIONS]
-    label = "OTS_5862K103_Magnets_Front" if is_front else "OTS_5862K103_Magnets_Rear"
-    return bd.Compound(label=label, children=parts)

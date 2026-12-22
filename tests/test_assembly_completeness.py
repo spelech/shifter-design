@@ -34,7 +34,6 @@ BOM_SKU_TARGETS: dict[str, tuple[str, ...]] = {
     "95615A120": ("ots_bolts",),
     "7820K11": ("ots_switches",),
     "7618K614": ("ots_wagos", "ots_bolts"),
-    "5862K103": ("ots_case_magnets_rear", "ots_case_magnets_front"),
 }
 
 BENCH_ITEM_TARGETS: dict[str, tuple[str, ...]] = {
@@ -72,7 +71,7 @@ def test_1_to_1_bom_step_inventory_and_manifest_checksums() -> None:
         r"step_file:\s*(cad/vendor/[A-Za-z0-9_.-]+\.step)\s*\n\s*size_bytes:\s*(\d+)\s*\n\s*sha256:\s*([0-9a-f]{64})",
         manifest_txt,
     )
-    assert len(step_entries) == 18, f"Expected 18 STEP entries (17 McMaster + 1 Pico), found {len(step_entries)}"
+    assert len(step_entries) == 17, f"Expected 17 STEP entries (16 McMaster + 1 Pico), found {len(step_entries)}"
 
     registered_files = set()
     for rel_path, sz_str, expected_sha in step_entries:
@@ -129,7 +128,6 @@ def test_simulator_vendor_parts_match_step_geometry() -> None:
     """Anti-mock guardrail: split plunger and clamshell magnets must match real vendor .STEP B-Rep volumes."""
     from cad.b123d.vendor import load_vendor_step
     from cad.b123d.vendor_aux import vendor_plunger_ball, vendor_plunger_body
-    from cad.b123d.registry import build_named_shape
 
     plunger_step_vol = load_vendor_step("mcmaster_3408A125.step").volume
     nut_step_vol = load_vendor_step("mcmaster_94846A213.step").volume
@@ -138,13 +136,6 @@ def test_simulator_vendor_parts_match_step_geometry() -> None:
         f"Split simulator plunger volume ({split_plunger_vol:.2f} mm^3) drifted from real "
         f"3408A125.step + 94846A213.step ({plunger_step_vol + nut_step_vol:.2f} mm^3) — mock detected?"
     )
-
-    mag_step_vol = load_vendor_step("mcmaster_5862K103.step").volume
-    for target in ("ots_case_magnets_rear", "ots_case_magnets_front"):
-        actual_vol = build_named_shape(target).volume
-        assert abs(actual_vol - 4.0 * mag_step_vol) < 0.5, (
-            f"{target} volume ({actual_vol:.2f} mm^3) != 4x 5862K103.step ({4.0 * mag_step_vol:.2f} mm^3)"
-        )
 
 
 def test_assembly_md_accounts_for_every_bom_sku_and_printed_part() -> None:
@@ -293,7 +284,7 @@ def test_lever_striker_pads_engage_switch_rollers_symmetrically() -> None:
 
     # 2. Zero cam rub on roller clips (solid[4]/[5]) at +-13.4 deg, AND 0 roller-vs-base overlap across FULL press sweep (0..13.5 deg)!
     lc_m = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(tm_lc.vertices, np.float32), tri_verts=np.asarray(tm_lc.faces, np.uint32)))
-    for sy, base_name in ((1, "base_core_front.stl"), (-1, "base_core_rear.stl")):
+    for sy, base_name in ((1, "base_core.stl"), (-1, "base_core.stl")):
         tm_b = trimesh.load(REPO_ROOT / "cad" / "stl" / base_name, force="mesh")
         base_m = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(tm_b.vertices, np.float32), tri_verts=np.asarray(tm_b.faces, np.uint32)))
         rol_stl = REPO_ROOT / "cad" / "ots_stl" / f"ots_sw_roller_{'f' if sy > 0 else 'r'}.stl"
@@ -313,7 +304,7 @@ def test_lever_striker_pads_engage_switch_rollers_symmetrically() -> None:
             assert ov_arm < 0.01, f"N1 regression: sy={sy} lever_core overlaps 7779K62 roller/arm at {deg:+.1f} deg by {ov_arm:.3f} mm^3"
         for clip_idx in (4, 5):
             cbb = sw_sols[clip_idx].bounding_box()
-            assert cbb.max.X < -17.20 or cbb.min.X > -12.40
+            assert cbb.max.X < -P.LEVER_CHEEK_X or cbb.min.X > -(P.LEVER_CHEEK_X - 4.40)
             lc_rot = lc_m.translate([0, 0, -pivot_z]).rotate([-sy * P.MAX_THROW_DEG, 0, 0]).translate([0, 0, pivot_z])
             clip_box = m3d.Manifold.cube([cbb.size.X, cbb.size.Y, cbb.size.Z], False).translate([cbb.min.X, cbb.min.Y, cbb.min.Z])
             assert float((lc_rot ^ clip_box).volume()) < 0.01, f"sy={sy} lever_core rubs roller clip[{clip_idx}] at +-13.4 deg"

@@ -23,10 +23,6 @@ const {
   SW_ENGAGE_DEG,
   SW_FIRE_DEG,
   SW_DWELL_START_DEG,
-  HINGE_REAR_Y,
-  HINGE_REAR_Z,
-  HINGE_FRONT_Y,
-  HINGE_FRONT_Z,
   TB_YC,
   TB_Z0,
   TB_WIRE_Y_NEG,
@@ -34,6 +30,9 @@ const {
   TB_P0_X,
   TB_P1_X,
   TB_P2_X,
+  TB_P0_Y,
+  TB_P1_Y,
+  TB_P2_Y,
 } = SIM_PARAMS;
 const PL_F_INIT_LBF = 7.0;
 const PL_K_LBF_MM = (50.0 - 7.0) / 2.44;

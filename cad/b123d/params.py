@@ -72,7 +72,9 @@ REAR_BOLT_Y = -78.00 - D_BASE_SHIFT
 FRONT_BOLT_Y = 74.50 + D_BASE_SHIFT
 
 # Omron V-15G5 roller switches (7779K62) rotated 90 deg into YZ shift plane (VERT_TABS_UP: hinge ABOVE roller, trailing-link!)
-SW_X_CTR = -14.80
+# SW_X_CTR = -16.10 places roller wheel X=[-18.50..-13.70] and -X clip X=[-19.39..-19.14], so lever_core's 4.40 mm cam
+# X=[-18.30..-13.90] sits 100% FLAT on the -X=-18.30 PEI bed (0 supports under cam, +0.84 mm clear of -X clip)!
+SW_X_CTR = -16.10
 SW_Y = 60.50
 SW_Z_CTR = 49.00
 SW_LEN = 27.8
@@ -91,14 +93,17 @@ SW_CAM_R_DWELL = SW_CAM_R_FREE + SW_PAD_DEP  # 49.674 mm
 SW_ENGAGE_DEG = 7.15
 SW_FIRE_DEG = 9.50
 SW_DWELL_START_DEG = 10.20
-SW_HOLE_UPPER = (65.65, 60.10)  # (|Y|, Z) upper-outer M3x16 bore
-SW_HOLE_LOWER = (55.35, 37.90)  # (|Y|, Z) lower-inner M3x16 bore
+SW_HOLE_UPPER = (55.35, 60.10)  # (|Y|, Z) upper-inner M3x14 bore (verified against mcmaster_7779K62.step)
+SW_HOLE_LOWER = (65.65, 37.90)  # (|Y|, Z) lower-outer M3x14 bore (verified against mcmaster_7779K62.step)
 SW_NO_TAB_Z = SW_Z_CTR + 21.60  # 70.60 mm (center of top NO .187" tab)
 SW_COM_TAB_Z = SW_Z_CTR + 9.00  # 58.00 mm (center of outer COM .187" tab)
-SW_BOLT_HEAD_X = -9.65  # M3x16 SHCS inserted from open +X side into captive M3 nut in -X tower wall
-SW_NUT_X = -23.02  # Captive M3 hex nut centered in X=[-26.05..-20.00] -X tower wall (>=1.72 mm walls)
+# Switch mounting (v8.6: flat-printed switch_mount_*.stl flush at X=-25.80, M3x14 SHCS + M3x8 dovetail lock)
+SW_BOLT_HEAD_X = -10.95  # M3x14 SHCS inserted from open +X side (tip X=-24.95 -> 2.00 mm / 83% nut engagement!)
+SW_NUT_X = -24.15  # M3 hex nut seated in open-back recess of switch_mount X=[-25.80..-21.25] (1.70 mm +X bearing wall)
+SW_MOUNT_LOCK_Y = 61.00  # Horizontal M3x8 dovetail lock screw into base_core (0 inner-wall protrusion!)
+SW_MOUNT_LOCK_Z = 21.80
 
-# Modular base dovetail split planes (switch bays integrated into base_core in v8.2)
+# Modular base dovetail split plane (base_core 187.5 mm unified + base_electronics)
 MOD_DT_CLR = 0.18
 MOD_ELEC_Y = 84.20 + D_BASE_SHIFT
 MOD_PICO_Y = 78.80 + D_BASE_SHIFT
@@ -119,40 +124,27 @@ USB_ARCH_X0 = PICO_X_MID - USB_ARCH_CLR_NEG_X
 USB_ARCH_W = USB_ARCH_CLR_NEG_X + USB_ARCH_CLR_POS_X
 USB_ARCH_Z_TOP = PICO_Z_MID + USB_ARCH_TOP_CLR_Z
 
-TB_XC = 11.50
-TB_YC = 96.65 + D_BASE_SHIFT  # 101.45 mm
+TB_XC = 12.50
+TB_YC = 110.80 + D_BASE_SHIFT  # 115.60 mm (rotated 90 deg along Y -> X=[+3.3..+21.7], Y=[92.9..138.3], >=1.85 mm nut wall!)
 TB_Z0 = 11.85
 
-# Case & clamshell
+# Case & clamshell (v8.6: symmetric 57.6 mm slide-in bolted enclosure — 0 hinges, 0 -X dome, 0 magnets)
 GATE_Z0 = 88.00
-GATE_H = 8.50
-CASE_X_EXTRA_NEG = 3.50
-CASE_X_EXTRA = 13.50
 CASE_Y_FRONT = 137.75 + D_BASE_SHIFT
 CASE_Y_REAR = -73.20 - D_BASE_SHIFT
-CLAMSHELL_WALL = 2.40
-CLAMSHELL_OUTER_X_NEG = 28.70
-CLAMSHELL_OUTER_X_POS = 38.70
+CLAMSHELL_WALL = 2.50
+CLAMSHELL_OUTER_X_NEG = 28.80
+CLAMSHELL_OUTER_X_POS = 28.80  # symmetric 57.6 mm outer width (2.50 mm solid wall)
 CLAMSHELL_INNER_X_NEG = CLAMSHELL_OUTER_X_NEG - CLAMSHELL_WALL  # 26.30 mm
-CLAMSHELL_INNER_X_POS = CLAMSHELL_OUTER_X_POS - CLAMSHELL_WALL  # 36.30 mm
+CLAMSHELL_INNER_X_POS = CLAMSHELL_OUTER_X_POS - CLAMSHELL_WALL  # 26.30 mm
 CLAMSHELL_ROOF = 4.00
 CLAMSHELL_Z_TOP = GATE_Z0 + CLAMSHELL_ROOF
-CLAMSHELL_FASTBACK_Y0 = 88.00 + D_BASE_SHIFT
-HINGE_REAR_Y = -72.00 - D_BASE_SHIFT
-HINGE_REAR_Z = 6.00
-HINGE_FRONT_Y = 135.50 + D_BASE_SHIFT
-HINGE_FRONT_Z = 5.50
+CASE_RAIL_Z0 = 3.20
+CASE_RAIL_Z1 = 8.60
+CASE_LOCK_REAR_Y = -66.00 - D_BASE_SHIFT  # -70.80 mm (semi-flush M3x10 lock bolt through slide rail)
+CASE_LOCK_FRONT_Y = 127.50 + D_BASE_SHIFT  # +132.30 mm (semi-flush M3x10 lock bolt through slide rail, 2.40 mm front wall)
+CASE_LOCK_Z = 5.90
 CASE_SPLIT_GAP = 0.15
-CASE_MAG_OD = 6.35   # McMaster 5862K103 1/4" OD x 1/8" thick N52 disc magnet
-CASE_MAG_T = 3.175
-CASE_MAG_D = 6.55    # +0.20 mm press/CA fit (fits 5862K103 1/4"x1/8" or metric Ø6x3 mm)
-CASE_MAG_H = 3.30    # +0.125 mm depth clearance
-CASE_MAG_POSITIONS: tuple[tuple[float, float], ...] = (
-    (-21.00, 86.20),
-    (20.00, 86.20),
-    (31.00, 86.20),
-    (31.00, 38.00),
-)
 
 # Knob & swept ROM simulation parameters
 KNOB_Z0 = 158.85
@@ -202,10 +194,6 @@ def sim_kinematics_payload() -> dict[str, float]:
         "SW_ENGAGE_DEG": SW_ENGAGE_DEG,
         "SW_FIRE_DEG": SW_FIRE_DEG,
         "SW_DWELL_START_DEG": SW_DWELL_START_DEG,
-        "HINGE_REAR_Y": HINGE_REAR_Y,
-        "HINGE_REAR_Z": HINGE_REAR_Z,
-        "HINGE_FRONT_Y": HINGE_FRONT_Y,
-        "HINGE_FRONT_Z": HINGE_FRONT_Z,
         "TB_YC": TB_YC,
         "TB_Z0": TB_Z0,
         **sim_flex_wire_targets(),

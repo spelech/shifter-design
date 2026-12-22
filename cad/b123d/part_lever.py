@@ -18,7 +18,7 @@ from cad.b123d.helpers import (
 )
 
 SW_CAM_R_DWELL = P.SW_CAM_R_DWELL
-SW_CAM_X0 = -17.00  # 4.40 mm wide: X=[-17.00..-12.60], strictly inside 4.80 mm roller wheel [-17.20..-12.40] (0 clip/arm rub!)
+SW_CAM_X0 = -18.30  # 4.40 mm wide: X=[-18.30..-13.90], 100% FLAT on -X=-18.30 PEI bed & inside 4.80 mm wheel [-18.50..-13.70]
 SW_CAM_X_WIDTH = 4.40
 
 
@@ -116,23 +116,7 @@ def _concentric_dwell_cam(sy: float) -> bd.Solid:
         with bd.BuildSketch(bd.Plane.YZ.offset(SW_CAM_X0)):
             bd.Polygon(pts, align=None)
         bd.extrude(amount=SW_CAM_X_WIDTH)
-    cam_tip = bp.part.solid()
-
-    # Flush-to-bed (-X = -18.30) inner cam backing up to R_free - 1.50 mm (clears -X roller clip/arm by >=1.5 mm;
-    # leaves only a compact ~4.0 mm recessed clip-clearance step at z_bed=1.30 mm, printed with lever_core's organic supports)
-    r_back = P.SW_CAM_R_FREE - 1.50
-    pts_b: list[tuple[float, float]] = [(sy * 36.00, 62.00), (sy * 45.50, 62.00)]
-    for i in range(0, 17):
-        phi = phi_dwell_lo + (phi_ramp_end - phi_dwell_lo) * (i / 16)
-        pts_b.append((sy * r_back * math.cos(math.radians(phi)), P.PIVOT_Z - r_back * math.sin(math.radians(phi))))
-    pts_b.append((sy * 36.00, 53.20))
-    if sy < 0:
-        pts_b = list(reversed(pts_b))
-    with bd.BuildPart() as bp_b:
-        with bd.BuildSketch(bd.Plane.YZ.offset(-P.LEVER_CHEEK_X)):
-            bd.Polygon(pts_b, align=None)
-        bd.extrude(amount=P.LEVER_CHEEK_X + SW_CAM_X0 + SW_CAM_X_WIDTH)
-    return (cam_tip + bp_b.part.solid()).solid()
+    return bp.part.solid()
 
 
 def _wire_conduit_cutout() -> bd.Solid:
@@ -181,12 +165,13 @@ def _cached_lever_core() -> bd.Solid:
     # 3. Pivot-concentric YZ trailing-link switch dwell cams (4.40 mm contact tip at X=[-17.00..-12.60], bed-flush inner backing)
     pads = _concentric_dwell_cam(1.0) + _concentric_dwell_cam(-1.0)
 
-    # 4. Upper 50785K142 captive 1/4" NPSL brass locknut collar (X=[-14.40..+12.40], Y=±16.50/±13.00, top Z=84.40 -> 1.25 mm hard-stop clearance to clamshell)
+    # 4. Upper 50785K142 captive 1/4" NPSL brass locknut collar: smooth <=45-deg -X blend from bed (-18.30 -> -14.40 over 4.1 mm Z)
+    #    so ZERO supports touch the -X face when printed flat on -X, while preserving >=1.25 mm clamshell clearance!
     collar = _loft_rboxes(
-        -P.LEVER_CHEEK_X, -16.50, 67.50, 2.0 * P.LEVER_CHEEK_X, 33.00, 6.80, 2.2,
-        -14.40, -16.50, 77.00, 26.80, 33.00, 4.00, 2.0,
+        -P.LEVER_CHEEK_X, -16.20, 67.50, 2.0 * P.LEVER_CHEEK_X, 32.40, 6.80, 2.2,
+        -14.40, -16.20, 78.40, 26.80, 32.40, 2.60, 2.0,
     ) + _loft_rboxes(
-        -14.40, -16.50, 80.60, 26.80, 33.00, 0.40, 2.0,
+        -14.40, -16.20, 80.60, 26.80, 32.40, 0.40, 2.0,
         -12.40, -13.00, 83.60, 24.40, 26.00, 0.80, 2.0,
     )
 

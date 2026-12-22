@@ -12,19 +12,16 @@ from cad.b123d.manifest import PART_TARGETS
 from cad.b123d.part_base_common import build_base_mechanical_blank
 from cad.b123d.part_base_modular import (
     build_base_core,
-    build_base_core_center,
-    build_base_core_front,
-    build_base_core_rear,
     build_base_electronics,
 )
 from cad.b123d.part_case import build_case_front, build_case_rear
 from cad.b123d.part_detent_insert import build_detent_insert
 from cad.b123d.part_knobs import build_knob
 from cad.b123d.part_lever import build_lever_core
+from cad.b123d.part_switch_mount import build_pico_keeper, build_switch_mount_front, build_switch_mount_rear
 from cad.b123d.registry import build_named_shape
 from cad.b123d.vendor import (
     vendor_bearings,
-    vendor_case_magnets,
     vendor_couplings,
     vendor_detent_washers,
     vendor_pico,
@@ -64,39 +61,23 @@ def build_assembly(
     case_r = build_case_rear(local=True)
     case_f = build_case_front(local=True)
 
-    # Mate printed sub-assemblies via real build123d kinematic joints
+    # Mate printed sub-assemblies via real build123d kinematic joints (RevoluteJoint + LinearJoint)
     core.joints["detent_pocket"].attach(detent.joints["mount_seat"])
     core.joints["main_pivot"].attach(lever.joints["pivot"], angle=-angle_deg)
     lever.joints["upper_coupling_seat"].attach(knob.joints["coupling_seat"])
-    core.joints["rear_hinge"].attach(case_r.joints["hinge"], angle=open_deg)
-    elec.joints["front_hinge"].attach(case_f.joints["hinge"], angle=-open_deg)
-
-    mags_r = vendor_case_magnets(is_front=False)
-    mags_f = vendor_case_magnets(is_front=True)
-    if abs(open_deg) > 1e-9:
-        rear_rot = (
-            bd.Pos(0.0, P.HINGE_REAR_Y, P.HINGE_REAR_Z)
-            * bd.Rotation(open_deg, 0, 0)
-            * bd.Pos(0.0, -P.HINGE_REAR_Y, -P.HINGE_REAR_Z)
-        )
-        front_rot = (
-            bd.Pos(0.0, P.HINGE_FRONT_Y, P.HINGE_FRONT_Z)
-            * bd.Rotation(-open_deg, 0, 0)
-            * bd.Pos(0.0, -P.HINGE_FRONT_Y, -P.HINGE_FRONT_Z)
-        )
-        mags_r = mags_r.moved(rear_rot)
-        mags_f = mags_f.moved(front_rot)
+    slide_mm = (open_deg / 85.0) * 110.0 if abs(open_deg) > 1e-9 else 0.0
+    core.joints["rear_slide"].attach(case_r.joints["slide_rail"], position=slide_mm)
+    elec.joints["front_slide"].attach(case_f.joints["slide_rail"], position=slide_mm)
 
     static_children = [
-        build_base_core_rear(core),
-        build_base_core_center(core),
-        build_base_core_front(core),
+        core,
         elec,
+        build_switch_mount_rear(),
+        build_switch_mount_front(),
+        build_pico_keeper(),
         detent,
         case_r,
         case_f,
-        mags_r,
-        mags_f,
         vendor_pillars(),
         vendor_detent_washers(),
         vendor_spring_pins(),

@@ -24,10 +24,9 @@ CAD_DIR = REPO_ROOT / "cad"
 
 # Actual print-bed layer-stacking (+Z_print) unit normal in CAD part coordinates (BOM.md / slicer README).
 PRINT_BUILD_NORMALS: dict[str, tuple[float, float, float]] = {
-    "lever_core": (1.0, 0.0, 0.0),       # -X cheek flat on bed (--rotate-y -90) -> layers stack along +X
-    "base_core_front": (0.0, 0.0, 1.0),  # flat on Z = 0
-    "base_core": (0.0, 0.0, 1.0),        # flat on Z = 0
-    "detent_insert": (0.0, 0.0, 1.0),    # upright on Z = 0
+    "lever_core": (1.0, 0.0, 0.0),     # -X cheek flat on bed (--rotate-y -90) -> layers stack along +X
+    "base_core": (0.0, 0.0, 1.0),      # unified 187.5 mm core flat on Z = 0
+    "detent_insert": (1.0, 0.0, 0.0),  # -X side flat on bed (--rotate-y -90) -> layers stack along +X
 }
 
 
@@ -378,11 +377,11 @@ def audit_lever_core_tet4(
     )
 
 
-def audit_base_core_front_hex8(
-    build_normal: tuple[float, float, float] = PRINT_BUILD_NORMALS["base_core_front"],
-    spacing: tuple[float, float, float] = (2.4, 2.4, 2.2),
+def audit_base_core_hex8(
+    build_normal: tuple[float, float, float] = PRINT_BUILD_NORMALS["base_core"],
+    spacing: tuple[float, float, float] = (2.8, 2.8, 2.4),
 ) -> AnisoAuditResult:
-    """Run real HEX8 FEA on `base_core_front.stl` (50 lbf panic slam) and audit Z-delamination."""
+    """Run real HEX8 FEA on unified `base_core.stl` (50 lbf panic slam) and audit Z-delamination."""
     def _load(c: np.ndarray) -> np.ndarray:
         stop = np.nonzero((np.hypot(c[:, 0], c[:, 1] - P.SPR_Y) <= 7.5) & (c[:, 2] >= 3.2) & (c[:, 2] <= 7.2))[0]
         spr = np.nonzero((np.hypot(c[:, 0], c[:, 1] - P.SPR_Y) <= 10.5) & (c[:, 2] >= 10.5) & (c[:, 2] <= 15.5))[0]
@@ -392,7 +391,7 @@ def audit_base_core_front_hex8(
         return f
 
     return _solve_hex8_aniso(
-        "base_core_front.stl", spacing, "base_core_front", "50 lbf panic slam (915 N stop + 320 N spring cup)",
+        "base_core.stl", spacing, "base_core", "50 lbf panic slam (915 N stop + 320 N spring cup)",
         build_normal, lambda c: (c[:, 2] <= 0.8) & (np.abs(c[:, 0]) >= 4.0), _load,
     )
 
@@ -466,7 +465,7 @@ def run_full_aniso_and_fatigue_audit(include_tet4: bool = False) -> dict[str, ob
     aniso: dict[str, object] = {
         "lever_core_hex8_flat_x": lc.to_dict(),
         "lever_core_hex8_upright_z_reference": audit_lever_core_hex8(build_normal=(0.0, 0.0, 1.0)).to_dict(),
-        "base_core_front_hex8": audit_base_core_front_hex8().to_dict(),
+        "base_core_hex8": audit_base_core_hex8().to_dict(),
         "detent_insert_hex8": di.to_dict(),
     }
     if include_tet4:

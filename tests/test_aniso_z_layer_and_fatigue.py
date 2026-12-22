@@ -13,7 +13,7 @@ from cad.fea_aniso_fatigue import (
     DEFAULT_CF_PLA,
     DIE_SPRING_SPECS,
     PRINT_BUILD_NORMALS,
-    audit_base_core_front_hex8,
+    audit_base_core_hex8,
     audit_detent_insert_hex8,
     audit_lever_core_hex8,
     audit_lever_core_tet4,
@@ -140,17 +140,17 @@ def test_return_springs_9573k32_and_9584k32_wahl_goodman_and_coil_bind() -> None
     assert blue_fire.sf_goodman_fatigue >= 0.95
 
 
-def test_base_core_front_and_detent_insert_hex8_aniso_and_fatigue() -> None:
-    """Real HEX8 FEA Z-layer delamination & fatigue audit on base_core_front.stl and detent_insert.stl."""
+def test_base_core_and_detent_insert_hex8_aniso_and_fatigue() -> None:
+    """Real HEX8 FEA Z-layer delamination & fatigue audit on unified base_core.stl and detent_insert.stl."""
     fea_json = json.loads(FEA_RESULTS_PATH.read_text(encoding="utf-8"))
 
-    bf = audit_base_core_front_hex8()
-    assert bf.rel_residual < 1e-5
-    assert bf.n_elements == fea_json["base_core_front_50lbf_slam"]["elements"]
-    assert math.isclose(bf.p99_von_mises_mpa, fea_json["base_core_front_50lbf_slam"]["p99_vm_mpa"], abs_tol=0.05)
-    assert bf.sf_z_tensile_p99 >= 30.0
-    assert bf.sf_delam_p99 >= 8.5
-    assert bf.sf_tsai_wu_p99 >= 9.0
+    bc = audit_base_core_hex8()
+    assert bc.rel_residual < 1e-5
+    assert bc.n_elements == fea_json["base_core_50lbf_slam"]["elements"]
+    assert math.isclose(bc.p99_von_mises_mpa, fea_json["base_core_50lbf_slam"]["p99_vm_mpa"], abs_tol=0.05)
+    assert bc.sf_z_tensile_p99 >= 30.0
+    assert bc.sf_delam_p99 >= 8.5
+    assert bc.sf_tsai_wu_p99 >= 9.0
 
     di = audit_detent_insert_hex8()
     assert di.rel_residual < 1e-5

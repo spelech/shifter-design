@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Clamshell hinge swept collision & DFA tool-access / linear insertion path analysis.
+"""Clamshell slide-out swept collision & DFA tool-access / linear insertion path analysis.
 
 Driven strictly by `cad.b123d.params`, `cad.b123d.manifest`, and real `manifold3d` B-Rep meshes.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-import math
 from typing import Sequence
 
 import manifold3d
@@ -16,7 +15,7 @@ from cad.b123d import params as P
 from cad.b123d.manifest import PART_TARGETS_BY_NAME
 from cad.collision_check import OTS_DIR, STL_DIR, _aabb_overlaps, _load_manifold
 
-CLAMSHELL_SWEEP_ANGLES: tuple[float, ...] = tuple(float(a) for a in range(0, 101, 10))
+CLAMSHELL_SWEEP_ANGLES: tuple[float, ...] = tuple(float(d) for d in range(0, 121, 12))
 CLAMSHELL_TARGETS: tuple[str, ...] = (
     "knob",
     "ots_stick",
@@ -24,18 +23,14 @@ CLAMSHELL_TARGETS: tuple[str, ...] = (
     "ots_simlab",
     "base_core",
     "base_electronics",
+    "switch_mount_rear",
+    "switch_mount_front",
+    "pico_keeper",
     "ots_pillars",
 )
 
-# Documented operational constraint:
-# - case_front x ots_usb_cable: BOM.md explicitly specifies unplugging the straight Micro-USB cable
-#   before swinging case_front open 90 deg+.
-CLAMSHELL_TRACKED_BOUNDS: dict[tuple[str, str], tuple[float, str]] = {
-    ("case_front", "ots_usb_cable"): (
-        65.0,
-        "Documented BOM.md constraint: unplug straight Micro-USB cable before opening case_front past 20 deg",
-    ),
-}
+# v8.6 slide-in bolted clamshell clears EVERY target along 0..120 mm linear ±Y slide-out (even with USB plugged in!)
+CLAMSHELL_TRACKED_BOUNDS: dict[tuple[str, str], tuple[float, str]] = {}
 
 
 @dataclass(frozen=True)
@@ -108,30 +103,6 @@ def load_part_manifold(part_name: str) -> manifold3d.Manifold:
     return _load_manifold(stl_path, z_offset=spec.asm_z_offset)
 
 
-def rotate_around_x_axis(
-    m: manifold3d.Manifold,
-    y0: float,
-    z0: float,
-    angle_deg: float,
-) -> manifold3d.Manifold:
-    """Rotate a manifold about an X-parallel axis passing through `(0, y0, z0)`."""
-    if abs(angle_deg) < 1e-9:
-        return m
-    rad = math.radians(angle_deg)
-    c, s = math.cos(rad), math.sin(rad)
-    ty = y0 - c * y0 + s * z0
-    tz = z0 - s * y0 - c * z0
-    mat = np.array(
-        [
-            [1.0, 0.0, 0.0, 0.0],
-            [0.0, c, -s, ty],
-            [0.0, s, c, tz],
-        ],
-        dtype=np.float64,
-    )
-    return m.transform(mat)
-
-
 def translate_manifold(m: manifold3d.Manifold, dx: float, dy: float, dz: float) -> manifold3d.Manifold:
     """Translate a manifold by `(dx, dy, dz)` mm."""
     if abs(dx) < 1e-9 and abs(dy) < 1e-9 and abs(dz) < 1e-9:
@@ -189,24 +160,24 @@ def run_clamshell_sweep(
     targets: Sequence[str] = CLAMSHELL_TARGETS,
     eps_mm3: float = 0.05,
 ) -> list[SweepCollisionHit]:
-    """Sweep `case_rear` (+open_deg) and `case_front` (-open_deg) over `angles_deg`."""
+    """Linearly slide `case_rear` (-Y) and `case_front` (+Y) across `angles_deg` (0..120 mm slide-out travel)."""
     case_rear = load_part_manifold("case_rear")
     case_front = load_part_manifold("case_front")
     target_meshes = {name: load_part_manifold(name) for name in targets}
     target_bbs = {name: m.bounding_box() for name, m in target_meshes.items()}
 
     halves = (
-        ("case_rear", case_rear, P.HINGE_REAR_Y, P.HINGE_REAR_Z, +1.0),
-        ("case_front", case_front, P.HINGE_FRONT_Y, P.HINGE_FRONT_Z, -1.0),
+        ("case_rear", case_rear, -1.0),
+        ("case_front", case_front, +1.0),
     )
 
     hits: list[SweepCollisionHit] = []
-    for half_name, mesh, hy, hz, sign in halves:
-        for open_deg in angles_deg:
-            rot = rotate_around_x_axis(mesh, hy, hz, sign * float(open_deg))
-            rot_bb = rot.bounding_box()
+    for half_name, mesh, sign in halves:
+        for slide_mm in angles_deg:
+            moved = translate_manifold(mesh, 0.0, sign * float(slide_mm), 0.0)
+            moved_bb = moved.bounding_box()
             for t_name in targets:
-                res = _intersect_volume(rot, rot_bb, target_meshes[t_name], target_bbs[t_name], eps_mm3=eps_mm3)
+                res = _intersect_volume(moved, moved_bb, target_meshes[t_name], target_bbs[t_name], eps_mm3=eps_mm3)
                 if res is not None:
                     vol, bmin, bmax = res
                     bound, note = CLAMSHELL_TRACKED_BOUNDS.get((half_name, t_name), (eps_mm3, ""))
@@ -214,7 +185,7 @@ def run_clamshell_sweep(
                         SweepCollisionHit(
                             case_half=half_name,
                             target=t_name,
-                            open_deg=float(open_deg),
+                            open_deg=float(slide_mm),
                             volume_mm3=vol,
                             bbox_min=bmin,
                             bbox_max=bmax,
@@ -255,7 +226,7 @@ def default_tool_access_checks() -> list[ToolAccessCheck]:
                 )
             )
 
-    # 2. M3 switch bolts (4x M3x16 SHCS, unobstructed +X horizontal side access into -X captive nut towers)
+    # 2. M3 switch bolts (4x M3x14 SHCS, unobstructed +X horizontal side access into -X captive nut pockets)
     sw_holes = (
         ("lower", P.SW_HOLE_LOWER[0], P.SW_HOLE_LOWER[1]),
         ("upper", P.SW_HOLE_UPPER[0], P.SW_HOLE_UPPER[1]),
@@ -275,40 +246,81 @@ def default_tool_access_checks() -> list[ToolAccessCheck]:
                 )
             )
 
-    # 3. M3 Euro strip mounting bolts (2x M3x20 SHCS) & 6x terminal clamp screws (+Z access)
-    for tag, xt in (("left", P.TB_XC - 16.00), ("right", P.TB_XC + 16.00)):
+    # 3. M3 Euro strip mounting bolts (2x M3x22 SHCS, 90-deg longitudinal along Y) & 6x terminal clamp screws (+Z access)
+    for tag, yt in (("rear", P.TB_YC - 16.00), ("front", P.TB_YC + 16.00)):
         checks.append(
             ToolAccessCheck(
                 name=f"m3_euro_mount_{tag}",
                 fastener_group="M3_euro_strip",
-                p_start=(xt, P.TB_YC, P.TB_Z0 + 15.5),
-                p_end=(xt, P.TB_YC, 90.0),
+                p_start=(P.TB_XC, yt, P.TB_Z0 + 15.5),
+                p_end=(P.TB_XC, yt, 90.0),
                 tool_diameter_mm=4.2,
                 obstacles=("base_core", "base_electronics", "ots_pico", "ots_pillars"),
             )
         )
     for pole in range(6):
-        xp = P.TB_XC + (pole - 2.5) * 8.0
+        yp = P.TB_YC + (pole - 2.5) * 8.0
         checks.append(
             ToolAccessCheck(
                 name=f"m3_euro_terminal_p{pole}",
                 fastener_group="M3_euro_strip",
-                p_start=(xp, P.TB_YC, P.TB_Z0 + 19.3),
-                p_end=(xp, P.TB_YC, 90.0),
+                p_start=(P.TB_XC, yp, P.TB_Z0 + 19.3),
+                p_end=(P.TB_XC, yp, 90.0),
                 tool_diameter_mm=4.0,  # 3.5 mm flathead / PH1 driver shaft
                 obstacles=("base_core", "base_electronics", "ots_pico", "ots_wagos", "ots_pillars"),
             )
         )
 
-    # 5. M3 clamshell hinge bolts (4x M3x16 SHCS, +-X external access with clamshell closed)
-    for h_tag, hy, hz in (("rear", P.HINGE_REAR_Y, P.HINGE_REAR_Z), ("front", P.HINGE_FRONT_Y, P.HINGE_FRONT_Z)):
-        for s_tag, x_start, x_end in (("left", -32.1, -85.0), ("right", 42.1, 95.0)):
+    # 4. M3 pico_keeper horizontal clamping bolt (1x M3x10 SHCS into -X top-tab captive nut, +X access)
+    checks.append(
+        ToolAccessCheck(
+            name="m3_pico_keeper",
+            fastener_group="M3_pico_keeper",
+            p_start=(-12.20, 109.80, 36.50),
+            p_end=(35.00, 109.80, 36.50),
+            tool_diameter_mm=4.2,
+            obstacles=("base_core", "base_electronics", "pico_keeper", "ots_pico", "ots_wagos"),
+        )
+    )
+
+    # 4b. M3 base_electronics dovetail lock bolts (2x M3x8 SHCS, +-X external access with clamshell open)
+    for tag, x0, x1, yd in (
+        ("left", -24.20, -75.0, 72.90 + P.D_BASE_SHIFT),
+        ("right", 24.00, 75.0, 85.00 + P.D_BASE_SHIFT),
+    ):
+        checks.append(
+            ToolAccessCheck(
+                name=f"m3_elec_dovetail_{tag}",
+                fastener_group="M3_dovetail",
+                p_start=(x0, yd, 5.30),
+                p_end=(x1, yd, 5.30),
+                tool_diameter_mm=4.2,
+                obstacles=("base_core", "base_electronics", "ots_pillars", "ots_simlab"),
+            )
+        )
+
+    # 5. M3 switch_mount vertical-dovetail lock bolts (2x M3x8 SHCS, -X external access with clamshell open)
+    for s_tag, sy in (("rear", -1.0), ("front", 1.0)):
+        checks.append(
+            ToolAccessCheck(
+                name=f"m3_sw_mount_lock_{s_tag}",
+                fastener_group="M3_sw_mount_lock",
+                p_start=(-26.20, sy * P.SW_MOUNT_LOCK_Y, P.SW_MOUNT_LOCK_Z),
+                p_end=(-75.0, sy * P.SW_MOUNT_LOCK_Y, P.SW_MOUNT_LOCK_Z),
+                tool_diameter_mm=4.2,
+                obstacles=("base_core", "base_electronics", "switch_mount_rear", "switch_mount_front"),
+            )
+        )
+
+    # 6. M3 clamshell slide-rail lock bolts (4x M3x10 SHCS, +-X external access with clamshell closed)
+    for c_tag, cy in (("rear", P.CASE_LOCK_REAR_Y), ("front", P.CASE_LOCK_FRONT_Y)):
+        for s_tag, x_start, x_end in (("left", -30.5, -85.0), ("right", 30.5, 85.0)):
             checks.append(
                 ToolAccessCheck(
-                    name=f"m3_hinge_{h_tag}_{s_tag}",
-                    fastener_group="M3_hinge",
-                    p_start=(x_start, hy, hz),
-                    p_end=(x_end, hy, hz),
+                    name=f"m3_case_lock_{c_tag}_{s_tag}",
+                    fastener_group="M3_case_lock",
+                    p_start=(x_start, cy, P.CASE_LOCK_Z),
+                    p_end=(x_end, cy, P.CASE_LOCK_Z),
                     tool_diameter_mm=4.2,
                     obstacles=("base_core", "base_electronics", "ots_pillars", "ots_simlab", "case_rear", "case_front"),
                 )
@@ -347,19 +359,37 @@ def default_insertion_paths() -> list[InsertionPathSpec]:
             part="detent_insert",
             direction_xyz=(0.0, 0.0, 1.0),
             distance_mm=50.0,
-            obstacles=("base_core_center", "base_core_rear", "base_core_front", "ots_pillars"),
+            obstacles=("base_core", "ots_pillars"),
+        ),
+        InsertionPathSpec(
+            part="switch_mount_rear",
+            direction_xyz=(0.0, 0.0, 1.0),
+            distance_mm=45.0,
+            obstacles=("base_core", "ots_pillars"),
+        ),
+        InsertionPathSpec(
+            part="switch_mount_front",
+            direction_xyz=(0.0, 0.0, 1.0),
+            distance_mm=45.0,
+            obstacles=("base_core", "base_electronics", "ots_pillars"),
+        ),
+        InsertionPathSpec(
+            part="pico_keeper",
+            direction_xyz=(0.0, 0.0, 1.0),
+            distance_mm=40.0,
+            obstacles=("base_electronics", "ots_pico", "ots_wagos"),
         ),
         InsertionPathSpec(
             part="ots_pico",
             direction_xyz=(0.0, 0.0, 1.0),
             distance_mm=45.0,
-            obstacles=("base_electronics", "base_core_front", "ots_wagos"),
+            obstacles=("base_electronics", "base_core", "ots_wagos"),
         ),
         InsertionPathSpec(
             part="ots_wagos",
             direction_xyz=(0.0, 0.0, 1.0),
             distance_mm=45.0,
-            obstacles=("base_electronics", "base_core_front", "ots_pico"),
+            obstacles=("base_electronics", "base_core", "ots_pico"),
         ),
     ]
 
@@ -395,7 +425,7 @@ def run_insertion_path_audit(
 
 
 def main() -> None:
-    print("=== 1. Clamshell Hinge Swept Collision (0..100 deg) ===")
+    print("=== 1. Clamshell Linear Slide-Out Swept Collision (0..120 mm) ===")
     sweep_hits = run_clamshell_sweep()
     if not sweep_hits:
         print("  0 intersections across all angles and targets.")

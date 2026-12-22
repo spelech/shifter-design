@@ -96,29 +96,29 @@ def test_iso_internal_threads_match_expected_dimensions(major_d: float, pitch: f
     assert abs(dz - length) <= 0.15, f"Expected Z height ~{length}, got {dz:.3f}"
 
 
-def test_all_metric_fasteners_zero_brep_interference_against_printed_parts() -> None:
-    """Dynamically verify every build_*_fasteners group has <= 0.5 mm^3 B-Rep overlap with all printed parts."""
+def test_all_metric_fasteners_zero_brep_interference_against_printed_and_vendor_parts() -> None:
+    """Dynamically verify every build_*_fasteners group has <= 0.5 mm^3 B-Rep overlap with ALL printed + vendor hosts."""
     from cad.b123d.manifest import PART_TARGETS, PART_TARGETS_BY_NAME
     from cad.b123d.registry import build_named_shape
 
-    printed_names = tuple(
-        t.name for t in PART_TARGETS if t.is_printed and t.name not in ("base_core", "knob_24mm_arcade")
-    )
-    printed = []
-    for name in printed_names:
+    host_names = tuple(
+        t.name for t in PART_TARGETS if t.is_printed and t.name != "knob_24mm_arcade"
+    ) + ("ots_switches", "ots_wagos", "ots_pico")
+    hosts = []
+    for name in host_names:
         shape = build_named_shape(name)
         z_off = PART_TARGETS_BY_NAME[name].asm_z_offset
         if z_off != 0.0:
             shape = shape.moved(bd.Pos(0.0, 0.0, z_off))
-        printed.append((name, shape))
-    printed_bbs = [(name, shape, shape.bounding_box()) for name, shape in printed]
+        hosts.append((name, shape))
+    host_bbs = [(name, shape, shape.bounding_box()) for name, shape in hosts]
 
     interferences: list[str] = []
     for group_name, builder in _discover_fastener_group_builders():
         group = builder(simple=True)
         for idx, solid in enumerate(group.solids()):
             fbb = solid.bounding_box()
-            for pname, pshape, pbb in printed_bbs:
+            for pname, pshape, pbb in host_bbs:
                 if (
                     fbb.max.X < pbb.min.X
                     or fbb.min.X > pbb.max.X
@@ -135,6 +135,33 @@ def test_all_metric_fasteners_zero_brep_interference_against_printed_parts() -> 
                     interferences.append(f"{group_name}[{lbl}] vs {pname}: {vol:.2f} mm^3")
 
     assert not interferences, "Fastener B-Rep interferences detected:\n  " + "\n  ".join(interferences)
+
+
+def test_all_metric_bolts_achieve_at_least_80_pct_captive_nut_engagement() -> None:
+    """Every metric M3 bolt across all 5 fastener groups must engage >= 80% (>= 1.92 mm) of its paired captive nut."""
+    short_bolts: list[str] = []
+    checked = 0
+    for group_name, builder in _discover_fastener_group_builders():
+        children = list(builder(simple=True).children)
+        assert len(children) % 2 == 0, f"{group_name} must pair every bolt with a captive nut"
+        for i in range(0, len(children), 2):
+            bolt, nut = children[i], children[i + 1]
+            bbb, nbb = bolt.bounding_box(), nut.bounding_box()
+            # Nut thickness axis is its smallest dimension (~2.40 mm)
+            axes = (("X", nbb.min.X, nbb.max.X, bbb.min.X, bbb.max.X),
+                    ("Y", nbb.min.Y, nbb.max.Y, bbb.min.Y, bbb.max.Y),
+                    ("Z", nbb.min.Z, nbb.max.Z, bbb.min.Z, bbb.max.Z))
+            ax_name, n0, n1, b0, b1 = min(axes, key=lambda a: a[2] - a[1])
+            nut_h = n1 - n0
+            overlap_mm = max(0.0, min(n1, b1) - max(n0, b0))
+            frac = overlap_mm / max(nut_h, 1e-6)
+            checked += 1
+            if frac < 0.80:
+                short_bolts.append(
+                    f"{group_name}[{bolt.label}] ({ax_name}): {overlap_mm:.2f}/{nut_h:.2f} mm ({frac * 100:.1f}% < 80%)"
+                )
+    assert checked == 15, f"Expected all 15 metric M3 bolt-nut pairs checked, found {checked}"
+    assert not short_bolts, "Short metric bolts (<80% captive nut engagement):\n  " + "\n  ".join(short_bolts)
 
 
 def test_wiring_counts_match_6_pole_euro_strip_pinout() -> None:

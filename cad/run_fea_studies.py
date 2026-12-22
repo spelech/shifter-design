@@ -314,42 +314,8 @@ def run_lever_core_study() -> dict:
     }
 
 
-def run_base_core_front_study() -> dict:
-    """Study 4: base_core_front.stl MK3.5S modular front section under 50 lbf panic slam (915 N stop + 320 N spring cup)."""
-    spacing = (2.4, 2.4, 2.2)
-    mask, origin = voxelize_stl(CAD_DIR / "stl" / "base_core_front.stl", spacing)
-    coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
-
-    # Bottom flat-bed face rests on 40x80 extrusion flanges (excludes open 8 mm Slot-8 T-slot |X| < 4.0 mm)
-    fixed_nodes = np.nonzero((coords[:, 2] <= 0.8) & (np.abs(coords[:, 0]) >= 4.0))[0]
-    fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
-
-    # 915 N downward (-Z) on front Y=SPR_Y 91259A621 hard-stop pin seat (Z=3.2..7.2) + 320 N on spring cup floor (Z=10.5..15.5)
-    stop_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 7.5) & (coords[:, 2] >= 3.2) & (coords[:, 2] <= 7.2))[0]
-    spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 10.5) & (coords[:, 2] >= 10.5) & (coords[:, 2] <= 15.5))[0]
-    f_vec = np.zeros(3 * len(coords))
-    f_vec[3 * stop_nodes + 2] -= 915.0 / len(stop_nodes)
-    f_vec[3 * spr_nodes + 2] -= 320.0 / len(spr_nodes)
-
-    res_bf = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
-    render_fea_heatmap(
-        res_bf, spacing,
-        "FEA Study 4 · base_core_front.stl MK3.5S Split Section (50 lbf Panic Slam)",
-        "Fixed: Extrusion Contact (Z=0)  |  Load: 915 N Hard-Stop Pedestal + 320 N Die-Spring Cup Compression",
-        CF_PLA, FEA_DIR / "fea_05_base_core_front_slam.png", yaw_deg=-38.0, pitch_deg=26.0, disp_scale=100.0,
-    )
-    return {
-        "base_core_front_50lbf_slam": {
-            "elements": len(elems), "p99_vm_mpa": round(res_bf.p99_vm_mpa, 2),
-            "max_vm_mpa": round(res_bf.max_vm_mpa, 2), "max_disp_mm": round(res_bf.max_disp_mm, 4),
-            "safety_factor": round(CF_PLA["sy"] / res_bf.p99_vm_mpa, 2),
-            "rel_residual": res_bf.rel_residual,
-        }
-    }
-
-
 def run_base_core_study() -> dict:
-    """Study 7: Modular base_core.stl CF-PLA (w/ dovetails, switch cutouts & hinge lugs) under 50 lbf panic slam."""
+    """Study 4: Unified modular base_core.stl CF-PLA (187.5 mm, w/ dovetails, switch pockets & slide rails) under 50 lbf slam."""
     spacing = (2.8, 2.8, 2.4)
     mask, origin = voxelize_stl(CAD_DIR / "stl" / "base_core.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
@@ -365,8 +331,8 @@ def run_base_core_study() -> dict:
     res_bc = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
     render_fea_heatmap(
         res_bc, spacing,
-        "FEA Study 7 · base_core.stl Modular CF-PLA Core (50 lbf Panic Slam)",
-        "Fixed: Extrusion Contact (Z=0)  |  Load: 915 N Hard-Stop + 320 N Spring Cup (w/ Dovetails & Hinge Lugs)",
+        "FEA Study 4 · base_core.stl Unified CF-PLA Core (50 lbf Panic Slam)",
+        "Fixed: Extrusion Contact (Z=0)  |  Load: 915 N Hard-Stop + 320 N Spring Cup (2-Piece Modular Base)",
         CF_PLA, FEA_DIR / "fea_08_base_core_slam.png", yaw_deg=-38.0, pitch_deg=26.0, disp_scale=100.0,
     )
     return {
@@ -400,7 +366,7 @@ def run_detent_insert_study() -> dict:
     render_fea_heatmap(
         res_di, spacing,
         "FEA Study 5 · detent_insert.stl CF-PLA Puck (Max 50 lbf Ball-Plunger Load)",
-        "Fixed: Extrusion Keel (Z=0) + 2x Diagonal M3 Bosses  |  Load: 222 N Normal + 45 N Shear on Washer Seat",
+        "Fixed: Extrusion Keel (Z=0) + 16-deg Self-Centering YZ Wedge Flanks  |  Load: 222 N Normal + 45 N Shear on Washer Seat",
         CF_PLA, FEA_DIR / "fea_06_detent_insert_snap.png", yaw_deg=-36.0, pitch_deg=30.0, disp_scale=120.0,
     )
     return {
@@ -414,15 +380,15 @@ def run_detent_insert_study() -> dict:
 
 
 def run_case_clamshell_study() -> dict:
-    """Study 6: case_front.stl hinged fastback clamshell under 1.25 N*m half-shell side-plate yaw bracing load."""
+    """Study 6: case_front.stl slide-in bolted clamshell under 1.25 N*m half-shell side-plate yaw bracing load."""
     spacing = (3.0, 3.0, 3.0)
     mask, origin = voxelize_stl(CAD_DIR / "stl" / "case_front.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
-    # Fixed at front M3 hinge ears + base rim + Y=0 magnetic split seam
-    hinge_ears = (np.abs(coords[:, 1] - P.HINGE_FRONT_Y) <= 7.0) & (coords[:, 2] <= 16.0)
-    seam_bosses = (coords[:, 1] <= 8.5) & (coords[:, 2] >= 33.0)
-    fixed_nodes = np.nonzero(hinge_ears | seam_bosses | (coords[:, 2] <= 3.5))[0]
+    # Fixed at v8.6 +-X horizontal slide-rail tongues (Z <= 12 mm, |X| >= 22 mm) + front M3x10 lock bosses
+    slide_rails = (coords[:, 2] <= P.CASE_LOCK_Z + 4.0) & (np.abs(coords[:, 0]) >= 22.0)
+    lock_bosses = (np.abs(coords[:, 1] - P.CASE_LOCK_FRONT_Y) <= 7.0) & (coords[:, 2] <= 16.0)
+    fixed_nodes = np.nonzero(slide_rails | lock_bosses | (coords[:, 2] <= 3.5))[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
     # 89.3 N lateral bracing load at Y = +18.15 mm front plate saddle edge (Z = 45..78 mm)
@@ -433,8 +399,8 @@ def run_case_clamshell_study() -> dict:
     res_cs = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
     render_fea_heatmap(
         res_cs, spacing,
-        "FEA Study 6 · case_front.stl Fastback Clamshell (Side-Plate Yaw Brace)",
-        "Fixed: Front M3 Hinge Ears + Base Rim + Magnetic Seam  |  Load: 89 N Lateral Plate-Saddle Bracing Load",
+        "FEA Study 6 · case_front.stl Slide-In Bolted Clamshell (Side-Plate Yaw Brace)",
+        "Fixed: +-X Slide Rails + Front M3x10 Lock Bosses  |  Load: 89 N Lateral Plate-Saddle Bracing Load",
         CF_PLA, FEA_DIR / "fea_07_case_clamshell_torsion.png", yaw_deg=-42.0, pitch_deg=22.0, disp_scale=80.0,
     )
     return {
@@ -449,7 +415,6 @@ def run_case_clamshell_study() -> dict:
 
 FEA_STL_INPUTS: tuple[str, ...] = (
     "lever_core.stl",
-    "base_core_front.stl",
     "base_core.stl",
     "detent_insert.stl",
     "case_front.stl",
@@ -466,7 +431,6 @@ def main() -> None:
     results.update(run_side_plate_studies())
     results.update(run_rocker_spine_study())
     results.update(run_lever_core_study())
-    results.update(run_base_core_front_study())
     results.update(run_base_core_study())
     results.update(run_detent_insert_study())
     results.update(run_case_clamshell_study())

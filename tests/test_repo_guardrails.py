@@ -226,7 +226,6 @@ def test_engineering_md_fea_table_and_hashes_match_fea_results_json() -> None:
         "side_plate_torsion_braced",
         "rocker_spine_15lbf",
         "lever_core_15lbf",
-        "base_core_front_50lbf_slam",
         "base_core_50lbf_slam",
         "detent_insert_50lbf",
         "case_clamshell_torsion",

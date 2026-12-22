@@ -11,9 +11,6 @@ from cad.b123d.assembly import pivot_rotation  # noqa: E402
 from cad.b123d.helpers import bbox_and_volume, export_step_and_stl, min_brep_distance_mm  # noqa: E402
 from cad.b123d.part_base_modular import (  # noqa: E402
     build_base_core,
-    build_base_core_center,
-    build_base_core_front,
-    build_base_core_rear,
     build_base_electronics,
 )
 from cad.b123d.part_base_common import build_base_mechanical_blank  # noqa: E402
@@ -21,6 +18,11 @@ from cad.b123d.part_case import build_case_front, build_case_rear  # noqa: E402
 from cad.b123d.part_detent_insert import build_detent_insert  # noqa: E402
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade  # noqa: E402
 from cad.b123d.part_lever import build_lever_core  # noqa: E402
+from cad.b123d.part_switch_mount import (  # noqa: E402
+    build_pico_keeper,
+    build_switch_mount_front,
+    build_switch_mount_rear,
+)
 from cad.b123d.vendor import (  # noqa: E402
     vendor_bearings,
     vendor_detent_washers,
@@ -41,9 +43,6 @@ def built_base_parts() -> dict[str, bd.Solid]:
     core = build_base_core(blank)
     return {
         "base_core": core,
-        "base_core_center": build_base_core_center(core),
-        "base_core_front": build_base_core_front(core),
-        "base_core_rear": build_base_core_rear(core),
         "base_electronics": build_base_electronics(),
     }
 
@@ -76,9 +75,6 @@ def _assert_part_parity(name: str, part: bd.Solid, max_vol_pct_diff: float, tmp_
     ("name", "max_vol_pct_diff"),
     [
         ("base_core", 0.5),
-        ("base_core_center", 0.5),
-        ("base_core_front", 0.5),
-        ("base_core_rear", 0.5),
         ("base_electronics", 0.5),
     ],
 )
@@ -94,6 +90,9 @@ def test_build123d_base_family_parity(
 @pytest.mark.parametrize(
     ("name", "builder", "max_vol_pct_diff"),
     [
+        ("switch_mount_rear", build_switch_mount_rear, 1.0),
+        ("switch_mount_front", build_switch_mount_front, 1.0),
+        ("pico_keeper", build_pico_keeper, 1.0),
         ("detent_insert", build_detent_insert, 1.0),
         ("knob", build_knob, 1.0),
         ("knob_24mm_arcade", build_knob_24mm_arcade, 1.0),
@@ -156,20 +155,20 @@ def test_build123d_kinematic_joints_and_local_origins(built_base_parts: dict[str
         assert abs(gbb.min.Y - ebb.min.Y) <= 1e-3 and abs(gbb.max.Y - ebb.max.Y) <= 1e-3, f"{label} Y mismatch"
         assert abs(gbb.min.Z - ebb.min.Z) <= 1e-3 and abs(gbb.max.Z - ebb.max.Z) <= 1e-3, f"{label} Z mismatch"
 
-    # 2. Clamshell halves mate closed (0 deg) and hinge cleanly open (90 deg) via RevoluteJoints
+    # 2. Clamshell halves mate closed (0 mm) and slide linearly open via LinearJoints
     case_r = build_case_rear(local=True)
     case_f = build_case_front(local=True)
-    core.joints["rear_hinge"].attach(case_r.joints["hinge"], angle=0.0)
-    elec.joints["front_hinge"].attach(case_f.joints["hinge"], angle=0.0)
-    for label, got, exp in [("case_rear@0°", case_r, build_case_rear()), ("case_front@0°", case_f, build_case_front())]:
+    core.joints["rear_slide"].attach(case_r.joints["slide_rail"], position=0.0)
+    elec.joints["front_slide"].attach(case_f.joints["slide_rail"], position=0.0)
+    for label, got, exp in [("case_rear@0mm", case_r, build_case_rear()), ("case_front@0mm", case_f, build_case_front())]:
         gbb, ebb = got.bounding_box(), exp.bounding_box()
         assert abs(gbb.min.Y - ebb.min.Y) <= 1e-3 and abs(gbb.max.Z - ebb.max.Z) <= 1e-3, f"{label} closed mismatch"
 
-    # Swing front clamshell 90 deg open and verify zero B-Rep interference with base_electronics
-    elec.joints["front_hinge"].attach(case_f.joints["hinge"], angle=-90.0)
-    inter = case_f & elec
+    # Slide front clamshell 100 mm forward (+Y) and verify zero B-Rep interference with base_electronics
+    case_f_open = build_case_front().moved(bd.Pos(0.0, 100.0, 0.0))
+    inter = case_f_open & elec
     vol = float(inter.volume) if inter else 0.0
-    assert vol <= 0.01, f"case_front@90° open interferes with base_electronics: {vol:.4f} mm^3"
+    assert vol <= 0.01, f"case_front@+100 mm slide-out interferes with base_electronics: {vol:.4f} mm^3"
 
 
 def test_build123d_minimum_running_clearances() -> None:

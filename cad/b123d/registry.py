@@ -1,4 +1,4 @@
-"""Central build123d registry for all 15 printable v8.0 parts and OTS hardware assemblies."""
+"""Central build123d registry for all 11 printable v8.6 parts and OTS hardware assemblies."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -10,22 +10,20 @@ from cad.b123d.fasteners import (
     build_dovetail_fasteners,
     build_euro_strip_fasteners,
     build_hinge_fasteners,
+    build_pico_keeper_fasteners,
     build_switch_fasteners,
 )
 from cad.b123d.part_base_modular import (
     build_base_core,
-    build_base_core_center,
-    build_base_core_front,
-    build_base_core_rear,
     build_base_electronics,
 )
 from cad.b123d.part_case import build_case_front, build_case_rear
 from cad.b123d.part_detent_insert import build_detent_insert
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade
 from cad.b123d.part_lever import build_lever_core
+from cad.b123d.part_switch_mount import build_pico_keeper, build_switch_mount_front, build_switch_mount_rear
 from cad.b123d.vendor import (
     vendor_bearings,
-    vendor_case_magnets,
     vendor_couplings,
     vendor_detent_washers,
     vendor_pico,
@@ -43,7 +41,6 @@ from cad.b123d.vendor_aux import (
     vendor_btn_cap,
     vendor_euro_strip,
     vendor_pico_pigtails,
-    vendor_pico_screws,
     vendor_plunger_ball,
     vendor_plunger_body,
     vendor_return_springs,
@@ -59,13 +56,13 @@ from cad.b123d.vendor_aux import (
 
 
 def printed_builders() -> dict[str, Callable[[], bd.Shape]]:
-    """Return the canonical name -> builder mapping for all 11 v8.2 printable parts."""
+    """Return the canonical name -> builder mapping for all 11 v8.6 printable parts."""
     return {
         "base_core": build_base_core,
-        "base_core_rear": build_base_core_rear,
-        "base_core_center": build_base_core_center,
-        "base_core_front": build_base_core_front,
         "base_electronics": build_base_electronics,
+        "switch_mount_rear": build_switch_mount_rear,
+        "switch_mount_front": build_switch_mount_front,
+        "pico_keeper": build_pico_keeper,
         "detent_insert": build_detent_insert,
         "lever_core": build_lever_core,
         "case_rear": build_case_rear,
@@ -104,14 +101,12 @@ def _ots_builders() -> dict[str, Callable[[], bd.Shape]]:
         "ots_wagos": vendor_euro_strip,
         "ots_pico": vendor_pico,
         "ots_pico_pigtails": vendor_pico_pigtails,
-        "ots_pico_screws": vendor_pico_screws,
+        "ots_pico_screws": build_pico_keeper_fasteners,
         "ots_usb_cable": vendor_usb_cable,
         "ots_hinge_bolts": build_hinge_fasteners,
         "ots_dovetail_bolts": build_dovetail_fasteners,
         "ots_switch_bolts": build_switch_fasteners,
         "ots_euro_bolts": build_euro_strip_fasteners,
-        "ots_case_magnets_rear": lambda: vendor_case_magnets(is_front=False),
-        "ots_case_magnets_front": lambda: vendor_case_magnets(is_front=True),
     }
 
 

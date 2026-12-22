@@ -7,7 +7,7 @@ aside: false
 
 # Interactive 3D Motion & Force Lab
 
-Explore the complete **37-group articulated `build123d` CAD assembly** directly in your browser. Drag to orbit (`Shift + Drag` or right-click to pan, scroll to zoom), swing the 2-piece hinged clamshell open, trigger damped spring-return flicks, inspect internal wiring in **X-Ray Internals**, lift the top-drop bolt-in detent insert, and tune ball-plunger preload against die-spring return rate in real time.
+Explore the complete **39-mesh articulated `build123d` CAD assembly** directly in your browser. Drag to orbit (`Shift + Drag` or right-click to pan, scroll to zoom), slide the 2-piece bolted clamshell straight off `±Y`, trigger damped spring-return flicks, inspect internal wiring in **X-Ray Internals**, lift the boltless top-drop detent insert, and tune ball-plunger preload against die-spring return rate in real time.
 
 <SimulatorFrame height="860px" />
 
@@ -16,6 +16,6 @@ Explore the complete **37-group articulated `build123d` CAD assembly** directly 
 | Control | What to Watch in the Viewport |
 | --- | --- |
 | **Release `+13.2°` / `-13.2°`** | Releases the lever from full throw under real die-spring + ball-plunger torque and plays the mechanical pocket clack as it locks back into `0.0°`. |
-| **Open Clamshell / Case Mode** | Swings `case_rear` and `case_front` open `85°+` around their fixed-axle `M3` hinges (clear of the installed shift knob) or switches the enclosure to translucent/hidden. |
-| **Lift Detent Insert** | Lifts the curved `R = 56 mm` bolt-in detent insert vertically out of `base_core_center`'s keyed pocket to inspect the `3x` CA-bonded `#10` Grade-8 washers and diagonal `M3` SHCS bosses. |
-| **X-Ray Internals** | Highlights the internal wire harness down the hollow stainless shaft, the pivot-height flex loop, `+X` switch raceway, `7618K614` Euro strip, and on-edge front Raspberry Pi Pico. |
+| **Open Clamshell / Case Mode** | Slides `case_rear` and `case_front` linearly `110 mm` off `±Y` along their `45°` horizontal rails (clear of both the installed shift knob and plugged-in Micro-USB cable) or switches the enclosure to translucent/hidden. |
+| **Lift Detent Insert** | Lifts the curved `R = 56 mm` boltless detent insert vertically out of `base_core`'s keyed `16°` YZ-wedge pocket to inspect the `3x` CA-bonded `#10` Grade-8 washers. |
+| **X-Ray Internals** | Highlights the internal wire harness down the hollow stainless shaft, the pivot-height flex loop, open `+X` switch corridor, longitudinal `7618K614` Euro strip, and on-edge front Raspberry Pi Pico with `pico_keeper.stl`. |
