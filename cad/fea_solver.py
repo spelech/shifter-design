@@ -271,6 +271,9 @@ def solve_hex8_fea(
         p = z + (rz_new / rz_old) * p
         rz_old = rz_new
 
+    if rel_res > tol:
+        raise RuntimeError(f"HEX8 Jacobi-PCG failed to converge after {iters} iters (rel_res={rel_res:.3e} > tol={tol:.1e})")
+
     # Evaluate centroid stress tensor [sxx, syy, szz, txy, tyz, tzx] and von Mises (MPa)
     u_el = u[elem_dofs]
     sig = u_el @ DB0.T

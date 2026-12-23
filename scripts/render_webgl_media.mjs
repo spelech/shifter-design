@@ -9,16 +9,16 @@ const GIF_TMP = resolve(process.env.SHIFTER_GIF_TMP || '/tmp/shifter_gif_frames'
 const ASM_DIR = resolve(REPO_ROOT, 'docs/assembly_assets')
 const BG = [0.043, 0.067, 0.125, 1.0] // #0b1120 dark slate studio backdrop
 
-// 10-Step Lego-Style Progressive Build Visibility Lists
-const S1_BASE = ['base_core_rear', 'base_core_ctr', 'base_core_front', 'base_elec', 'dovetail_bolts']
-const S2_STOPS = [...S1_BASE, 'stop_bolts', 'spring_pins']
-const S3_SWITCHES = [...S2_STOPS, 'sw_cart_f', 'sw_cart_r', 'sw_base', 'sw_roller_f', 'sw_roller_r', 'switch_bolts', 'raceway_wires']
+// 10-Step Lego-Style Progressive Build Visibility Lists (v8.6 2-Piece Modular Base + Slide-In Clamshell)
+const S1_BASE = ['base_core', 'base_elec', 'dovetail_bolts']
+const S2_STOPS = [...S1_BASE, 'spring_pins']
+const S3_SWITCHES = [...S2_STOPS, 'sw_mount_f', 'sw_mount_r', 'sw_base', 'sw_roller_f', 'sw_roller_r', 'switch_bolts', 'raceway_wires']
 const S4_RIG = [...S3_SWITCHES, 'simlab', 'tnuts', 'pillars', 'fixed_bolts']
 const S5_LEVER_CORE = ['lever_core', 'bearings', 'plunger_body', 'plunger_ball']
 const S6_LEVER_FULL = [...S5_LEVER_CORE, 'yoke_plates', 'yoke_bolts', 'couplings', 'stick', 'wire_harness']
 const S7_DETENT = [...S4_RIG, 'detent_insert', 'detent_washers']
 const S8_PIVOT = [...S7_DETENT, ...S6_LEVER_FULL]
-const S9_ELEC_KNOB = [...S8_PIVOT, 'wagos', 'euro_bolts', 'pico', 'pico_screws', 'pico_pigtails', 'knob', 'btn_bezel', 'btn_cap']
+const S9_ELEC_KNOB = [...S8_PIVOT, 'wagos', 'euro_bolts', 'pico', 'pico_keeper', 'pico_screws', 'pico_pigtails', 'knob', 'btn_bezel', 'btn_cap']
 
 async function capture(page, outPath, opts) {
   mkdirSync(dirname(outPath), { recursive: true })
@@ -44,7 +44,8 @@ for (const fname of readdirSync(ASM_DIR)) {
 }
 
 const browser = await chromium.launch({
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
+  headless: !process.env.SHIFTER_HEADFUL,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 })
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 840 } })
@@ -134,7 +135,7 @@ try {
     })
   }
 
-  // 5. GIF 3: 2-Piece Hinged Clamshell (0 -> 85 deg) & Boltless Detent Serviceability
+  // 5. GIF 3: 2-Piece Slide-In Bolted Clamshell (0 -> 110 mm slide-out) & Boltless Detent Serviceability
   const serviceFrames = [
     [0, 0], [20, 0], [50, 0], [85, 0], [85, 14], [85, 22], [85, 22], [85, 12], [85, 0], [45, 0], [15, 0], [0, 0]
   ]
@@ -146,7 +147,7 @@ try {
     })
   }
 
-  console.log('Rendered all v8.0 WebGL stills (10 steps) and GIF frames.')
+  console.log('Rendered all v8.6 WebGL stills (10 steps) and GIF frames.')
 } finally {
   await browser.close()
 }

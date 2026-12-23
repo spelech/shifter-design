@@ -60,11 +60,15 @@ def vendor_yoke() -> bd.Compound:
 
 
 def vendor_couplings() -> bd.Compound:
-    """2x genuine McMaster 50785K92.step machined brass 1/4-inch NPTF hex couplings."""
-    cpl = load_vendor_step("mcmaster_50785K92.step")
-    rot = bd.Rotation(0, 0, 90)
-    parts = [cpl.moved(bd.Pos(0.0, 0.0, zc + P.CPL_LEN / 2.0) * rot) for zc in (P.CPL_BOT_Z0, P.CPL_TOP_Z0)]
-    return bd.Compound(label="OTS_50785K92_Couplings", children=parts)
+    """2x genuine McMaster 50785K142.step machined brass 1/4-inch NPSL hex locknuts (lever_core + knob)."""
+    nut = load_vendor_step("mcmaster_50785K142.step")
+    parts = [
+        # Lower locknut in lever_core (+X entry chute, flats parallel to X -> Y=+-11.05)
+        nut.moved(bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 + P.CPL_LEN / 2.0) * bd.Rotation(0, 0, 90)),
+        # Upper locknut in knob (-Y entry chute, flats parallel to Y -> X=+-11.05)
+        nut.moved(bd.Pos(0.0, 0.0, P.CPL_TOP_Z0 + P.CPL_LEN / 2.0)),
+    ]
+    return bd.Compound(label="OTS_50785K142_Locknuts", children=parts)
 
 
 def vendor_stick() -> bd.Compound:
@@ -86,41 +90,59 @@ def vendor_bearings() -> bd.Compound:
 
 
 def vendor_spring_pins() -> bd.Compound:
-    """2x genuine McMaster 91259A617.step 3/8-inch hardened shoulder screw spring pins."""
-    pin = load_vendor_step("mcmaster_91259A617.step")
+    """2x genuine McMaster 91259A621.step (3/8" dia x 5/8" shoulder, 34.925 mm OAL) internal-spring hard-stop pins."""
+    pin = load_vendor_step("mcmaster_91259A621.step")
     rot = bd.Rotation(180, 0, 0)
     parts = [pin.moved(bd.Pos(0.0, sy * P.SPR_Y, P.PIN_Z_BOT + 6.35) * rot) for sy in (-1.0, 1.0)]
-    return bd.Compound(label="OTS_91259A617_SpringPins", children=parts)
+    return bd.Compound(label="OTS_91259A621_StopPins", children=parts)
 
 
 def vendor_pivot_bolt() -> bd.Compound:
-    """Genuine McMaster 91259A591.step 5/16 x 2 shoulder pivot screw + 95615A120 locknut."""
+    """Genuine McMaster 91259A591.step 5/16 x 2 shoulder pivot screw + 1/4" SAE flat washer + 95615A120 locknut (nylon outboard)."""
     bolt = load_vendor_step("mcmaster_91259A591.step")
     nut = load_vendor_step("mcmaster_95615A120.step")
     b_loc = bd.Pos(-26.00, 0.0, P.PIVOT_Z) * bd.Rotation(0, -90, 0)
-    n_loc = bd.Pos(27.60 + 3.975, 0.0, P.PIVOT_Z) * bd.Rotation(0, 0, 90)
-    return bd.Compound(label="OTS_91259A591_PivotAxle", children=[bolt.moved(b_loc), nut.moved(n_loc)])
+    # Standard 1/4" SAE flat washer (OD 15.875 mm, ID 7.14 mm, T 1.60 mm) seated flush at X = +26.00..27.60 mm
+    washer = (
+        bd.Pos(26.80, 0.0, P.PIVOT_Z)
+        * bd.Rotation(0, 90, 0)
+        * (bd.Cylinder(radius=15.875 / 2.0, height=1.60) - bd.Cylinder(radius=7.14 / 2.0, height=2.00))
+    ).solid()
+    # Flip 95615A120 180 deg vs prior orientation so nylon locking collar faces outboard (+X = 34.4..35.5 mm)
+    n_loc = bd.Pos(27.60 + 3.975, 0.0, P.PIVOT_Z) * bd.Rotation(0, 0, -90)
+    return bd.Compound(label="OTS_91259A591_PivotAxle", children=[bolt.moved(b_loc), washer, nut.moved(n_loc)])
+
+
+def switch_placement(sy: float) -> bd.Location:
+    """Return the assembly Location for front (`sy=+1`) or rear (`sy=-1`) VERT_TABS_UP YZ-plane 7779K62 switch."""
+    rot_f = bd.Rotation(90, 0, 0) * bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)
+    rot = rot_f if sy > 0 else (bd.Rotation(0, 0, 180) * rot_f)
+    return bd.Pos(P.SW_X_CTR, sy * P.SW_Y, P.SW_Z_CTR) * rot
+
+
+def is_switch_roller_solid(solid: bd.Solid) -> bool:
+    """Return True if a placed 7779K62 solid belongs to the hinged roller lever/wheel (`|Y| < 48.5 mm`)."""
+    bb = solid.bounding_box()
+    return min(abs(bb.min.Y), abs(bb.max.Y)) < 48.5
 
 
 def vendor_switches(include_roller: bool = True) -> bd.Compound:
-    """2x genuine McMaster 7779K62.step Omron V-15G5 switches + 2x 7820K11 NO flags + 2x bottom COM straight spades."""
+    """2x genuine McMaster 7779K62.step VERT_TABS_UP switches + 4x mirrored blade-aligned 7820K11 flags pointing +X."""
     sw = load_vendor_step("mcmaster_7779K62.step")
     flag = load_vendor_step("mcmaster_7820K11.step")
-    rot = bd.Rotation(90, 0, 0)
+    # Blade width along X, mouth opens -Z down onto upward tabs, crimp barrel points +X; mirrored cleanly for rear
+    flag_rot_f = bd.Rotation(180, 0, 0) * bd.Rotation(0, 90, 0) * bd.Rotation(0, 0, -90)
+    no_f = flag.moved(bd.Pos(P.SW_X_CTR, 64.17 + 1.22, P.SW_NO_TAB_Z) * flag_rot_f)
+    com_f = flag.moved(bd.Pos(P.SW_X_CTR, 71.50, P.SW_COM_TAB_Z) * flag_rot_f)
     parts: list[bd.Shape] = []
     for sy in (-1.0, 1.0):
-        yc = sy * P.SW_Y
-        sw_placed = sw.moved(bd.Pos(P.SW_X_OFF, yc, P.SW_Z_BOT + P.SW_H / 2.0) * rot)
+        sw_placed = sw.moved(switch_placement(sy))
         if include_roller:
             parts.append(sw_placed)
         else:
-            # Exclude the hinged roller lever & wheel (Z_max > 32 mm) so sw_roller_f/r can animate them
-            parts.extend(s for s in sw_placed.solids() if s.bounding_box().max.Z <= 32.0)
-        # Lower +X NO tab (Z=16.48, matching electrical.py sw_*_no): 7820K11 90-deg flag, open mouth -X
-        flag_rot = bd.Rotation(90.0 * sy, 0.0, -90.0)
-        parts.append(flag.moved(bd.Pos(15.80, yc, 16.48) * flag_rot))
-        # Bottom COM tab (Z=10.88, matching electrical.py sw_*_com): straight .187" insulated spade sleeve
-        parts.append(bd.Pos(3.50, yc, 10.88) * bd.Box(9.0, 6.0, 2.5))
+            parts.extend(s for s in sw_placed.solids() if not is_switch_roller_solid(s))
+        parts.append(no_f if sy > 0 else no_f.mirror(bd.Plane.XZ))
+        parts.append(com_f if sy > 0 else com_f.mirror(bd.Plane.XZ))
     return bd.Compound(label="OTS_7779K62_Switches", children=parts)
 
 
@@ -131,21 +153,21 @@ def vendor_pico() -> bd.Compound:
     return bd.Compound(label="OTS_RaspberryPi_Pico_R3", children=[pico.moved(loc)])
 
 
-def vendor_plunger_and_jam_nut(dual_nut: bool = False) -> bd.Compound:
-    """Genuine McMaster 3408A125.step ball plunger + 94846A213.step thin hex jam nut(s)."""
+def vendor_plunger_and_jam_nut() -> bd.Compound:
+    """Genuine McMaster 3408A125.step ball plunger + captive 94846A213.step thin hex jam nut."""
     plunger = load_vendor_step("mcmaster_3408A125.step")
     nut = load_vendor_step("mcmaster_94846A213.step")
     # 3408A125.step: Y=[-12.4968..+14.9352] (ball at +Y), rotate -90 around X puts ball at -Z
     # Match exact assembly Z (body Z=5.35..30.34, ball nose down to Z=2.91)
     p_loc = bd.Pos(0.0, 0.0, 5.35 + 12.4968) * bd.Rotation(-90, 0, 0)
     n_rot = bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)
-    children = [
-        plunger.moved(p_loc),
-        nut.moved(bd.Pos(0.0, 0.0, 17.00 + 4.915) * n_rot),
-    ]
-    if dual_nut:
-        children.append(nut.moved(bd.Pos(0.0, 0.0, 7.00 + 4.915) * n_rot))
-    return bd.Compound(label="OTS_3408A125_Plunger", children=children)
+    return bd.Compound(
+        label="OTS_3408A125_Plunger",
+        children=[
+            plunger.moved(p_loc),
+            nut.moved(bd.Pos(0.0, 0.0, 17.00 + 4.915) * n_rot),
+        ],
+    )
 
 
 def vendor_plunger_body_step() -> bd.Compound:
@@ -166,13 +188,3 @@ def vendor_plunger_ball_step() -> bd.Solid:
     bb = ball.bounding_box()
     c = bb.center()
     return ball.moved(bd.Rotation(-90, 0, 0) * bd.Pos(-c.X, -c.Y, -c.Z))
-
-
-def vendor_case_magnets(is_front: bool) -> bd.Compound:
-    """4x genuine McMaster 5862K103.step 1/4in x 1/8in N52 disc magnets seated in rear or front clamshell pockets."""
-    mag = load_vendor_step("mcmaster_5862K103.step")
-    rot = bd.Rotation(90, 0, 0)
-    yc = (P.CASE_SPLIT_GAP + P.CASE_MAG_T / 2.0) if is_front else -(P.CASE_SPLIT_GAP + P.CASE_MAG_T / 2.0)
-    parts = [mag.moved(bd.Pos(mx, yc, mz) * rot) for mx, mz in P.CASE_MAG_POSITIONS]
-    label = "OTS_5862K103_Magnets_Front" if is_front else "OTS_5862K103_Magnets_Rear"
-    return bd.Compound(label=label, children=parts)

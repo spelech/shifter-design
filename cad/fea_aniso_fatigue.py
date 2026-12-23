@@ -22,13 +22,16 @@ from cad.fea_solver import FEAResult, build_voxel_mesh, hex8_stiffness, solve_he
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CAD_DIR = REPO_ROOT / "cad"
 
-# Actual print-bed layer-stacking (+Z_print) unit normal in CAD part coordinates (BOM.md / slicer README).
-PRINT_BUILD_NORMALS: dict[str, tuple[float, float, float]] = {
-    "lever_core": (1.0, 0.0, 0.0),       # -X cheek flat on bed (--rotate-y -90) -> layers stack along +X
-    "base_core_front": (0.0, 0.0, 1.0),  # flat on Z = 0
-    "base_core": (0.0, 0.0, 1.0),        # flat on Z = 0
-    "detent_insert": (0.0, 0.0, 1.0),    # upright on Z = 0
-}
+# Auto-derive print-bed layer-stacking (+Z_print) unit normal for all 11 printed parts from PRINT_SPECS!
+_ORIENT_TO_NORMAL = {"upright": (0.0, 0.0, 1.0), "flip_x_180": (0.0, 0.0, -1.0), "rot_y_neg90": (1.0, 0.0, 0.0), "rot_y_pos90": (-1.0, 0.0, 0.0), "rot_x_pos90": (0.0, 1.0, 0.0)}
+
+
+def _build_print_normals() -> dict[str, tuple[float, float, float]]:
+    from cad.dfam_overhang_audit import PRINT_SPECS
+    return {k[:-4]: _ORIENT_TO_NORMAL[v.orientation] for k, v in PRINT_SPECS.items()}
+
+
+PRINT_BUILD_NORMALS: dict[str, tuple[float, float, float]] = _build_print_normals()
 
 
 @dataclass(frozen=True)
@@ -266,14 +269,12 @@ def evaluate_orthotropic_delamination(
     def _sf(lim: float, val: float) -> float:
         return round(lim / val, 3) if val > 1e-9 else float("inf")
 
-    def _f(val: float) -> float:
-        return round(float(val), 3)
-
     p99_szz, p99_ils = float(np.percentile(s33_tens, 99.0)), float(np.percentile(tau_ils, 99.0))
     return AnisoAuditResult(
         part_name, solver, load_case, build_normal, int(len(sig_part_voigt)), float(rel_residual),
-        _f(np.percentile(vm, 99.0)), _f(vm.max()), _f(np.percentile(s1_pos, 99.0)), _f(s1_pos.max()),
-        _f(p99_szz), _f(s33_tens.max()), _f(p99_ils), _f(tau_ils.max()),
+        round(float(np.percentile(vm, 99.0)), 3), round(float(vm.max()), 3),
+        round(float(np.percentile(s1_pos, 99.0)), 3), round(float(s1_pos.max()), 3),
+        round(p99_szz, 3), round(float(s33_tens.max()), 3), round(p99_ils, 3), round(float(tau_ils.max()), 3),
         _sf(mat.zt_mpa, p99_szz), _sf(mat.s_ils_mpa, p99_ils),
         _sf(1.0, float(np.percentile(delam_idx, 99.0))), _sf(1.0, float(delam_idx.max())),
         _sf(1.0, float(np.percentile(tw_inv, 99.0))), _sf(1.0, float(tw_inv.max())),
@@ -286,7 +287,6 @@ def _basquin_cycles(sigma_eq_rev: float, s_ut: float, s_e: float, n_low: float =
     b = math.log10(s_e / (0.85 * s_ut)) / math.log10(n_e / n_low)
     return float(10.0 ** max(0.0, min(math.log10(n_e) + math.log10(sigma_eq_rev / s_e) / b, 12.0)))
 
-
 def evaluate_polymer_fatigue(
     aniso: AnisoAuditResult, *, load_description: str, load_scale: float,
     stress_ratio_r: float, mat: CFPlaOrthotropicMaterial = DEFAULT_CF_PLA,
@@ -294,21 +294,18 @@ def evaluate_polymer_fatigue(
     """Modified Goodman & Basquin S-N fatigue evaluation from an orthotropic FEA result."""
     if not (-1.0 <= stress_ratio_r < 1.0) or load_scale <= 0.0:
         raise ValueError(f"Invalid fatigue params: R={stress_ratio_r}, load_scale={load_scale}")
-
     def _goodman(s_max: float, s_ut: float, s_e: float) -> tuple[float, float, float]:
         sm, sa = 0.5 * s_max * (1.0 + stress_ratio_r), 0.5 * s_max * (1.0 - stress_ratio_r)
         denom = (sa / s_e) + (max(sm, 0.0) / s_ut)
         sf = (1.0 / denom) if denom > 1e-12 else float("inf")
         eq_rev = sa / max(1.0 - max(sm, 0.0) / s_ut, 1e-6)
         return sf, eq_rev, _basquin_cycles(eq_rev, s_ut, s_e, mat.n_low_cycle, mat.n_endurance)
-
     vm_peak = aniso.p99_von_mises_mpa * load_scale
     sm_vm, sa_vm = 0.5 * vm_peak * (1.0 + stress_ratio_r), 0.5 * vm_peak * (1.0 - stress_ratio_r)
     sf_ip, eq_rev_ip, n_ip = _goodman(vm_peak, mat.xt_mpa, mat.se_inplane_mpa)
     sf_z, _, _ = _goodman(aniso.p99_sigma_zz_print_mpa * load_scale, mat.zt_mpa, mat.se_z_mpa)
     tw_eq = (mat.xt_mpa / aniso.sf_tsai_wu_p99) * load_scale if math.isfinite(aniso.sf_tsai_wu_p99) else 0.0
     sf_tw, _, n_tw = _goodman(tw_eq, mat.xt_mpa, mat.se_inplane_mpa)
-
     return PolymerFatigueResult(
         aniso.part_name, load_description, round(load_scale, 4), stress_ratio_r,
         round(vm_peak, 3), round(sm_vm, 3), round(sa_vm, 3), round(eq_rev_ip, 3),
@@ -339,61 +336,68 @@ def audit_lever_core_hex8(
 ) -> AnisoAuditResult:
     """Run real HEX8 FEA on `lever_core.stl` (15 lbf / 9.8 N*m shaft couple) and audit Z-delamination."""
     def _load(c: np.ndarray) -> np.ndarray:
-        top = np.nonzero((c[:, 2] >= 78.5) & (c[:, 2] <= 83.0) & (np.hypot(c[:, 0], c[:, 1]) <= 12.0))[0]
-        bot = np.nonzero((c[:, 2] >= 69.5) & (c[:, 2] <= 73.5) & (np.hypot(c[:, 0], c[:, 1]) <= 12.0))[0]
+        top = np.nonzero((c[:, 2] >= P.CPL_BOT_Z0 + 5.5) & (c[:, 2] <= P.CPL_BOT_Z0 + 10.0) & (np.hypot(c[:, 0], c[:, 1]) <= 13.5))[0]
+        bot = np.nonzero((c[:, 2] >= P.CPL_BOT_Z0 - 4.0) & (c[:, 2] <= P.CPL_BOT_Z0) & (np.hypot(c[:, 0], c[:, 1]) <= 13.5))[0]
         f = np.zeros(3 * len(c))
-        f[3 * top + 1], f[3 * bot + 1] = +(9800.0 / 9.0) / len(top), -(9800.0 / 9.0) / len(bot)
+        f[3 * top + 1], f[3 * bot + 1] = +(9800.0 / 9.5) / len(top), -(9800.0 / 9.5) / len(bot)
         return f
-
     return _solve_hex8_aniso(
         "lever_core.stl", spacing, "lever_core", "15 lbf race shift (9.8 N*m collar couple)", build_normal,
-        lambda c: ((np.hypot(c[:, 1], c[:, 2] - P.PIVOT_Z) <= 7.8) & (np.abs(c[:, 0]) >= 8.0))
-        | ((c[:, 2] >= 47.5) & (c[:, 2] <= 54.5) & (np.abs(c[:, 1]) <= 22.0)), _load,
+        lambda c: ((np.hypot(c[:, 1], c[:, 2] - P.PIVOT_Z) <= 7.8) & (np.abs(c[:, 0]) >= 8.0)) | ((c[:, 2] >= 47.5) & (c[:, 2] <= 54.5) & (np.abs(c[:, 1]) <= 22.0)),
+        _load,
     )
 
-
 def audit_lever_core_tet4(
-    mesh_size_mm: float = 3.5, load_n: float = 60.0,
+    mesh_size_mm: float = 3.0, load_n: float = 66.72,
     build_normal: tuple[float, float, float] = PRINT_BUILD_NORMALS["lever_core"],
 ) -> AnisoAuditResult:
-    """Run body-fitted TET4 FEA on build123d `lever_core` STEP solid and audit Z-delamination."""
+    """Run body-fitted TET4 FEA on build123d `lever_core` STEP (physical 15 lbf = 9.8 N*m collar couple, R=-1)."""
     import build123d as bd
-
     from cad.b123d.fea_tet import mesh_step_to_tet4, solve_tet4_fea
     from cad.b123d.part_lever import build_lever_core
-
     with tempfile.TemporaryDirectory(prefix="aniso_lever_tet4_") as tmp_dir:
         step_path = Path(tmp_dir) / "lever_core.step"
         bd.export_step(build_lever_core(), str(step_path))
         mesh_data = mesh_step_to_tet4(step_path, mesh_size_mm=mesh_size_mm)
-
+    x, y, z = mesh_data.points
+    r_xy = np.hypot(x, y)
+    top_n = np.nonzero((z >= P.CPL_BOT_Z0 + 5.5) & (z <= P.CPL_BOT_Z0 + 10.5) & (r_xy <= 13.5))[0]
+    bot_n = np.nonzero((z >= P.CPL_BOT_Z0 - 4.0) & (z <= P.CPL_BOT_Z0 + 0.2) & (r_xy <= 13.5))[0]
+    f_couple, nf = (load_n * 147.0) / 9.5, np.zeros((mesh_data.points.shape[1], 3), dtype=np.float64)
+    nf[top_n, 1], nf[bot_n, 1] = f_couple / len(top_n), -f_couple / len(bot_n)
     fea = solve_tet4_fea(
         mesh_data, youngs_mpa=DEFAULT_CF_PLA.e_mpa, poisson=DEFAULT_CF_PLA.nu, yield_mpa=DEFAULT_CF_PLA.xt_mpa,
-        fixed_predicate=lambda _x, y, z: (np.abs(z - P.PIVOT_Z) <= 6.0) & (np.hypot(y, z - P.PIVOT_Z) <= 7.5),
-        load_predicate=lambda _x, _y, z: z >= 76.0, load_vector_n=(0.0, load_n, 0.0), load_mode="nodal",
+        fixed_predicate=lambda x, y, z: ((np.hypot(y, z - P.PIVOT_Z) <= 7.8) & (np.abs(x) >= 8.25)) | ((z >= 47.5) & (z <= 54.5) & (np.abs(y) <= 22.0)),
+        nodal_forces_n=nf,
     )
-    return evaluate_orthotropic_delamination(
-        extract_tet4_stress_tensors(mesh_data, fea), part_name="lever_core", solver="TET4",
-        load_case=f"{load_n:.0f} N upper hex collar shift-slam", build_normal=build_normal, rel_residual=fea.rel_residual,
+    sig_pos = extract_tet4_stress_tensors(mesh_data, fea)
+    res = evaluate_orthotropic_delamination(
+        np.vstack([sig_pos, -sig_pos]), part_name="lever_core", solver="TET4",
+        load_case=f"15 lbf ({load_n * 0.147:.1f} N*m) collar couple (R=-1)", build_normal=build_normal, rel_residual=fea.rel_residual,
     )
+    return AnisoAuditResult(**{**asdict(res), "n_elements": int(len(sig_pos))})
 
 
-def audit_base_core_front_hex8(
-    build_normal: tuple[float, float, float] = PRINT_BUILD_NORMALS["base_core_front"],
-    spacing: tuple[float, float, float] = (2.4, 2.4, 2.2),
+def audit_base_core_hex8(
+    build_normal: tuple[float, float, float] = PRINT_BUILD_NORMALS["base_core"],
+    spacing: tuple[float, float, float] = (2.8, 2.8, 2.4),
 ) -> AnisoAuditResult:
-    """Run real HEX8 FEA on `base_core_front.stl` (50 lbf panic slam) and audit Z-delamination."""
+    """Run real HEX8 FEA on unified `base_core.stl` (50 lbf slam + 1.5 kN M8 preload) and audit Z-delamination."""
     def _load(c: np.ndarray) -> np.ndarray:
-        stop = np.nonzero((np.hypot(c[:, 0] - P.STOP_X, c[:, 1] - P.STOP_Y) <= 9.0) & (c[:, 2] >= 22.0))[0]
-        spr = np.nonzero((np.hypot(c[:, 0], c[:, 1] - P.SPR_Y) <= 10.5) & (c[:, 2] >= 8.0) & (c[:, 2] <= 16.5))[0]
+        f_stop = 2.0 * max(0.0, (50.0 * 4.44822 * P.KNOB_ARM_MM) - 12630.0) / (P.SPR_Y + 3.40)
+        stop = np.nonzero((np.hypot(c[:, 0], c[:, 1] - P.SPR_Y) <= 7.5) & (c[:, 2] >= 3.2) & (c[:, 2] <= 7.2))[0]
+        spr = np.nonzero((np.hypot(c[:, 0], c[:, 1] - P.SPR_Y) <= 10.5) & (c[:, 2] >= 10.5) & (c[:, 2] <= 15.5))[0]
+        m8 = np.nonzero((np.hypot(c[:, 0], c[:, 1] - P.FRONT_BOLT_Y) <= 9.5) & (c[:, 2] >= 3.5) & (c[:, 2] <= 6.0))[0]
         f = np.zeros(3 * len(c))
-        f[3 * stop + 2] -= 915.0 / len(stop)
-        f[3 * spr + 2] -= 320.0 / len(spr)
+        f[3 * stop + 2] -= f_stop / len(stop)
+        f[3 * spr + 2] -= 346.0 / len(spr)
+        if len(m8) > 0:
+            f[3 * m8 + 2] -= 1500.0 / len(m8)
         return f
 
     return _solve_hex8_aniso(
-        "base_core_front.stl", spacing, "base_core_front", "50 lbf panic slam (915 N stop + 320 N spring cup)",
-        build_normal, lambda c: c[:, 2] <= 0.8, _load,
+        "base_core.stl", spacing, "base_core", "50 lbf panic slam + 1.5 kN M8 well preload",
+        build_normal, lambda c: (c[:, 2] <= 0.8) & (np.abs(c[:, 0]) >= 4.0), _load,
     )
 
 
@@ -421,8 +425,6 @@ def evaluate_return_spring(spec: DieSpringSpec, *, max_throw_deg: float = P.MAX_
     theta = math.radians(max_throw_deg)
     stroke = P.SPR_Y * math.sin(theta) + (P.PIVOT_Z - P.SPR_TOP0_Z) * (1.0 - math.cos(theta))
     d_max, d_min = preload + stroke, max(0.0, preload - stroke)
-    min_height = spec.free_length_mm - d_max
-    pct_comp = (d_max / spec.free_length_mm) * 100.0
 
     dm = spec.mean_diameter_mm
     c_idx = dm / spec.wire_radial_b_mm
@@ -444,11 +446,14 @@ def evaluate_return_spring(spec: DieSpringSpec, *, max_throw_deg: float = P.MAX_
     s_se = 398.0 / (1.0 - 534.0 / s_su)
     eq_rev_tau = tau_alt / max(1.0 - tau_mean / s_su, 1e-6)
 
+    tilt_outer = (spec.od_mm / 2.0) * math.tan(theta)
+    outer_d_max = d_max + tilt_outer
+    outer_min_h, outer_pct_comp = spec.free_length_mm - outer_d_max, (outer_d_max / spec.free_length_mm) * 100.0
     return SpringFatigueResult(
-        spec.sku, spec.name, round(spec.rate_n_per_mm, 3), round(neutral_height, 3), round(min_height, 3),
+        spec.sku, spec.name, round(spec.rate_n_per_mm, 3), round(neutral_height, 3), round(outer_min_h, 3),
         spec.solid_height_mm, round(preload, 3), round(stroke, 3), round(d_min, 3), round(d_max, 3),
-        round(pct_comp, 2), spec.catalog_max_deflection_pct, round(min_height - spec.solid_height_mm, 3),
-        pct_comp <= spec.catalog_max_deflection_pct, round(c_idx, 3), round(kw, 4),
+        round(outer_pct_comp, 2), spec.catalog_max_deflection_pct, round(outer_min_h - spec.solid_height_mm, 3),
+        outer_pct_comp <= spec.catalog_max_deflection_pct, round(c_idx, 3), round(kw, 4),
         round(f_min, 2), round(f_max, 2), round(tau_min, 2), round(tau_max, 2), round(tau_mean, 2), round(tau_alt, 2),
         round(s_sy / tau_max, 3), round(1.0 / (tau_alt / s_se + tau_mean / s_su), 3),
         round(_basquin_cycles(eq_rev_tau, s_su, s_se, n_low=1e3, n_e=1e7), 1),
@@ -456,7 +461,6 @@ def evaluate_return_spring(spec: DieSpringSpec, *, max_throw_deg: float = P.MAX_
 
 
 def evaluate_all_return_springs(max_throw_deg: float = P.MAX_THROW_DEG) -> dict[str, SpringFatigueResult]:
-    """Evaluate all BOM return die springs (`9573K32` Blue & `9584K32` Red)."""
     return {spec.sku: evaluate_return_spring(spec, max_throw_deg=max_throw_deg) for spec in DIE_SPRING_SPECS}
 
 
@@ -466,20 +470,19 @@ def run_full_aniso_and_fatigue_audit(include_tet4: bool = False) -> dict[str, ob
     aniso: dict[str, object] = {
         "lever_core_hex8_flat_x": lc.to_dict(),
         "lever_core_hex8_upright_z_reference": audit_lever_core_hex8(build_normal=(0.0, 0.0, 1.0)).to_dict(),
-        "base_core_front_hex8": audit_base_core_front_hex8().to_dict(),
+        "base_core_hex8": audit_base_core_hex8().to_dict(),
         "detent_insert_hex8": di.to_dict(),
     }
     if include_tet4:
         aniso["lever_core_tet4_flat_x"] = audit_lever_core_tet4().to_dict()
-    fatigue = {
-        "lever_core_normal_8lbf_reversed": evaluate_polymer_fatigue(lc, load_description="8 lbf normal shift (R=-1)", load_scale=8.0 / 15.0, stress_ratio_r=-1.0).to_dict(),
-        "lever_core_aggressive_15lbf_reversed": evaluate_polymer_fatigue(lc, load_description="15 lbf aggressive shift (R=-1)", load_scale=1.0, stress_ratio_r=-1.0).to_dict(),
-        "detent_insert_normal_20lbf_pulsating": evaluate_polymer_fatigue(di, load_description="20 lbf nominal plunger (R=0)", load_scale=20.0 / 50.0, stress_ratio_r=0.0).to_dict(),
-        "detent_insert_max_50lbf_pulsating": evaluate_polymer_fatigue(di, load_description="50 lbf max plunger (R=0)", load_scale=1.0, stress_ratio_r=0.0).to_dict(),
-    }
     return {
         "anisotropic_delamination": aniso,
-        "cf_pla_fatigue": fatigue,
+        "cf_pla_fatigue": {
+            "lever_core_normal_8lbf_reversed": evaluate_polymer_fatigue(lc, load_description="8 lbf normal shift (R=-1)", load_scale=8.0 / 15.0, stress_ratio_r=-1.0).to_dict(),
+            "lever_core_aggressive_15lbf_reversed": evaluate_polymer_fatigue(lc, load_description="15 lbf aggressive shift (R=-1)", load_scale=1.0, stress_ratio_r=-1.0).to_dict(),
+            "detent_insert_normal_20lbf_pulsating": evaluate_polymer_fatigue(di, load_description="20 lbf nominal plunger (R=0)", load_scale=20.0 / 50.0, stress_ratio_r=0.0).to_dict(),
+            "detent_insert_max_50lbf_pulsating": evaluate_polymer_fatigue(di, load_description="50 lbf max plunger (R=0)", load_scale=1.0, stress_ratio_r=0.0).to_dict(),
+        },
         "return_springs": {sku: res.to_dict() for sku, res in evaluate_all_return_springs().items()},
     }
 

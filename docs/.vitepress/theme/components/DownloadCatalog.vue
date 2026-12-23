@@ -14,119 +14,101 @@ interface PartItem {
 const rigidParts: PartItem[] = [
   {
     file: 'base_core.stl',
-    title: '1-Pc Mechanical Core (Unsplit 187.5 mm Option for Larger Beds)',
+    title: 'Unified Mechanical Base Core (181.8 mm · 31.8 mm Tall · Symmetric 51.6 mm)',
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
-    settings: '4 walls · 40% gyroid',
-    tris: '9,662 tris',
+    settings: '4 walls · 30% cubic',
+    tris: '7,860 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
-    file: 'base_core_rear.stl',
-    title: 'Modular Base Core — Rear Section (MK3.5S Split · Rear Hinge Lugs)',
-    material: 'CF-PLA / PETG',
-    orientation: 'Flat on bed (0 supports)',
-    settings: '4 walls · 40% gyroid',
-    tris: '4,664 tris',
-    href: '/downloads/stl/base_core_rear.stl'
-  },
-  {
-    file: 'base_core_center.stl',
-    title: 'Modular Base Core — Center Detent Frame (MK3.5S Split)',
-    material: 'CF-PLA / PETG',
-    orientation: 'Flat on bed (0 supports)',
-    settings: '4 walls · 40% gyroid',
-    tris: '316 tris',
-    href: '/downloads/stl/base_core_center.stl'
-  },
-  {
-    file: 'base_core_front.stl',
-    title: 'Modular Base Core — Front Section (MK3.5S Split)',
-    material: 'CF-PLA / PETG',
-    orientation: 'Flat on bed (0 supports)',
-    settings: '4 walls · 40% gyroid',
-    tris: '5,090 tris',
-    href: '/downloads/stl/base_core_front.stl'
-  },
-  {
     file: 'base_electronics.stl',
-    title: 'Front Electronics Tray (On-Edge Pico Cradle + 7618K614 Euro Strip + Front Hinge)',
+    title: 'Symmetric Front Electronics Tray (On-Edge Pico + 90° Euro Strip + Slide Rail)',
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
-    settings: '4 walls · 35% gyroid',
-    tris: '3,974 tris',
+    settings: '4 walls · 30% cubic',
+    tris: '4,530 tris',
     href: '/downloads/stl/base_electronics.stl'
   },
   {
-    file: 'switch_cartridge_front.stl',
-    title: 'Front Drop-In Omron Switch Cartridge',
+    file: 'switch_mount_rear.stl',
+    title: 'Flat-Printed Rear YZ Switch Cartridge (20 mm Vertical Dovetail · 0 Supports)',
     material: 'CF-PLA / PETG',
-    orientation: 'Flat on bed (0 supports)',
-    settings: '4 walls · 40% gyroid',
-    tris: '764 tris',
-    href: '/downloads/stl/switch_cartridge_front.stl'
+    orientation: '+X Face Flat on Bed (--rotate-y +90 · 0 supports)',
+    settings: '4 walls · 30% cubic',
+    tris: '1,432 tris',
+    href: '/downloads/stl/switch_mount_rear.stl'
   },
   {
-    file: 'switch_cartridge_rear.stl',
-    title: 'Rear Drop-In Omron Switch Cartridge',
+    file: 'switch_mount_front.stl',
+    title: 'Flat-Printed Front YZ Switch Cartridge (20 mm Vertical Dovetail · 0 Supports)',
     material: 'CF-PLA / PETG',
-    orientation: 'Flat on bed (0 supports)',
-    settings: '4 walls · 40% gyroid',
-    tris: '732 tris',
-    href: '/downloads/stl/switch_cartridge_rear.stl'
+    orientation: '+X Face Flat on Bed (--rotate-y +90 · 0 supports)',
+    settings: '4 walls · 30% cubic',
+    tris: '1,432 tris',
+    href: '/downloads/stl/switch_mount_front.stl'
+  },
+  {
+    file: 'pico_keeper.stl',
+    title: 'Non-Conductive Pi Pico Vertical Bar (Floor Slot + Horizontal M3×10 into Top Tab Nut)',
+    material: 'Neat PLA / PETG (Non-Conductive)',
+    orientation: '-Y Side Flat on Bed (--rotate-x +90 · 0 supports)',
+    settings: '4 walls · 30% cubic',
+    tris: '696 tris',
+    href: '/downloads/stl/pico_keeper.stl'
   },
   {
     file: 'detent_insert.stl',
-    title: 'Boltless Top-Drop Curved R=56 mm Detent Insert (16° Self-Centering Wedge)',
+    title: 'Boltless Top-Drop Curved R=56 mm Detent Insert (Keyed Positive-Stop Wedge)',
     material: 'CF-PLA / PA-CF',
-    orientation: '-X Flat Cheek on Bed (--rotate-y -90 · R=56 mm arc in XY plane · 0 supports)',
-    settings: '5 walls · 80% gyroid',
-    tris: '1,466 tris',
+    orientation: '-X Flat Cheek on Bed (--rotate-y -90 · 4 mm outer brim · 0 supports)',
+    settings: '0.15 mm · 5 walls · 50% cubic',
+    tris: '1,412 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {
     file: 'lever_core.stl',
-    title: 'Bronze Bushing Rocker + Flat Striker Pads & Slotted M3 Hex Pinch Collar',
+    title: 'Bronze Bushing Rocker + Flat-on-Bed YZ Dwell Cam & 45° Support-Free Collar',
     material: 'CF-PLA / PA-CF',
-    orientation: 'Lay coplanar -X cheek flat on bed (organic supports)',
-    settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '18,066 tris',
+    orientation: 'Lay coplanar -X cheek & cam flat on bed (0 supports)',
+    settings: '5 walls · 50% cubic',
+    tris: '10,828 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
     file: 'case_rear.stl',
-    title: '2-Pc Hinged Fastback Clamshell — Rear Half (90°+ Swing Open)',
+    title: '2-Pc Symmetric 57.6 mm Slide-In Clamshell — Rear Half (0 Hinges · 0 Magnets)',
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '6,038 tris',
+    tris: '5,400 tris',
     href: '/downloads/stl/case_rear.stl'
   },
   {
     file: 'case_front.stl',
-    title: '2-Pc Hinged Fastback Clamshell — Front Fastback Half (90°+ Swing Open)',
+    title: '2-Pc Symmetric 57.6 mm Slide-In Clamshell — Front Fastback Half (USB Stays Plugged In)',
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '6,254 tris',
+    tris: '5,430 tris',
     href: '/downloads/stl/case_front.stl'
   },
   {
     file: 'knob.stl',
     title: 'Zero-Wire-Twist Barrel Knob (19 mm M19x1.0 Button)',
     material: 'CF-PLA / Weighted PLA',
-    orientation: 'Upright (0 supports · 45° cone)',
-    settings: '5 walls · 50%+ gyroid',
-    tris: '6,816 tris',
+    orientation: 'Upright (0 supports · 5 mm outer brim)',
+    settings: '0.15 mm · 5 walls · 50% cubic',
+    tris: '11,768 tris',
     href: '/downloads/stl/knob.stl'
   },
   {
     file: 'knob_24mm_arcade.stl',
     title: '24 mm Arcade Button Knob Variant (M24x2.0 · 26 mm Deep)',
     material: 'CF-PLA / Weighted PLA',
-    orientation: 'Upright (0 supports · coarse M24x2.0)',
-    settings: '5 walls · 50%+ gyroid',
-    tris: '6,312 tris',
+    orientation: 'Upright (0 supports · 5 mm outer brim)',
+    settings: '0.15 mm · 5 walls · 50% cubic',
+    tris: '9,564 tris',
     href: '/downloads/stl/knob_24mm_arcade.stl'
   }
 ]
@@ -157,7 +139,7 @@ const cadBundles = [
 
 <template>
   <div>
-    <h2>1. Core Printable Parts (13 Rigid CF-PLA STLs · Modular Base, Clamshell &amp; 19/24 mm Knobs)</h2>
+    <h2>1. Core Printable Parts ({{ rigidParts.length }} Rigid STLs · 2-Pc Modular Base, Clamshell &amp; 19/24 mm Knobs)</h2>
     <div class="dl-grid">
       <div v-for="p in rigidParts" :key="p.file" class="dl-card">
         <div class="dl-top">
@@ -215,8 +197,8 @@ const cadBundles = [
         </div>
         <h3>Complete MK3.5S Print &amp; Filament Bundle</h3>
         <ul class="dl-specs">
-          <li><strong>Print Presets:</strong> Modular Base (4W 30% Cubic) · Lever/Detent (5W 50% Cubic) · Hinged Clamshell (4W 35% Gyroid) · Knob (0.15 mm)</li>
-          <li><strong>Filaments:</strong> CF-PLA (228°C / 55°C), Inland PETG+ (240°C / 80°C), Weighted Steel-PLA (230°C)</li>
+          <li><strong>Print Presets:</strong> Modular Base (4W 30% Cubic) · Lever/Detent (5W 50% Cubic) · Slide-In Clamshell (4W 35% Gyroid) · Knob (0.15 mm)</li>
+          <li><strong>Filaments:</strong> CF-PLA (228°C / 55°C), Inland PETG+ (240°C / 85°C), Weighted Steel-PLA (230°C / 55°C)</li>
         </ul>
         <a :href="withBase('/downloads/slicer/mk35s/shifter_mk35s_bundle.ini')" download="shifter_mk35s_bundle.ini" class="dl-btn">
           Download shifter_mk35s_bundle.ini
@@ -239,11 +221,11 @@ const cadBundles = [
       <div class="dl-card">
         <div class="dl-top">
           <code>Shifter Inland PETG+ @MK3.5.ini</code>
-          <span class="dl-badge">240°C · 80°C Bed</span>
+          <span class="dl-badge">240°C · 85°C Bed</span>
         </div>
         <h3>Inland PETG+ &amp; Weighted Steel-PLA Presets</h3>
         <ul class="dl-specs">
-          <li><strong>PETG+ (Clamshell):</strong> 240°C nozzle · 80°C textured/satin sheet</li>
+          <li><strong>PETG+ (Clamshell / Pico Keeper):</strong> 240°C nozzle · 90°C/85°C textured/satin sheet</li>
           <li><strong>Steel-PLA (Knob):</strong> 230°C nozzle · 55°C bed for weighted feel</li>
         </ul>
         <a :href="withBase('/downloads/slicer/mk35s/filament/Shifter Inland PETG+ (240C) @MK3.5.ini')" download="Shifter Inland PETG+ (240C) @MK3.5.ini" class="dl-btn dl-btn-alt">

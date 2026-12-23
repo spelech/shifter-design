@@ -25,10 +25,10 @@ def m3_bottom_nut_trap(
     nut_hex_d: float = 6.55,
     bore_d: float = 3.40,
 ) -> bd.Compound:
-    """Bottom-entry captive M3 hex nut + 1-layer printable bridge slit + vertical through-bore."""
-    nut = bd.Pos(x, y, -P.EPS) * hex_prism(nut_hex_d, nut_depth, rot_z_deg=30.0)
+    """Bottom-entry captive M3 hex nut (flats ±Y) + 1-layer printable bridge slit + vertical through-bore."""
+    nut = bd.Pos(x, y, -P.EPS) * hex_prism(nut_hex_d, nut_depth, rot_z_deg=0.0)
     bridge_z = nut_depth - 0.01
-    bridge = box_at(x - 1.70, y - 2.85, bridge_z, 3.40, 5.70, 0.24)
+    bridge = box_at(x - 2.85, y - 1.70, bridge_z, 5.70, 3.40, 0.24)
     bore = cylinder_z(d=bore_d, h=bore_depth, z0=bridge_z + 0.20, x=x, y=y)
     return bd.Compound(children=[nut, bridge, bore])
 
@@ -62,12 +62,14 @@ def m3_side_nut_pocket_x(
     cbore_len: float = 0.0,
     bore_d: float = 3.40,
     cbore_d: float = 6.20,
+    slot_z0: float | None = None,
 ) -> bd.Compound:
-    """Horizontal X-axis M3 teardrop bore + optional SHCS counterbore + top-drop captive M3 nut."""
+    """Horizontal X-axis M3 teardrop bore + optional SHCS counterbore + top- or bottom-entry captive M3 nut."""
+    sz0 = z if slot_z0 is None else slot_z0
     cuts: list[bd.Shape] = [
         bd.Pos(x_bore, y, z) * teardrop_x(d=bore_d, h=bore_len),
         bd.Pos(x_nut, y, z) * bd.Rotation(0, 90, 0) * hex_prism(6.60, nut_w, center_z=True),
-        box_at(x_nut - nut_w / 2.0, y - nut_slot_y / 2.0, z, nut_w, nut_slot_y, drop_h),
+        box_at(x_nut - nut_w / 2.0, y - nut_slot_y / 2.0, sz0, nut_w, nut_slot_y, drop_h),
     ]
     if cbore_x is not None and cbore_len > 0.0:
         cuts.append(bd.Pos(cbore_x, y, z) * teardrop_x(d=cbore_d, h=cbore_len))
@@ -107,11 +109,11 @@ def nyloc_chute_x(
     yc: float,
     z0: float,
     h: float = 9.00,
-    y_exit_off: float = 1.50,
-    hex_d: float = 13.05,
+    y_exit_off: float = 0.80,
+    hex_d: float = 12.92,
     reach_x: float = 22.0,
 ) -> bd.Solid:
-    """+X open-top captive hex nyloc insertion chute."""
+    """+X open-top captive hex nyloc insertion chute (single straight flare, +0.08..0.23 mm AF fit)."""
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.XY.offset(z0)):
             with bd.Locations((0.0, yc)):

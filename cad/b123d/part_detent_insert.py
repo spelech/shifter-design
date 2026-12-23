@@ -28,8 +28,12 @@ def _cached_detent_insert() -> bd.Solid:
                     (19.20, 0.00),
                     (19.20, 1.95),
                     (19.40, 1.95),
-                    (20.60, 7.80),
-                    (-20.60, 7.80),
+                    (19.80, 5.80),
+                    (20.80, 5.80),
+                    (20.80, 7.80),
+                    (-20.80, 7.80),
+                    (-20.80, 5.80),
+                    (-19.80, 5.80),
                     (-19.40, 1.95),
                     (-19.20, 1.95),
                 ],
@@ -49,6 +53,11 @@ def _cached_detent_insert() -> bd.Solid:
         groove_x = box_at(-4.8, -0.75, -0.50, 9.6, 1.50, 0.60)
         groove_y = box_at(-0.75, -4.8, -0.50, 1.50, 9.6, 0.60)
         body -= (seat + groove_x + groove_y).moved(frame)
+
+    # 3. Clip sub-nozzle (0.03-0.24 mm) inter-washer knife-edge cusps at Y=±6.35 mm into clean 4.4 mm flat bridge saddles
+    for mid_ang in (-P.POCKET_DEG / 2.0, P.POCKET_DEG / 2.0):
+        frame = bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(-mid_ang, 0, 0) * bd.Pos(0.0, 0.0, -P.R_DET - P.WASHER_T - 0.03)
+        body -= box_at(-2.20, -1.60, 0.0, 4.40, 3.20, 5.00).moved(frame)
 
     return body.solid()
 

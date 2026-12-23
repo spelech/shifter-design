@@ -78,82 +78,99 @@ def iso_internal_thread(
 
 
 def build_euro_strip_fasteners(simple: bool = True) -> bd.Compound:
-    """2x top-down M3x20 SHCS + 2x bottom captive M3 hex nuts at `(TB_XC ± 16, TB_YC)`."""
-    bolt = m3_shcs(20.0, simple=simple)
+    """2x top-down M3x22 SHCS + 2x bottom captive M3 hex nuts at `(TB_XC, TB_YC ± 16)` (100% nut engagement)."""
+    bolt = m3_shcs(22.0, simple=simple)
     nut = m3_hex_nut(simple=simple)
-    z_head_seat = P.TB_Z0 + 12.25  # 24.10 mm exact 7618K614 saddle height
+    z_head_seat = P.TB_Z0 + 12.25  # 24.10 mm exact 7618K614 saddle height -> shank ends at Z=2.10 mm
     children: list[bd.Shape] = []
-    for tag, xt in (("left", P.TB_XC - 16.00), ("right", P.TB_XC + 16.00)):
-        b = bolt.moved(bd.Pos(xt, P.TB_YC, z_head_seat))
-        b.label = f"euro_strip_m3x20_{tag}"
-        n = nut.moved(bd.Pos(xt, P.TB_YC, 3.05) * bd.Rotation(0.0, 0.0, 30.0))
+    for tag, yt in (("rear", P.TB_YC - 16.00), ("front", P.TB_YC + 16.00)):
+        b = bolt.moved(bd.Pos(P.TB_XC, yt, z_head_seat))
+        b.label = f"euro_strip_m3x22_{tag}"
+        n = nut.moved(bd.Pos(P.TB_XC, yt, 3.05))
         n.label = f"euro_strip_m3_nut_{tag}"
         children.extend([b, n])
     return bd.Compound(label="Fasteners_Euro_Strip", children=children)
 
 
 def build_switch_fasteners(simple: bool = True) -> bd.Compound:
-    """4x M3x18 SHCS + 4x captive M3 hex nuts for both Omron V-15G5 switches (`Y = ±SW_Y`)."""
-    bolt = m3_shcs(18.0, simple=simple)
+    """4x horizontal +X-entry M3x14 SHCS + 4x captive M3 hex nuts in -X switch_mount for both YZ-plane 7779K62 switches."""
+    bolt = m3_shcs(14.0, simple=simple)
     nut = m3_hex_nut(simple=simple)
-    # Center hex nut along its Z axis (`2.40 mm` thick -> `-1.20 mm`) before Y-axis rotation
     nut_centered = nut.moved(bd.Pos(0.0, 0.0, -1.20))
-    nut_rot = bd.Rotation(90.0, 0.0, 0.0) * bd.Rotation(0.0, 0.0, 30.0)
+    nut_rot = bd.Rotation(0.0, 90.0, 0.0)
+    bolt_rot = bd.Rotation(0.0, 90.0, 0.0)  # head in +X, shank extending -X through switch into captive -X nut
     holes = (
-        ("lower", P.SW_X_OFF - 11.10, P.SW_Z_BOT + 2.80),
-        ("upper", P.SW_X_OFF + 11.10, P.SW_Z_BOT + 13.10),
+        ("lower", P.SW_HOLE_LOWER[0], P.SW_HOLE_LOWER[1]),
+        ("upper", P.SW_HOLE_UPPER[0], P.SW_HOLE_UPPER[1]),
     )
     children: list[bd.Shape] = []
     for side, sy in (("rear", -1.0), ("front", 1.0)):
-        bolt_rot = bd.Rotation(-90.0 * sy, 0.0, 0.0)
-        # Seat SHCS head flush on outer switch_cartridge wall (Y = ±71.45 mm)
-        y_head_seat = sy * 71.48
-        y_nut = sy * (P.SW_Y - 8.68)
-        for h_tag, mx, mz in holes:
-            b = bolt.moved(bd.Pos(mx, y_head_seat, mz) * bolt_rot)
-            b.label = f"switch_{side}_{h_tag}_m3x18"
-            n = nut_centered.moved(bd.Pos(mx, y_nut, mz) * nut_rot)
+        for h_tag, mhy, mhz in holes:
+            b = bolt.moved(bd.Pos(P.SW_BOLT_HEAD_X, sy * mhy, mhz) * bolt_rot)
+            b.label = f"switch_{side}_{h_tag}_m3x14"
+            n = nut_centered.moved(bd.Pos(P.SW_NUT_X, sy * mhy, mhz) * nut_rot)
             n.label = f"switch_{side}_{h_tag}_m3_nut"
             children.extend([b, n])
     return bd.Compound(label="Fasteners_Switches", children=children)
 
 
 def build_hinge_fasteners(simple: bool = True) -> bd.Compound:
-    """4x M3x10 SHCS clamshell hinge axle bolts on the `-X` (`-28.85`) and `+X` (`+38.85`) ears."""
+    """4x flush horizontal M3x10 SHCS + 4x captive M3 nuts locking the slide-in clamshell halves onto the base rails."""
     bolt = m3_shcs(10.0, simple=simple)
-    hinges = (
-        ("rear", P.HINGE_REAR_Y, P.HINGE_REAR_Z),
-        ("front", P.HINGE_FRONT_Y, P.HINGE_FRONT_Z),
+    nut_centered = m3_hex_nut(simple=simple).moved(bd.Pos(0.0, 0.0, -1.20))
+    nut_rot = bd.Rotation(0.0, 90.0, 0.0)
+    locks = (
+        ("rear", P.CASE_LOCK_REAR_Y, P.CASE_LOCK_Z),
+        ("front", P.CASE_LOCK_FRONT_Y, P.CASE_LOCK_Z),
     )
     sides = (
-        ("left", -28.85, bd.Rotation(0.0, -90.0, 0.0)),
-        ("right", 38.85, bd.Rotation(0.0, 90.0, 0.0)),
+        ("left", -27.30, -20.50, bd.Rotation(0.0, -90.0, 0.0)),
+        ("right", +27.30, +20.50, bd.Rotation(0.0, 90.0, 0.0)),
     )
     children: list[bd.Shape] = []
-    for h_tag, hy, hz in hinges:
-        for s_tag, x_seat, rot in sides:
+    for h_tag, hy, hz in locks:
+        for s_tag, x_seat, x_nut, rot in sides:
             b = bolt.moved(bd.Pos(x_seat, hy, hz) * rot)
-            b.label = f"hinge_{h_tag}_{s_tag}_m3x10"
-            children.append(b)
-    return bd.Compound(label="Fasteners_Clamshell_Hinges", children=children)
+            b.label = f"case_lock_{h_tag}_{s_tag}_m3x10"
+            n = nut_centered.moved(bd.Pos(x_nut, hy, hz) * nut_rot)
+            n.label = f"case_lock_{h_tag}_{s_tag}_m3_nut"
+            children.extend([b, n])
+    return bd.Compound(label="Fasteners_Clamshell_Locks", children=children)
 
 
 def build_dovetail_fasteners(simple: bool = True) -> bd.Compound:
-    """M3x8 (-X) & M3x12 (+X) SHCS + 2x captive M3 hex nuts locking `base_electronics` to `base_core_front`."""
+    """4x horizontal M3x8 SHCS + captive M3 hex nuts locking `base_electronics` (2x) and `switch_mount` (2x)."""
     nut_centered = m3_hex_nut(simple=simple).moved(bd.Pos(0.0, 0.0, -1.20))
     nut_rot = bd.Rotation(0.0, 90.0, 0.0)
     specs = (
-        ("left", 8.0, -21.25, -16.10, 74.60 + P.D_BASE_SHIFT, bd.Rotation(0.0, -90.0, 0.0)),
-        ("right", 12.0, 31.35, 21.50, 87.80 + P.D_BASE_SHIFT, bd.Rotation(0.0, 90.0, 0.0)),
+        # base_electronics <-> base_core (2x M3x8 straight lap joints, head outer |X|=23.75 -> 0.25 mm clear of slide tongue!)
+        ("elec_left", 8.0, -20.75, -15.50, 78.50, 5.30, bd.Rotation(0.0, -90.0, 0.0)),
+        ("elec_right", 8.0, 20.75, 15.50, 78.50, 5.30, bd.Rotation(0.0, 90.0, 0.0)),
+        # switch_mount_rear / switch_mount_front dovetail lock screws (2x M3x8, flush inside X=-25.80, 0 inner protrusion!)
+        ("sw_rear_lock", 8.0, -22.75, -18.00, -P.SW_MOUNT_LOCK_Y, P.SW_MOUNT_LOCK_Z, bd.Rotation(0.0, -90.0, 0.0)),
+        ("sw_front_lock", 8.0, -22.75, -18.00, P.SW_MOUNT_LOCK_Y, P.SW_MOUNT_LOCK_Z, bd.Rotation(0.0, -90.0, 0.0)),
     )
     children: list[bd.Shape] = []
-    for tag, length, x_seat, x_nut, y, rot in specs:
-        b = m3_shcs(length, simple=simple).moved(bd.Pos(x_seat, y, 5.90) * rot)
+    for tag, length, x_seat, x_nut, y, z, rot in specs:
+        b = m3_shcs(length, simple=simple).moved(bd.Pos(x_seat, y, z) * rot)
         b.label = f"dovetail_{tag}_m3x{length:g}"
-        n = nut_centered.moved(bd.Pos(x_nut, y, 5.90) * nut_rot)
+        n = nut_centered.moved(bd.Pos(x_nut, y, z) * nut_rot)
         n.label = f"dovetail_{tag}_m3_nut"
         children.extend([b, n])
     return bd.Compound(label="Fasteners_Dovetail_SideLock", children=children)
+
+
+def build_pico_keeper_fasteners(simple: bool = True) -> bd.Compound:
+    """1x horizontal M3x10 SHCS + 1x captive M3 hex nut locking pico_keeper.stl into base_electronics top tab (100% nut)."""
+    b = m3_shcs(10.0, simple=simple).moved(bd.Pos(-15.60, 109.80, 36.50) * bd.Rotation(0.0, 90.0, 0.0))
+    b.label = "pico_keeper_m3x10"
+    n = (
+        m3_hex_nut(simple=simple)
+        .moved(bd.Pos(0.0, 0.0, -1.20))
+        .moved(bd.Pos(-24.45, 109.80, 36.50) * bd.Rotation(0.0, 90.0, 0.0))
+    )
+    n.label = "pico_keeper_m3_nut"
+    return bd.Compound(label="Fasteners_Pico_Keeper", children=[b, n])
 
 
 def build_all_metric_fasteners(simple: bool = True) -> bd.Compound:
@@ -165,5 +182,6 @@ def build_all_metric_fasteners(simple: bool = True) -> bd.Compound:
             build_switch_fasteners(simple=simple),
             build_hinge_fasteners(simple=simple),
             build_dovetail_fasteners(simple=simple),
+            build_pico_keeper_fasteners(simple=simple),
         ],
     )

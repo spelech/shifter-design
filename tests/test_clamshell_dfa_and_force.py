@@ -42,70 +42,49 @@ def test_clamshell_sweep_zero_unexpected_interference() -> None:
     assert not strict_hits, f"Clamshell collided with zero-tolerance target(s): {strict_hits}"
 
 
-def test_clamshell_tracked_bounds_and_usb_unplug_window() -> None:
-    """Verify tracked regression bound on `case_rear x base_core` and BOM.md USB-unplug constraint."""
+def test_clamshell_usb_unplug_window_and_zero_rear_base_graze() -> None:
+    """Verify v8.6 linear slide-out clears plugged-in Micro-USB cable and base_core with 0.000 mm^3 collision across 0..120 mm."""
     hits = run_clamshell_sweep(angles_deg=CLAMSHELL_SWEEP_ANGLES)
 
     usb_hits = [h for h in hits if h.case_half == "case_front" and h.target == "ots_usb_cable"]
-    assert all(h.open_deg >= 20.0 for h in usb_hits), "case_front must clear ots_usb_cable when closed/cracked (0..10 deg)"
-    assert max((h.volume_mm3 for h in usb_hits), default=0.0) <= 65.0
+    assert not usb_hits, f"case_front hits plugged-in ots_usb_cable during linear slide-out: {usb_hits}"
 
-    # Tracked regression bound: TODO add +X bottom rear relief cut in part_case.py on next STL/media rebuild
     rear_base_hits = [h for h in hits if h.case_half == "case_rear" and h.target == "base_core"]
-    assert all(h.open_deg >= 60.0 for h in rear_base_hits), "case_rear must clear base_core through 50 deg"
-    assert max((h.volume_mm3 for h in rear_base_hits), default=0.0) <= 9.5
-    for h in rear_base_hits:
-        assert h.bbox_min[0] >= 13.0 and h.bbox_max[0] <= 28.5
-        assert h.bbox_min[1] >= -72.5 and h.bbox_max[1] <= -70.5
-        assert h.bbox_min[2] >= 3.0 and h.bbox_max[2] <= 6.5
+    assert not rear_base_hits, f"case_rear grazes base_core during linear slide-out: {rear_base_hits}"
 
 
-def test_dfa_tool_access_envelopes_unobstructed() -> None:
-    """All 5 fastener families (M8 rig, M3 switch, M3 detent, M3 Euro strip, M3 hinge) have unobstructed tool access."""
-    results = run_tool_access_audit()
-    groups = {r.check.fastener_group for r in results}
-    assert groups == {"M8_rig", "M3_switch", "M3_euro_strip", "M3_hinge"}
-
+def test_dfa_all_switch_bolts_unobstructed_post_electronics() -> None:
+    """All 4x horizontal +X M3x16 switch bolts have unobstructed 45 mm driver access even with base_electronics mounted."""
+    checks = []
+    x_head_top = P.SW_BOLT_HEAD_X + 3.20
+    for side_tag, sy in (("rear", -1.0), ("front", 1.0)):
+        for h_tag, (mhy, mhz) in (("lower", P.SW_HOLE_LOWER), ("upper", P.SW_HOLE_UPPER)):
+            checks.append(
+                ToolAccessCheck(
+                    name=f"m3_switch_{side_tag}_{h_tag}_post_elec",
+                    fastener_group="M3_switch",
+                    p_start=(x_head_top, sy * mhy, mhz),
+                    p_end=(x_head_top + 45.0, sy * mhy, mhz),
+                    tool_diameter_mm=4.2,
+                    obstacles=("base_core", "base_electronics", "ots_pillars"),
+                )
+            )
+    results = run_tool_access_audit(checks=checks)
     blocked = [r for r in results if not r.unobstructed]
-    assert not blocked, (
-        "Blocked DFA tool-access envelope(s):\n"
-        + "\n".join(f"  {r.check.name}: {r.hits}" for r in blocked)
-    )
+    assert not blocked, f"Expected unobstructed +X hex driver access on all 4x YZ switch bolts: {blocked}"
 
 
-def test_dfa_front_lower_switch_bolt_sequencing_constraint() -> None:
-    """Straight 45 mm driver on `m3_switch_front_lower` hits `base_electronics` at Y>=83.6 mm (tighten pre-electronics)."""
-    post_elec_check = ToolAccessCheck(
-        name="m3_switch_front_lower_post_elec",
-        fastener_group="M3_switch",
-        p_start=(P.SW_X_OFF - 11.10, P.SW_Y + 9.40, P.SW_Z_BOT + 2.80),
-        p_end=(P.SW_X_OFF - 11.10, P.SW_Y + 54.40, P.SW_Z_BOT + 2.80),
-        tool_diameter_mm=4.2,
-        obstacles=("base_electronics",),
-    )
-    res = run_tool_access_audit(checks=[post_elec_check])[0]
-    assert not res.unobstructed, "Expected straight 45 mm driver to confirm Pico cradle interference post-electronics"
-    obs, vol, bmin, _ = res.hits[0]
-    assert obs == "base_electronics"
-    assert vol > 10.0 and bmin[1] >= P.MOD_PICO_Y - 0.5
+def test_dfa_default_tool_access_and_linear_insertion_paths_all_pass() -> None:
+    """Verify all 27 default tool-access envelopes and all 6 linear drop-in insertion paths pass."""
+    tool_results = run_tool_access_audit()
+    assert len(tool_results) >= 27
+    blocked_tools = [r.check.name for r in tool_results if not r.unobstructed]
+    assert not blocked_tools, f"Obstructed default DFA tool-access envelopes: {blocked_tools}"
 
-
-def test_dfa_linear_insertion_paths_unobstructed() -> None:
-    """All 5 drop-in serviceable parts insert linearly into seated position with zero overhang/wall collision."""
-    results = run_insertion_path_audit()
-    parts = {r.spec.part for r in results}
-    assert parts == {
-        "detent_insert",
-        "switch_cartridge_front",
-        "switch_cartridge_rear",
-        "ots_pico",
-        "ots_wagos",
-    }
-    blocked = [r for r in results if not r.unobstructed]
-    assert not blocked, (
-        "Blocked linear insertion path(s):\n"
-        + "\n".join(f"  {r.spec.part}: {r.hits[:3]}" for r in blocked)
-    )
+    ins_results = run_insertion_path_audit()
+    assert len(ins_results) >= 6
+    blocked_ins = [r.spec.part for r in ins_results if not r.unobstructed]
+    assert not blocked_ins, f"Obstructed default DFA linear insertion paths: {blocked_ins}"
 
 
 def test_tactile_force_curve_symmetry_and_realistic_breakaway() -> None:

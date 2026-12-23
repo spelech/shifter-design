@@ -7,7 +7,7 @@ import math
 import build123d as bd
 
 from cad.b123d import params as P
-from cad.b123d.features import nyloc_chute_x, x_axis_joint_loc
+from cad.b123d.features import x_axis_joint_loc
 from cad.b123d.helpers import (
     box_at,
     clone_solid,
@@ -17,10 +17,9 @@ from cad.b123d.helpers import (
     hex_prism,
 )
 
-SW_ROLLER_D = P.SW_ROLLER_D
-SW_ROLLER_X = P.SW_ROLLER_X
-SW_ROLLER_Z = P.SW_ROLLER_Z
-SW_PAD_DEP = P.SW_PAD_DEP
+SW_CAM_R_DWELL = P.SW_CAM_R_DWELL
+SW_CAM_X0 = -18.30  # 4.40 mm wide: X=[-18.30..-13.90], 100% FLAT on -X=-18.30 PEI bed & inside 4.80 mm wheel [-18.50..-13.70]
+SW_CAM_X_WIDTH = 4.40
 
 
 def _loft_rboxes(
@@ -75,96 +74,85 @@ def _loft_rboxes(
     return res.solid()
 
 
-def _striker_pad_with_gusset(sy: float) -> bd.Solid:
-    """Flat switch striker pad at +-13.40 deg with seamless 2D-hull bridge to the striker beam."""
-    pad_world = box_at(
-        -P.LEVER_CHEEK_X,
-        sy * P.SW_Y - 3.25,
-        SW_ROLLER_Z + SW_ROLLER_D / 2.0 - SW_PAD_DEP,
-        5.45,
-        6.50,
-        3.20,
-    )
-    rot_loc = bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(sy * P.MAX_THROW_DEG, 0, 0) * bd.Pos(0.0, 0.0, -P.PIVOT_Z)
-    pad_local = pad_world.moved(rot_loc)
-    y0_anchor = (45.0 + P.D_BASE_SHIFT) if sy > 0 else -(56.0 + P.D_BASE_SHIFT)
-    anchor = box_at(-P.LEVER_CHEEK_X, y0_anchor, 53.20, 9.15, 11.00, 8.30)
+def _concentric_dwell_cam(sy: float) -> bd.Solid:
+    """2D YZ-plane trailing-link lead-in ramp + pivot-concentric R=const circular dwell arc for 7779K62 roller.
 
-    # Project pad_local & anchor vertices onto YZ plane and extrude their exact convex hull along X=[-16.15..-10.70]
-    yz_pts = [(v.Y, v.Z) for v in pad_local.vertices()] + [
-        (y0_anchor, 53.20),
-        (y0_anchor + 11.00, 53.20),
-        (y0_anchor + 11.00, 61.50),
-        (y0_anchor, 61.50),
-    ]
-    # 2D convex hull (monotone chain)
-    pts_sorted = sorted(set((round(y, 5), round(z, 5)) for y, z in yz_pts))
+    Spans `X = [-17.00..-12.60]` (`4.40 mm` wide, strictly inside `4.80 mm` roller wheel `[-17.20..-12.40]` so it
+    never rubs the roller clips or lever arm).
+    - `0.0..6.5 deg`: clear of free roller (`R_free = 47.324 mm`) and stamped arm leaf (`SW_Z_CTR = 49.00 mm`)
+    - `7.15..10.20 deg`: trailing-link lead-in ramp (`dpen/dalpha < -0.10 mm/deg` -> zero jam)
+    - `10.20..17.0 deg`: exact pivot-concentric circular arc `R = 49.674 mm` -> `~1.88 mm` plunger-axis Y travel (`<= 0.05 mm` spread, `0.48 mm` OT margin)
+    """
+    phi_rc = math.degrees(math.atan2(P.PIVOT_Z - P.SW_ROLLER_Z, P.SW_ROLLER_Y_CTR))  # 23.066 deg
+    phi_dwell_lo = phi_rc - 17.0  # 6.066 deg (well past 13.40 deg hard stop)
+    phi_dwell_hi = phi_rc - P.SW_DWELL_START_DEG  # 12.866 deg (dwell begins at SW_DWELL_START_DEG = 10.20 deg)
+    phi_ramp_end = phi_rc - 7.30  # 15.766 deg (>= 0.35 mm clear at 6.5 deg, engages ~7.15 deg)
+    r_dwell = SW_CAM_R_DWELL
+    r_clear = P.SW_CAM_R_FREE - 1.80
 
-    def _cross(o: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
-        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    pts: list[tuple[float, float]] = [(sy * 36.00, 62.00), (sy * 45.50, 62.00)]
+    y_d0 = r_dwell * math.cos(math.radians(phi_dwell_lo))
+    z_d0 = P.PIVOT_Z - r_dwell * math.sin(math.radians(phi_dwell_lo))
+    pts.append((sy * y_d0, z_d0))
 
-    lower_h: list[tuple[float, float]] = []
-    for p in pts_sorted:
-        while len(lower_h) >= 2 and _cross(lower_h[-2], lower_h[-1], p) <= 0:
-            lower_h.pop()
-        lower_h.append(p)
-    upper_h: list[tuple[float, float]] = []
-    for p in reversed(pts_sorted):
-        while len(upper_h) >= 2 and _cross(upper_h[-2], upper_h[-1], p) <= 0:
-            upper_h.pop()
-        upper_h.append(p)
-    hull_yz = lower_h[:-1] + upper_h[:-1]
+    n_arc = 24
+    for i in range(1, n_arc + 1):
+        phi = phi_dwell_lo + (phi_dwell_hi - phi_dwell_lo) * (i / n_arc)
+        pts.append((sy * r_dwell * math.cos(math.radians(phi)), P.PIVOT_Z - r_dwell * math.sin(math.radians(phi))))
+
+    n_ramp = 14
+    for i in range(1, n_ramp + 1):
+        t = i / n_ramp
+        phi = phi_dwell_hi + (phi_ramp_end - phi_dwell_hi) * t
+        r = r_dwell - (r_dwell - r_clear) * t
+        pts.append((sy * r * math.cos(math.radians(phi)), P.PIVOT_Z - r * math.sin(math.radians(phi))))
+
+    pts.append((sy * 36.00, 53.20))
+
+    if sy < 0:
+        pts = list(reversed(pts))
 
     with bd.BuildPart() as bp:
-        with bd.BuildSketch(bd.Plane.YZ.offset(-P.LEVER_CHEEK_X)):
-            bd.Polygon(hull_yz, align=None)
-        bd.extrude(amount=5.45)
-    return (bp.part.solid() + anchor).solid()
+        with bd.BuildSketch(bd.Plane.YZ.offset(SW_CAM_X0)):
+            bd.Polygon(pts, align=None)
+        bd.extrude(amount=SW_CAM_X_WIDTH)
+    return bp.part.solid()
 
 
-def _gabled_slot_cut(yc_a: float, z0_a: float, h_a: float, yc_b: float, z0_b: float, h_b: float) -> bd.Solid:
-    """45-deg +X-gabled circular counterbore slot bridged via ruled loft."""
-    r = 7.20
-    # Exact 2D convex hull in XY of circle(r=7.2) + gable apex(x=9.4, r=0.6) extruded & lofted
-    def _gable_face(yc: float, z: float) -> bd.Face:
-        with bd.BuildSketch(bd.Plane.XY.offset(z)) as sk:
-            with bd.Locations((0.0, yc)):
-                bd.Circle(r)
-            with bd.Locations((9.40, yc)):
-                bd.Circle(0.60)
-            bd.make_hull()
-        return sk.sketch.face()
+def _teardrop_face_2d(plane: bd.Plane, r: float) -> bd.Face:
+    """Analytical 4-edge 45-deg teardrop face (+X peaked w/ 0.40 mm flat crown for clean Gmsh meshing & FDM)."""
+    s = r * math.sqrt(0.5)
+    p = r * math.sqrt(2.0) - 0.20
+    with bd.BuildSketch(plane) as sk:
+        with bd.BuildLine():
+            bd.CenterArc((0.0, 0.0), r, 45.0, 270.0)
+            bd.Line((s, -s), (p, -0.20))
+            bd.Line((p, -0.20), (p, 0.20))
+            bd.Line((p, 0.20), (s, s))
+        bd.make_face()
+    return sk.sketch.face()
 
-    s_a = bd.extrude(_gable_face(yc_a, z0_a), h_a)
-    s_b = bd.extrude(_gable_face(yc_b, z0_b), h_b)
-    # Connect bottom/top across Y via loft
-    bridge = bd.loft([_gable_face(yc_a, z0_a), _gable_face(yc_b, z0_b)], ruled=True)
-    z_top = max(z0_a + h_a, z0_b + h_b)
-    mid_top = bd.loft([_gable_face(yc_a, z0_a + h_a), _gable_face(yc_b, z_top)], ruled=True) if abs(z0_a + h_a - z_top) > 1e-4 else None
-    res = s_a + s_b + bridge
-    if mid_top is not None:
-        res = res + mid_top
-    return res.solid()
+
+def _teardrop_z_peak_x(d: float, h: float, z0: float, x: float = 0.0, y: float = 0.0) -> bd.Solid:
+    """Vertical Z bore with analytical +X-peaked 45-deg teardrop crown (100% self-supporting when printed on -X)."""
+    pl = bd.Plane(origin=(x, y, z0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 0.0, 1.0))
+    return bd.extrude(_teardrop_face_2d(pl, d / 2.0), amount=h).solid()
 
 
 def _wire_conduit_cutout() -> bd.Solid:
-    """Self-supporting +X-peaked teardrop 3D wire conduit swept along smooth filleted centerline."""
+    """Smooth filleted Ø6.80 mm analytical +X-peaked 45-deg teardrop wire conduit (0 supports, >=1.85 mm septum)."""
     pts = [
-        (0.00, 0.00, 71.00),
-        (0.00, 0.00, 67.60),
-        (9.20, 11.80, 64.60),
-        (10.40, 20.50, 60.80),
-        (16.20, 28.50, 60.80),
+        (0.00, 0.00, 76.00),
+        (0.00, 0.00, 68.95),
+        (5.50, 14.50, 67.60),
+        (13.50, 29.00, 67.20),
+        (16.50, 34.00, 66.70),
     ]
-    wire = bd.FilletPolyline(*pts, radius=4.0)
-    r = 3.10
-    # Swept circular conduit (self-supporting diameter + exit pocket)
-    plane0 = bd.Plane(origin=wire @ 0, z_dir=wire % 0)
-    with bd.BuildPart() as bp:
-        with bd.BuildSketch(plane0):
-            bd.Circle(r)
-        bd.sweep(path=wire)
-    return bp.part.solid()
+    wire = bd.FilletPolyline(*pts, radius=6.0)
+    t0 = wire % 0
+    x_dir = bd.Vector(1.0, 0.0, 0.0) - t0 * bd.Vector(1.0, 0.0, 0.0).dot(t0)
+    plane0 = bd.Plane(origin=wire @ 0, x_dir=x_dir.normalized(), z_dir=t0)
+    return bd.sweep(_teardrop_face_2d(plane0, 3.40), path=wire, is_frenet=False).solid()
 
 
 @lru_cache(maxsize=1)
@@ -181,23 +169,24 @@ def _cached_lever_core() -> bd.Solid:
         -P.LEVER_CHEEK_X, -22.50, 53.20, 2.0 * P.LEVER_CHEEK_X, 45.00, 68.50 - 53.20, 2.0,
         -P.LEVER_CHEEK_X, -38.00, 53.20, P.LEVER_CHEEK_X + 9.20, 76.00, 68.50 - 53.20, 1.6,
     )
-    # Outer tapered beam: YZ taper from Z=68.50 at Y=±38 to Z=62.40 at Y=±62.80
+    # Outer tapered beam: flat Z=68.50 out to Y=±47.00 (lands 1/4"-20 keepers at Y=±38.10), tapers to Y=±45.50 at Z=53.20
     with bd.BuildPart() as outer_bp:
         with bd.BuildSketch(bd.Plane.YZ.offset(-P.LEVER_CHEEK_X)):
             bd.Polygon(
-                [(-62.80, 53.20), (62.80, 53.20), (62.80, 62.40), (38.00, 68.50), (-38.00, 68.50), (-62.80, 62.40)],
+                [(-45.50, 53.20), (45.50, 53.20), (47.00, 62.40), (47.00, 68.50), (-47.00, 68.50), (-47.00, 62.40)],
                 align=None,
             )
         bd.extrude(amount=P.LEVER_CHEEK_X + 9.20)
     beam_outer = outer_bp.part.solid()
 
-    # 3. Switch striker pads at +-13.40 deg
-    pads = _striker_pad_with_gusset(1.0) + _striker_pad_with_gusset(-1.0)
+    # 3. Pivot-concentric YZ trailing-link switch dwell cams (4.40 mm contact tip at X=[-17.00..-12.60], bed-flush inner backing)
+    pads = _concentric_dwell_cam(1.0) + _concentric_dwell_cam(-1.0)
 
-    # 4. Upper brass-hex coupling collar
+    # 4. Upper 50785K142 captive 1/4" NPSL brass locknut collar: continuous 45-deg self-supporting -X ramp
+    #    (flat on -X=-18.30 up to Z=78.00, then 45 deg to X=-12.40 at Z=83.90 + 0.50 mm top land -> 0 supports, 0 slivers!)
     collar = _loft_rboxes(
-        -P.LEVER_CHEEK_X, -16.50, 67.50, 2.0 * P.LEVER_CHEEK_X, 30.30, 1.00, 2.2,
-        -11.20, -15.20, 73.45, 22.40, 27.00, 7.75, 2.0,
+        -P.LEVER_CHEEK_X, -16.20, 67.50, 2.0 * P.LEVER_CHEEK_X, 32.40, 10.50, 2.2,
+        -12.40, -13.00, 83.90, 24.40, 26.00, 0.50, 2.0,
     )
 
     # 5. Lower 5/8"-11 nut housing (full Y=+-14.15 down to z_bot=15.00 -> uniform 2.07 mm walls, 0 thin corners)
@@ -208,67 +197,65 @@ def _cached_lever_core() -> bd.Solid:
 
     body = hub + beam_mid + beam_outer + pads + collar + lower
 
-    # A. 47065T259 spine slot
-    body -= box_at(-11.24, -75.0, 48.35, 22.48, 150.0, 4.95)
+    # A. 47065T259 spine slot (Z=48.35..53.23) w/ self-supporting +X 45-deg peaked gable roof (0 bridge sag, 0 supports!)
+    body -= box_at(-11.24, -75.0, 48.35, 22.48, 150.0, 4.88)
+    with bd.BuildPart() as spine_gable:
+        with bd.BuildSketch(bd.Plane.XZ.offset(-75.0)):
+            bd.Polygon([(11.20, 48.35), (13.68, 50.79), (11.20, 53.23)], align=None)
+        bd.extrude(amount=150.0)
+    body -= spine_gable.part.solid()
 
-    # B. Y = +-12.70 mm spine clamp bores, stepped Y-slot counterbores & +X nyloc chutes
+    # B. Y = ±38.10 mm top-down self-tapping 1/4"-20 x 1/2" spine keeper screws (+X-peaked 45-deg teardrops -> 0 supports!)
     for sy in (-1.0, 1.0):
-        yc = sy * 12.70
-        body -= cylinder_z(d=6.60, h=17.0, z0=46.0, x=0.0, y=yc)
-        body -= _gabled_slot_cut(yc, 41.35, 7.07, yc + sy * 8.0, 38.55, 9.87)
-        body -= _gabled_slot_cut(yc + sy * 3.6, 32.00, 16.42, yc + sy * 8.8, 22.00, 26.42)
-        body -= nyloc_chute_x(yc=yc, z0=53.25, h=9.00, y_exit_off=sy * 1.5)
+        yc = sy * 38.10
+        body -= _teardrop_z_peak_x(5.85, 9.40, 52.80, x=0.0, y=yc)
+        body -= cone_z(5.85, 8.85, 1.50, z0=60.55, x=0.0, y=yc)
+        body -= _teardrop_z_peak_x(14.10, 7.00, 62.00, x=0.0, y=yc)
 
-    # C. 6338K453 flanged bronze bushing seats + 45-deg internal cones + pivot bore
+    # C. 6338K453 flanged bronze bushing press/draw seats (Ø11.24 mm) + 45-deg self-supporting cones on BOTH sides (0 pierced ceilings!)
+    bushing_bore_xc = P.LEVER_CHEEK_X - 4.80  # 13.50 mm (coaxial with LEVER_CHEEK_X = 18.30)
+    bushing_cone_xc = P.LEVER_CHEEK_X - 10.75  # 7.55 mm (cleanly meets bore end at ±8.25 mm with 45-deg taper!)
     for sx in (-1.0, 1.0):
         rot = bd.Rotation(0, 90 if sx > 0 else -90, 0)
-        body -= bd.Pos(sx * 11.35, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(
-            radius=(P.BUSHING_OD + 0.174) / 2.0, height=10.50
+        body -= bd.Pos(sx * bushing_bore_xc, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(
+            radius=(P.BUSHING_OD + 0.064) / 2.0, height=10.50
         )
-        body -= bd.Pos(sx * 5.30, 0.0, P.PIVOT_Z) * rot * bd.Cone(
-            bottom_radius=8.40 / 2.0, top_radius=(P.BUSHING_OD + 0.174) / 2.0, height=1.62
+        body -= bd.Pos(sx * bushing_cone_xc, 0.0, P.PIVOT_Z) * rot * bd.Cone(
+            bottom_radius=8.35 / 2.0, top_radius=(P.BUSHING_OD + 0.064) / 2.0, height=1.65
         )
         body -= bd.Pos(sx * (P.LEVER_CHEEK_X - 0.10), 0.0, P.PIVOT_Z) * rot * bd.Cone(
-            bottom_radius=(P.BUSHING_OD + 0.174) / 2.0, top_radius=(P.BUSHING_OD + 1.05) / 2.0, height=0.60
+            bottom_radius=(P.BUSHING_OD + 0.064) / 2.0, top_radius=(P.BUSHING_OD + 1.05) / 2.0, height=0.60
         )
         body -= bd.Pos(sx * (P.LEVER_CHEEK_X + 1.60), 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(
             radius=(P.BUSHING_FLG_D + 0.70) / 2.0, height=3.20
         )
-    body -= bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=8.40 / 2.0, height=42.0)
+    body -= bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=8.40 / 2.0, height=44.0)
 
-    # D. Hex socket + chamfer + +X gable crown + rear M3 set screw & +X captive M3 nut chute
-    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0) * hex_prism(19.15, 13.50)
-    body -= cone_z(19.15, 20.20, 1.30, z0=80.05)
+    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (22.35 mm AF = +0.125 mm over 7/8" brass, thumb-push fit) + Ø14.00 pipe bore
+    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.065) * hex_prism(25.81, 6.48)
+    body -= box_at(0.0, -11.175, P.CPL_BOT_Z0 - 0.065, 22.00, 22.35, 6.48)
+    body -= cylinder_z(d=14.00, h=17.00, z0=P.CPL_BOT_Z0 - 4.20)
+    body -= cone_z(14.00, 15.30, 1.15, z0=83.30)  # Breaks cleanly above Z=84.40 (0 undercut lip!)
     with bd.BuildPart() as gable_d:
-        with bd.BuildSketch(bd.Plane.XY.offset(P.CPL_BOT_Z0)):
-            bd.Polygon([(6.80, -3.50), (7.80, -3.50), (10.70, -0.40), (10.70, 0.40), (7.80, 3.50), (6.80, 3.50)], align=None)
-        bd.extrude(amount=13.50)
+        with bd.BuildSketch(bd.Plane.XY.offset(P.CPL_BOT_Z0 - 0.50)):
+            bd.Polygon([(5.60, -2.80), (6.50, -2.80), (9.00, -0.40), (9.00, 0.40), (6.50, 2.80), (5.60, 2.80)], align=None)
+        bd.extrude(amount=16.00)
     body -= gable_d.part.solid()
-    body -= bd.Pos(0.0, -17.50 + 5.50, 75.60) * bd.Rotation(-90, 0, 0) * bd.Cylinder(radius=1.70, height=11.00)
-    with bd.BuildPart() as m3_chute:
-        with bd.BuildSketch(bd.Plane(origin=(0.0, -11.95, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 1.0, 0.0))):
-            with bd.Locations((0.0, 75.60)):
-                bd.RegularPolygon(radius=6.75 / 2.0, side_count=6, major_radius=True)
-            with bd.Locations((17.00, 75.60)):
-                bd.RegularPolygon(radius=6.75 / 2.0, side_count=6, major_radius=True)
-            bd.make_hull()
-        bd.extrude(amount=1.35, both=True)
-    body -= m3_chute.part.solid()
 
-    # E. Wire conduit funnel + swept conduit + exit pocket
-    body -= cone_z(8.40, 11.40, 2.20, z0=67.60)
+    # E. Smooth wire entry funnel (Ø8.4 -> Ø13.8 mm below pipe-tip relief) + Ø6.80 mm conduit (orphaned Z=60.50 notch removed)
+    body -= cone_z(8.40, 13.80, 2.20, z0=67.60)
     body -= _wire_conduit_cutout()
-    body -= box_at(7.20, 8.00, 60.50, 5.60, 11.50, 3.20)
 
-    # F. Smooth bare Ø16.20 mm plunger recess bore (no threads, Z=14.90..35.50) + +X gable + lowered captive 94846A213 nut pocket (Z=17.00..27.00)
-    body -= cylinder_z(d=16.20, h=20.60, z0=14.90)
+    # F. Close-fit Ø15.98 mm coaxial plunger guide (Z=14.90..30.50) w/ flat Z=30.50 dead-stop ceiling (0 mm shim = zero rattle; 0.5-1.0 mm shims = med-heavy)
+    body -= cylinder_z(d=15.98, h=15.60, z0=14.90)
+    body -= cone_z(16.65, 15.98, 0.40, z0=14.95)
     with bd.BuildPart() as gable_f:
         with bd.BuildSketch(bd.Plane.XY.offset(14.90)):
-            bd.Polygon([(5.55, -3.05), (6.55, -3.05), (9.60, -0.40), (9.60, 0.40), (6.55, 3.05), (5.55, 3.05)], align=None)
-        bd.extrude(amount=20.60)
+            bd.Polygon([(5.45, -2.95), (6.45, -2.95), (9.50, -0.40), (9.50, 0.40), (6.45, 2.95), (5.45, 2.95)], align=None)
+        bd.extrude(amount=15.60)
     body -= gable_f.part.solid()
-    body -= bd.Pos(0.0, 0.0, 22.00) * hex_prism(27.90, 10.00, center_z=True)
-    body -= box_at(0.0, -12.08, 17.00, 18.00, 24.16, 10.00)
+    body -= bd.Pos(0.0, 0.0, 21.915) * hex_prism(27.70, 9.95, center_z=True)
+    body -= box_at(0.0, -11.995, 16.94, 22.00, 23.99, 9.95)
 
     return body.solid()
 

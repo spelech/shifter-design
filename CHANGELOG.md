@@ -2,6 +2,32 @@
 
 All notable design milestones and releases of the **Sequential Sim Shifter** are documented in this file.
 
+## [v8.7] — 2026-12-23 — 5-Stage Independent Engineering Audit: 100% Support-Free `11/11` STLs, Body-Fitted `TET4` FEA, `Pin 40` 5 V LED Notch & Full Hardware STEP Assembly
+- **Stage 1 — Assembly & DFA (`CLEAR`):**
+  - Thickened rear M3 lock wall to `2.90 mm`, added `Ø20.5 mm` `+X` pivot cutout with `1/4"` SAE washer and flipped `95615A120` locknut (`WASHER_T = 0.9144 mm`), symmetric straight lap joint, `Ø18.6 mm` front M8 rig well, flush Micro-USB seating, relieved `Ø5.85 mm` spine keeper bores, full hardware `.STEP` assembly export, and documented intentional design decisions in `ARCHITECTURE.md` & `ASSEMBLY.md`.
+- **Stage 2 — Kinematics & Range-of-Motion Sweep (`CLEAR`):**
+  - Flattened dead-stop plunger ceiling to `Z = 30.50 mm`, widened clean `X = +14.80 mm` spring cups with an open-top `+X` floor wire groove (`3.88 mm` wire-surface clearance at `±13.4°`), corner-clipped Pico cradle, and included `knob_24mm_arcade` in `CLAMSHELL_TARGETS`.
+- **Stage 3 — Complete Wiring Continuity & Electrical Routing (`CLEAR`):**
+  - Added open-top `+X` `Pin 40 (VBUS 5 V)` relief notch on `base_electronics.stl` (`>= 1.70 mm` walls) to support `5 V` LED illuminated `24 mm` arcade pushbuttons alongside Mode A (`3.3 V` PWM `Pin 7 GP5` with `GPIO_DRIVE_STRENGTH_8MA` in `firmware/main.c`).
+  - Anchored `switch_tab_port()` inside `7820K11` brass crimp barrels, aligned `PICO_PIN1_Y = 135.08`, routed 4 continuous `ots_sloop_wires` and straight `-X` `dynamic_flex_loop` (`0.0000 mm³` interference vs `ots_wagos`/`ots_base_wires`, `R_min = 13.10–14.00 mm`), added 3-button HID HUD, and exported all 4 wire compounds in `assembly.py`.
+- **Stage 4 — 3D Printability / DfAM (`CLEAR`, `11/11` STLs `100%` Support-Free):**
+  - Reworked `lever_core.stl` to print completely support-free (`support_material = 0` in live `PrusaSlicer 2.9.2` with `0` warnings): continuous `45°` `-X` collar ramp, raised top chamfer, `45°` `+X` peaked spine-tunnel roof, `45°` bushing transitions, and analytical `R = 6.0 mm` `+X`-peaked teardrop wire conduit (`1.88 mm` septum under `50785K142`).
+  - Automated 4-plate MK3.5S `.3MF` build-plate exporter (including isolated insulating `pico_keeper` plate), purged 8 stale `v8.4` slicer files, widened `pico_keeper.stl` (`9.40 mm`), shrunk `case_rear.stl` alignment dimples, and wired `verify_sliced_gcode_fit.py` into CI.
+- **Stage 5 — Structural FEA (`HEX8` + Body-Fitted `TET4` + Anisotropic Z-Layer & Fatigue, `CLEAR`):**
+  - Upgraded `lever_core.step` `TET4` study to physical `15 lbf` (`9.8 N·m`) knob-arm collar couple with bushing + spine tunnel BCs (`p99 = 9.76 MPa`, **`5.13×`** SF, `R = -1` reversed tensor check) and migrated `case_front.step` (Study 6) to body-fitted `TET4` (`2.34 MPa`, **`21.34×`** SF).
+  - Restricted Study 1B braced `u_x = 0` strictly to `base_core`'s real `Z <= 31.8 mm` pocket (**`18.73×`** SF, `0.044 mm` disp), updated Studies 1A/2/4 (`Y_stop = 39.90 mm`, `KNOB_ARM_MM = 140.0 mm`, `M_spr = 12.63 N·m`, `1,500 N` M8 preload, `base_core` **`9.59×`** SF), added `13.40°` spring coil tilt, enforced Jacobi-PCG convergence in `solve_hex8_fea()`, auto-derived `PRINT_BUILD_NORMALS` for all `11` parts, and added snug-torque assembly guidance.
+
+## [v8.6] — 2026-12-22 — Symmetric `57.6 mm` Slide-In Clamshell, 2-Piece Modular Base, Flat-Printed Switch Cartridges & `100%` Captive M3 Fasteners
+- **Symmetric `57.6 mm` Slide-In Bolted Fastback Clamshell (`0` Hinges, `0` Magnets):**
+  - Replaced the `v8.1` hinged/magnetic clamshell with self-supporting `45°` horizontal `±X` slide rails, split `45°` pivot teardrops, and `4× M3 × 10 mm` semi-flush rail-lock SHCS into captive `M3` nuts (`case_rear.stl` + `case_front.stl`, mated via `bd.LinearJoint`, `0.000 mm³` interference across `0..120 mm` linear slide-out even with Micro-USB plugged in; FEA SF `41.15×`).
+- **2-Piece Modular Base (`11` Watertight STLs) & Flat-Printed Switch Cartridges:**
+  - Retired the 3-piece `base_core_{rear,center,front}` split in favor of unified `base_core.stl` (`185.8 × 51.6 × 31.8 mm`, fits `250 × 210 mm` MK3.5S bed with `64.2 mm` spare, `20.86×` slam SF) + symmetric `base_electronics.stl` (`90°` rotated longitudinal `7618K614` Euro strip with `2× M3×22` SHCS).
+  - Replaced tall vertical switch towers with flat-printed (`--rotate-y +90`, `0` supports) `switch_mount_{rear,front}.stl` cartridges (`20 mm` vertical dovetail keys + `2× M3×8` locks) aligned concentrically with genuine `mcmaster_7779K62.step` mounting holes (`4× M3×14`, `0.000 mm³` switch-body interference).
+  - Added non-conductive neat PLA/PETG `pico_keeper.stl` vertical bar dropping into a tight blind floor slot in front of the Raspberry Pi Pico and clamping horizontally from `+X` with `1× M3×10` SHCS into a `-X` captive `M3` nut on `base_electronics`'s raised top tab (`Z = 36.5 mm`, `5.0 mm` above Pico, `98%` nut engagement, `0` self-tapping screws).
+- **Open Wire Routing & Hardened CI Guardrails:**
+  - Removed blind floor wire tunnels (`ots_base_wires` routes along the open `+X` corridor) and promoted `ots_sloop_wires` (upward C-arch flex loop) to `"static"` in the all-pairs `collision_check.py` matrix (`0` unexpected collisions).
+  - Tightened Gate 1 (`>= 140°` for small screw bores), added vendor-host B-Rep fastener collision checks (`ots_switches`, `ots_wagos`, `ots_pico`), and enforced `>= 80%` captive-nut engagement across all `15×` metric `M3` bolts.
+
 ## [v8.1] — 2026-12-15 — Pre-Print Finalization: Real `5862K103` Magnets, Real `3408A125` Plunger, Lowered Nut, Boltless Detent & 10-Step Lego Assembly
 - **Interactive Parts/Explode Inspector, M3 Fasteners & Wiring Alignment (PR #47):**
   - Added the interactive WebGL parts/explode inspector, full metric M3 fastener groups (`hinge_bolts`, `dovetail_bolts`, `switch_bolts`, `euro_bolts`), and aligned flex-loop wiring.

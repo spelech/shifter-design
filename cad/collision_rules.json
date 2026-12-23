@@ -8,18 +8,13 @@
     },
     {
       "pair": ["ots_base_wires", "ots_switches"],
-      "max_volume_mm3": 25.0,
-      "reason": "22 AWG switch leads terminate inside 7820K11 flag quick-disconnect funnels"
+      "max_volume_mm3": 60.0,
+      "reason": "22 AWG switch leads terminate inside 4x blade-aligned 7820K11 NO & COM flag insulated crimp barrels"
     },
     {
       "pair": ["ots_pico", "ots_usb_cable"],
       "max_volume_mm3": 3.0,
       "reason": "Micro-USB plug mates inside genuine Pico-R3 Micro-USB receptacle"
-    },
-    {
-      "pair": ["knob", "ots_couplings"],
-      "max_volume_mm3": 30.0,
-      "reason": "Sacrifice crush ribs inside knob grip 16.51 mm AF brass hex coupling"
     },
     {
       "pair": ["knob", "ots_top_button"],
@@ -28,19 +23,8 @@
     },
     {
       "pair": ["ots_couplings", "ots_stick"],
-      "max_volume_mm3": 40.0,
-      "reason": "1/4-inch NPT tapered stainless pipe engages 7 mm into brass hex couplings"
-    },
-    {
-      "pair": ["ots_couplings", "ots_yoke_bolts"],
-      "max_volume_mm3": 15.0,
-      "reason": "M3 rear set screw clamps onto lower brass hex coupling flat"
-    },
-    {
-      "pair": ["lever_core", "ots_switches"],
-      "angles": [-13.4, 13.4],
-      "max_volume_mm3": 45.0,
-      "reason": "Lever striker pads depress free Omron 7779K62 roller levers by ~1.9 mm at hard stop"
+      "max_volume_mm3": 120.0,
+      "reason": "1/4-inch NPT tapered stainless pipe threads through 50785K142 1/4-inch NPSL brass hex locknuts"
     },
     {
       "pair": ["ots_ball_plunger", "ots_detent_washers"],
@@ -52,6 +36,11 @@
       "angles": [-6.7, 6.7],
       "max_volume_mm3": 1.0,
       "reason": "Rigidly exported 0-deg extended plunger ball compresses into spring over detent crest"
+    },
+    {
+      "pair": ["ots_euro_bolts", "ots_wagos"],
+      "max_volume_mm3": 0.65,
+      "reason": "7618K614.step inter-pole mounting holes are Ø2.994 mm line-to-line against Ø3.00 mm M3x22 shank"
     }
   ]
 }

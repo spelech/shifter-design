@@ -1,4 +1,8 @@
-"""Automated Fastener Head Bearing Audit, zero-overlap vendor checks, and REQ-* traceability tests."""
+"""Zero-overlap vendor STEP checks, ANSI L2 / locknut engagement depth, and REQ-* traceability tests.
+
+Per-feature cylindrical bores, bolt bearing shoulders, hex-key driver sweeps, captive nut cavities,
+and 3D insertion paths are now auto-discovered dynamically in `tests/test_dynamic_cad_guardrails.py`.
+"""
 from __future__ import annotations
 
 import re
@@ -9,81 +13,79 @@ import pytest
 bd = pytest.importorskip("build123d")
 
 from cad.b123d import params as P  # noqa: E402
-from cad.b123d.helpers import cylinder_z  # noqa: E402
 from cad.b123d.part_base_modular import (  # noqa: E402
     build_base_core,
-    build_base_core_center,
     build_base_electronics,
-    build_switch_cartridge,
 )
-from cad.b123d.vendor import vendor_detent_washers, vendor_pico  # noqa: E402
+from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade  # noqa: E402
+from cad.b123d.part_lever import build_lever_core  # noqa: E402
+from cad.b123d.vendor import (  # noqa: E402
+    vendor_couplings,
+    vendor_detent_washers,
+    vendor_pico,
+    vendor_spring_pins,
+    vendor_stick,
+)
+from cad.b123d.vendor_aux import vendor_yoke_bolts  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def _annulus_y(x: float, y0: float, z: float, id_mm: float, od_mm: float, length: float) -> bd.Solid:
-    """Annular bearing-washer probe along +Y representing a bolt head underside."""
-    outer = bd.Pos(x, y0, z) * bd.Rotation(-90, 0, 0) * cylinder_z(od_mm, length, 0.0)
-    inner = bd.Pos(x, y0 - 0.1, z) * bd.Rotation(-90, 0, 0) * cylinder_z(id_mm, length + 0.2, 0.0)
-    return (outer - inner).solid()
-
-
-def _annulus_z(x: float, y: float, z0: float, id_mm: float, od_mm: float, length: float) -> bd.Solid:
-    """Annular bearing-washer probe along +Z representing a bolt head underside."""
-    outer = cylinder_z(od_mm, length, z0, x=x, y=y)
-    inner = cylinder_z(id_mm, length + 0.2, z0 - 0.1, x=x, y=y)
-    return (outer - inner).solid()
-
-
-def test_switch_cartridge_m3_shcs_heads_bear_on_solid_wall() -> None:
-    """REQ-SW-01: M3 SHCS Ø5.5 mm heads must clamp solidly against switch cartridge outer wall (never pass through)."""
-    for sy in (1.0, -1.0):
-        cart = build_switch_cartridge(sy, for_print=False)
-        bb = cart.bounding_box()
-        y_outer = bb.max.Y if sy > 0 else bb.min.Y
-        for mhx, mhz in ((P.SW_X_OFF - 11.10, P.SW_Z_BOT + 2.80), (P.SW_X_OFF + 11.10, P.SW_Z_BOT + 13.10)):
-            # 1. Verify Ø3.0 mm M3 shank passes freely through the bore
-            shank = bd.Pos(mhx, sy * (P.SW_Y - 1.0) - (0.0 if sy > 0 else 10.0), mhz) * bd.Rotation(-90, 0, 0) * cylinder_z(3.0, 10.0, 0.0)
-            assert (cart & shank).volume < 0.05, f"M3 shank obstructed in switch_cartridge (sy={sy}) at ({mhx}, {mhz})"
-            # 2. Verify Ø5.5 mm SHCS head underside (ID=3.6, OD=5.4, 1.5 mm depth into wall) has solid bearing material
-            y0 = (y_outer - 1.5) if sy > 0 else y_outer
-            ring = _annulus_y(mhx, y0, mhz, id_mm=3.6, od_mm=5.4, length=1.5)
-            bearing_vol = (cart & ring).volume
-            assert bearing_vol >= 12.0, (
-                f"Switch cartridge (sy={sy}) M3 SHCS head at ({mhx:.1f}, {mhz:.1f}) lacks solid bearing shoulder "
-                f"(vol={bearing_vol:.2f} mm^3 < 12.0 mm^3 — head would pass through hole!)"
-            )
-
-
-def test_detent_insert_and_rig_bolts_have_solid_head_bearing() -> None:
-    """REQ-RIG-01: M8 rig bolts must seat on solid 6 mm terrace bearing shoulders."""
-    core = build_base_core()
-    for ym in (P.REAR_BOLT_Y, P.FRONT_BOLT_Y):
-        ring = _annulus_z(0.0, ym, z0=4.0, id_mm=9.0, od_mm=14.0, length=2.0)
-        vol = (core & ring).volume
-        assert vol >= 120.0, f"base_core M8 rig bolt at Y={ym} lacks solid 6 mm terrace bearing ({vol:.1f} mm^3)"
-
-
 def test_zero_brep_overlap_on_pico_and_detent_washers() -> None:
     """REQ-DET-01 & REQ-ELEC-01: Zero B-Rep interference against genuine Pico-R3 and #10 Grade-8 washers."""
-    bcc = build_base_core_center()
-    inter_w = bcc & vendor_detent_washers()
-    assert inter_w.volume <= 0.001, f"base_core_center overlaps #10 washers by {inter_w.volume:.4f} mm^3"
+    bc = build_base_core()
+    inter_w = bc & vendor_detent_washers()
+    assert inter_w.volume <= 0.001, f"base_core overlaps #10 washers by {inter_w.volume:.4f} mm^3"
 
     be = build_base_electronics()
     inter_p = be & vendor_pico()
     assert inter_p.volume <= 0.001, f"base_electronics overlaps Pico-R3 by {inter_p.volume:.4f} mm^3"
 
 
-def test_base_electronics_hinge_boss_envelope_matches_front_hinge_datum() -> None:
-    """REQ-ELEC-01 & REQ-CASE-01: base_electronics front hinge boss must not double-shift past HINGE_FRONT_Y + 5.5 mm."""
+def test_base_electronics_envelope_matches_slide_clamshell_datum() -> None:
+    """REQ-ELEC-01 & REQ-CASE-01: base_electronics front deck must not double-shift past Y = 138.45 mm."""
     be = build_base_electronics()
     bb = be.bounding_box()
-    expected_max_y = P.HINGE_FRONT_Y + 5.50
+    expected_max_y = 72.00 + 61.60 + P.D_BASE_SHIFT
     assert bb.max.Y <= expected_max_y + 0.05, (
-        f"base_electronics max Y = {bb.max.Y:.2f} mm exceeds front hinge knuckle datum "
-        f"HINGE_FRONT_Y + 5.50 = {expected_max_y:.2f} mm (double-shifted boss?)"
+        f"base_electronics max Y = {bb.max.Y:.2f} mm exceeds front deck datum "
+        f"{expected_max_y:.2f} mm (double-shifted boss?)"
     )
+
+
+def test_all_bolts_and_npt_pipe_achieve_full_locknut_engagement_and_tip_relief() -> None:
+    """Every SAE bolt and the 4830K138 1/4 NPT pipe must span 100% of its locknut with >=0.25 mm axial plastic relief."""
+    # Internal-spring 91259A621 shoulder pins (34.925 mm OAL, head DOWN at Z=3.75 -> tip Z=38.675 mm)
+    pin_shapes = list(vendor_spring_pins().children)
+    assert len(pin_shapes) == 2, f"Expected 2 91259A621 internal-spring stop pins, found {len(pin_shapes)}"
+    for pin in pin_shapes:
+        pbb = pin.bounding_box()
+        assert abs(pbb.min.Z - P.PIN_Z_BOT) < 0.05 and abs(pbb.max.Z - (P.PIN_Z_BOT + 34.925)) < 0.05, (
+            f"91259A621 pin Z=[{pbb.min.Z:.2f},{pbb.max.Z:.2f}] does not match 34.925 mm OAL at Z0={P.PIN_Z_BOT:.2f}"
+        )
+
+    yoke_shapes = list(vendor_yoke_bolts().children)
+    assert len(yoke_shapes) == 2, f"Expected 2 self-tapping spine keeper screws, found {len(yoke_shapes)}"
+    for screw in yoke_shapes:  # rear & front 1/4"-20 x 1/2" self-tapping keepers at Y=±38.10 mm
+        sbb = screw.bounding_box()
+        assert 49.00 <= sbb.min.Z <= 49.60, (
+            f"Spine keeper tip Z={sbb.min.Z:.2f} must engage 47065T259 (>=3.5 mm) while clearing Z=48.40 springs by >=0.60 mm"
+        )
+        assert sbb.max.Z <= 68.50, f"Spine keeper head Z={sbb.max.Z:.2f} must sit recessed below Z=68.50 beam top"
+
+    # 4830K138 1/4" NPT pipe: ANSI L2 (~10.2 mm) engagement through BOTH 50785K142 locknuts + axial plastic tip relief
+    pipe = vendor_stick()
+    pipe_bb = pipe.bounding_box()
+    bot_nut_bb, top_nut_bb = [c.bounding_box() for c in vendor_couplings().children]
+    assert bot_nut_bb.max.Z - pipe_bb.min.Z >= 10.0, "Lower NPT pipe engagement < 10.0 mm ANSI L2 depth"
+    assert pipe_bb.max.Z - top_nut_bb.min.Z >= 10.0, "Upper NPT pipe engagement < 10.0 mm ANSI L2 depth"
+    assert pipe_bb.min.Z <= bot_nut_bb.min.Z and pipe_bb.max.Z >= top_nut_bb.max.Z + 0.50
+
+    # Axial over-travel probe: advancing pipe 0.25 mm further into lever_core or either knob must NOT hit plastic
+    lc = build_lever_core()
+    assert (lc & pipe.moved(bd.Pos(0, 0, -0.25))).volume < 0.05, "4830K138 pipe bottom-outs on lever_core plastic!"
+    for kname, ksolid in (("knob", build_knob()), ("knob_24mm_arcade", build_knob_24mm_arcade())):
+        assert (ksolid & pipe.moved(bd.Pos(0, 0, 0.25))).volume < 0.05, f"4830K138 pipe bottom-outs on {kname} plastic!"
 
 
 def test_requirements_traceability_matrix_is_complete() -> None:
@@ -95,3 +97,37 @@ def test_requirements_traceability_matrix_is_complete() -> None:
     assert len(req_ids) >= 10, f"Expected >= 10 REQ-* rows, found {len(req_ids)}"
     for rel in re.findall(r"`((?:cad|tests)/[A-Za-z0-9_./-]+\.py)`", text):
         assert (REPO_ROOT / rel).exists(), f"REQUIREMENTS.md references missing file: {rel}"
+
+
+def test_exported_stls_match_live_brep_and_switch_ports_have_full_qd_sleeves() -> None:
+    """Gate 6: Forbid stale `--only` STL caches and require every switch TerminalPort to carry an insulated QD solid."""
+    import numpy as np
+    import trimesh
+
+    from cad.b123d.electrical import TERMINAL_PORTS
+    from cad.b123d.manifest import PART_TARGETS
+    from cad.b123d.registry import build_named_shape
+    from cad.b123d.vendor import vendor_switches
+
+    stl_dir, ots_dir = REPO_ROOT / "cad" / "stl", REPO_ROOT / "cad" / "ots_stl"
+    stale: list[str] = []
+    for spec in PART_TARGETS:
+        stl_p = (stl_dir if spec.is_printed else ots_dir) / f"{spec.name}.stl"
+        assert stl_p.exists(), f"Missing exported target STL: {stl_p}"
+        tm = trimesh.load(stl_p, force="mesh")
+        bb = build_named_shape(spec.name).bounding_box()
+        brep_min = np.array([bb.min.X, bb.min.Y, bb.min.Z])
+        brep_max = np.array([bb.max.X, bb.max.Y, bb.max.Z])
+        err = float(max(np.max(np.abs(tm.bounds[0] - brep_min)), np.max(np.abs(tm.bounds[1] - brep_max))))
+        if err > 0.15:
+            stale.append(f"{stl_p.name}: STL bbox drifts {err:.2f} mm from live B-Rep (stale --only cache!)")
+    assert not stale, "Stale exported STLs out of sync with live B-Rep:\n  " + "\n  ".join(stale)
+
+    qd_solids = [s for s in vendor_switches().solids() if 80.0 <= s.volume <= 1800.0]
+    assert len(qd_solids) >= 4, f"Expected >= 4 full-envelope QD connectors (2x flag + 2x straight), found {len(qd_solids)}"
+    for port in TERMINAL_PORTS.values():
+        if port.host_part != "switches":
+            continue
+        vtx = bd.Vertex(*port.xyz)
+        min_d = min(float(vtx.distance_to(qd)) for qd in qd_solids)
+        assert min_d <= 2.50, f"Switch port {port.port_id!r} at {port.xyz} lacks a mated QD connector solid (d={min_d:.2f} mm)"

@@ -131,36 +131,23 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
 def test_dfam_structural_wall_thickness_guardrails() -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_min_structural_walls
 
-    assert_mesh_min_structural_walls(STL_DIR / "base_core.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "base_core_rear.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "base_core_center.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "base_core_front.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "base_electronics.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_front.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "switch_cartridge_rear.stl", min_wall_mm=1.65)
-    assert_mesh_min_structural_walls(STL_DIR / "lever_core.stl", min_wall_mm=1.50)
-    assert_mesh_min_structural_walls(STL_DIR / "detent_insert.stl", min_wall_mm=1.65, allow_zones=[(0.0, 5.5)])
-    assert_mesh_min_structural_walls(STL_DIR / "case_rear.stl", min_wall_mm=1.20)
-    assert_mesh_min_structural_walls(STL_DIR / "case_front.stl", min_wall_mm=1.20)
+    for stl_name in EXPECTED_STLS:
+        min_wall = 1.20 if stl_name.startswith("case_") else (1.50 if stl_name in {"lever_core.stl", "knob.stl", "knob_24mm_arcade.stl"} else 1.65)
+        # detent_insert: bottom extrusion-backed floor; lever_core: 1.15 mm bushing-to-47065T259 aluminum-backed compression web
+        allow = (
+            [(0.0, 5.5)]
+            if stl_name == "detent_insert.stl"
+            else ([(53.20, 54.75)] if stl_name == "lever_core.stl" else None)
+        )
+        assert_mesh_min_structural_walls(STL_DIR / stl_name, min_wall_mm=min_wall, allow_zones=allow)
 
 
 def test_dfam_no_flimsy_cantilever_posts(tmp_path: Path) -> None:
     from scripts.verify_sliced_gcode_fit import assert_mesh_no_flimsy_posts
 
-    for stl_name in (
-        "base_core.stl",
-        "base_core_rear.stl",
-        "base_core_center.stl",
-        "base_core_front.stl",
-        "base_electronics.stl",
-        "switch_cartridge_front.stl",
-        "switch_cartridge_rear.stl",
-        "detent_insert.stl",
-        "lever_core.stl",
-        "case_rear.stl",
-        "case_front.stl",
-    ):
-        assert_mesh_no_flimsy_posts(STL_DIR / stl_name)
+    for stl_name in EXPECTED_STLS:
+        if not stl_name.startswith("knob"):
+            assert_mesh_no_flimsy_posts(STL_DIR / stl_name)
 
     x0, x1, y0, y1, z0, z1 = 0.0, 3.3, 0.0, 2.2, 0.0, 13.0
     v = [

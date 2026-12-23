@@ -7,28 +7,24 @@ from pathlib import Path
 import pytest
 
 bd = pytest.importorskip("build123d")
-BRepExtrema_DistShapeShape = pytest.importorskip("OCP.BRepExtrema").BRepExtrema_DistShapeShape
 
 from cad.b123d.electrical import NETLIST, TERMINAL_PORTS  # noqa: E402
 from cad.b123d.vendor import vendor_pico, vendor_switches  # noqa: E402
-from cad.b123d.vendor_aux import vendor_euro_strip  # noqa: E402
+from cad.b123d.vendor_aux import vendor_euro_strip, vendor_top_button  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _min_distance_to_shape(pt: tuple[float, float, float], shape: bd.Shape) -> float:
-    vtx = bd.Vertex(*pt)
-    ext = BRepExtrema_DistShapeShape(vtx.wrapped, shape.wrapped)
-    assert ext.IsDone(), f"BRepExtrema failed for point {pt}"
-    return float(ext.Value())
+    return float(bd.Vertex(*pt).distance_to(shape))
 
 
 def test_euro_strip_is_oriented_upright_with_screws_facing_up() -> None:
-    """7618K614 Euro strip must sit upright (19.05 mm Z height, 18.29 mm Y wire-entry depth, screws on top)."""
+    """7618K614 Euro strip must sit upright rotated 90 deg along Y (45.46 mm Y length, 18.29 mm X depth, 19.05 mm Z height)."""
     strip = vendor_euro_strip()
     bb = strip.bounding_box()
-    assert abs(bb.size.X - 45.46) <= 0.25, f"Unexpected Euro strip length X={bb.size.X:.2f}"
-    assert abs(bb.size.Y - 18.29) <= 0.25, f"Euro strip appears sideways: Y={bb.size.Y:.2f} (expected 18.29 mm)"
+    assert abs(bb.size.X - 18.29) <= 0.25, f"Euro strip X depth mismatch: X={bb.size.X:.2f} (expected 18.29 mm)"
+    assert abs(bb.size.Y - 45.46) <= 0.25, f"Unexpected Euro strip Y length: Y={bb.size.Y:.2f} (expected 45.46 mm)"
     assert abs(bb.size.Z - 19.05) <= 0.25, f"Euro strip height Z={bb.size.Z:.2f} (expected 19.05 mm)"
 
 
@@ -38,6 +34,7 @@ def test_every_terminal_port_anchors_to_its_genuine_vendor_step_solid() -> None:
         "euro_strip": vendor_euro_strip(),
         "pico": vendor_pico(),
         "switches": vendor_switches(),
+        "top_button": vendor_top_button(),
     }
     for port in TERMINAL_PORTS.values():
         dist = _min_distance_to_shape(port.xyz, hosts[port.host_part])

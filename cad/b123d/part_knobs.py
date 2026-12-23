@@ -6,58 +6,41 @@ from functools import lru_cache
 import build123d as bd
 
 from cad.b123d import params as P
-from cad.b123d.features import m3_side_nut_pocket_y, subtract_feature
 from cad.b123d.helpers import (
+    box_at,
     clone_solid,
     cone_z,
     cylinder_z,
     export_step_and_stl,
     hex_prism,
     metric_thread_bore,
+    sequential_bridge_bore_z,
 )
 
 
-def _hex_chimney_with_crush_ribs(z_cpl_top: float) -> bd.Solid:
-    """Zero-wire-twist multi-lot hex chimney (16.85 mm AF base + 6x 16.02 mm AF tapered crush ribs)."""
-    chimney = bd.Pos(0.0, 0.0, P.KNOB_Z0 - P.EPS) * hex_prism(
-        corner_diameter=19.46,
-        height=(z_cpl_top - P.KNOB_Z0) + P.EPS,
-    )
-    # Build one tapered crush rib via 2D XZ profile extruded along Y=[-0.70..+0.70]
-    z0 = P.CPL_TOP_Z0 + 0.20
-    z1 = P.CPL_TOP_Z0 + 0.70
-    z2 = P.CPL_TOP_Z0 + 2.50
-    z3 = P.CPL_TOP_Z0 + P.CPL_LEN - 0.50
-    with bd.BuildPart() as rib_bp:
-        with bd.BuildSketch(bd.Plane.XZ):
-            bd.Polygon(
-                [(8.45, z0), (8.87, z0), (8.87, z3), (8.01, z3), (8.01, z2), (8.45, z1)],
-                align=None,
-            )
-        bd.extrude(amount=0.70, both=True)
-    rib = rib_bp.part.solid()
-    for ang_r in (30.0, 90.0, 150.0, 210.0, 270.0, 330.0):
-        chimney -= rib.moved(bd.Rotation(0, 0, ang_r))
-    return chimney.solid()
-
-
-def _rear_m3_lock_cutout() -> bd.Compound:
-    """Flush rear M3 SHCS axial lock-screw bore + captive M3 hex nut slot @ Z = 241.40 mm."""
-    return m3_side_nut_pocket_y(
-        x=0.0,
-        y_bore=-13.0,
-        y_nut=-11.90,
-        z=241.40,
-        bore_len=14.0,
-        bore_d=3.40,
-        nut_w=2.60,
-        nut_slot_x=5.70,
-        drop_h=9.40,
-        cbore_y=-16.8,
-        cbore_len=4.4,
-        include_hex=False,
-        slot_z0=238.00,
-    )
+def _captive_npt_locknut_cutout() -> bd.Solid:
+    """2-stage sequential-bridged -Y side-entry 50785K142 (1/4\" NPSL) locknut chute + Ø14.20 mm pipe bore."""
+    z_nut0 = P.CPL_TOP_Z0 - 0.15
+    z_nut1 = P.CPL_TOP_Z0 + P.CPL_LEN + 0.45  # +0.45 mm bridge sag clearance (> 0.35 mm gate)
+    # 1. Lower pipe guide bore up to top of nut cavity
+    cut = cylinder_z(14.20, z_nut1 - (P.KNOB_Z0 - P.EPS), z0=P.KNOB_Z0 - P.EPS)
+    # 2. Captive 50785K142 hex pocket (22.35 mm AF = +0.125 mm over 7/8" brass, thumb-push fit) + -Y insertion chute
+    cut += bd.Pos(0.0, 0.0, z_nut0) * bd.Rotation(0, 0, 30) * hex_prism(25.81, z_nut1 - z_nut0)
+    cut += box_at(-11.175, -22.00, z_nut0, 22.35, 22.00, z_nut1 - z_nut0)
+    # 3. <=44-deg self-supporting taper over the outer -Y chute mouth & ±X flanks up to z_bridge
+    z_bridge = z_nut1 + 10.60
+    with bd.BuildPart() as tap_bp:
+        with bd.BuildSketch(bd.Plane.XY.offset(z_nut1 - 0.02)):
+            with bd.Locations((0.0, -2.50)):
+                bd.Rectangle(22.35, 31.60)  # Flush with R=18.25 barrel (0 mid-air islands!)
+        with bd.BuildSketch(bd.Plane.XY.offset(z_bridge)):
+            with bd.Locations((0.0, -0.50)):
+                bd.Rectangle(14.30, 15.20)
+        bd.loft(ruled=True)
+    cut += tap_bp.part.solid()
+    # 4. 2-stage sequential stepped bridge (2x 0.30 mm = 2 layers per stage @ 0.15 mm) into upper Ø14.20 mm wire conduit
+    cut += sequential_bridge_bore_z(14.20, z_roof=z_bridge - 0.01, z_top=P.KNOB_Z0 + 78.60, span_x=14.35, layer_h=0.30)
+    return cut.solid()
 
 
 def _attach_knob_joints(solid: bd.Solid, height: float, local: bool) -> bd.Solid:
@@ -73,7 +56,6 @@ def _attach_knob_joints(solid: bd.Solid, height: float, local: bool) -> bd.Solid
 def _cached_knob() -> bd.Solid:
     bezel_seat_d = P.BTN_MOUNT_D + 3.6
     dish_top_d = max(26.8, bezel_seat_d + 4.2)
-    z_cpl_top = P.CPL_TOP_Z0 + P.CPL_LEN + 0.10
 
     body = (
         cone_z(25.8, 28.4, 14.0, z0=P.KNOB_Z0)
@@ -83,13 +65,12 @@ def _cached_knob() -> bd.Solid:
     )
     body -= cone_z(bezel_seat_d, dish_top_d, 2.9, z0=P.KNOB_Z0 + P.KNOB_H - 2.8)
     body -= bd.Pos(0.0, 0.0, P.KNOB_Z0 + P.KNOB_H - 9.8) * metric_thread_bore(
-        d_major=P.BTN_MOUNT_D + 0.25, pitch=P.BTN_PITCH, length=7.3
+        d_major=P.BTN_MOUNT_D + 0.30, pitch=P.BTN_PITCH, length=7.3
     )
-    body -= cylinder_z(23.0, 14.65, z0=259.75)
-    body -= cone_z(14.20, 23.0, 4.40, z0=255.40)
-    body -= cone_z(19.50, 14.20, 2.75, z0=z_cpl_top - 0.05)
-    body -= _hex_chimney_with_crush_ribs(z_cpl_top)
-    body = subtract_feature(body, _rear_m3_lock_cutout())
+    body -= cylinder_z(23.0, 12.10, z0=P.KNOB_Z0 + 82.75)
+    body -= cone_z(23.0, 18.10, 2.60, z0=P.KNOB_Z0 + 94.80)
+    body -= cone_z(14.20, 23.0, 4.40, z0=P.KNOB_Z0 + 78.40)
+    body -= _captive_npt_locknut_cutout()
     return body.solid()
 
 
@@ -103,7 +84,6 @@ def build_knob(local: bool = False) -> bd.Solid:
 @lru_cache(maxsize=1)
 def _cached_knob_24mm_arcade() -> bd.Solid:
     knob_h_24 = 116.00
-    z_cpl_top = P.CPL_TOP_Z0 + P.CPL_LEN + 0.10
 
     body = (
         cone_z(25.8, 28.4, 14.0, z0=P.KNOB_Z0)
@@ -115,11 +95,10 @@ def _cached_knob_24mm_arcade() -> bd.Solid:
     body -= bd.Pos(0.0, 0.0, P.KNOB_Z0 + knob_h_24 - 13.2) * metric_thread_bore(
         d_major=24.35, pitch=2.0, length=11.0
     )
-    body -= cylinder_z(25.20, 19.30, z0=260.90)
-    body -= cone_z(14.20, 25.20, 5.55, z0=255.40)
-    body -= cone_z(19.50, 14.20, 2.75, z0=z_cpl_top - 0.05)
-    body -= _hex_chimney_with_crush_ribs(z_cpl_top)
-    body = subtract_feature(body, _rear_m3_lock_cutout())
+    body -= cylinder_z(25.20, 17.65, z0=P.KNOB_Z0 + 83.90)
+    body -= cone_z(25.20, 22.15, 1.75, z0=P.KNOB_Z0 + 101.50)
+    body -= cone_z(14.20, 25.20, 5.55, z0=P.KNOB_Z0 + 78.40)
+    body -= _captive_npt_locknut_cutout()
     return body.solid()
 
 
