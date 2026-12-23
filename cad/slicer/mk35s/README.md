@@ -1,4 +1,4 @@
-# Sequential Sim Shifter v8.6 — Prusa MK3.5S (0.4 mm Hardened) Profiles
+# Sequential Sim Shifter v8.7 — Prusa MK3.5S (0.4 mm Hardened) Profiles
 
 Built on PrusaSlicer `0.20mm STRUCTURAL @MK3.5 0.4` and `0.15mm STRUCTURAL @MK3.5 0.4` for **Original Prusa MK3.5 & MK3.5S (`0.4 mm` hardened nozzle, non-HF)** with **`55°C` bed** and **`230°C` / `228°C` nozzle** (`MVS = 12 mm³/s`, `100%` cooling fan), matching both Polymaker PLA-CF (`190–230°C`, `25–60°C` bed) and Proto-pasta CF-HTPLA (`Tg ≈ 60°C`).
 

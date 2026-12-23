@@ -7,7 +7,7 @@ hero:
   tagline: "Tactile steel-on-steel ball detent, Chrome-Silicon die-spring centering, and an all-metal primary load path built from standard industrial hardware and 3D-printed housings."
   image:
     src: /renders/v8_enclosed_iso.png
-    alt: Sequential Sim Shifter v8.6 Enclosed Isometric Render
+    alt: Sequential Sim Shifter v8.7 Enclosed Isometric Render
   actions:
     - theme: brand
       text: Launch 3D Motion Lab

@@ -1,6 +1,6 @@
 <div align="center">
   <img src="assets/icon.svg" width="72" height="72" alt="Sequential Sim Shifter Icon" />
-  <h1>Sequential Sim Shifter (`v8.6`)</h1>
+  <h1>Sequential Sim Shifter (`v8.7`)</h1>
   <p><strong>Compact 57.6 mm All-Metal Sequential Sim Racing Shifter Built From Standard Industrial Hardware &amp; Native `build123d` B-Rep Housings</strong></p>
 
   <p>
@@ -15,7 +15,7 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="cad/renders/v8_enclosed_iso.png" alt="Sequential Sim Shifter v8.6 Enclosed Isometric Render" />
+      <img src="cad/renders/v8_enclosed_iso.png" alt="Sequential Sim Shifter v8.7 Enclosed Isometric Render" />
       <br /><sub><strong>57.6 mm Slide-In Bolted Fastback Clamshell + Anodized Aluminum Side Plates</strong></sub>
     </td>
     <td width="50%" align="center">
