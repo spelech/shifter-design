@@ -36,6 +36,11 @@
       "angles": [-6.7, 6.7],
       "max_volume_mm3": 1.0,
       "reason": "Rigidly exported 0-deg extended plunger ball compresses into spring over detent crest"
+    },
+    {
+      "pair": ["ots_euro_bolts", "ots_wagos"],
+      "max_volume_mm3": 0.65,
+      "reason": "7618K614.step inter-pole mounting holes are Ø2.994 mm line-to-line against Ø3.00 mm M3x22 shank"
     }
   ]
 }

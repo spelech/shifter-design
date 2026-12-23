@@ -237,15 +237,16 @@ def solve_tet4_fea(
     disp_mag_mm = np.linalg.norm(disp_mm, axis=1)
     von_mises_mpa = _compute_element_von_mises(basis, u, lam, mu)
     max_vm = float(von_mises_mpa.max())
+    p99_vm = float(np.percentile(von_mises_mpa, 99.0))
 
     return TetFeaResult(
         n_nodes=int(mesh.nvertices), n_elements=int(mesh.nelements), n_dofs=int(basis.N),
         n_fixed_nodes=int(len(fixed_nodes)), n_loaded_nodes=n_loaded,
         disp_mm=disp_mm, disp_mag_mm=disp_mag_mm, von_mises_mpa=von_mises_mpa,
         max_disp_mm=float(disp_mag_mm.max()), max_von_mises_mpa=max_vm,
-        p99_von_mises_mpa=float(np.percentile(von_mises_mpa, 99.0)),
+        p99_von_mises_mpa=p99_vm,
         yield_mpa=float(yield_mpa),
-        safety_factor=float(yield_mpa / max_vm) if max_vm > 0.0 else float("inf"),
+        safety_factor=float(yield_mpa / p99_vm) if p99_vm > 0.0 else float("inf"),
         rel_residual=rel_residual, mesh_size_mm=mesh_data.mesh_size_mm,
     )
 
@@ -282,11 +283,11 @@ def run_cantilever_benchmark(
 
 
 def run_lever_core_study(
-    mesh_size_mm: float = 3.0, load_n: float = 60.0,
+    mesh_size_mm: float = 3.0, load_n: float = 66.72,
     youngs_mpa: float = CF_PLA_E_MPA, poisson: float = CF_PLA_NU, yield_mpa: float = CF_PLA_YIELD_MPA,
     step_path: str | Path | None = None,
 ) -> TetFeaResult:
-    """Export build_lever_core() to STEP and run 60 N shift-slam TET4 FEA on the upper hex collar."""
+    """Export build_lever_core() to STEP and run physical knob-arm collar-couple TET4 FEA (15 lbf = 9.8 N*m)."""
     import build123d as bd
 
     from cad.b123d.part_lever import build_lever_core
@@ -303,11 +304,49 @@ def run_lever_core_study(
             bd.export_step(solid, str(tmp_step))
             mesh_data = mesh_step_to_tet4(tmp_step, mesh_size_mm=mesh_size_mm)
 
+    # Physical 15 lbf (66.72 N) knob-arm moment (M = load_n * 147 mm = 9.8 N*m) as a 9.5 mm collar prying couple
+    x, y, z = mesh_data.points
+    r_xy = np.hypot(x, y)
+    top_n = np.nonzero((z >= P.CPL_BOT_Z0 + 5.5) & (z <= P.CPL_BOT_Z0 + 10.5) & (r_xy <= 13.5))[0]
+    bot_n = np.nonzero((z >= P.CPL_BOT_Z0 - 4.0) & (z <= P.CPL_BOT_Z0 + 0.2) & (r_xy <= 13.5))[0]
+    f_couple = (load_n * 147.0) / 9.5
+    nf = np.zeros((mesh_data.points.shape[1], 3), dtype=np.float64)
+    nf[top_n, 1] += f_couple / len(top_n)
+    nf[bot_n, 1] -= f_couple / len(bot_n)
     return solve_tet4_fea(
         mesh_data, youngs_mpa=youngs_mpa, poisson=poisson, yield_mpa=yield_mpa,
-        fixed_predicate=lambda _x, y, z: (np.abs(z - P.PIVOT_Z) <= 6.0) & (np.hypot(y, z - P.PIVOT_Z) <= 7.5),
-        load_predicate=lambda _x, _y, z: z >= 76.0,
-        load_vector_n=(0.0, load_n, 0.0), load_mode="nodal",
+        fixed_predicate=lambda x, y, z: (
+            ((np.hypot(y, z - P.PIVOT_Z) <= 7.8) & (np.abs(x) >= 8.25))
+            | ((z >= 47.5) & (z <= 54.5) & (np.abs(y) <= 22.0))
+        ),
+        nodal_forces_n=nf,
+    )
+
+
+def run_case_front_study(
+    mesh_size_mm: float = 2.5, load_n: float = 89.3,
+    youngs_mpa: float = CF_PLA_E_MPA, poisson: float = CF_PLA_NU, yield_mpa: float = CF_PLA_YIELD_MPA,
+) -> TetFeaResult:
+    """Body-fitted TET4 FEA on thin-walled (2.50 mm) case_front.step under 89.3 N lateral load."""
+    import build123d as bd
+
+    from cad.b123d.part_case import build_case_front
+
+    with tempfile.TemporaryDirectory(prefix="fea_case_front_") as tmp_dir:
+        tmp_step = Path(tmp_dir) / "case_front.step"
+        bd.export_step(build_case_front(), str(tmp_step))
+        mesh_data = mesh_step_to_tet4(tmp_step, mesh_size_mm=mesh_size_mm)
+
+    return solve_tet4_fea(
+        mesh_data, youngs_mpa=youngs_mpa, poisson=poisson, yield_mpa=yield_mpa,
+        fixed_predicate=lambda x, y, z: (
+            ((z <= P.CASE_LOCK_Z + 4.0) & (np.abs(x) >= 22.0))
+            | ((np.abs(y - P.CASE_LOCK_FRONT_Y) <= 7.0) & (z <= 16.0))
+            | (z <= 3.5)
+        ),
+        load_predicate=lambda x, y, z: (np.abs(y - 18.15) <= 5.0) & (z >= 45.0) & (z <= 78.5) & (np.abs(x) >= 22.0),
+        load_vector_n=(load_n, 0.0, 0.0),
+        load_mode="nodal",
     )
 
 

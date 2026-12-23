@@ -101,7 +101,7 @@ def monolithic_pico_cradle() -> bd.Solid:
     with bd.BuildPart() as side_main:
         with bd.BuildSketch(bd.Plane.YZ.offset(-25.80)):
             bd.Polygon(
-                [(82.00, 0.00), (82.00, 31.50), (127.00, 31.50), (133.50, 26.20), (133.50, 0.00)],
+                [(82.00, 0.00), (82.00, 31.50), (127.00, 31.50), (130.70, 26.20), (130.70, 11.40), (133.50, 11.40), (133.50, 0.00)],
                 align=None,
             )
         bd.extrude(amount=5.05)
@@ -125,13 +125,13 @@ def _cached_base_mechanical_blank() -> bd.Solid:
     front_stub = bd.Pos(-half_x, 80.00, 0.00) * rbox(half_x * 2.0, 16.00, 11.80, r=1.6)
     body += front_stub.moved(bd.Pos(0.0, P.D_BASE_SHIFT, 0.0))
 
-    # 2. Clean unified spring-cup & switch-mount blocks (Z=11.60..31.80, flush +-25.80 mm -> 0 corner ridges, 0 turrets!)
-    #    -X side extends out to |Y|=71.60 to house the 20 mm-deep vertical dovetail receiver for switch_mount_*.stl;
-    #    +X side stops cleanly at |Y|=50.50 to leave open wire-routing deck behind the spring cups.
+    # 2. Clean unified spring-cup & switch-mount blocks (Z=11.60..31.80, 0 tall unnecessary +X pillars!)
+    #    Spring-cup blocks stop cleanly at X=+15.20 mm (5.3 mm solid cup wall), leaving an open +X shelf (Z=11.80)
+    #    with a shallow 4.3 x 4.8 mm open-top floor wire groove (Z=7.0..11.8) routing rear switch leads >5.2 mm below lever_core!
     for sy in (-1.0, 1.0):
-        # Main symmetric spring-cup block: Y = ±[24.70..55.50], X = [-25.80..+25.80], Z = 11.60..31.80
+        # Main spring-cup block: Y = ±[24.70..55.50], X = [-25.80..+14.80], Z = 11.60..31.80 (4.9 mm cup wall, flush w/ detent relief!)
         y_cup0 = 24.70 if sy > 0 else -55.50
-        body += bd.Pos(-half_x, y_cup0, 11.60) * rbox(half_x * 2.0, 30.80, 20.20, r=1.4)
+        body += bd.Pos(-half_x, y_cup0, 11.60) * rbox(half_x + 14.80, 30.80, 20.20, r=1.4)
         # -X switch-mount dovetail receiver block: Y = ±[49.50..71.60], X = [-25.80..-14.00], Z = 11.60..31.80 (>=2.65 mm nut backing!)
         y_sw0 = 49.50 if sy > 0 else -71.60
         body += bd.Pos(-half_x, y_sw0, 11.60) * rbox(11.80, 22.10, 20.20, r=1.2)
@@ -191,14 +191,14 @@ def _cached_base_mechanical_blank() -> bd.Solid:
         ).solids():
             body -= s
 
-    # G. Front & rear M8 top-slot rig mounting wells (REQ-RIG-01)
-    body -= cylinder_z(d=16.00, h=29.0, z0=6.00, y=P.FRONT_BOLT_Y)
-    body -= box_at(-9.5, P.FRONT_BOLT_Y - 4.5, 6.00, 19.0, 11.0, 29.0)
+    # G. Front & rear M8 top-slot rig mounting wells (REQ-RIG-01; Ø18.60 mm well & 4.50 mm floor fits M8/5/16" washers + ~5.4 mm T-nut catch)
+    body -= cylinder_z(d=18.60, h=30.5, z0=4.50, y=P.FRONT_BOLT_Y)
+    body -= box_at(-9.5, P.FRONT_BOLT_Y - 4.5, 4.50, 19.0, 11.0, 30.5)
     body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.REAR_BOLT_Y)
-    body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.FRONT_BOLT_Y)
+    body -= cylinder_z(d=8.5, h=4.7, z0=-P.EPS, y=P.FRONT_BOLT_Y)
 
-    # H. Horizontal +-X slide-rail grooves for v8.6 slide-in bolted clamshell (clear of Y=±18.1 pillars by >=1.92 mm)
-    #    (No blind floor wire tunnels — 4x switch leads route openly along +X shelf above Z=31.80 so pre-crimped 7820K11 flags drop straight in!)
+    # H. Horizontal +-X slide-rail grooves + open-top +X floor wire groove (X=14.80..19.95, Z=7.0..11.8 -> flush w/ detent relief & +X pillar, 0 slivers!)
+    body -= box_at(14.80, -58.00, 7.00, 5.15, 116.00, 5.40)
     body -= slide_rail_groove_cut(y_rear - 1.0, -20.00)
     body -= slide_rail_groove_cut(20.00, y_front + 8.0)
 

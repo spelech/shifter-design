@@ -7,6 +7,7 @@ from pathlib import Path
 import build123d as bd
 
 from cad.b123d import params as P
+from cad.b123d.fasteners import build_all_metric_fasteners
 from cad.b123d.helpers import STEP_OUT_DIR, export_step_and_stl
 from cad.b123d.manifest import PART_TARGETS
 from cad.b123d.part_base_common import build_base_mechanical_blank
@@ -26,12 +27,24 @@ from cad.b123d.vendor import (
     vendor_detent_washers,
     vendor_pico,
     vendor_pillars,
-    vendor_pivot_bolt,
     vendor_plunger_and_jam_nut,
     vendor_spring_pins,
     vendor_stick,
     vendor_switches,
     vendor_yoke,
+)
+from cad.b123d.vendor_aux import (
+    vendor_base_wires,
+    vendor_bolts,
+    vendor_euro_strip,
+    vendor_pico_pigtails,
+    vendor_return_springs,
+    vendor_sloop_wires,
+    vendor_tnuts,
+    vendor_top_button,
+    vendor_usb_cable,
+    vendor_wire_harness,
+    vendor_yoke_bolts,
 )
 
 
@@ -81,17 +94,28 @@ def build_assembly(
         vendor_pillars(),
         vendor_detent_washers(),
         vendor_spring_pins(),
-        vendor_pivot_bolt(),
+        vendor_return_springs(),
+        vendor_bolts(),
+        vendor_tnuts(),
         vendor_switches(),
+        vendor_euro_strip(),
         vendor_pico(),
+        vendor_usb_cable(),
+        vendor_sloop_wires(),
+        vendor_base_wires(),
+        vendor_pico_pigtails(),
+        build_all_metric_fasteners(),
     ]
 
     moving_ots = bd.Compound(
         label="Moving_OTS_Hardware",
         children=[
             vendor_yoke(),
+            vendor_yoke_bolts(),
             vendor_couplings(),
             vendor_stick(),
+            vendor_top_button(),
+            vendor_wire_harness(),
             vendor_bearings(),
             vendor_plunger_and_jam_nut(),
         ],
@@ -109,12 +133,12 @@ def build_assembly(
 
 
 def build_all_printable_parts() -> list[tuple[str, bd.Shape]]:
-    """Build all 15 v8.0 printable parts (13 rigid CF-PLA + 2 optional TPU) from PART_TARGETS."""
+    """Build all 11 v8.7 printable rigid parts from PART_TARGETS."""
     return [(spec.name, build_named_shape(spec.name)) for spec in PART_TARGETS if spec.is_printed]
 
 
 def export_all_parts(out_dir: Path = STEP_OUT_DIR) -> list[Path]:
-    """Export all 15 v8.0 build123d printed parts to native ISO-10303-21 STEP."""
+    """Export all 11 v8.7 build123d printed parts to native ISO-10303-21 STEP."""
     written: list[Path] = []
     for stem, part in build_all_printable_parts():
         step_p, _ = export_step_and_stl(part, stem, step_dir=out_dir)

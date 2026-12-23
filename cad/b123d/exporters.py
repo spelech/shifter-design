@@ -137,34 +137,86 @@ def layout_parts_on_plate(
     return placed_parts
 
 
-BASE_AND_MECH_PLATE_NAMES: tuple[str, ...] = (
-    "base_core",
-    "base_electronics",
-    "switch_mount_rear",
-    "switch_mount_front",
-    "pico_keeper",
-    "detent_insert",
-    "lever_core",
-)
-CASE_AND_KNOB_PLATE_NAMES: tuple[str, ...] = ("case_rear", "case_front", "knob")
+MK35S_BED_X_MM = 250.0
+MK35S_BED_Y_MM = 210.0
+
+DEFAULT_3MF_PLATES: dict[str, tuple[str, ...]] = {
+    "shifter_plate_01_base_and_switches.3mf": (
+        "base_core",
+        "base_electronics",
+        "switch_mount_rear",
+        "switch_mount_front",
+    ),
+    "shifter_plate_02_lever_and_clamshell.3mf": (
+        "lever_core",
+        "case_rear",
+        "case_front",
+    ),
+    "shifter_plate_03_knobs_and_detent.3mf": (
+        "knob",
+        "knob_24mm_arcade",
+        "detent_insert",
+    ),
+    "shifter_plate_04_pico_keeper_insulating.3mf": (
+        "pico_keeper",
+    ),
+}
+
+# Backwards-compatible aliases
+BASE_AND_MECH_PLATE_NAMES: tuple[str, ...] = DEFAULT_3MF_PLATES["shifter_plate_01_base_and_switches.3mf"]
+CASE_AND_KNOB_PLATE_NAMES: tuple[str, ...] = DEFAULT_3MF_PLATES["shifter_plate_02_lever_and_clamshell.3mf"]
+
+
+def _orient_solid_for_print(solid: bd.Solid, orientation: str) -> bd.Solid:
+    """Rotate a CAD-frame B-Rep solid into its MK3.5S print-bed orientation, preserving label."""
+    lbl = solid.label
+    if orientation == "rot_y_neg90":
+        rot = solid.moved(bd.Rotation(0, -90, 0)).solid()
+    elif orientation == "rot_y_pos90":
+        rot = solid.moved(bd.Rotation(0, 90, 0)).solid()
+    elif orientation == "rot_x_pos90":
+        rot = solid.moved(bd.Rotation(90, 0, 0)).solid()
+    elif orientation == "flip_x_180":
+        rot = solid.moved(bd.Rotation(180, 0, 0)).solid()
+    elif orientation == "upright":
+        rot = solid
+    else:
+        raise ValueError(f"Unsupported print orientation: {orientation!r}")
+    rot.label = lbl
+    return rot
+
+
+def build_oriented_plate_parts(part_names: Sequence[str]) -> list[bd.Solid]:
+    """Build print-oriented B-Rep solids with preserved labels and PART_STYLES colors."""
+    from cad.dfam_overhang_audit import PRINT_SPECS
+
+    solids: list[bd.Solid] = []
+    for name in part_names:
+        raw = build_named_shape(name).solid()
+        raw.label = name
+        spec = PRINT_SPECS.get(f"{name}.stl")
+        oriented = _orient_solid_for_print(raw, spec.orientation if spec else "upright")
+        oriented.label = name
+        solids.append(oriented)
+    return solids
 
 
 def build_base_and_mech_plate_parts() -> list[bd.Solid]:
-    """Build the 7 base, switch cartridge, Pico keeper, detent, and lever printable parts."""
-    return [build_named_shape(name).solid() for name in BASE_AND_MECH_PLATE_NAMES]
+    """Build the 4 print-oriented base and switch-cartridge parts (Plate 1)."""
+    return build_oriented_plate_parts(BASE_AND_MECH_PLATE_NAMES)
 
 
 def build_case_and_knob_plate_parts() -> list[bd.Solid]:
-    """Build the 3 clamshell enclosure and shift knob printable parts."""
-    return [build_named_shape(name).solid() for name in CASE_AND_KNOB_PLATE_NAMES]
+    """Build the 3 print-oriented lever and slide-in clamshell parts (Plate 2)."""
+    return build_oriented_plate_parts(CASE_AND_KNOB_PLATE_NAMES)
 
 
 def export_3mf_plate(
     parts: Sequence[bd.Shape],
     out_path: Path,
     *,
-    spacing_mm: float = 10.0,
-    max_row_width_mm: float = 220.0,
+    spacing_mm: float = 6.0,
+    max_row_width_mm: float = 240.0,
     linear_deflection: float = 0.05,
     angular_deflection: float = 0.15,
 ) -> Path:
@@ -190,20 +242,17 @@ def export_default_3mf_plates(
     linear_deflection: float = 0.05,
     angular_deflection: float = 0.15,
 ) -> list[Path]:
-    """Export both standard printable .3mf build plates (base+mech and case+knob)."""
-    plate_mech = export_3mf_plate(
-        build_base_and_mech_plate_parts(),
-        out_dir / "shifter_plate_modular_base_and_mech.3mf",
-        linear_deflection=linear_deflection,
-        angular_deflection=angular_deflection,
-    )
-    plate_case = export_3mf_plate(
-        build_case_and_knob_plate_parts(),
-        out_dir / "shifter_plate_case_and_knob.3mf",
-        linear_deflection=linear_deflection,
-        angular_deflection=angular_deflection,
-    )
-    return [plate_mech, plate_case]
+    """Export all 4 print-oriented, material-separated MK3.5S .3mf build plates covering all 11 rigid STLs."""
+    written: list[Path] = []
+    for filename, part_names in DEFAULT_3MF_PLATES.items():
+        plate_p = export_3mf_plate(
+            build_oriented_plate_parts(part_names),
+            out_dir / filename,
+            linear_deflection=linear_deflection,
+            angular_deflection=angular_deflection,
+        )
+        written.append(plate_p)
+    return written
 
 
 def main(argv: Sequence[str] | None = None) -> None:

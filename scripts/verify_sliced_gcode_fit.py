@@ -145,6 +145,24 @@ def parse_gcode_to_cad(
         out[:, 3] = -(arr[:, 2] - cx0) + cad_cz
         out[:, 4] = arr[:, 4] - cz0 + cad_bbox_min[0] # layer = X_cad
         out[:, 5] = arr[:, 5] - cz0 + cad_bbox_min[0]
+    elif orientation == "rot_y_pos90":
+        # --rotate-y +90 (+X face on bed): X_bed = Z_cad, Y_bed = Y_cad, Z_bed = cad_xmax - X_cad
+        cad_cz = 0.5 * (cad_bbox_min[2] + cad_bbox_max[2])
+        out[:, 0] = arr[:, 1] - cy0 + cad_cy
+        out[:, 2] = arr[:, 3] - cy0 + cad_cy
+        out[:, 1] = (arr[:, 0] - cx0) + cad_cz
+        out[:, 3] = (arr[:, 2] - cx0) + cad_cz
+        out[:, 4] = cad_bbox_max[0] - (arr[:, 5] - cz0)
+        out[:, 5] = cad_bbox_max[0] - (arr[:, 4] - cz0)
+    elif orientation == "rot_x_pos90":
+        # --rotate-x +90 (-Y side on bed): X_bed = X_cad, Y_bed = -Z_cad, Z_bed = Y_cad - cad_ymin
+        cad_cz = 0.5 * (cad_bbox_min[2] + cad_bbox_max[2])
+        out[:, 0] = arr[:, 0] - cx0 + cad_cx
+        out[:, 2] = arr[:, 2] - cx0 + cad_cx
+        out[:, 1] = -(arr[:, 1] - cy0) + cad_cz
+        out[:, 3] = -(arr[:, 3] - cy0) + cad_cz
+        out[:, 4] = arr[:, 4] - cz0 + cad_bbox_min[1]
+        out[:, 5] = arr[:, 5] - cz0 + cad_bbox_min[1]
     else:
         raise ValueError(f"Unknown orientation: {orientation}")
     return ExtrudedModel(segs=out)
@@ -191,22 +209,12 @@ def verify_base_core_sliced(gcode_path: Path, stl_path: Path | None = None) -> d
             sample_cylinder_z(0.0, P.SPR_Y, 14.29 / 2 - 0.12, P.PIN_Z_BOT + 0.30, P.SPR_SEAT_Z - 0.30),
         ]),
         "die_springs_9573K32": np.vstack([
-            sample_cylinder_z(0.0, -P.SPR_Y, 18.80 / 2 - 0.10, P.SPR_SEAT_Z + 0.40, 33.00),
-            sample_cylinder_z(0.0, P.SPR_Y, 18.80 / 2 - 0.10, P.SPR_SEAT_Z + 0.40, 33.00),
-        ]),
-        "microswitches_7779K62": np.vstack([
-            sample_box(-18.80, 8.80, P.SW_Y - 5.05, P.SW_Y + 5.05, 12.50, 28.00),
-            sample_box(-18.80, 8.80, -P.SW_Y - 5.05, -P.SW_Y + 5.05, 12.50, 28.00),
-        ]),
-        "bottom_detent_m3_nuts": np.vstack([
-            sample_cylinder_z(P.DET_BOLT_X, P.DET_BOLT_Y, 5.50 / 2 - 0.15, 0.35, 2.20),
-            sample_cylinder_z(-P.DET_BOLT_X, -P.DET_BOLT_Y, 5.50 / 2 - 0.15, 0.35, 2.20),
-            sample_cylinder_z(P.DET_BOLT_X, P.DET_BOLT_Y, 3.00 / 2 - 0.15, 0.35, 5.10),
-            sample_cylinder_z(-P.DET_BOLT_X, -P.DET_BOLT_Y, 3.00 / 2 - 0.15, 0.35, 5.10),
+            sample_cylinder_z(0.0, -P.SPR_Y, 18.80 / 2 - 0.10, P.SPR_SEAT_Z + 0.40, 31.50),
+            sample_cylinder_z(0.0, P.SPR_Y, 18.80 / 2 - 0.10, P.SPR_SEAT_Z + 0.40, 31.50),
         ]),
         "pillars_5537T951": np.vstack([
-            sample_box(20.10, 25.90, -17.90, 17.90, 0.40, 33.00),
-            sample_box(-25.90, -20.10, -17.90, 17.90, 0.40, 33.00),
+            sample_box(20.15, 25.85, -17.90, 17.90, 0.40, 31.50),
+            sample_box(-25.85, -20.15, -17.90, 17.90, 0.40, 31.50),
         ]),
     }
     report: dict[str, float | int] = {}
@@ -216,7 +224,8 @@ def verify_base_core_sliced(gcode_path: Path, stl_path: Path | None = None) -> d
         report[f"intr_{name}"] = round(intr, 3)
 
     wall_probes = {
-        "bottom_detent_nut_inner_x": (5.00, 7.25, 16.0, 17.6, 1.0, 1.5),
+        "rear_lock_nut_rear_wall": (-22.0, -18.5, P.CASE_LOCK_REAR_Y - 5.2, P.CASE_LOCK_REAR_Y - 2.6, 4.0, 6.0),
+        "spring_cup_floor_rear": (-6.0, 6.0, -P.SPR_Y - 5.0, -P.SPR_Y + 5.0, 0.4, 2.0),
     }
     for wname, box in wall_probes.items():
         cnt = em.count_tracks_in_box(*box)
@@ -227,6 +236,8 @@ def verify_base_core_sliced(gcode_path: Path, stl_path: Path | None = None) -> d
 
 def verify_lever_core_sliced_flat_x(gcode_path: Path, stl_path: Path | None = None) -> dict[str, float | int]:
     """Verify 3D sliced extrusions of lever_core (-X flat on bed) against OTS hardware & multi-wall backing."""
+    from cad.b123d import params as P
+
     stl = stl_path or (Path(__file__).resolve().parent.parent / "cad" / "stl" / "lever_core.stl")
     cad_min, cad_max = _stl_bounds(stl)
     em = parse_gcode_to_cad(gcode_path, cad_min, cad_max, "rot_y_neg90")
@@ -236,7 +247,7 @@ def verify_lever_core_sliced_flat_x(gcode_path: Path, stl_path: Path | None = No
         return np.column_stack([pts_xyz[:, 1], pts_xyz[:, 2], pts_xyz[:, 0]])
 
     hw_checks = {
-        "spine_47065T259": to_uvx(sample_box(-10.95, 10.95, -50.0, 50.0, 48.60, 53.05, n=6)),
+        "spine_47065T259": to_uvx(sample_box(-10.95, 10.95, -45.0, 45.0, 48.60, 53.00, n=6)),
         "bushing_left_6338K453": to_uvx(
             np.column_stack([
                 np.repeat(np.linspace(-15.8, -8.5, 4), 16),
@@ -244,9 +255,9 @@ def verify_lever_core_sliced_flat_x(gcode_path: Path, stl_path: Path | None = No
                 60.0 + np.tile((11.18 / 2 - 0.12) * np.sin(np.linspace(0, 2 * math.pi, 16, endpoint=False)), 4),
             ])
         ),
-        "plunger_body_3408A87": to_uvx(sample_cylinder_z(0.0, 0.0, 15.88 / 2 - 0.15, 21.8, 37.5)),
-        "jam_nut_94846A213": to_uvx(sample_box(-8.0, 12.0, -11.75, 11.75, 23.50, 32.90, n=5)),
-        "brass_hex_5_8_15_88af": to_uvx(sample_cylinder_z(0.0, 0.0, 15.60 / 2, 70.2, 81.0)),
+        "plunger_body_3408A87": to_uvx(sample_cylinder_z(0.0, 0.0, 15.88 / 2 - 0.15, 15.4, 30.1)),
+        "jam_nut_94846A213": to_uvx(sample_box(-8.0, 12.0, -11.75, 11.75, 17.20, 26.60, n=5)),
+        "brass_locknut_50785K142": to_uvx(sample_cylinder_z(0.0, 0.0, 13.75 / 2, P.CPL_BOT_Z0 + 0.3, P.CPL_BOT_Z0 + 6.0)),
     }
     report: dict[str, float | int] = {}
     for name, pts in hw_checks.items():
@@ -256,11 +267,10 @@ def verify_lever_core_sliced_flat_x(gcode_path: Path, stl_path: Path | None = No
 
     # Multi-wall track checks on a narrow 0.5 mm X-layer band in (ymin, ymax, zmin, zmax, xmin_layer, xmax_layer)
     wall_probes = {
-        "jam_nut_front_wall_yz": (12.15, 14.20, 27.0, 32.0, 10.2, 10.7),
-        "jam_nut_rear_wall_yz": (-14.20, -12.15, 27.0, 32.0, 10.2, 10.7),
-        "jam_nut_bottom_lip_yz": (-6.0, 6.0, 21.50, 23.10, 10.5, 11.0),
-        "collar_m3_nut_rear_wall": (-20.50, -18.00, 73.5, 75.5, 5.5, 6.0),
-        "wire_boss_outer_x": (-21.5, -17.5, 62.5, 65.5, 13.5, 16.0),
+        "jam_nut_front_wall_yz": (12.15, 14.10, 18.5, 25.0, 10.2, 10.7),
+        "jam_nut_rear_wall_yz": (-14.10, -12.15, 18.5, 25.0, 10.2, 10.7),
+        "jam_nut_bottom_lip_yz": (-10.0, 10.0, 15.10, 16.70, 10.2, 10.7),
+        "collar_top_wall_yz": (-12.0, 12.0, 80.5, 83.8, -5.0, -4.5),
     }
     for wname, box in wall_probes.items():
         cnt = em.count_tracks_in_box(*box)

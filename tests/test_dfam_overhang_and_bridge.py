@@ -38,6 +38,8 @@ def _slicer_profile_for_stl(stl_name: str) -> str:
         return "lever_detent_cf_pla.ini"
     if stl_name == "detent_insert.stl":
         return "detent_insert_cf_pla.ini"
+    if stl_name == "pico_keeper.stl":
+        return "modular_base_petg_plus.ini"
     return "modular_base_cf_pla.ini"
 
 
@@ -225,7 +227,14 @@ def test_headless_prusaslicer_zero_print_stability_warnings(tmp_path: Path) -> N
         oriented = orient_for_print_bed(trimesh.load(DEFAULT_STL_DIR / stl_name, force="mesh"), spec.orientation)
         oriented.export(tmp_path / stl_name)
 
-    bad_tokens = ("Floating bridge anchors", "Collapsing overhang", "Loose extrusions", "Long bridging extrusions")
+    bad_tokens = (
+        "Floating bridge anchors",
+        "Collapsing overhang",
+        "Loose extrusions",
+        "Long bridging extrusions",
+        "Low bed adhesion",
+        "Detected print stability issues",
+    )
     failures: list[str] = []
 
     if native_cli is not None:
@@ -267,6 +276,12 @@ def test_headless_prusaslicer_zero_print_stability_warnings(tmp_path: Path) -> N
                 failures.append(f"{stl_name} ({_slicer_profile_for_stl(stl_name)}): {hits}")
 
     assert not failures, "PrusaSlicer detected print stability issues:\n  " + "\n  ".join(failures)
+
+    # Verify real sliced G-code extrusions of base_core and lever_core against OTS hardware & multi-wall backing
+    from scripts.verify_sliced_gcode_fit import verify_base_core_sliced, verify_lever_core_sliced_flat_x
+
+    verify_base_core_sliced(tmp_path / "base_core.stl.gcode")
+    verify_lever_core_sliced_flat_x(tmp_path / "lever_core.stl.gcode")
 
 
 def _export_box_union(boxes: list[tuple[tuple[float, float, float], tuple[float, float, float]]], path: Path) -> Path:

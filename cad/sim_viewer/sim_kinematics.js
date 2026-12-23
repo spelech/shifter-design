@@ -51,7 +51,7 @@ const state = {
   playTime: 0,
   speed: 1.0,
   cassetteMode: "3pocket",
-  plungerFlatComp: 1.65,
+  plungerFlatComp: 1.09,
   retRate: 35.03,
   retPreload: 1.5,
   caseMode: "solid",

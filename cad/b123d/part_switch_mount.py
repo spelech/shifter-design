@@ -92,12 +92,12 @@ def _cached_pico_keeper() -> bd.Solid:
       above the Pico) into a captive M3 hex nut recessed in the `-X` back face of the tab (`98%` nut engagement).
     - Prints 100% flat on its `-Y` side (`--rotate-x +90`) with 0 supports!
     """
-    y0, sy = 106.00, 7.60  # centered on Y = 109.80 mm (mid-Pico)
+    y0, sy = 105.10, 9.40  # centered on Y = 109.80 mm (mid-Pico, 1.65 mm = 4-wall M3 cbore rims)
     pts_xz = [
         (-17.20, 7.20),    # rectangular tang seated in tight blind floor slot
         (-14.60, 7.20),
-        (-14.60, 40.30),   # straight vertical +X front face
-        (-20.65, 40.30),   # clamps flush against raised side_plate tab (X = -20.75)
+        (-14.60, 41.30),   # straight vertical +X front face (+1.75 mm top rim above M3 cbore)
+        (-20.65, 41.30),   # clamps flush against raised side_plate tab (X = -20.75)
         (-20.65, 34.15),   # clears 45-deg self-supporting underside ramp of tab
         (-17.20, 31.75),   # clears Pico top (Z=31.50) & +X face
     ]

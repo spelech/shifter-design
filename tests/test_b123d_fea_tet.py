@@ -32,8 +32,8 @@ def test_tet4_cantilever_matches_euler_bernoulli_within_8pct() -> None:
 
 
 def test_tet4_lever_core_60n_shift_slam_converges() -> None:
-    """Verify body-fitted TET4 FEA on real build_lever_core() STEP under 60 N collar load."""
-    res = run_lever_core_study(mesh_size_mm=3.5, load_n=60.0)
+    """Verify body-fitted TET4 FEA on real build_lever_core() STEP under physical 15 lbf (9.8 N*m) collar couple."""
+    res = run_lever_core_study(mesh_size_mm=3.0, load_n=66.72)
 
     assert res.n_nodes > 1000
     assert res.n_elements > 5000
@@ -43,8 +43,7 @@ def test_tet4_lever_core_60n_shift_slam_converges() -> None:
 
     assert res.max_disp_mm > 0.0
     assert math.isfinite(res.max_disp_mm)
-    assert res.max_von_mises_mpa > 0.0
-    assert math.isfinite(res.max_von_mises_mpa)
+    assert res.p99_von_mises_mpa > 3.0  # Real 9.8 N*m collar couple (never 0.37 MPa pure-shear under-prediction!)
     assert math.isfinite(res.safety_factor)
-    assert res.safety_factor > 1.0
-    assert math.isclose(res.safety_factor, CF_PLA_YIELD_MPA / res.max_von_mises_mpa, rel_tol=1e-6)
+    assert res.safety_factor > 3.0
+    assert math.isclose(res.safety_factor, CF_PLA_YIELD_MPA / res.p99_von_mises_mpa, rel_tol=1e-6)

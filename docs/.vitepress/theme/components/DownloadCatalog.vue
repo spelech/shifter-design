@@ -14,11 +14,11 @@ interface PartItem {
 const rigidParts: PartItem[] = [
   {
     file: 'base_core.stl',
-    title: 'Unified Mechanical Base Core (185.8 mm · 31.8 mm Tall · Symmetric 51.6 mm)',
+    title: 'Unified Mechanical Base Core (181.8 mm · 31.8 mm Tall · Symmetric 51.6 mm)',
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 30% cubic',
-    tris: '7,408 tris',
+    tris: '7,860 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
@@ -27,7 +27,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 30% cubic',
-    tris: '3,930 tris',
+    tris: '4,530 tris',
     href: '/downloads/stl/base_electronics.stl'
   },
   {
@@ -61,18 +61,18 @@ const rigidParts: PartItem[] = [
     file: 'detent_insert.stl',
     title: 'Boltless Top-Drop Curved R=56 mm Detent Insert (Keyed Positive-Stop Wedge)',
     material: 'CF-PLA / PA-CF',
-    orientation: '-X Flat Cheek on Bed (--rotate-y -90 · R=56 mm arc in XY plane · 0 supports)',
-    settings: '5 walls · 50% cubic',
-    tris: '1,480 tris',
+    orientation: '-X Flat Cheek on Bed (--rotate-y -90 · 4 mm outer brim · 0 supports)',
+    settings: '0.15 mm · 5 walls · 50% cubic',
+    tris: '1,412 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {
     file: 'lever_core.stl',
-    title: 'Bronze Bushing Rocker + Flat-on-Bed YZ Dwell Cam & Blended 45° Collar',
+    title: 'Bronze Bushing Rocker + Flat-on-Bed YZ Dwell Cam & 45° Support-Free Collar',
     material: 'CF-PLA / PA-CF',
-    orientation: 'Lay coplanar -X cheek & cam flat on bed (organic supports)',
-    settings: '5 walls · 50-80% cubic/gyroid',
-    tris: '13,148 tris',
+    orientation: 'Lay coplanar -X cheek & cam flat on bed (0 supports)',
+    settings: '5 walls · 50% cubic',
+    tris: '10,828 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
@@ -81,7 +81,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '5,278 tris',
+    tris: '5,400 tris',
     href: '/downloads/stl/case_rear.stl'
   },
   {
@@ -90,15 +90,15 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '5,464 tris',
+    tris: '5,430 tris',
     href: '/downloads/stl/case_front.stl'
   },
   {
     file: 'knob.stl',
     title: 'Zero-Wire-Twist Barrel Knob (19 mm M19x1.0 Button)',
     material: 'CF-PLA / Weighted PLA',
-    orientation: 'Upright (0 supports · 45° cone)',
-    settings: '5 walls · 50%+ gyroid',
+    orientation: 'Upright (0 supports · 5 mm outer brim)',
+    settings: '0.15 mm · 5 walls · 50% cubic',
     tris: '11,768 tris',
     href: '/downloads/stl/knob.stl'
   },
@@ -106,8 +106,8 @@ const rigidParts: PartItem[] = [
     file: 'knob_24mm_arcade.stl',
     title: '24 mm Arcade Button Knob Variant (M24x2.0 · 26 mm Deep)',
     material: 'CF-PLA / Weighted PLA',
-    orientation: 'Upright (0 supports · coarse M24x2.0)',
-    settings: '5 walls · 50%+ gyroid',
+    orientation: 'Upright (0 supports · 5 mm outer brim)',
+    settings: '0.15 mm · 5 walls · 50% cubic',
     tris: '9,564 tris',
     href: '/downloads/stl/knob_24mm_arcade.stl'
   }
@@ -198,7 +198,7 @@ const cadBundles = [
         <h3>Complete MK3.5S Print &amp; Filament Bundle</h3>
         <ul class="dl-specs">
           <li><strong>Print Presets:</strong> Modular Base (4W 30% Cubic) · Lever/Detent (5W 50% Cubic) · Slide-In Clamshell (4W 35% Gyroid) · Knob (0.15 mm)</li>
-          <li><strong>Filaments:</strong> CF-PLA (228°C / 55°C), Inland PETG+ (240°C / 80°C), Weighted Steel-PLA (230°C)</li>
+          <li><strong>Filaments:</strong> CF-PLA (228°C / 55°C), Inland PETG+ (240°C / 85°C), Weighted Steel-PLA (230°C / 55°C)</li>
         </ul>
         <a :href="withBase('/downloads/slicer/mk35s/shifter_mk35s_bundle.ini')" download="shifter_mk35s_bundle.ini" class="dl-btn">
           Download shifter_mk35s_bundle.ini
@@ -221,11 +221,11 @@ const cadBundles = [
       <div class="dl-card">
         <div class="dl-top">
           <code>Shifter Inland PETG+ @MK3.5.ini</code>
-          <span class="dl-badge">240°C · 80°C Bed</span>
+          <span class="dl-badge">240°C · 85°C Bed</span>
         </div>
         <h3>Inland PETG+ &amp; Weighted Steel-PLA Presets</h3>
         <ul class="dl-specs">
-          <li><strong>PETG+ (Clamshell):</strong> 240°C nozzle · 80°C textured/satin sheet</li>
+          <li><strong>PETG+ (Clamshell / Pico Keeper):</strong> 240°C nozzle · 90°C/85°C textured/satin sheet</li>
           <li><strong>Steel-PLA (Knob):</strong> 230°C nozzle · 55°C bed for weighted feel</li>
         </ul>
         <a :href="withBase('/downloads/slicer/mk35s/filament/Shifter Inland PETG+ (240C) @MK3.5.ini')" download="Shifter Inland PETG+ (240C) @MK3.5.ini" class="dl-btn dl-btn-alt">

@@ -10,7 +10,7 @@ bd = pytest.importorskip("build123d")
 
 from cad.b123d.electrical import NETLIST, TERMINAL_PORTS  # noqa: E402
 from cad.b123d.vendor import vendor_pico, vendor_switches  # noqa: E402
-from cad.b123d.vendor_aux import vendor_euro_strip  # noqa: E402
+from cad.b123d.vendor_aux import vendor_euro_strip, vendor_top_button  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -34,6 +34,7 @@ def test_every_terminal_port_anchors_to_its_genuine_vendor_step_solid() -> None:
         "euro_strip": vendor_euro_strip(),
         "pico": vendor_pico(),
         "switches": vendor_switches(),
+        "top_button": vendor_top_button(),
     }
     for port in TERMINAL_PORTS.values():
         dist = _min_distance_to_shape(port.xyz, hosts[port.host_part])
