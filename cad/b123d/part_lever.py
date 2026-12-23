@@ -119,23 +119,40 @@ def _concentric_dwell_cam(sy: float) -> bd.Solid:
     return bp.part.solid()
 
 
+def _teardrop_face_2d(plane: bd.Plane, r: float) -> bd.Face:
+    """Analytical 4-edge 45-deg teardrop face (+X peaked w/ 0.40 mm flat crown for clean Gmsh meshing & FDM)."""
+    s = r * math.sqrt(0.5)
+    p = r * math.sqrt(2.0) - 0.20
+    with bd.BuildSketch(plane) as sk:
+        with bd.BuildLine():
+            bd.CenterArc((0.0, 0.0), r, 45.0, 270.0)
+            bd.Line((s, -s), (p, -0.20))
+            bd.Line((p, -0.20), (p, 0.20))
+            bd.Line((p, 0.20), (s, s))
+        bd.make_face()
+    return sk.sketch.face()
+
+
+def _teardrop_z_peak_x(d: float, h: float, z0: float, x: float = 0.0, y: float = 0.0) -> bd.Solid:
+    """Vertical Z bore with analytical +X-peaked 45-deg teardrop crown (100% self-supporting when printed on -X)."""
+    pl = bd.Plane(origin=(x, y, z0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 0.0, 1.0))
+    return bd.extrude(_teardrop_face_2d(pl, d / 2.0), amount=h).solid()
+
+
 def _wire_conduit_cutout() -> bd.Solid:
-    """Smooth filleted Ø6.80 mm wire conduit exiting vertically from pipe & steering along front arm (+Y)."""
+    """Smooth filleted Ø6.80 mm analytical +X-peaked 45-deg teardrop wire conduit (0 supports, >=1.85 mm septum)."""
     pts = [
         (0.00, 0.00, 76.00),
-        (0.00, 0.00, 69.70),
-        (5.50, 14.50, 68.85),
+        (0.00, 0.00, 68.95),
+        (5.50, 14.50, 67.60),
         (13.50, 29.00, 67.20),
         (16.50, 34.00, 66.70),
     ]
-    wire = bd.FilletPolyline(*pts, radius=4.5)
-    r = 3.40
-    plane0 = bd.Plane(origin=wire @ 0, z_dir=wire % 0)
-    with bd.BuildPart() as bp:
-        with bd.BuildSketch(plane0):
-            bd.Circle(r)
-        bd.sweep(path=wire)
-    return bp.part.solid()
+    wire = bd.FilletPolyline(*pts, radius=6.0)
+    t0 = wire % 0
+    x_dir = bd.Vector(1.0, 0.0, 0.0) - t0 * bd.Vector(1.0, 0.0, 0.0).dot(t0)
+    plane0 = bd.Plane(origin=wire @ 0, x_dir=x_dir.normalized(), z_dir=t0)
+    return bd.sweep(_teardrop_face_2d(plane0, 3.40), path=wire, is_frenet=False).solid()
 
 
 @lru_cache(maxsize=1)
@@ -165,14 +182,11 @@ def _cached_lever_core() -> bd.Solid:
     # 3. Pivot-concentric YZ trailing-link switch dwell cams (4.40 mm contact tip at X=[-17.00..-12.60], bed-flush inner backing)
     pads = _concentric_dwell_cam(1.0) + _concentric_dwell_cam(-1.0)
 
-    # 4. Upper 50785K142 captive 1/4" NPSL brass locknut collar: smooth <=45-deg -X blend from bed (-18.30 -> -14.40 over 4.1 mm Z)
-    #    so ZERO supports touch the -X face when printed flat on -X, while preserving >=1.25 mm clamshell clearance!
+    # 4. Upper 50785K142 captive 1/4" NPSL brass locknut collar: continuous 45-deg self-supporting -X ramp
+    #    (flat on -X=-18.30 up to Z=78.00, then 45 deg to X=-12.40 at Z=83.90 + 0.50 mm top land -> 0 supports, 0 slivers!)
     collar = _loft_rboxes(
-        -P.LEVER_CHEEK_X, -16.20, 67.50, 2.0 * P.LEVER_CHEEK_X, 32.40, 6.80, 2.2,
-        -14.40, -16.20, 78.40, 26.80, 32.40, 2.60, 2.0,
-    ) + _loft_rboxes(
-        -14.40, -16.20, 80.60, 26.80, 32.40, 0.40, 2.0,
-        -12.40, -13.00, 83.60, 24.40, 26.00, 0.80, 2.0,
+        -P.LEVER_CHEEK_X, -16.20, 67.50, 2.0 * P.LEVER_CHEEK_X, 32.40, 10.50, 2.2,
+        -12.40, -13.00, 83.90, 24.40, 26.00, 0.50, 2.0,
     )
 
     # 5. Lower 5/8"-11 nut housing (full Y=+-14.15 down to z_bot=15.00 -> uniform 2.07 mm walls, 0 thin corners)
@@ -183,26 +197,31 @@ def _cached_lever_core() -> bd.Solid:
 
     body = hub + beam_mid + beam_outer + pads + collar + lower
 
-    # A. 47065T259 spine slot (Z=48.35..53.23; leaves unbroken 360-deg bottom arc under Z=54.38 bushing seats)
+    # A. 47065T259 spine slot (Z=48.35..53.23) w/ self-supporting +X 45-deg peaked gable roof (0 bridge sag, 0 supports!)
     body -= box_at(-11.24, -75.0, 48.35, 22.48, 150.0, 4.88)
+    with bd.BuildPart() as spine_gable:
+        with bd.BuildSketch(bd.Plane.XZ.offset(-75.0)):
+            bd.Polygon([(11.20, 48.35), (13.68, 50.79), (11.20, 53.23)], align=None)
+        bd.extrude(amount=150.0)
+    body -= spine_gable.part.solid()
 
-    # B. Y = ±38.10 mm top-down self-tapping 1/4"-20 x 1/2" spine keeper screws (included w/ 47065T259, 0 nuts!)
-    # Ø5.55 mm pilot (7 full threads in Z=53.23..62.00 CF-PLA) + recessed Ø14.10 mm head pocket; Ø6.35 shank locks bar to ±0.09 mm
+    # B. Y = ±38.10 mm top-down self-tapping 1/4"-20 x 1/2" spine keeper screws (+X-peaked 45-deg teardrops -> 0 supports!)
     for sy in (-1.0, 1.0):
         yc = sy * 38.10
-        body -= cylinder_z(d=5.55, h=9.40, z0=52.80, x=0.0, y=yc)
-        body -= cylinder_z(d=14.10, h=7.00, z0=62.00, x=0.0, y=yc)
+        body -= _teardrop_z_peak_x(5.85, 9.40, 52.80, x=0.0, y=yc)
+        body -= cone_z(5.85, 8.85, 1.50, z0=60.55, x=0.0, y=yc)
+        body -= _teardrop_z_peak_x(14.10, 7.00, 62.00, x=0.0, y=yc)
 
-    # C. 6338K453 flanged bronze bushing press/draw seats (Ø11.24 mm vs Ø11.176 mm OD) + 45-deg cones + pivot bore
+    # C. 6338K453 flanged bronze bushing press/draw seats (Ø11.24 mm) + 45-deg self-supporting cones on BOTH sides (0 pierced ceilings!)
     bushing_bore_xc = P.LEVER_CHEEK_X - 4.80  # 13.50 mm (coaxial with LEVER_CHEEK_X = 18.30)
-    bushing_cone_xc = P.LEVER_CHEEK_X - 10.85  # 7.45 mm
+    bushing_cone_xc = P.LEVER_CHEEK_X - 10.75  # 7.55 mm (cleanly meets bore end at ±8.25 mm with 45-deg taper!)
     for sx in (-1.0, 1.0):
         rot = bd.Rotation(0, 90 if sx > 0 else -90, 0)
         body -= bd.Pos(sx * bushing_bore_xc, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(
             radius=(P.BUSHING_OD + 0.064) / 2.0, height=10.50
         )
         body -= bd.Pos(sx * bushing_cone_xc, 0.0, P.PIVOT_Z) * rot * bd.Cone(
-            bottom_radius=8.40 / 2.0, top_radius=(P.BUSHING_OD + 0.064) / 2.0, height=1.56
+            bottom_radius=8.35 / 2.0, top_radius=(P.BUSHING_OD + 0.064) / 2.0, height=1.65
         )
         body -= bd.Pos(sx * (P.LEVER_CHEEK_X - 0.10), 0.0, P.PIVOT_Z) * rot * bd.Cone(
             bottom_radius=(P.BUSHING_OD + 0.064) / 2.0, top_radius=(P.BUSHING_OD + 1.05) / 2.0, height=0.60
@@ -216,7 +235,7 @@ def _cached_lever_core() -> bd.Solid:
     body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.065) * hex_prism(25.81, 6.48)
     body -= box_at(0.0, -11.175, P.CPL_BOT_Z0 - 0.065, 22.00, 22.35, 6.48)
     body -= cylinder_z(d=14.00, h=17.00, z0=P.CPL_BOT_Z0 - 4.20)
-    body -= cone_z(14.00, 15.20, 1.00, z0=83.20)
+    body -= cone_z(14.00, 15.30, 1.15, z0=83.30)  # Breaks cleanly above Z=84.40 (0 undercut lip!)
     with bd.BuildPart() as gable_d:
         with bd.BuildSketch(bd.Plane.XY.offset(P.CPL_BOT_Z0 - 0.50)):
             bd.Polygon([(5.60, -2.80), (6.50, -2.80), (9.00, -0.40), (9.00, 0.40), (6.50, 2.80), (5.60, 2.80)], align=None)
@@ -227,16 +246,13 @@ def _cached_lever_core() -> bd.Solid:
     body -= cone_z(8.40, 13.80, 2.20, z0=67.60)
     body -= _wire_conduit_cutout()
 
-    # F. Close-fit Ø15.98 mm coaxial plunger guide (Z=14.90..27.80) + stepped Ø11.80 mm neck bore (+2.2 mm travel) + 94846A213 nut
-    body -= cylinder_z(d=15.98, h=12.90, z0=14.90)
+    # F. Close-fit Ø15.98 mm coaxial plunger guide (Z=14.90..30.50) w/ flat Z=30.50 dead-stop ceiling (0 mm shim = zero rattle; 0.5-1.0 mm shims = med-heavy)
+    body -= cylinder_z(d=15.98, h=15.60, z0=14.90)
     body -= cone_z(16.65, 15.98, 0.40, z0=14.95)
-    body -= cone_z(15.98, 11.80, 2.10, z0=27.75)
-    body -= cylinder_z(d=11.80, h=3.65, z0=29.80)
-    body -= cone_z(11.80, 3.00, 4.40, z0=33.40)
     with bd.BuildPart() as gable_f:
         with bd.BuildSketch(bd.Plane.XY.offset(14.90)):
             bd.Polygon([(5.45, -2.95), (6.45, -2.95), (9.50, -0.40), (9.50, 0.40), (6.45, 2.95), (5.45, 2.95)], align=None)
-        bd.extrude(amount=12.90)
+        bd.extrude(amount=15.60)
     body -= gable_f.part.solid()
     body -= bd.Pos(0.0, 0.0, 21.915) * hex_prism(27.70, 9.95, center_z=True)
     body -= box_at(0.0, -11.995, 16.94, 22.00, 23.99, 9.95)

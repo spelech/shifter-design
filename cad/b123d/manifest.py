@@ -34,7 +34,7 @@ class SimMeshSpec:
 
 
 PART_TARGETS: tuple[PartTargetSpec, ...] = (
-    # 11 Printable Rigid STLs (unified 187.5 mm base_core + base_electronics + flat-printed switch cartridges + pico_keeper)
+    # 11 Printable Rigid STLs (unified 181.8 mm base_core + base_electronics + flat-printed switch cartridges + pico_keeper)
     PartTargetSpec("base_core", True, 0.0, "static", "Printed_Unified_Base_Core", "#2563EBFF", 0.05, 0.50, (0.0, 0.0, 0.0)),
     PartTargetSpec("base_electronics", True, 0.0, "static", "Printed_Modular_Base_Electronics", "#0D9488FF", 0.05, 0.50, (0.0, 34.0, 0.0)),
     PartTargetSpec("switch_mount_rear", True, 0.0, "static", "Printed_Switch_Mount_Rear", "#10B981FF", 0.05, 0.45, (0.0, -14.0, 26.0)),
@@ -57,9 +57,9 @@ PART_TARGETS: tuple[PartTargetSpec, ...] = (
     PartTargetSpec("ots_spring_pins", False, 0.0, "static", "OTS_McMaster_91259A621_Stop_Pins", "#334155FF", 0.90, 0.25, (0.0, 0.0, 6.0)),
     PartTargetSpec("ots_stick", False, 0.0, "moving", "OTS_McMaster_4830K138_1in4_NPTx6_304", "#F1F5F9EE", 0.92, 0.16, (0.0, 0.0, 58.0)),
     PartTargetSpec("ots_top_button", False, 0.0, "moving", "OTS_19mm_Flush_Stainless_Button", "#E2E8F0FF", 0.90, 0.18, (0.0, 0.0, 182.0)),
-    PartTargetSpec("ots_wire_harness", False, 0.0, "moving", "OTS_20AWG_Stick_Conduit_Pair", "#EF4444FF", 0.10, 0.55, (0.0, 0.0, 58.0)),
-    PartTargetSpec("ots_sloop_wires", False, 0.0, "static", "OTS_20AWG_Side_Corridor_Flex_Loop", "#FB7185FF", 0.10, 0.55, (0.0, 0.0, 10.0)),
-    PartTargetSpec("ots_base_wires", False, 0.0, "static", "OTS_20AWG_Raceway_Switch_Trunk", "#38BDF8FF", 0.10, 0.55, (0.0, 0.0, 0.0)),
+    PartTargetSpec("ots_wire_harness", False, 0.0, "moving", "OTS_22AWG_Stick_Conduit_4x", "#EF4444FF", 0.10, 0.55, (0.0, 0.0, 58.0)),
+    PartTargetSpec("ots_sloop_wires", False, 0.0, "static", "OTS_22AWG_Side_Corridor_Flex_Loop_4x", "#FB7185FF", 0.10, 0.55, (0.0, 0.0, 10.0)),
+    PartTargetSpec("ots_base_wires", False, 0.0, "static", "OTS_22AWG_Raceway_Switch_Trunk_4x", "#38BDF8FF", 0.10, 0.55, (0.0, 0.0, 0.0)),
     PartTargetSpec("ots_bearings", False, 0.0, "moving", "OTS_McMaster_6338K453_Bronze_Bushings", "#C88A3BFF", 0.88, 0.24, (0.0, 0.0, 32.0)),
     PartTargetSpec("ots_return_springs", False, 0.0, "standalone", "OTS_Vertical_Die_Springs_2x", "#2563EBFF", 0.50, 0.35, (0.0, 0.0, 0.0)),
     PartTargetSpec("ots_yoke_bolts", False, 0.0, "moving", "OTS_1in4_20_Spine_Keepers_2x", "#334155FF", 0.85, 0.30, (0.0, 0.0, 22.0)),
@@ -77,11 +77,11 @@ PART_TARGETS: tuple[PartTargetSpec, ...] = (
     PartTargetSpec("ots_plunger_ball", False, 0.0, "standalone", None, "#F8FAFCFF", 0.95, 0.10, (0.0, 0.0, 22.0)),
     PartTargetSpec("ots_btn_bezel", False, 0.0, "standalone", None, "#CBD5E1FF", 0.90, 0.18, (0.0, 0.0, 182.0)),
     PartTargetSpec("ots_btn_cap", False, 0.0, "standalone", None, "#38BDF8FF", 0.20, 0.35, (0.0, 0.0, 186.0)),
-    # 4 Parametric Metric M3 Fastener Groups (zero-interference B-Rep verified)
-    PartTargetSpec("ots_hinge_bolts", False, 0.0, "standalone", None, "#FBBF24FF", 0.85, 0.25, (42.0, 0.0, 12.0)),
-    PartTargetSpec("ots_dovetail_bolts", False, 0.0, "standalone", None, "#F472B6FF", 0.85, 0.25, (36.0, 42.0, 16.0)),
-    PartTargetSpec("ots_switch_bolts", False, 0.0, "standalone", None, "#34D399FF", 0.85, 0.25, (32.0, 0.0, 28.0)),
-    PartTargetSpec("ots_euro_bolts", False, 0.0, "standalone", None, "#A78BFAFF", 0.85, 0.25, (0.0, 56.0, 26.0)),
+    # 4 Parametric Metric M3 Fastener Groups (promoted to static so collision_check.py verifies all 15 M3 bolts/nuts!)
+    PartTargetSpec("ots_hinge_bolts", False, 0.0, "static", "OTS_M3x10_Clamshell_Locks_4x", "#FBBF24FF", 0.85, 0.25, (42.0, 0.0, 12.0)),
+    PartTargetSpec("ots_dovetail_bolts", False, 0.0, "static", "OTS_M3x8_Lap_And_Switch_Locks_4x", "#F472B6FF", 0.85, 0.25, (36.0, 42.0, 16.0)),
+    PartTargetSpec("ots_switch_bolts", False, 0.0, "static", "OTS_M3x14_Switch_Mount_Bolts_4x", "#34D399FF", 0.85, 0.25, (32.0, 0.0, 28.0)),
+    PartTargetSpec("ots_euro_bolts", False, 0.0, "static", "OTS_M3x22_Euro_Strip_Bolts_2x", "#A78BFAFF", 0.85, 0.25, (0.0, 56.0, 26.0)),
 )
 
 PART_TARGETS_BY_NAME: dict[str, PartTargetSpec] = {t.name: t for t in PART_TARGETS}
@@ -109,7 +109,7 @@ SIM_MESH_SPECS: tuple[SimMeshSpec, ...] = (
     SimMeshSpec("simlab", "Sim-Lab 40x80 Slot-8 Arm", "ots_simlab", "#475569", 0.38, "rig", 0.16, (0.0, 0.0, -28.0)),
     SimMeshSpec("tnuts", "Free M8 Drop-In T-Nuts (6x)", "ots_tnuts", "#EAB308", 1.00, "tnuts", 0.85, (0.0, 0.0, -18.0)),
     SimMeshSpec("pillars", "5537T951 Anodized Cheeks (2x)", "ots_pillars", "#E2E8F0", 0.94, "pillars", 0.20, (0.0, 0.0, 0.0)),
-    SimMeshSpec("base_core", "Unified Low-Profile Base Core (187.5 mm)", "base_core", "#2563EB", 1.00, "fixed", 0.30, (0.0, 0.0, 0.0)),
+    SimMeshSpec("base_core", "Unified Low-Profile Base Core (181.8 mm)", "base_core", "#2563EB", 1.00, "fixed", 0.30, (0.0, 0.0, 0.0)),
     SimMeshSpec("base_elec", "Front Electronics Tray (90° Euro Strip)", "base_electronics", "#0D9488", 1.00, "fixed", 0.30, (0.0, 28.0, 0.0)),
     SimMeshSpec("sw_mount_r", "Flat-Printed Rear Switch Cartridge", "switch_mount_rear", "#10B981", 1.00, "fixed", 0.45, (0.0, -14.0, 24.0)),
     SimMeshSpec("sw_mount_f", "Flat-Printed Front Switch Cartridge", "switch_mount_front", "#10B981", 1.00, "fixed", 0.45, (0.0, 14.0, 24.0)),
@@ -137,7 +137,7 @@ SIM_MESH_SPECS: tuple[SimMeshSpec, ...] = (
     SimMeshSpec("plunger_ball", 'Ø3/8" 440C Hardened Ball', "ots_plunger_ball", "#F8FAFC", 1.00, "ball", 1.00, (0.0, 0.0, 22.0)),
     SimMeshSpec("couplings", 'Brass 1/4" NPTF Hex Couplings', "ots_couplings", "#D97706", 1.00, "lever", 0.96, (0.0, 0.0, 34.0)),
     SimMeshSpec("stick", '1/4" NPTx6" 304SS Pipe Shaft', "ots_stick", "#E2E8F0", 1.00, "shaft", 0.30, (0.0, 0.0, 48.0)),
-    SimMeshSpec("wire_harness", "20AWG Internal Stick Conduit Pair", "ots_wire_harness", "#EF4444", 1.00, "wires", 1.00, (0.0, 0.0, 48.0)),
+    SimMeshSpec("wire_harness", "22AWG Internal Stick Conduit (4x)", "ots_wire_harness", "#EF4444", 1.00, "wires", 1.00, (0.0, 0.0, 48.0)),
     SimMeshSpec("bearings", "Flanged Bronze Bushings (2x)", "ots_bearings", "#C88A3B", 1.00, "lever", 0.95, (0.0, 0.0, 22.0)),
     SimMeshSpec("yoke_bolts", '2x 1/4"-20 Spine Keeper Screws', "ots_yoke_bolts", "#334155", 1.00, "lever", 0.90, (0.0, 0.0, 22.0)),
     SimMeshSpec("knob", 'Clean Barrel Knob (1/4" NPT)', "knob", "#EF4444", 1.00, "knob", 0.38, (0.0, 0.0, 150.0)),

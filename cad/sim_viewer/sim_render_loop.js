@@ -178,9 +178,9 @@
       // Match ots_wire_harness exit at lever_core +Y hub (X=13.5, Y=29.0, Z=67.2 -> dzL=+7.20 above PIVOT_Z=60.0)
       const p0 = rotHubExit(ws.e[0], 29.0, 7.20 + ws.e[1]);
       const p1 = rotHubExit(ws.e[0], 43.0, 14.0 + ws.e[1]);
-      // Route cleanly inside the symmetric ±26.30 mm shell (X<=21.5) to the 90-deg rotated Euro strip +X poles
-      const p2 = [21.2 + 0.4 * ws.e[0], 78.0, 56.0 + ws.e[1]];
-      const p3 = [ws.tx + 2.4, ws.ty - 10.0, ws.z3];
+      // Route cleanly outside ots_wagos (X<=21.65) & inside ±26.30 shell, entering straight -X into Euro strip +X poles
+      const p2 = [23.6 + 0.35 * ws.e[0], ws.ty - 24.0, 62.0 + ws.e[1]];
+      const p3 = [ws.tx + 4.4, ws.ty, tbWireZ];
       const wm = buildBezierWireMesh(p0, p1, p2, p3, [ws.tx, ws.ty, tbWireZ], ws.r, 24, 6);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].pos); gl.bufferData(gl.ARRAY_BUFFER, wm.pos, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].nrm); gl.bufferData(gl.ARRAY_BUFFER, wm.nrm, gl.DYNAMIC_DRAW);
@@ -276,15 +276,15 @@
     document.getElementById("swDown").classList.toggle("on", swDown);
     document.getElementById("swRev").classList.toggle("on", swAlt);
     document.getElementById("swAltLabel").textContent = swAlt
-      ? (swDown ? "BTN+DN \u2192 REVERSE!" : swUp ? "BTN+UP \u2192 NEUTRAL!" : "TOP BTN ON (Alt Mode)")
+      ? (swDown ? "BTN 3 + BTN 2 (Down)" : swUp ? "BTN 3 + BTN 1 (Up)" : "USB BTN 3: TOP BTN ON")
       : "Top Thumb Button";
 
     gearBadge.className = "badge-state";
-    if (swAlt && swDown) { gearBadge.textContent = `USB BTN 3: REVERSE (+${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("reverse"); }
-    else if (swAlt && swUp) { gearBadge.textContent = `USB BTN 4: NEUTRAL (${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("locked"); }
+    if (swAlt && swDown) { gearBadge.textContent = `USB BTN 2+3: DOWNSHIFT + TOP (+${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("reverse"); }
+    else if (swAlt && swUp) { gearBadge.textContent = `USB BTN 1+3: UPSHIFT + TOP (${state.angle.toFixed(1)}\u00b0 \u00b7 5s=BOOTSEL)`; gearBadge.classList.add("locked"); }
     else if (swDown) { gearBadge.textContent = `USB BTN 2: DOWNSHIFT (+${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("active-gear"); }
     else if (swUp) { gearBadge.textContent = `USB BTN 1: UPSHIFT (${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("active-gear"); }
-    else if (swAlt) { gearBadge.textContent = `TOP BUTTON HELD (${state.angle >= 0 ? "+" : ""}${state.angle.toFixed(1)}\u00b0)`; gearBadge.classList.add("locked"); }
+    else if (swAlt) { gearBadge.textContent = `USB BTN 3: TOP BUTTON (${state.angle >= 0 ? "+" : ""}${state.angle.toFixed(1)}\u00b0)`; gearBadge.classList.add("locked"); }
     else { gearBadge.textContent = Math.abs(state.angle) < 0.45 ? "CENTER LOCKED (0.0\u00b0)" : `CURVED BRIDGE (${state.angle >= 0 ? "+" : ""}${state.angle.toFixed(1)}\u00b0)`; }
 
     const throwMm = Math.abs(KNOB_ARM_MM * Math.sin(state.angle * Math.PI / 180));

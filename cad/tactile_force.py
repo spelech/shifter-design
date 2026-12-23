@@ -35,7 +35,7 @@ class TactileConfig:
     name: str
     spring_rate_n_mm: float = SPRING_MEDIUM_N_MM
     spring_preload_mm: float = 1.50
-    plunger_flat_comp_mm: float = 1.65
+    plunger_flat_comp_mm: float = 1.09  # matches vendor_plunger_and_jam_nut() Z_back=30.34 mm under Z=30.50 dead-stop ceiling
     mu_ball: float = 0.10  # Lubricated 440C ball on Grade-8 steel washer
     mu_bushing: float = 0.08  # Static SAE 841 oil-embedded bronze on ground steel
 

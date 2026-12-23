@@ -21,6 +21,7 @@ DEFAULT_STL_DIR = REPO_ROOT / "cad" / "stl"
 # Prusa MK3.5S (0.4 mm hardened nozzle, 100% bridge fan) unsupported bridge limits (mm)
 MK35S_MAX_BRIDGE_MM: dict[str, float] = {
     "CF-PLA": 25.0,
+    "PETG": 20.0,
     "TPU": 8.0,
 }
 
@@ -41,9 +42,9 @@ PRINT_SPECS: dict[str, PartPrintSpec] = {
     "base_electronics.stl": PartPrintSpec("base_electronics.stl"),
     "switch_mount_rear.stl": PartPrintSpec("switch_mount_rear.stl", "rot_y_pos90", "CF-PLA", False, "none"),
     "switch_mount_front.stl": PartPrintSpec("switch_mount_front.stl", "rot_y_pos90", "CF-PLA", False, "none"),
-    "pico_keeper.stl": PartPrintSpec("pico_keeper.stl", "rot_x_pos90", "CF-PLA", False, "none"),
+    "pico_keeper.stl": PartPrintSpec("pico_keeper.stl", "rot_x_pos90", "PETG", False, "none"),
     "detent_insert.stl": PartPrintSpec("detent_insert.stl", "rot_y_neg90", "CF-PLA", False, "none"),
-    "lever_core.stl": PartPrintSpec("lever_core.stl", "rot_y_neg90", "CF-PLA", True, "organic"),
+    "lever_core.stl": PartPrintSpec("lever_core.stl", "rot_y_neg90", "CF-PLA", False, "none"),
     "case_rear.stl": PartPrintSpec("case_rear.stl", "flip_x_180"),
     "case_front.stl": PartPrintSpec("case_front.stl", "flip_x_180"),
     "knob.stl": PartPrintSpec("knob.stl"),

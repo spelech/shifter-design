@@ -17,6 +17,7 @@ static void init_input_pin(uint gpio) {
 
 static void init_pwm_pin(uint gpio) {
     gpio_set_function(gpio, GPIO_FUNC_PWM);
+    gpio_set_drive_strength(gpio, GPIO_DRIVE_STRENGTH_8MA);
     uint slice = pwm_gpio_to_slice_num(gpio);
     pwm_config cfg = pwm_get_default_config();
     pwm_config_set_wrap(&cfg, 255U);

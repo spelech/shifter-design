@@ -98,12 +98,19 @@ def vendor_spring_pins() -> bd.Compound:
 
 
 def vendor_pivot_bolt() -> bd.Compound:
-    """Genuine McMaster 91259A591.step 5/16 x 2 shoulder pivot screw + 95615A120 locknut."""
+    """Genuine McMaster 91259A591.step 5/16 x 2 shoulder pivot screw + 1/4" SAE flat washer + 95615A120 locknut (nylon outboard)."""
     bolt = load_vendor_step("mcmaster_91259A591.step")
     nut = load_vendor_step("mcmaster_95615A120.step")
     b_loc = bd.Pos(-26.00, 0.0, P.PIVOT_Z) * bd.Rotation(0, -90, 0)
-    n_loc = bd.Pos(27.60 + 3.975, 0.0, P.PIVOT_Z) * bd.Rotation(0, 0, 90)
-    return bd.Compound(label="OTS_91259A591_PivotAxle", children=[bolt.moved(b_loc), nut.moved(n_loc)])
+    # Standard 1/4" SAE flat washer (OD 15.875 mm, ID 7.14 mm, T 1.60 mm) seated flush at X = +26.00..27.60 mm
+    washer = (
+        bd.Pos(26.80, 0.0, P.PIVOT_Z)
+        * bd.Rotation(0, 90, 0)
+        * (bd.Cylinder(radius=15.875 / 2.0, height=1.60) - bd.Cylinder(radius=7.14 / 2.0, height=2.00))
+    ).solid()
+    # Flip 95615A120 180 deg vs prior orientation so nylon locking collar faces outboard (+X = 34.4..35.5 mm)
+    n_loc = bd.Pos(27.60 + 3.975, 0.0, P.PIVOT_Z) * bd.Rotation(0, 0, -90)
+    return bd.Compound(label="OTS_91259A591_PivotAxle", children=[bolt.moved(b_loc), washer, nut.moved(n_loc)])
 
 
 def switch_placement(sy: float) -> bd.Location:

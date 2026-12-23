@@ -102,12 +102,15 @@ def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() 
     failures: list[str] = []
     checked_nuts = 0
 
-    # 1. Auto-discovered metric M3 captive nuts across base modules (dovetail + switch + euro + pico_keeper)
+    # 1. Auto-discovered metric M3 captive nuts across base modules (dovetail + switch + euro + pico_keeper + hinge)
+    from cad.b123d.fasteners import build_hinge_fasteners
+
     m3_groups = (
         ("dovetail", _group_brep_bolts_and_nuts(build_dovetail_fasteners())),
         ("switch", _group_brep_bolts_and_nuts(build_switch_fasteners())),
         ("euro", _group_brep_bolts_and_nuts(build_euro_strip_fasteners())),
         ("pico_keeper", _group_brep_bolts_and_nuts(vendor_pico_screws())),
+        ("hinge", _group_brep_bolts_and_nuts(build_hinge_fasteners())),
     )
     base_assy = bd.Compound(
         children=[
@@ -171,7 +174,7 @@ def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() 
                 f"(bore={bore_y:.3f}, plunger={plunger_major_d:.3f})"
             )
 
-    assert checked_nuts == 15, f"Expected 15 captive nuts checked for pocket play, checked {checked_nuts}"
+    assert checked_nuts == 19, f"Expected 19 captive nuts checked for pocket play, checked {checked_nuts}"
     assert not failures, "Captive nut pocket / guide bore anti-slop bounds violated:\n  " + "\n  ".join(failures)
 
 
@@ -271,14 +274,14 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
         if fill < 0.85:
             failures.append(f"bearing[{idx}] bottom-arc (-Z) support fill={fill:.2f} < 0.85 across |X|=[{x_in:.1f}..{x_out:.1f}]")
 
-    # 2. H4: plunger upper smooth bore must preserve >=1.0 mm upward preload travel for the Ø11.12 mm top neck above Z=30.34
+    # 2. H4: plunger dead-stop ceiling at Z=30.50 mm clears nominal 3408A125 Z_top=30.344 mm (0 mm shim = zero rattle!)
     p_top = load_vendor_solid("mcmaster_3408A125.step", 0).moved(
         bd.Pos(0.0, 0.0, 5.35 + 12.4968) * bd.Rotation(-90, 0, 0)
     ).bounding_box().max.Z
-    headroom_cyl = bd.Pos(0.0, 0.0, p_top + 0.52) * bd.Cylinder(radius=11.12 / 2.0, height=1.0)
+    headroom_cyl = bd.Pos(0.0, 0.0, p_top + 0.07) * bd.Cylinder(radius=11.12 / 2.0, height=0.12)
     headroom_hit = sum(s.volume for s in (lc & headroom_cyl).solids())
     if headroom_hit > 0.10:
-        failures.append(f"lever_core blocks >=1.0 mm plunger upward preload travel above Z={p_top:.2f} ({headroom_hit:.1f} mm^3)")
+        failures.append(f"lever_core blocks nominal plunger back above Z={p_top:.2f} ({headroom_hit:.1f} mm^3)")
 
     # 3. C1: gabled dovetail_prism must preserve full Y depth matching non-gabled dovetail_prism
     p_plain = dovetail_prism(5.30, 10.40, 10.60, ang=87.0, clr=0.0, gable_top=False).bounding_box()
@@ -323,8 +326,7 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
     # 5. Acute-corner / diagonal-pinch guardrail in lever_core plunger/hub zone (catches non-parallel knife-edges like old 0.15 mm pinch)
     for tag, z_lo, z_hi, r_in, r_out, min_fill in (
         ("lower_nut_shelf_lip", 15.20, 16.85, 8.20, 10.20, 0.90),
-        ("plunger_neck_wall", 29.80, 33.40, 6.00, 8.20, 0.95),
-        ("hub_solid_roof_above_cone", 38.20, 48.10, 0.50, 12.00, 0.98),
+        ("plunger_deadstop_roof", 30.70, 48.10, 0.50, 12.00, 0.98),
     ):
         probe = bd.Pos(0.0, 0.0, 0.5 * (z_lo + z_hi)) * (
             bd.Cylinder(radius=r_out, height=z_hi - z_lo) - bd.Cylinder(radius=r_in, height=z_hi - z_lo + 0.2)

@@ -36,8 +36,8 @@ _CONDUIT_EXIT_LAT = np.array([-_CONDUIT_EXIT_DIR[1], _CONDUIT_EXIT_DIR[0], 0.0],
 _CONDUIT_EXIT_LAT /= float(np.linalg.norm(_CONDUIT_EXIT_LAT))
 _CONDUIT_EXIT_UP = np.cross(_CONDUIT_EXIT_DIR, _CONDUIT_EXIT_LAT)
 
-FLAG_7820K11_SIZE_XYZ = (9.0, 6.4, 6.8)
-FLAG_7820K11_X_OFFSET = 3.0
+FLAG_7820K11_SIZE_XYZ = (10.0, 6.4, 6.8)
+FLAG_7820K11_X_OFFSET = -1.5
 
 
 @dataclass(frozen=True)
@@ -231,11 +231,11 @@ def _flex_ctrl_points(
         _CONDUIT_EXIT_PT + 2.5 * _CONDUIT_EXIT_DIR + e_off[0] * _CONDUIT_EXIT_LAT + e_off[1] * _CONDUIT_EXIT_UP,
         ang_deg,
     )
-    # Gentle upward C-arch inside X<=22.0: R_min >= 13.5 mm, slack >= 8 mm, > 4 mm clear of symmetric ±26.30 shell!
+    # Smooth upward C-arch outside ots_wagos (X<=21.65) & inside case_front (X=26.30), entering straight -X into Euro poles
     d = _rot_vec_pivot(_CONDUIT_EXIT_DIR, ang_deg)
     p1 = p0 + (16.0 + 1.0 * bow_scale) * d + np.array([-0.5 * bow_scale, 0.0, 14.0 + 2.2 * bow_scale])
-    p2 = np.array([21.2 + 0.4 * e_off[0], 78.0, 60.0 + 2.5 * bow_scale + e_off[1]])
-    return p0, p1, p2, np.array([tx + 2.40, ty - 10.0, z3]), np.array([tx, ty, t["TB_WIRE_Z"]])
+    p2 = np.array([23.6 + 0.35 * e_off[0], ty - 24.0, 62.0 + 2.5 * bow_scale + e_off[1]])
+    return p0, p1, p2, np.array([tx + 4.40, ty, t["TB_WIRE_Z"]]), np.array([tx, ty, t["TB_WIRE_Z"]])
 
 
 def dynamic_flex_loop_paths(
@@ -343,37 +343,34 @@ def audit_dynamic_clearances(
         "ots_pillars": _load_manifold(OTS_DIR / "ots_pillars.stl"),
         "ots_return_springs": _load_manifold(OTS_DIR / "ots_return_springs.stl"),
     }
-    static_idx = {k: _TriMeshIndex(m) for k, m in static_obs.items()}
-    lever_base = _load_manifold(STL_DIR / "lever_core.stl")
-    lever_by_ang = {ang: _rotate_around_pivot(lever_base, ang) for ang in angles}
+    flex_extra = {"ots_wagos": _load_manifold(OTS_DIR / "ots_wagos.stl"), "ots_base_wires": _load_manifold(OTS_DIR / "ots_base_wires.stl")}
+    all_static = static_obs | flex_extra
+    static_idx = {k: _TriMeshIndex(m) for k, m in all_static.items()}
+    lever_by_ang = {ang: _rotate_around_pivot(_load_manifold(STL_DIR / "lever_core.stl"), ang) for ang in angles}
     lever_idx = {ang: _TriMeshIndex(m) for ang, m in lever_by_ang.items()}
     base_elec, usb_m = _load_manifold(STL_DIR / "base_electronics.stl"), _load_manifold(OTS_DIR / "ots_usb_cable.stl")
 
     results: list[ClearanceResult] = []
-    obs_names = (*static_obs, "lever_core")
+    obs_names, flex_obs = (*static_obs, "lever_core"), (*static_obs, "lever_core", *flex_extra)
 
     # 1. Dynamic flex-loop bundle (full insulation OD = 1.56 mm, r = 0.78 mm) across sweep
-    flex_paths = dynamic_flex_loop_paths(angles=angles, steps=40)
-    r_wire = FLEX_WIRE_OD_MM / 2.0
-    flex_clr: dict[str, tuple[float, float]] = {k: (float("inf"), 0.0) for k in obs_names}
-    flex_vol: dict[str, float] = {k: 0.0 for k in obs_names}
+    flex_paths, r_wire = dynamic_flex_loop_paths(angles=angles, steps=40), FLEX_WIRE_OD_MM / 2.0
+    flex_clr: dict[str, tuple[float, float]] = {k: (float("inf"), 0.0) for k in flex_obs}
+    flex_vol: dict[str, float] = {k: 0.0 for k in flex_obs}
     for ang in angles:
         pts_list = [np.vstack([by_ang[ang][0], by_ang[ang][1][1:]]) for by_ang in flex_paths.values()]
-        bundle_m = manifold3d.Manifold.batch_boolean(
-            [_sweep_tube_manifold(p[::2], r_wire, segs=8) for p in pts_list], manifold3d.OpType.Add
-        )
-        bundle_pts = np.vstack(pts_list)
-        for obs_name in obs_names:
-            obs_m = lever_by_ang[ang] if obs_name == "lever_core" else static_obs[obs_name]
+        bundle_m = manifold3d.Manifold.batch_boolean([_sweep_tube_manifold(p[::2], r_wire, segs=8) for p in pts_list], manifold3d.OpType.Add)
+        bundle_pts, bez_pts = np.vstack(pts_list), np.vstack([by_ang[ang][0] for by_ang in flex_paths.values()])
+        for obs_name in flex_obs:
+            obs_m = lever_by_ang[ang] if obs_name == "lever_core" else all_static[obs_name]
             idx = lever_idx[ang] if obs_name == "lever_core" else static_idx[obs_name]
             flex_vol[obs_name] = max(flex_vol[obs_name], float((bundle_m ^ obs_m).volume()))
-            clr = idx.min_distance(bundle_pts) - r_wire
+            clr = idx.min_distance(bez_pts if obs_name == "ots_wagos" else bundle_pts) - r_wire
             if clr < flex_clr[obs_name][0]:
                 flex_clr[obs_name] = (clr, ang)
-    for obs_name in obs_names:
+    for obs_name in flex_obs:
         clr, w_ang = flex_clr[obs_name]
-        vol = flex_vol[obs_name]
-        results.append(ClearanceResult("dynamic_flex_loop", obs_name, w_ang, vol, clr, vol <= 0.01 and clr > 0.0))
+        results.append(ClearanceResult("dynamic_flex_loop", obs_name, w_ang, flex_vol[obs_name], clr, flex_vol[obs_name] <= 0.01 and clr > 0.0))
 
     # 2. 4x McMaster 7820K11 90-deg flag quick-disconnects at switch tabs
     flag_items = []

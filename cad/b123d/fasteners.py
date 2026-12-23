@@ -143,9 +143,9 @@ def build_dovetail_fasteners(simple: bool = True) -> bd.Compound:
     nut_centered = m3_hex_nut(simple=simple).moved(bd.Pos(0.0, 0.0, -1.20))
     nut_rot = bd.Rotation(0.0, 90.0, 0.0)
     specs = (
-        # base_electronics <-> base_core (2x M3x8, recessed inside |X|<=23.85 -> clear of slide tongue!)
-        ("elec_left", 8.0, -20.85, -15.50, 72.90 + P.D_BASE_SHIFT, 5.30, bd.Rotation(0.0, -90.0, 0.0)),
-        ("elec_right", 8.0, 20.60, 14.80, 85.00 + P.D_BASE_SHIFT, 5.30, bd.Rotation(0.0, 90.0, 0.0)),
+        # base_electronics <-> base_core (2x M3x8 straight lap joints, head outer |X|=23.75 -> 0.25 mm clear of slide tongue!)
+        ("elec_left", 8.0, -20.75, -15.50, 78.50, 5.30, bd.Rotation(0.0, -90.0, 0.0)),
+        ("elec_right", 8.0, 20.75, 15.50, 78.50, 5.30, bd.Rotation(0.0, 90.0, 0.0)),
         # switch_mount_rear / switch_mount_front dovetail lock screws (2x M3x8, flush inside X=-25.80, 0 inner protrusion!)
         ("sw_rear_lock", 8.0, -22.75, -18.00, -P.SW_MOUNT_LOCK_Y, P.SW_MOUNT_LOCK_Z, bd.Rotation(0.0, -90.0, 0.0)),
         ("sw_front_lock", 8.0, -22.75, -18.00, P.SW_MOUNT_LOCK_Y, P.SW_MOUNT_LOCK_Z, bd.Rotation(0.0, -90.0, 0.0)),

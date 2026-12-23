@@ -118,9 +118,9 @@ def _cached_case_half(is_front: bool) -> bd.Solid:
     if is_front:
         for ax in (-14.50, 14.50):
             cone = (
-                bd.Pos(ax, y_split_gap + 0.5 - 1.1, 90.00)
+                bd.Pos(ax, y_split_gap + 0.5 - 0.95, 90.00)
                 * bd.Rotation(90, 0, 0)
-                * bd.Cone(bottom_radius=1.80, top_radius=0.60, height=2.20)
+                * bd.Cone(bottom_radius=1.45, top_radius=0.55, height=1.90)
             )
             body += cone
 
@@ -140,17 +140,17 @@ def _cached_case_half(is_front: bool) -> bd.Solid:
         bd.SlotOverall(2.0 * y_ch + 22.60, 22.60, rotation=90)
     body -= bd.loft([ch_b.sketch.face(), ch_t.sketch.face()], ruled=True)
 
-    # 2. Split Ø17.0 mm (-X) & Ø14.0 mm (+X) self-supporting 45-deg teardrop pass-throughs at (Y=0, Z=60.0) (0 supports upside-down!)
+    # 2. Split Ø17.0 mm (-X) & Ø20.5 mm (+X) self-supporting 45-deg teardrop pass-throughs at (Y=0, Z=60.0) (clears 1/4" SAE/USS washer & 7/16" socket!)
     body -= bd.Pos(-27.50, 0.0, P.PIVOT_Z) * teardrop_x(d=17.00, h=6.0, up=-1)
-    body -= bd.Pos(+27.50, 0.0, P.PIVOT_Z) * teardrop_x(d=14.00, h=6.0, up=-1)
+    body -= bd.Pos(+27.50, 0.0, P.PIVOT_Z) * teardrop_x(d=20.50, h=6.0, up=-1)
 
     # 3. Mating alignment dimples in rear half roof
     if not is_front:
         for ax in (-14.50, 14.50):
             dimple = (
-                bd.Pos(ax, -(y_split_gap - 0.1) - 1.05, 90.00)
+                bd.Pos(ax, -(y_split_gap - 0.1) - 1.00, 90.00)
                 * bd.Rotation(90, 0, 0)
-                * bd.Cone(bottom_radius=2.05, top_radius=0.85, height=2.10)
+                * bd.Cone(bottom_radius=1.65, top_radius=0.75, height=2.00)
             )
             body -= dimple
 

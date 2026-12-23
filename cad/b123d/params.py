@@ -38,7 +38,7 @@ WASHER_TOP_Z = 4.00
 R_DET = PIVOT_Z - WASHER_TOP_Z  # 56.00 mm
 WASHER_ID = 5.588
 WASHER_OD = 12.70
-WASHER_T = 1.651
+WASHER_T = 0.9144  # exact mcmaster_98023A114.step (#10 SAE Grade-8 washer = 0.036 in)
 POCKET_DEG = math.degrees(2.0 * math.atan((WASHER_OD / 2.0) / R_DET))  # 12.9385 deg
 MAX_THROW_DEG = 13.40
 GATE_SLOT_DEG = 14.15
@@ -103,7 +103,7 @@ SW_NUT_X = -24.15  # M3 hex nut seated in open-back recess of switch_mount X=[-2
 SW_MOUNT_LOCK_Y = 61.00  # Horizontal M3x8 dovetail lock screw into base_core (0 inner-wall protrusion!)
 SW_MOUNT_LOCK_Z = 21.80
 
-# Modular base dovetail split plane (base_core 187.5 mm unified + base_electronics)
+# Modular base straight lap-joint split plane (base_core 181.8 mm unified + base_electronics)
 MOD_DT_CLR = 0.18
 MOD_ELEC_Y = 84.20 + D_BASE_SHIFT
 MOD_PICO_Y = 78.80 + D_BASE_SHIFT
@@ -141,7 +141,7 @@ CLAMSHELL_ROOF = 4.00
 CLAMSHELL_Z_TOP = GATE_Z0 + CLAMSHELL_ROOF
 CASE_RAIL_Z0 = 3.20
 CASE_RAIL_Z1 = 8.60
-CASE_LOCK_REAR_Y = -66.00 - D_BASE_SHIFT  # -70.80 mm (semi-flush M3x10 lock bolt through slide rail)
+CASE_LOCK_REAR_Y = -61.00 - D_BASE_SHIFT  # -65.80 mm (2.90 mm solid rear wall inside base_core y_rear=-71.60)
 CASE_LOCK_FRONT_Y = 127.50 + D_BASE_SHIFT  # +132.30 mm (semi-flush M3x10 lock bolt through slide rail, 2.40 mm front wall)
 CASE_LOCK_Z = 5.90
 CASE_SPLIT_GAP = 0.15

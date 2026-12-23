@@ -32,7 +32,7 @@ def _captive_npt_locknut_cutout() -> bd.Solid:
     with bd.BuildPart() as tap_bp:
         with bd.BuildSketch(bd.Plane.XY.offset(z_nut1 - 0.02)):
             with bd.Locations((0.0, -2.50)):
-                bd.Rectangle(22.35, 31.60)
+                bd.Rectangle(22.35, 31.60)  # Flush with R=18.25 barrel (0 mid-air islands!)
         with bd.BuildSketch(bd.Plane.XY.offset(z_bridge)):
             with bd.Locations((0.0, -0.50)):
                 bd.Rectangle(14.30, 15.20)

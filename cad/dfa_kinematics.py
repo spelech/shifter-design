@@ -18,6 +18,7 @@ from cad.collision_check import OTS_DIR, STL_DIR, _aabb_overlaps, _load_manifold
 CLAMSHELL_SWEEP_ANGLES: tuple[float, ...] = tuple(float(d) for d in range(0, 121, 12))
 CLAMSHELL_TARGETS: tuple[str, ...] = (
     "knob",
+    "knob_24mm_arcade",
     "ots_stick",
     "ots_usb_cable",
     "ots_simlab",
@@ -27,6 +28,18 @@ CLAMSHELL_TARGETS: tuple[str, ...] = (
     "switch_mount_front",
     "pico_keeper",
     "ots_pillars",
+    "ots_bolts",
+    "lever_core",
+    "ots_switches",
+    "ots_wagos",
+    "ots_pico",
+    "ots_sloop_wires",
+    "ots_base_wires",
+    "ots_dovetail_bolts",
+    "ots_switch_bolts",
+    "ots_euro_bolts",
+    "ots_pico_screws",
+    "ots_pico_pigtails",
 )
 
 # v8.6 slide-in bolted clamshell clears EVERY target along 0..120 mm linear ±Y slide-out (even with USB plugged in!)
@@ -283,10 +296,10 @@ def default_tool_access_checks() -> list[ToolAccessCheck]:
         )
     )
 
-    # 4b. M3 base_electronics dovetail lock bolts (2x M3x8 SHCS, +-X external access with clamshell open)
+    # 4b. M3 base_electronics straight lap-joint lock bolts (2x M3x8 SHCS, +-X external access at Y=78.50 mm)
     for tag, x0, x1, yd in (
-        ("left", -24.20, -75.0, 72.90 + P.D_BASE_SHIFT),
-        ("right", 24.00, 75.0, 85.00 + P.D_BASE_SHIFT),
+        ("left", -24.20, -75.0, 78.50),
+        ("right", 24.20, 75.0, 78.50),
     ):
         checks.append(
             ToolAccessCheck(

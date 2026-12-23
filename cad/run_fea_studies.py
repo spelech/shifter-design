@@ -185,19 +185,21 @@ def run_side_plate_studies() -> dict:
     r_piv = np.hypot(coords[:, 1], coords[:, 2] - P.PIVOT_Z)
     piv_nodes = np.nonzero((r_piv <= 7.2) & (coords[:, 0] >= 19.5))[0]
 
-    # 1A: 50 lbf panic slam -> 111.2 N fore-aft shear (+Y) + 457.5 N downward (-Z) per plate
+    # 1A: 50 lbf panic slam (dyn_factor=2.0 on net stop torque after Blue spring M_spr=12.63 N*m @ Y_stop=39.9 mm -> 464 N/plate)
+    y_stop = P.SPR_Y + 3.40  # 39.90 mm chamfered rim contact on 91259A621 pin
+    f_stop_50 = 2.0 * max(0.0, (50.0 * 4.44822 * P.KNOB_ARM_MM) - 12630.0) / y_stop  # ~928 N total dynamic slam
     f_slam = np.zeros(3 * len(coords))
     f_slam[3 * piv_nodes + 1] = 111.2 / len(piv_nodes)
-    f_slam[3 * piv_nodes + 2] = -457.5 / len(piv_nodes)
+    f_slam[3 * piv_nodes + 2] = -(0.5 * f_stop_50) / len(piv_nodes)
     res_slam = solve_hex8_fea(coords, elems, centers, spacing, ALU_6063_T6["E"], ALU_6063_T6["nu"], fixed_dofs, f_slam)
     render_fea_heatmap(
         res_slam, spacing,
         "FEA Study 1A · 5537T951 Aluminum Side Plate (50 lbf Panic Slam)",
-        "Fixed: 40x80 Mount (Z <= 0)  |  Load: 111 N Fore-Aft Shear + 458 N Vertical Stop Reaction @ Z=+60 mm",
+        f"Fixed: 40x80 Mount (Z <= 0)  |  Load: 111 N Shear + {0.5 * f_stop_50:.0f} N Vertical Stop Reaction @ Z=+60 mm",
         ALU_6063_T6, FEA_DIR / "fea_01_side_plate_slam.png", yaw_deg=-42.0, pitch_deg=18.0, disp_scale=120.0,
     )
 
-    # 1B: 15 lbf lateral slap (33.4 N in +X) + 2.5 N*m yaw twist couple at Z=+60 mm (Naked vs Case-Braced)
+    # 1B: 15 lbf lateral slap (33.4 N in +X) + 2.5 N*m yaw twist couple at Z=+60 mm (Naked vs Base-Core Pocket Braced)
     f_lat = np.zeros(3 * len(coords))
     f_lat[3 * piv_nodes + 0] = 33.4 / len(piv_nodes)
     front_piv = np.nonzero((coords[:, 1] >= 10.0) & (np.abs(coords[:, 2] - P.PIVOT_Z) <= 6.0))[0]
@@ -206,15 +208,15 @@ def run_side_plate_studies() -> dict:
     f_lat[3 * rear_piv + 0] -= (2500.0 / 28.0) / len(rear_piv)
 
     res_naked = solve_hex8_fea(coords, elems, centers, spacing, ALU_6063_T6["E"], ALU_6063_T6["nu"], fixed_dofs, f_lat)
-    # Case-braced: hinged clamshell & base_core restrain Y = ±18 mm edges laterally (X-DOF) up to Z=78 mm
-    brace_nodes = np.nonzero((coords[:, 2] > 0.5) & (np.abs(coords[:, 1]) >= 17.5))[0]
+    # Honest base_core pocket bracing ONLY up to Z <= 31.8 mm (above Z=31.8 mm, case_front has an open 0.300 mm air gap!)
+    brace_nodes = np.nonzero((coords[:, 2] > 0.5) & (coords[:, 2] <= 31.8) & (np.abs(coords[:, 1]) >= 17.5))[0]
     braced_dofs = np.unique(np.concatenate([fixed_dofs, 3 * brace_nodes + 0]))
     res_braced = solve_hex8_fea(coords, elems, centers, spacing, ALU_6063_T6["E"], ALU_6063_T6["nu"], braced_dofs, f_lat)
 
     render_fea_heatmap(
         res_naked, spacing,
-        "FEA Study 1B · 5537T951 Lateral + Yaw Torsion (Naked Frame vs. Case-Braced)",
-        f"Load: 33 N Side-Slap + 2.5 N·m Yaw Torque @ Z=+60  |  Naked: {res_naked.max_disp_mm:.3f} mm -> Case-Braced: {res_braced.max_disp_mm:.3f} mm",
+        "FEA Study 1B · 5537T951 Lateral + Yaw Torsion (Naked vs. Base-Pocket Braced)",
+        f"Load: 33 N Side-Slap + 2.5 N·m Yaw Torque @ Z=+60  |  Naked: {res_naked.max_disp_mm:.3f} mm -> Base-Braced (Z<=31.8): {res_braced.max_disp_mm:.3f} mm",
         ALU_6063_T6, FEA_DIR / "fea_02_side_plate_torsion.png", yaw_deg=-52.0, pitch_deg=20.0, disp_scale=60.0,
     )
     return {
@@ -240,25 +242,32 @@ def run_side_plate_studies() -> dict:
 
 
 def run_rocker_spine_study() -> dict:
-    """Study 2: 47065T259 Aluminum Rocker Spine under 15 lbf race shift & 50 lbf hard-stop slam."""
+    """Study 2: 47065T259 Aluminum Rocker Spine under 50 lbf panic hard-stop slam (Y_stop = SPR_Y + 3.40 = 39.90 mm)."""
     spacing = (1.6, 1.6, 1.2)
     mask, origin = voxelize_stl(CAD_DIR / "ots_stl" / "ots_yoke.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
-    # Clamped inside lever_core by 2x 1/4"-20 bolts at Y = ±12.7 mm (|Y| <= 18 mm)
-    fixed_nodes = np.nonzero(np.abs(coords[:, 1]) <= 18.0)[0]
-    fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
+    # Supported by lever_core center tunnel (|Y| <= 18.5 mm), 2x 1/4"-20 keepers (Y = ±38.10), & top beam_outer backing (|Y| <= 47.0)
+    tunnel = np.abs(coords[:, 1]) <= 18.5
+    keepers = (np.abs(np.abs(coords[:, 1]) - 38.10) <= 4.5) & (np.abs(coords[:, 0]) <= 5.5)
+    top_back = (coords[:, 2] >= coords[:, 2].max() - 1.2) & (np.abs(coords[:, 1]) <= 47.0)
+    fixed_nodes = np.nonzero(tunnel | keepers)[0]
+    top_nodes = np.nonzero(top_back)[0]
+    fixed_dofs = np.unique(np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2, 3 * top_nodes + 2]))
 
-    # Hard-stop steel bolt head contact patch at Y = +46.2 mm (bottom face)
-    load_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - 46.2) <= 6.8) & (coords[:, 2] <= coords[:, 2].min() + 1.5))[0]
+    # Hard-stop 91259A621 chamfered rim contact at Y_stop = 39.90 mm (net 50 lbf slam after Blue spring, dyn_factor=2.0)
+    y_stop = P.SPR_Y + 3.40
+    f_stop_50 = 2.0 * max(0.0, (50.0 * 4.44822 * P.KNOB_ARM_MM) - 12630.0) / y_stop  # ~928 N
+    f_stop_15 = f_stop_50 * (15.0 / 50.0)
+    load_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - y_stop) <= 5.5) & (coords[:, 2] <= coords[:, 2].min() + 1.5))[0]
     f_15 = np.zeros(3 * len(coords))
-    f_15[3 * load_nodes + 2] = 274.5 / len(load_nodes)
+    f_15[3 * load_nodes + 2] = f_stop_15 / len(load_nodes)
     res_15 = solve_hex8_fea(coords, elems, centers, spacing, ALU_6063_T6["E"], ALU_6063_T6["nu"], fixed_dofs, f_15)
 
     render_fea_heatmap(
         res_15, spacing,
-        "FEA Study 2 · 47065T259 Aluminum Rocker Spine (15 lbf Race Shift Hard-Stop)",
-        "Fixed: Inner 1/4\"-20 Clamp Zone (|Y|<=18 mm)  |  Load: 275 N Vertical Hard-Stop Impact @ Y=+46.2 mm",
+        "FEA Study 2 · 47065T259 Aluminum Rocker Spine (Hard-Stop @ Y = +39.9 mm)",
+        f"Fixed: Tunnel + Y=±38.1 Keepers + Top Beam Backing  |  Load: {f_stop_15:.0f} N (15 lbf scaled) / {f_stop_50:.0f} N (50 lbf slam)",
         ALU_6063_T6, FEA_DIR / "fea_03_rocker_spine_stop.png", yaw_deg=-32.0, pitch_deg=32.0, disp_scale=35.0,
     )
     return {
@@ -315,24 +324,29 @@ def run_lever_core_study() -> dict:
 
 
 def run_base_core_study() -> dict:
-    """Study 4: Unified modular base_core.stl CF-PLA (187.5 mm, w/ dovetails, switch pockets & slide rails) under 50 lbf slam."""
+    """Study 4: Unified modular base_core.stl CF-PLA (181.8 mm) under 50 lbf slam + 1,500 N front M8 well preload."""
     spacing = (2.8, 2.8, 2.4)
     mask, origin = voxelize_stl(CAD_DIR / "stl" / "base_core.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
     fixed_nodes = np.nonzero((coords[:, 2] <= 0.8) & (np.abs(coords[:, 0]) >= 4.0))[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
+    y_stop = P.SPR_Y + 3.40
+    f_stop_50 = 2.0 * max(0.0, (50.0 * 4.44822 * P.KNOB_ARM_MM) - 12630.0) / y_stop
     stop_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 7.5) & (coords[:, 2] >= 3.2) & (coords[:, 2] <= 7.2))[0]
     spr_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.SPR_Y) <= 10.5) & (coords[:, 2] >= 10.5) & (coords[:, 2] <= 15.5))[0]
+    m8_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - P.FRONT_BOLT_Y) <= 9.5) & (coords[:, 2] >= 3.5) & (coords[:, 2] <= 6.0))[0]
     f_vec = np.zeros(3 * len(coords))
-    f_vec[3 * stop_nodes + 2] -= 915.0 / len(stop_nodes)
-    f_vec[3 * spr_nodes + 2] -= 320.0 / len(spr_nodes)
+    f_vec[3 * stop_nodes + 2] -= f_stop_50 / len(stop_nodes)
+    f_vec[3 * spr_nodes + 2] -= 346.0 / len(spr_nodes)
+    if len(m8_nodes) > 0:
+        f_vec[3 * m8_nodes + 2] -= 1500.0 / len(m8_nodes)
 
     res_bc = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
     render_fea_heatmap(
         res_bc, spacing,
-        "FEA Study 4 · base_core.stl Unified CF-PLA Core (50 lbf Panic Slam)",
-        "Fixed: Extrusion Contact (Z=0)  |  Load: 915 N Hard-Stop + 320 N Spring Cup (2-Piece Modular Base)",
+        "FEA Study 4 · base_core.stl Unified CF-PLA Core (50 lbf Slam + 1.5 kN M8 Preload)",
+        f"Fixed: Extrusion Contact (Z=0, |X|>=4)  |  Load: {f_stop_50:.0f} N Stop + 346 N Spring + 1,500 N Front M8 Washer",
         CF_PLA, FEA_DIR / "fea_08_base_core_slam.png", yaw_deg=-38.0, pitch_deg=26.0, disp_scale=100.0,
     )
     return {
@@ -380,36 +394,49 @@ def run_detent_insert_study() -> dict:
 
 
 def run_case_clamshell_study() -> dict:
-    """Study 6: case_front.stl slide-in bolted clamshell under 1.25 N*m half-shell side-plate yaw bracing load."""
+    """Study 6: Body-fitted TET4 on thin-walled (2.50 mm) case_front.step under 89.3 N lateral load (exact B-Rep, 0 voxel bloat)."""
+    from cad.b123d.fea_tet import run_case_front_study, run_lever_core_study as run_lever_tet4
+
+    tet_cf = run_case_front_study(mesh_size_mm=2.5, load_n=89.3)
+    tet_lc = run_lever_tet4(mesh_size_mm=3.0, load_n=66.72)
+
+    # Render heatmap on HEX8 preview grid while reporting exact body-fitted TET4 metrics
     spacing = (3.0, 3.0, 3.0)
     mask, origin = voxelize_stl(CAD_DIR / "stl" / "case_front.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
-
-    # Fixed at v8.6 +-X horizontal slide-rail tongues (Z <= 12 mm, |X| >= 22 mm) + front M3x10 lock bosses
     slide_rails = (coords[:, 2] <= P.CASE_LOCK_Z + 4.0) & (np.abs(coords[:, 0]) >= 22.0)
     lock_bosses = (np.abs(coords[:, 1] - P.CASE_LOCK_FRONT_Y) <= 7.0) & (coords[:, 2] <= 16.0)
     fixed_nodes = np.nonzero(slide_rails | lock_bosses | (coords[:, 2] <= 3.5))[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
-
-    # 89.3 N lateral bracing load at Y = +18.15 mm front plate saddle edge (Z = 45..78 mm)
     f_edge = np.nonzero((np.abs(coords[:, 1] - 18.15) <= 5.0) & (coords[:, 2] >= 45.0) & (coords[:, 2] <= 78.5) & (np.abs(coords[:, 0]) >= 22.0))[0]
     f_vec = np.zeros(3 * len(coords))
     f_vec[3 * f_edge + 0] += 89.3 / len(f_edge)
-
     res_cs = solve_hex8_fea(coords, elems, centers, spacing, CF_PLA["E"], CF_PLA["nu"], fixed_dofs, f_vec)
     render_fea_heatmap(
         res_cs, spacing,
-        "FEA Study 6 · case_front.stl Slide-In Bolted Clamshell (Side-Plate Yaw Brace)",
-        "Fixed: +-X Slide Rails + Front M3x10 Lock Bosses  |  Load: 89 N Lateral Plate-Saddle Bracing Load",
+        f"FEA Study 6 · case_front.step Thin-Shell TET4 ({tet_cf.n_elements:,} el · SF {tet_cf.safety_factor:.1f}x)",
+        f"Fixed: +-X Slide Rails + Front Lock Bosses  |  Exact TET4: p99={tet_cf.p99_von_mises_mpa:.2f} MPa, disp={tet_cf.max_disp_mm:.3f} mm",
         CF_PLA, FEA_DIR / "fea_07_case_clamshell_torsion.png", yaw_deg=-42.0, pitch_deg=22.0, disp_scale=80.0,
     )
     return {
         "case_clamshell_torsion": {
-            "elements": len(elems), "p99_vm_mpa": round(res_cs.p99_vm_mpa, 2),
-            "max_vm_mpa": round(res_cs.max_vm_mpa, 2), "max_disp_mm": round(res_cs.max_disp_mm, 4),
-            "safety_factor": round(CF_PLA["sy"] / res_cs.p99_vm_mpa, 2),
-            "rel_residual": res_cs.rel_residual,
-        }
+            "solver": "TET4",
+            "elements": tet_cf.n_elements, "nodes": tet_cf.n_nodes,
+            "p99_vm_mpa": round(tet_cf.p99_von_mises_mpa, 2),
+            "max_vm_mpa": round(tet_cf.max_von_mises_mpa, 2),
+            "max_disp_mm": round(tet_cf.max_disp_mm, 4),
+            "safety_factor": round(tet_cf.safety_factor, 2),
+            "rel_residual": tet_cf.rel_residual,
+        },
+        "lever_core_tet4_15lbf": {
+            "solver": "TET4",
+            "elements": tet_lc.n_elements, "nodes": tet_lc.n_nodes,
+            "p99_vm_mpa": round(tet_lc.p99_von_mises_mpa, 2),
+            "max_vm_mpa": round(tet_lc.max_von_mises_mpa, 2),
+            "max_disp_mm": round(tet_lc.max_disp_mm, 4),
+            "safety_factor": round(tet_lc.safety_factor, 2),
+            "rel_residual": tet_lc.rel_residual,
+        },
     }
 
 

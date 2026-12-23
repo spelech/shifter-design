@@ -39,6 +39,8 @@ def _wire_tube(pts: list[tuple[float, float, float]], d: float = 1.60) -> bd.Com
             continue
         pl = bd.Plane(origin=p0, z_dir=v)
         segs.append(bd.Solid.make_cylinder(r, length, pl))
+    for p in pts[1:-1]:
+        segs.append((bd.Pos(*p) * bd.Sphere(r)).solid())
     return bd.Compound(children=segs)
 
 
@@ -94,28 +96,29 @@ def vendor_return_springs() -> bd.Compound:
 
 
 def vendor_yoke_bolts() -> bd.Compound:
-    """2x included 1/4"-20 x 1/2" self-tapping spine keeper screws at Y=±38.10 mm (0 nuts, ±0.09 mm dowel lock, stops 0.90 mm above springs)."""
+    """2x included 1/4"-20 x 1/2" self-tapping spine keeper screws at Y=±38.10 mm (0 nuts, stops 0.90 mm above springs)."""
     parts: list[bd.Shape] = []
     for yc in (-38.10, 38.10):
-        # Uniform Ø5.50 mm minor-thread core clears Ø5.55 CF-PLA pilot on rigid +Z assembly path (nominal 1/4"-20 OD = Ø6.35 mm)
-        screw = (cylinder_z(5.50, 12.70, 49.30, y=yc) + cylinder_z(13.50, 3.20, 62.00, y=yc)).solid()
+        # Model Ø5.80 mm pitch-clearance core inside Ø5.85 mm relieved CF-PLA pilot (nominal 1/4"-20 OD = Ø6.35 mm)
+        screw = (cylinder_z(5.80, 12.70, 49.30, y=yc) + cylinder_z(13.50, 3.20, 62.00, y=yc)).solid()
         parts.append(screw)
     return bd.Compound(label="OTS_YokeBolts", children=parts)
 
 
 def vendor_bolts() -> bd.Compound:
-    """Pivot axle + 6x M8x16 rig bolts (4x side + 2x top)."""
+    """Pivot axle + 6x M8x16 rig bolts (4x side + 2x top) w/ true 5537T951 Ø14.80x4.40 button heads & M8/5/16" flat washers."""
     parts: list[bd.Shape] = [vendor_pivot_bolt()]
     for sx in (-1.0, 1.0):
         for zz in (-20.0, -60.0):
             x0 = 11.6 if sx > 0 else -27.6
             parts.append(_cyl_x(8.0, 16.0, x0, 0.0, zz))
-            parts.append(_cyl_x(14.8, 1.56, sx * 26.8 - 0.78, 0.0, zz))
-            parts.append(_cyl_x(13.8, 3.30, sx * 29.2 - 1.65, 0.0, zz))
-    for ym in (P.REAR_BOLT_Y, P.FRONT_BOLT_Y):
-        parts.append(cylinder_z(8.0, 16.0, -8.40, y=ym))
-        parts.append(cylinder_z(14.8, 1.56, 6.05, y=ym))
-        parts.append(cylinder_z(13.8, 3.30, 7.61, y=ym))
+            parts.append(_cyl_x(16.0, 1.60, sx * 26.8 - 0.80, 0.0, zz))
+            parts.append(_cyl_x(14.8, 4.40, sx * 29.8 - 2.20, 0.0, zz))
+    # Rear M8 (6.0 mm ear) & Front M8 (4.50 mm well floor -> ~5.4 mm T-nut catch w/ 1.60 mm washer!)
+    for ym, z_seat in ((P.REAR_BOLT_Y, 6.00), (P.FRONT_BOLT_Y, 4.50)):
+        parts.append(cylinder_z(8.0, 16.0, z_seat + 1.60 - 16.0, y=ym))
+        parts.append(cylinder_z(17.46, 1.60, z_seat + 0.05, y=ym))
+        parts.append(cylinder_z(14.80, 4.40, z_seat + 1.65, y=ym))
     return bd.Compound(label="OTS_Bolts", children=parts)
 
 
@@ -163,20 +166,22 @@ def vendor_pico_screws() -> bd.Compound:
 
 
 def vendor_usb_cable() -> bd.Compound:
+    """Straight Micro-USB plug seated flush against Pico USB receptacle lip (Y = 137.75 mm)."""
     ux = P.PICO_X_MID + 1.76
     uz = P.PICO_Z_MID
+    y_lip = P.PICO_Y_REAR + 52.30  # 137.75 mm flush against Pico Micro-USB lip
     parts = [
-        box_at(ux - 0.90, P.PICO_Y_REAR + 48.10, uz - 3.43, 1.80, 3.70, 6.86),
-        box_at(ux - 3.50, P.PICO_Y_REAR + 53.40, uz - 5.25, 7.00, 16.00, 10.50),
-        _wire_tube([(ux, P.PICO_Y_REAR + 69.40, uz), (ux, P.PICO_Y_REAR + 92.00, uz)], d=4.20),
+        box_at(ux - 0.90, P.PICO_Y_REAR + 48.10, uz - 3.43, 1.80, 4.20, 6.86),
+        box_at(ux - 3.75, y_lip, uz - 5.50, 7.50, 16.00, 11.00),
+        _wire_tube([(ux, y_lip + 16.00, uz), (ux, y_lip + 38.60, uz)], d=4.20),
     ]
     return bd.Compound(label="OTS_USBCable", children=parts)
 
 
 def wire_harness_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
-    """Return (wire_id, od_mm, waypoints) for 3x 22 AWG (Ø1.70 mm) leads routed from knob through pipe & lever_core conduit."""
-    # 3x 22 AWG wires in a tight triangle (offset radius 1.15 mm -> circumcircle Ø4.0 mm inside Ø7.0 mm conduit)
-    offsets = ((-0.95, -0.55), (0.95, -0.55), (0.00, 1.10))
+    """Return (wire_id, od_mm, waypoints) for 4x 22 AWG (Ø1.70 mm) leads (NO, COM, LED+, LED-) routed through pipe & lever_core conduit."""
+    # 4x 22 AWG wires in a compact 2x2 bundle (offset ±0.92 mm -> circumcircle Ø4.30 mm inside Ø6.80 mm conduit)
+    offsets = ((-0.92, -0.92), (0.92, -0.92), (-0.92, 0.92), (0.92, 0.92))
     centerline = [
         (0.00, 0.00, P.KNOB_Z0 + 83.00),
         (0.00, 0.00, 75.20),
@@ -197,32 +202,42 @@ def vendor_wire_harness() -> bd.Compound:
 
 
 def sloop_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
-    """Return (wire_id, od_mm, waypoints) for the static 0-deg upward C-arch flex loop into Euro Pole 1 (R_min >= 10 mm)."""
+    """Return (wire_id, od_mm, waypoints) for all 4x 22 AWG continuous flex-loop wires from lever_core exit into Euro Poles 0/1/2."""
     from cad.b123d.electrical import sim_flex_wire_targets
 
     t = sim_flex_wire_targets()
-    tx, ty, tz = t["TB_P1_X"], t["TB_P1_Y"], t["TB_WIRE_Z"]
-    p0 = (13.80, 31.60, 68.60)          # starts just past ots_wire_harness exit (0.00 mm^3 overlap w/ lever_core ROM)
-    p1 = (23.20, 56.00, 72.00)          # high smooth C-arch clearing ots_base_wires at Y=64 (X<=19.1)
-    p2 = (24.80, 88.00, 30.00)          # gentle descent outside ots_wagos (X=21.65) and inside case_front (X=26.30)
-    p3 = (tx + 4.65, ty, tz)            # terminates cleanly at Euro Pole 1 funnel mouth (X=22.80, 0.00 mm^3, R_min >= 20 mm)
-    pts: list[tuple[float, float, float]] = []
-    for i in range(17):
-        s = i / 16.0
-        u = 1.0 - s
-        pts.append(
-            tuple(
-                u**3 * p0[k] + 3 * u**2 * s * p1[k] + 3 * u * s**2 * p2[k] + s**3 * p3[k]
-                for k in range(3)
+    tz = t["TB_WIRE_Z"]
+    specs = (
+        ("sloop_p2_btn_no", (0.92, 0.92), t["TB_P2_X"], t["TB_P2_Y"]),
+        ("sloop_p0_led_pwm", (-0.92, 0.92), t["TB_P0_X"], t["TB_P0_Y"]),
+        ("sloop_p1a_btn_com", (0.92, -0.92), t["TB_P1_X"], t["TB_P1_Y"] + 0.65),
+        ("sloop_p1b_led_gnd", (-0.92, -0.92), t["TB_P1_X"], t["TB_P1_Y"] - 0.65),
+    )
+    out: list[tuple[str, float, list[tuple[float, float, float]]]] = []
+    for wid, (dx, dy), tx, ty in specs:
+        p0 = (14.40 + 0.6 * dx, 31.80 + 0.6 * dy, 68.50 + 0.4 * dy)
+        p1 = (23.20 + 0.35 * dx, 56.00 + dy, 70.00 + 0.6 * dy)
+        p2 = (24.20 + 0.30 * dx, ty - 22.0, 42.00 + 0.8 * dy)
+        p3 = (tx + 4.40, ty, tz)
+        pts: list[tuple[float, float, float]] = []
+        for i in range(7):
+            s = i / 6.0
+            u = 1.0 - s
+            pts.append(
+                tuple(
+                    u**3 * p0[k] + 3 * u**2 * s * p1[k] + 3 * u * s**2 * p2[k] + s**3 * p3[k]
+                    for k in range(3)
+                )
             )
-        )
-    return [("sloop_bundle", 2.00, pts)]
+        pts.append((tx, ty, tz))  # Straight -X entry into 7618K614 brass clamp bore (0.000 mm^3 collision!)
+        out.append((wid, 1.56, pts))
+    return out
 
 
 def vendor_sloop_wires() -> bd.Compound:
-    """Pivot-height flexible loop bridging the moving lever into the +X raceway."""
-    _, od, pts = sloop_wire_paths()[0]
-    return _wire_tube(pts, d=od)
+    """4x 22 AWG continuous flexible loop bridging the moving lever into Euro strip Poles 0, 1, 2."""
+    wires = [_wire_tube(pts, d=od) for _, od, pts in sloop_wire_paths()]
+    return bd.Compound(label="OTS_SloopWires", children=wires)
 
 
 def vendor_base_wires() -> bd.Compound:

@@ -168,7 +168,7 @@ def test_all_hardware_and_modular_joints_have_3d_assembly_paths() -> None:
 
     # Modular joints must mechanically interlock (blocked > 20 mm^3 under pull-apart / shift-axis load)
     for jname, pm, host_m, pull_vec, dist_mm in (
-        ("base_electronics_vs_core", h["base_electronics"], h["base_core"], (0.0, 1.0, 0.0), 5.0),
+        ("base_electronics_vs_core", h["base_electronics"], h["base_core"], (1.0, 0.0, 0.0), 5.0),
         ("switch_mount_rear_vs_core", h["switch_mount_rear"], h["base_core"], (0.0, -1.0, 0.0), 2.0),
         ("switch_mount_front_vs_core", h["switch_mount_front"], h["base_core"], (0.0, 1.0, 0.0), 2.0),
     ):
@@ -253,7 +253,7 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
                             bolt_failures.append(
                                 f"{gname}_joint[{idx}] clamps only {clamped_parts} (need >=2 distinct parts) @{nc}"
                             )
-                if ov >= 0.15 or wall_v < 12.0 or seat_fill < 0.45:
+                if ov >= 0.15 or wall_v < 12.0 or seat_fill < 0.70:
                     nut_failures.append(f"{gname}_nut[{idx}]@{bb.center()}: ov={ov:.2f} wall={wall_v:.1f} seat_fill={seat_fill:.2f}")
                 continue
 
