@@ -167,20 +167,21 @@
         PIVOT_Z - yL * sa + dzL * ca + 22 * ef,
       ];
     }
-    const tbWireZ = TB_WIRE_Z, tbYInNeg = TB_WIRE_Y_NEG;
+    const tbWireZ = TB_WIRE_Z;
     const wireSpecs = [
-      { e: [ 0.85,  0.85], tx: TB_P2_X,       z3: 22.10, r: 0.82 },
-      { e: [-0.85,  0.85], tx: TB_P0_X,       z3: 22.10, r: 0.82 },
-      { e: [ 0.85, -0.85], tx: TB_P1_X + 0.7, z3: 21.60, r: 0.82 },
-      { e: [-0.85, -0.85], tx: TB_P1_X - 0.7, z3: 21.60, r: 0.82 },
+      { e: [ 0.85,  0.85], tx: TB_P2_X, ty: TB_P2_Y,       z3: 22.10, r: 0.82 },
+      { e: [-0.85,  0.85], tx: TB_P0_X, ty: TB_P0_Y,       z3: 22.10, r: 0.82 },
+      { e: [ 0.85, -0.85], tx: TB_P1_X, ty: TB_P1_Y + 0.7, z3: 21.60, r: 0.82 },
+      { e: [-0.85, -0.85], tx: TB_P1_X, ty: TB_P1_Y - 0.7, z3: 21.60, r: 0.82 },
     ];
     wireSpecs.forEach((ws, idx) => {
-      const p0 = rotHubExit(ws.e[0], 23.5, ws.e[1]);
-      const p1 = rotHubExit(ws.e[0], 40.5, ws.e[1]);
-      // Route along the +X wire corridor (X~25.5, clear of sw_cart_f X<=20.9) past Y=71.45 before turning into Euro strip
-      const p2 = [25.5 + ws.e[0], 68.0, 38.0 + ws.e[1]];
-      const p3 = [24.5 + ws.e[0], 81.5, ws.z3 + 2.5];
-      const wm = buildBezierWireMesh(p0, p1, p2, p3, [ws.tx, tbYInNeg, tbWireZ], ws.r, 24, 6);
+      // Match ots_wire_harness exit at lever_core +Y hub (X=13.5, Y=29.0, Z=67.2 -> dzL=+7.20 above PIVOT_Z=60.0)
+      const p0 = rotHubExit(ws.e[0], 29.0, 7.20 + ws.e[1]);
+      const p1 = rotHubExit(ws.e[0], 43.0, 14.0 + ws.e[1]);
+      // Route cleanly inside the symmetric ±26.30 mm shell (X<=21.5) to the 90-deg rotated Euro strip +X poles
+      const p2 = [21.2 + 0.4 * ws.e[0], 78.0, 56.0 + ws.e[1]];
+      const p3 = [ws.tx + 2.4, ws.ty - 10.0, ws.z3];
+      const wm = buildBezierWireMesh(p0, p1, p2, p3, [ws.tx, ws.ty, tbWireZ], ws.r, 24, 6);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].pos); gl.bufferData(gl.ARRAY_BUFFER, wm.pos, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].nrm); gl.bufferData(gl.ARRAY_BUFFER, wm.nrm, gl.DYNAMIC_DRAW);
       flexWireBufs[idx].count = wm.count;
@@ -202,14 +203,10 @@
       const targetOpen = state.caseOpen ? 85.0 : 0.0;
       state.caseOpenDeg += (targetOpen - state.caseOpenDeg) * Math.min(1, dt * 7.5);
     }
-    const rearHingeRot = m4Mul(
-      m4Translate(0, HINGE_REAR_Y, HINGE_REAR_Z),
-      m4Mul(m4RotX(state.caseOpenDeg), m4Translate(0, -HINGE_REAR_Y, -HINGE_REAR_Z))
-    );
-    const frontHingeRot = m4Mul(
-      m4Translate(0, HINGE_FRONT_Y, HINGE_FRONT_Z),
-      m4Mul(m4RotX(-state.caseOpenDeg), m4Translate(0, -HINGE_FRONT_Y, -HINGE_FRONT_Z))
-    );
+    // v8.6 slide-in bolted clamshell: linear ±Y slide-out (0..110 mm, 0 hinges, clears plugged-in USB cable!)
+    const caseSlideMm = (state.caseOpenDeg / 85.0) * 110.0;
+    const rearSlideMat = m4Translate(0, -caseSlideMm, 0);
+    const frontSlideMat = m4Translate(0, caseSlideMm, 0);
 
     function getModelAndAlpha(m) {
       if (state.hiddenParts.has(m.id)) {
@@ -231,16 +228,19 @@
       } else if (m.group === "btn_cap") {
         model = m4Mul(leverRot, m4Mul(expMat, m4Translate(0, 0, -state.btnMm)));
       } else if (m.group === "sw_roller_f" || m.group === "sw_roller_r") {
-        const active = (m.group === "sw_roller_f" && state.angle > SW_ENGAGE_DEG) || (m.group === "sw_roller_r" && state.angle < -SW_ENGAGE_DEG);
+        const sy = m.group === "sw_roller_f" ? 1.0 : -1.0;
+        const active = (sy > 0 && state.angle > SW_ENGAGE_DEG) || (sy < 0 && state.angle < -SW_ENGAGE_DEG);
         const dep = active ? kin.swDepMm : 0.0;
-        // Pivot around the genuine 7779K62 lever hinge pin (-3.10, 27.50) with 10.38 mm arm to roller (-13.48)
-        const hingeDeg = -(Math.atan2(dep, 10.38) * 180 / Math.PI);
-        const hingeRot = m4Mul(m4Translate(-3.10, 0, 27.50), m4Mul(m4RotY(hingeDeg), m4Translate(3.10, 0, -27.50)));
+        // Pivot around the genuine YZ-plane 7779K62 lever hinge pin (Y=±SW_ROLLER_HINGE_Y, Z=SW_ROLLER_HINGE_Z) around X
+        const hy = sy * SW_ROLLER_HINGE_Y;
+        const hz = SW_ROLLER_HINGE_Z;
+        const hingeDeg = sy * (Math.atan2(dep, SW_ROLLER_ARM) * 180 / Math.PI);
+        const hingeRot = m4Mul(m4Translate(0, hy, hz), m4Mul(m4RotX(hingeDeg), m4Translate(0, -hy, -hz)));
         model = m4Mul(expMat, hingeRot);
       } else if (m.group === "case_rear") {
-        model = m4Mul(expMat, rearHingeRot);
+        model = m4Mul(expMat, rearSlideMat);
       } else if (m.group === "case_front") {
-        model = m4Mul(expMat, frontHingeRot);
+        model = m4Mul(expMat, frontSlideMat);
       }
       const rgb = (m.group === "btn_cap" && state.btnMm >= 1.1) ? [0.96, 0.25, 0.25] : m.rgb;
       let alpha = state.xray ? m.alphaXray : m.alpha;
@@ -291,7 +291,7 @@
     const fN = Math.abs(kin.knobForceN);
     document.getElementById("statForce").textContent = `${throwMm.toFixed(1)} mm \u00b7 ${(fN*0.224809).toFixed(1)} lbf (${fN.toFixed(0)} N)`;
     document.getElementById("statPlunger").textContent = `Drop ${kin.zDrop.toFixed(2)}mm \u00b7 ${kin.fnLbf.toFixed(0)} lbf`;
-    document.getElementById("statShaft").textContent = `Steel Bolts + Flat Strikers`;
+    document.getElementById("statShaft").textContent = `Steel Bolts + YZ Dwell Cam`;
     document.getElementById("statSafety").textContent = `${kin.safetyFactor.toFixed(1)}x Return SF`;
 
     drawForceChart();

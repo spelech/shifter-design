@@ -12,7 +12,9 @@ import build123d as bd
 from cad.b123d import params as P
 from cad.b123d.helpers import box_at, cylinder_z
 from cad.b123d.vendor import (
+    is_switch_roller_solid,
     load_vendor_step,
+    switch_placement,
     vendor_pivot_bolt,
     vendor_plunger_ball_step,
     vendor_plunger_body_step,
@@ -68,8 +70,8 @@ def vendor_tnuts() -> bd.Compound:
 
 
 def vendor_euro_strip() -> bd.Compound:
-    """Genuine McMaster 7618K614.step (Molex M800-01-06-5-M1) 6-pole Euro strip, upright (screws +Z)."""
-    strip = load_vendor_step("mcmaster_7618K614.step").moved(bd.Rotation(-90, 0, 0))
+    """Genuine McMaster 7618K614.step 6-pole Euro strip rotated 90 deg along Y (screws +Z, symmetric +-28.7 mm shell)."""
+    strip = load_vendor_step("mcmaster_7618K614.step").moved(bd.Rotation(0, 0, 90) * bd.Rotation(-90, 0, 0))
     bb = strip.bounding_box()
     return bd.Compound(
         label="OTS_7618K614_EuroStrip",
@@ -146,22 +148,18 @@ def vendor_plunger_ball() -> bd.Solid:
 
 
 def vendor_sw_roller(sy: float) -> bd.Compound:
-    """Genuine McMaster 7779K62.step hinged roller lever & wheel for animated switch actuation."""
+    """Genuine McMaster 7779K62.step hinged roller lever & wheel for animated YZ switch actuation."""
     sw = load_vendor_step("mcmaster_7779K62.step")
-    sw_placed = sw.moved(bd.Pos(P.SW_X_OFF, sy * P.SW_Y, P.SW_Z_BOT + P.SW_H / 2.0) * bd.Rotation(90, 0, 0))
-    lever_solids = [s for s in sw_placed.solids() if s.bounding_box().max.Z > 32.0]
+    sw_placed = sw.moved(switch_placement(sy))
+    lever_solids = [s for s in sw_placed.solids() if is_switch_roller_solid(s)]
     return bd.Compound(label=f"OTS_SwRoller_{'F' if sy > 0 else 'R'}", children=lever_solids)
 
 
 def vendor_pico_screws() -> bd.Compound:
-    """2x M3x5 SHCS Pi Pico keeper screws seated flush against outer Pico cradle ear/pillar faces."""
-    parts = [
-        _cyl_x(2.75, 5.00, -25.75, 105.00 + P.D_BASE_SHIFT, 34.40),
-        _cyl_x(5.50, 3.00, -20.75, 105.00 + P.D_BASE_SHIFT, 34.40),
-        _cyl_x(2.75, 5.00, -19.02, 83.80 + P.D_BASE_SHIFT, 21.00),
-        _cyl_x(5.50, 3.00, -14.02, 83.80 + P.D_BASE_SHIFT, 21.00),
-    ]
-    return bd.Compound(label="OTS_PicoScrews", children=parts)
+    """1x horizontal M3x10 SHCS + 1x captive M3 hex nut locking pico_keeper.stl into base_electronics top tab."""
+    from cad.b123d.fasteners import build_pico_keeper_fasteners
+
+    return build_pico_keeper_fasteners(simple=True)
 
 
 def vendor_usb_cable() -> bd.Compound:
@@ -199,14 +197,26 @@ def vendor_wire_harness() -> bd.Compound:
 
 
 def sloop_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
-    """Return (wire_id, od_mm, waypoints) for the static pivot-height flexible loop."""
-    return [
-        (
-            "sloop_bundle",
-            2.00,
-            [(13.5, 29.0, 67.2), (24.0, 36.0, 38.0), (30.2, 44.0, 12.5), (30.2, 82.0, 12.5)],
-        ),
-    ]
+    """Return (wire_id, od_mm, waypoints) for the static 0-deg upward C-arch flex loop into Euro Pole 1 (R_min >= 10 mm)."""
+    from cad.b123d.electrical import sim_flex_wire_targets
+
+    t = sim_flex_wire_targets()
+    tx, ty, tz = t["TB_P1_X"], t["TB_P1_Y"], t["TB_WIRE_Z"]
+    p0 = (13.80, 31.60, 68.60)          # starts just past ots_wire_harness exit (0.00 mm^3 overlap w/ lever_core ROM)
+    p1 = (23.20, 56.00, 72.00)          # high smooth C-arch clearing ots_base_wires at Y=64 (X<=19.1)
+    p2 = (24.80, 88.00, 30.00)          # gentle descent outside ots_wagos (X=21.65) and inside case_front (X=26.30)
+    p3 = (tx + 4.65, ty, tz)            # terminates cleanly at Euro Pole 1 funnel mouth (X=22.80, 0.00 mm^3, R_min >= 20 mm)
+    pts: list[tuple[float, float, float]] = []
+    for i in range(17):
+        s = i / 16.0
+        u = 1.0 - s
+        pts.append(
+            tuple(
+                u**3 * p0[k] + 3 * u**2 * s * p1[k] + 3 * u * s**2 * p2[k] + s**3 * p3[k]
+                for k in range(3)
+            )
+        )
+    return [("sloop_bundle", 2.00, pts)]
 
 
 def vendor_sloop_wires() -> bd.Compound:

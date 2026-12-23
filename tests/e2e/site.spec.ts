@@ -1,6 +1,9 @@
+import { readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { test, expect, type Page } from '@playwright/test'
 
 const ROUTES = ['/', '/simulator', '/bom', '/assembly', '/engineering', '/downloads']
+const PRINTED_STL_FILES = readdirSync(resolve(process.cwd(), 'cad/stl')).filter((f) => f.endsWith('.stl')).sort()
 
 async function assertZeroHorizontalOverflow(page: Page, route: string) {
   const metrics = await page.evaluate(() => ({
@@ -49,14 +52,13 @@ test.describe('VitePress Showcase E2E & Layout Stability Audit', () => {
     expect(brokenImages, `Broken assembly images: ${brokenImages.join(', ')}`).toEqual([])
   })
 
-  test('Downloads catalog exposes all 11 v8.2 printable STLs, HLR drawings, and GLB bundles', async ({ page }) => {
+  test('Downloads catalog exposes all printable STLs, HLR drawings, and GLB bundles', async ({ page }) => {
     await page.goto('/downloads', { waitUntil: 'networkidle' })
     const stlLinks = page.locator('a[download$=".stl"]')
-    await expect(stlLinks).toHaveCount(11)
-    await expect(page.locator('a[download="base_core.stl"]')).toBeVisible()
-    await expect(page.locator('a[download="case_rear.stl"]')).toBeVisible()
-    await expect(page.locator('a[download="case_front.stl"]')).toBeVisible()
-    await expect(page.locator('a[download="knob_24mm_arcade.stl"]')).toBeVisible()
+    await expect(stlLinks).toHaveCount(PRINTED_STL_FILES.length)
+    for (const stl of ['base_core.stl', 'base_electronics.stl', 'switch_mount_rear.stl', 'switch_mount_front.stl', 'pico_keeper.stl', 'case_rear.stl', 'case_front.stl', 'knob_24mm_arcade.stl']) {
+      await expect(page.locator(`a[download="${stl}"]`)).toBeVisible()
+    }
     await expect(page.locator('a[download="sequential_shifter_colored.glb"]')).toBeVisible()
     await expect(page.locator('a[download="lever_core_sheet.svg"]')).toBeVisible()
   })

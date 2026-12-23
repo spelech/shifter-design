@@ -22,7 +22,7 @@ Mandatory architectural guidelines, mechanical verification rules, and workflow 
 ## 2. Anti-Test Theatre & Mechanical Verification
 
 Every CAD or simulator change must pass real B-Rep geometry, manifold mesh, and browser verification (never mock CAD or WebGL payloads):
-1. **Zero Non-Manifold Half-Edges**: All `13` printable `.stl` files in [`cad/stl/`](cad/stl/) (`13` rigid CF-PLA) must exhibit **`0` unpaired directed half-edges**.
+1. **Zero Non-Manifold Half-Edges**: All `11` printable `.stl` files in [`cad/stl/`](cad/stl/) must exhibit **`0` unpaired directed half-edges**.
 2. **Multi-Lot Vendor B-Rep Tolerance**: Hex sockets and counterbores must accommodate both catalog-nominal (`5/8" = 15.88 mm` AF) and measured `.STEP` (`16.51 mm` AF) vendor bar-stock tolerances using narrow sacrifice crush ribs.
 3. **UI & Layout Verification**: Any VitePress or simulator UI Pull Request must build cleanly (`npm run docs:build`), pass automated Playwright layout checks (zero horizontal overflow, mobile fit), and include visual screenshots in the PR description.
 
@@ -40,7 +40,7 @@ Use the project `.venv` (Python 3.12 + `build123d`, `cadquery-ocp`, `bd-warehous
 .venv/bin/python -m scripts.inspect_section --presets
 .venv/bin/python -m pytest
 
-# 2. Native build123d B-Rep STEP export (all 15 printed parts + mated kinematic --assembly)
+# 2. Native build123d B-Rep STEP export (all 11 printed parts + mated kinematic --assembly)
 .venv/bin/python -m cad.b123d.assembly --assembly
 
 # 3. Full Lint & Deterministic Guardrail + B-Rep / TET4 FEA / Manifold Test Suite

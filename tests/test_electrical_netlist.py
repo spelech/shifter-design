@@ -20,11 +20,11 @@ def _min_distance_to_shape(pt: tuple[float, float, float], shape: bd.Shape) -> f
 
 
 def test_euro_strip_is_oriented_upright_with_screws_facing_up() -> None:
-    """7618K614 Euro strip must sit upright (19.05 mm Z height, 18.29 mm Y wire-entry depth, screws on top)."""
+    """7618K614 Euro strip must sit upright rotated 90 deg along Y (45.46 mm Y length, 18.29 mm X depth, 19.05 mm Z height)."""
     strip = vendor_euro_strip()
     bb = strip.bounding_box()
-    assert abs(bb.size.X - 45.46) <= 0.25, f"Unexpected Euro strip length X={bb.size.X:.2f}"
-    assert abs(bb.size.Y - 18.29) <= 0.25, f"Euro strip appears sideways: Y={bb.size.Y:.2f} (expected 18.29 mm)"
+    assert abs(bb.size.X - 18.29) <= 0.25, f"Euro strip X depth mismatch: X={bb.size.X:.2f} (expected 18.29 mm)"
+    assert abs(bb.size.Y - 45.46) <= 0.25, f"Unexpected Euro strip Y length: Y={bb.size.Y:.2f} (expected 45.46 mm)"
     assert abs(bb.size.Z - 19.05) <= 0.25, f"Euro strip height Z={bb.size.Z:.2f} (expected 19.05 mm)"
 
 

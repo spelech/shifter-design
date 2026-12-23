@@ -138,10 +138,11 @@ def layout_parts_on_plate(
 
 
 BASE_AND_MECH_PLATE_NAMES: tuple[str, ...] = (
-    "base_core_rear",
-    "base_core_center",
-    "base_core_front",
+    "base_core",
     "base_electronics",
+    "switch_mount_rear",
+    "switch_mount_front",
+    "pico_keeper",
     "detent_insert",
     "lever_core",
 )
@@ -149,7 +150,7 @@ CASE_AND_KNOB_PLATE_NAMES: tuple[str, ...] = ("case_rear", "case_front", "knob")
 
 
 def build_base_and_mech_plate_parts() -> list[bd.Solid]:
-    """Build the 8 modular base, switch cartridge, detent, and lever printable parts."""
+    """Build the 7 base, switch cartridge, Pico keeper, detent, and lever printable parts."""
     return [build_named_shape(name).solid() for name in BASE_AND_MECH_PLATE_NAMES]
 
 

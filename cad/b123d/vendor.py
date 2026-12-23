@@ -106,26 +106,36 @@ def vendor_pivot_bolt() -> bd.Compound:
     return bd.Compound(label="OTS_91259A591_PivotAxle", children=[bolt.moved(b_loc), nut.moved(n_loc)])
 
 
+def switch_placement(sy: float) -> bd.Location:
+    """Return the assembly Location for front (`sy=+1`) or rear (`sy=-1`) VERT_TABS_UP YZ-plane 7779K62 switch."""
+    rot_f = bd.Rotation(90, 0, 0) * bd.Rotation(0, 0, 90) * bd.Rotation(90, 0, 0)
+    rot = rot_f if sy > 0 else (bd.Rotation(0, 0, 180) * rot_f)
+    return bd.Pos(P.SW_X_CTR, sy * P.SW_Y, P.SW_Z_CTR) * rot
+
+
+def is_switch_roller_solid(solid: bd.Solid) -> bool:
+    """Return True if a placed 7779K62 solid belongs to the hinged roller lever/wheel (`|Y| < 48.5 mm`)."""
+    bb = solid.bounding_box()
+    return min(abs(bb.min.Y), abs(bb.max.Y)) < 48.5
+
+
 def vendor_switches(include_roller: bool = True) -> bd.Compound:
-    """2x genuine McMaster 7779K62.step Omron V-15G5 switches + 2x 7820K11 NO flags + 2x bottom COM straight spades."""
+    """2x genuine McMaster 7779K62.step VERT_TABS_UP switches + 4x mirrored blade-aligned 7820K11 flags pointing +X."""
     sw = load_vendor_step("mcmaster_7779K62.step")
     flag = load_vendor_step("mcmaster_7820K11.step")
-    rot = bd.Rotation(90, 0, 0)
+    # Blade width along X, mouth opens -Z down onto upward tabs, crimp barrel points +X; mirrored cleanly for rear
+    flag_rot_f = bd.Rotation(180, 0, 0) * bd.Rotation(0, 90, 0) * bd.Rotation(0, 0, -90)
+    no_f = flag.moved(bd.Pos(P.SW_X_CTR, 64.17 + 1.22, P.SW_NO_TAB_Z) * flag_rot_f)
+    com_f = flag.moved(bd.Pos(P.SW_X_CTR, 71.50, P.SW_COM_TAB_Z) * flag_rot_f)
     parts: list[bd.Shape] = []
     for sy in (-1.0, 1.0):
-        yc = sy * P.SW_Y
-        sw_placed = sw.moved(bd.Pos(P.SW_X_OFF, yc, P.SW_Z_BOT + P.SW_H / 2.0) * rot)
+        sw_placed = sw.moved(switch_placement(sy))
         if include_roller:
             parts.append(sw_placed)
         else:
-            # Exclude the hinged roller lever & wheel (Z_max > 32 mm) so sw_roller_f/r can animate them
-            parts.extend(s for s in sw_placed.solids() if s.bounding_box().max.Z <= 32.0)
-        # Lower +X NO tab (Z=16.48, matching electrical.py sw_*_no): 7820K11 90-deg flag, open mouth -X
-        flag_rot = bd.Rotation(90.0 * sy, 0.0, -90.0)
-        parts.append(flag.moved(bd.Pos(15.80, yc, 16.48) * flag_rot))
-        # Bottom COM tab (X=-2.35..+7.65, Z=10.88, matching electrical.py sw_*_com): full 19.5 mm straight .187" insulated QD (7243K128)
-        parts.append(bd.Pos(4.15, yc, 10.88) * bd.Box(8.0, 4.6, 6.4))
-        parts.append(bd.Pos(8.15, yc, 10.88) * bd.Rotation(0, 90, 0) * bd.Cylinder(2.2, 11.5, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
+            parts.extend(s for s in sw_placed.solids() if not is_switch_roller_solid(s))
+        parts.append(no_f if sy > 0 else no_f.mirror(bd.Plane.XZ))
+        parts.append(com_f if sy > 0 else com_f.mirror(bd.Plane.XZ))
     return bd.Compound(label="OTS_7779K62_Switches", children=parts)
 
 
@@ -171,13 +181,3 @@ def vendor_plunger_ball_step() -> bd.Solid:
     bb = ball.bounding_box()
     c = bb.center()
     return ball.moved(bd.Rotation(-90, 0, 0) * bd.Pos(-c.X, -c.Y, -c.Z))
-
-
-def vendor_case_magnets(is_front: bool) -> bd.Compound:
-    """4x genuine McMaster 5862K103.step 1/4in x 1/8in N52 disc magnets seated in rear or front clamshell pockets."""
-    mag = load_vendor_step("mcmaster_5862K103.step")
-    rot = bd.Rotation(90, 0, 0)
-    yc = (P.CASE_SPLIT_GAP + P.CASE_MAG_T / 2.0) if is_front else -(P.CASE_SPLIT_GAP + P.CASE_MAG_T / 2.0)
-    parts = [mag.moved(bd.Pos(mx, yc, mz) * rot) for mx, mz in P.CASE_MAG_POSITIONS]
-    label = "OTS_5862K103_Magnets_Front" if is_front else "OTS_5862K103_Magnets_Rear"
-    return bd.Compound(label=label, children=parts)

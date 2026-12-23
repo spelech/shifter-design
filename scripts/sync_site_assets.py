@@ -92,7 +92,7 @@ def sync_public_assets() -> None:
     if slicer_dl.exists():
         shutil.rmtree(slicer_dl)
     if slicer_src.exists():
-        shutil.copytree(slicer_src, slicer_dl)
+        shutil.copytree(slicer_src, slicer_dl, ignore=shutil.ignore_patterns("*.3mf", "*.bgcode"))
 
     sim_dst = PUBLIC_DIR / "sim"
     if sim_dst.exists():

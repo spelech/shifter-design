@@ -48,7 +48,6 @@ def test_shifter_fea_results_json_and_heatmaps_present() -> None:
     assert data["side_plate_torsion_braced"]["max_disp_mm"] < data["side_plate_torsion_naked"]["max_disp_mm"] * 0.05
     assert data["rocker_spine_15lbf"]["safety_factor"] >= 2.0
     assert data["lever_core_15lbf"]["safety_factor"] >= 4.0
-    assert data["base_core_front_50lbf_slam"]["safety_factor"] >= 10.0
     assert data["base_core_50lbf_slam"]["safety_factor"] >= 10.0
     assert data["detent_insert_50lbf"]["safety_factor"] >= 12.0
     assert data["case_clamshell_torsion"]["safety_factor"] >= 15.0
@@ -58,7 +57,6 @@ def test_shifter_fea_results_json_and_heatmaps_present() -> None:
         "fea_02_side_plate_torsion.png",
         "fea_03_rocker_spine_stop.png",
         "fea_04_lever_core_collar.png",
-        "fea_05_base_core_front_slam.png",
         "fea_06_detent_insert_snap.png",
         "fea_07_case_clamshell_torsion.png",
         "fea_08_base_core_slam.png",

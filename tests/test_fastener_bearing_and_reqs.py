@@ -14,7 +14,7 @@ bd = pytest.importorskip("build123d")
 
 from cad.b123d import params as P  # noqa: E402
 from cad.b123d.part_base_modular import (  # noqa: E402
-    build_base_core_center,
+    build_base_core,
     build_base_electronics,
 )
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade  # noqa: E402
@@ -33,23 +33,23 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 def test_zero_brep_overlap_on_pico_and_detent_washers() -> None:
     """REQ-DET-01 & REQ-ELEC-01: Zero B-Rep interference against genuine Pico-R3 and #10 Grade-8 washers."""
-    bcc = build_base_core_center()
-    inter_w = bcc & vendor_detent_washers()
-    assert inter_w.volume <= 0.001, f"base_core_center overlaps #10 washers by {inter_w.volume:.4f} mm^3"
+    bc = build_base_core()
+    inter_w = bc & vendor_detent_washers()
+    assert inter_w.volume <= 0.001, f"base_core overlaps #10 washers by {inter_w.volume:.4f} mm^3"
 
     be = build_base_electronics()
     inter_p = be & vendor_pico()
     assert inter_p.volume <= 0.001, f"base_electronics overlaps Pico-R3 by {inter_p.volume:.4f} mm^3"
 
 
-def test_base_electronics_hinge_boss_envelope_matches_front_hinge_datum() -> None:
-    """REQ-ELEC-01 & REQ-CASE-01: base_electronics front hinge boss must not double-shift past HINGE_FRONT_Y + 5.5 mm."""
+def test_base_electronics_envelope_matches_slide_clamshell_datum() -> None:
+    """REQ-ELEC-01 & REQ-CASE-01: base_electronics front deck must not double-shift past Y = 138.45 mm."""
     be = build_base_electronics()
     bb = be.bounding_box()
-    expected_max_y = P.HINGE_FRONT_Y + 5.50
+    expected_max_y = 72.00 + 61.60 + P.D_BASE_SHIFT
     assert bb.max.Y <= expected_max_y + 0.05, (
-        f"base_electronics max Y = {bb.max.Y:.2f} mm exceeds front hinge knuckle datum "
-        f"HINGE_FRONT_Y + 5.50 = {expected_max_y:.2f} mm (double-shifted boss?)"
+        f"base_electronics max Y = {bb.max.Y:.2f} mm exceeds front deck datum "
+        f"{expected_max_y:.2f} mm (double-shifted boss?)"
     )
 
 

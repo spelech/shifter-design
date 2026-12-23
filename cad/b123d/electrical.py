@@ -13,11 +13,11 @@ import build123d as bd
 
 from cad.b123d import params as P
 
-# 7618K614 (Molex M800-01-06-5-M1) upright terminal geometry (rotX=-90, base at Z=TB_Z0)
+# 7618K614 (Molex M800-01-06-5-M1) rotated 90 deg along Y (base at Z=TB_Z0, -X faces Pico, +X faces wire channel)
 EURO_PITCH_MM = 8.00
-EURO_HALF_DEPTH_Y = 5.65  # Brass clamp mouth inside 4.2x5.6 mm funnel (centered on TB_YC=101.45)
+EURO_HALF_DEPTH_X = 5.65  # Brass clamp mouth inside 4.2x5.6 mm funnel (centered on TB_XC=12.50)
 EURO_CLAMP_Z = P.TB_Z0 + 8.715  # 20.565 mm (brass clamp center Z[17.82..23.31])
-EURO_POLE_X: tuple[float, ...] = tuple(P.TB_XC - 20.00 + i * EURO_PITCH_MM for i in range(6))
+EURO_POLE_Y: tuple[float, ...] = tuple(P.TB_YC - 20.00 + i * EURO_PITCH_MM for i in range(6))
 
 # Raspberry Pi Pico R3 on-edge header geometry (PCB Y[85.45..136.45], Z[10.50..31.50])
 PICO_PIN_PITCH_MM = 2.54
@@ -48,14 +48,14 @@ class WireNet:
 
 
 def euro_pole_port(pole: int, side: str) -> TerminalPort:
-    """Return the -Y (harness) or +Y (Pico) wire-entry TerminalPort for Euro pole 0..5."""
+    """Return the harness (`neg_y` -> +X channel side) or Pico (`pos_y` -> -X Pico side) TerminalPort for Euro pole 0..5."""
     assert 0 <= pole <= 5 and side in ("neg_y", "pos_y")
-    sy = -1.0 if side == "neg_y" else 1.0
+    sx = 1.0 if side == "neg_y" else -1.0
     return TerminalPort(
         port_id=f"euro_p{pole}_{side}",
         host_part="euro_strip",
-        xyz=(EURO_POLE_X[pole], P.TB_YC + sy * EURO_HALF_DEPTH_Y, EURO_CLAMP_Z),
-        entry_dir=(0.0, sy, 0.0),
+        xyz=(P.TB_XC + sx * EURO_HALF_DEPTH_X, EURO_POLE_Y[pole], EURO_CLAMP_Z),
+        entry_dir=(sx, 0.0, 0.0),
         description=f"7618K614 Pole {pole} ({side})",
     )
 
@@ -74,24 +74,22 @@ def pico_pin_port(pin_num: int, label: str) -> TerminalPort:
 
 
 def switch_tab_port(which: str, tab: str) -> TerminalPort:
-    """Return the .187-in quick-disconnect tab TerminalPort for front/rear 7779K62 switch."""
+    """Return the .187-in quick-disconnect tab TerminalPort for front/rear VERT_TABS_UP YZ-plane 7779K62 switch."""
     assert which in ("front", "rear") and tab in ("no", "com")
     sy = 1.0 if which == "front" else -1.0
-    yc = sy * P.SW_Y
+    x_tab = P.SW_X_CTR + 3.86  # -12.24 mm (+X exit of blade-aligned 7820K11 flag)
     if tab == "no":
-        # Lower +X side tab (X[8.90..18.90], Z[16.10..16.86])
         return TerminalPort(
             port_id=f"sw_{which}_no",
             host_part="switches",
-            xyz=(17.20, yc, 16.48),
+            xyz=(x_tab, sy * 64.17, P.SW_NO_TAB_Z),
             entry_dir=(1.0, 0.0, 0.0),
             description=f"{which.title()} 7779K62 NO tab",
         )
-    # Bottom COM tab (X[-2.35..+7.65], Z[9.56..12.20])
     return TerminalPort(
         port_id=f"sw_{which}_com",
         host_part="switches",
-        xyz=(6.50, yc, 10.88),
+        xyz=(x_tab, sy * 69.77, P.SW_COM_TAB_Z),
         entry_dir=(1.0, 0.0, 0.0),
         description=f"{which.title()} 7779K62 COM tab",
     )
@@ -148,18 +146,16 @@ def _wire_tube(pts: list[tuple[float, float, float]], d: float = 1.40) -> bd.Com
 
 
 def pico_pigtail_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
-    """Return (net_id, od_mm, waypoints) for the 6x 22 AWG Pico-to-Euro jumpers."""
+    """Return (net_id, od_mm, waypoints) for the 6x 22 AWG straight horizontal Pico-to-Euro jumpers."""
     paths: list[tuple[str, float, list[tuple[float, float, float]]]] = []
     for idx, net in enumerate(n for n in NETLIST if n.harness == "pico_pigtails"):
         p_pico = TERMINAL_PORTS[net.from_port].xyz
         p_euro = TERMINAL_PORTS[net.to_port].xyz
-        # Exit +Y from Euro clamp bore, rise cleanly to Pico top-edge plane, then turn -X to pad
-        y_bend = p_euro[1] + 2.8 + (idx % 3) * 1.1
-        z_bend = PICO_TOP_PAD_Z - 1.2
+        x_mid = -7.0 + (idx % 3) * 2.0
         pts = [
-            (p_euro[0], p_euro[1] - 1.5, p_euro[2]),
-            (p_euro[0], y_bend, p_euro[2]),
-            (p_euro[0], max(y_bend, p_pico[1]), z_bend),
+            (p_euro[0] + 1.5, p_euro[1], p_euro[2]),
+            (p_euro[0] - 4.2, p_euro[1], p_euro[2]),
+            (x_mid, p_pico[1], PICO_TOP_PAD_Z - 1.5),
             (p_pico[0] + 2.0, p_pico[1], p_pico[2]),
             p_pico,
         ]
@@ -168,27 +164,28 @@ def pico_pigtail_paths() -> list[tuple[str, float, list[tuple[float, float, floa
 
 
 def build_pico_pigtails_compound() -> bd.Compound:
-    """6x 22 AWG top-edge jumpers from Pico Pins 3-8 into Euro strip Poles 0-5 (+Y side)."""
+    """6x 22 AWG top-edge jumpers from Pico Pins 3-8 into Euro strip Poles 0-5 (-X side)."""
     wires = [_wire_tube(pts, d=od) for _, od, pts in pico_pigtail_paths()]
     return bd.Compound(label="OTS_PicoPigtails", children=wires)
 
 
 def base_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
-    """Return (net_id, od_mm, waypoints) for the 4x 22 AWG switch-to-Euro raceway leads."""
-    raceway_x_offsets = (28.2, 29.0, 29.8, 30.6)
+    """Return (net_id, od_mm, waypoints) for 4x 22 AWG switch-to-Euro leads along open +X corridor (0 blind tunnels!)."""
     paths: list[tuple[str, float, list[tuple[float, float, float]]]] = []
     for idx, net in enumerate(n for n in NETLIST if n.harness == "base_wires"):
         p_sw = TERMINAL_PORTS[net.from_port].xyz
         p_euro = TERMINAL_PORTS[net.to_port].xyz
-        rx = raceway_x_offsets[idx]
-        # Route out +X from switch tab into the +X raceway, forward to Y=84, then up into Euro -Y bore
+        rx = 19.12  # 1-wide vertical ribbon between lever_core (|X|<=18.25) and +X aluminum plate (X=20.0)
+        x_enter = p_euro[0] + 4.4  # +22.55 mm (clears 7618K614 funnel + symmetric +26.30 case wall)
+        zw = 33.4 + idx * 1.55  # open top-drop +X corridor above Z=31.80 base deck!
         pts = [
             p_sw,
-            (22.0, p_sw[1], max(p_sw[2], 12.6)),
-            (rx, p_sw[1], 13.0 + (idx % 2) * 1.4),
-            (rx, 84.5, 13.0 + (idx % 2) * 1.4),
-            (p_euro[0], p_euro[1] - 4.0, p_euro[2]),
-            (p_euro[0], p_euro[1] + 1.5, p_euro[2]),
+            (rx - 3.0, p_sw[1], p_sw[2]),
+            (rx, p_sw[1], zw),
+            (rx, 82.0, zw),
+            (x_enter, 96.0, zw),
+            (x_enter, p_euro[1], p_euro[2]),
+            (p_euro[0] - 1.5, p_euro[1], p_euro[2]),
         ]
         paths.append((net.net_id, 1.35, pts))
     return paths
@@ -201,7 +198,7 @@ def build_base_wires_compound() -> bd.Compound:
 
 
 def sim_flex_wire_targets() -> dict[str, float]:
-    """Export exact Euro strip -Y Pole 0/1/2 clamp coordinates for WebGL flex-loop wires."""
+    """Export exact Euro strip +X Pole 0/1/2 clamp coordinates for WebGL flex-loop wires (90-deg rotated Euro strip)."""
     p0 = TERMINAL_PORTS["euro_p0_neg_y"].xyz
     p1 = TERMINAL_PORTS["euro_p1_neg_y"].xyz
     p2 = TERMINAL_PORTS["euro_p2_neg_y"].xyz
@@ -211,4 +208,7 @@ def sim_flex_wire_targets() -> dict[str, float]:
         "TB_P0_X": round(p0[0], 3),
         "TB_P1_X": round(p1[0], 3),
         "TB_P2_X": round(p2[0], 3),
+        "TB_P0_Y": round(p0[1], 3),
+        "TB_P1_Y": round(p1[1], 3),
+        "TB_P2_Y": round(p2[1], 3),
     }
