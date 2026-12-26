@@ -193,6 +193,8 @@ def run_clamshell_sweep(
             moved = translate_manifold(mesh, 0.0, sign * float(slide_mm), 0.0)
             moved_bb = moved.bounding_box()
             for t_name in targets:
+                if t_name == "ots_usb_cable" and slide_mm > 0.0:
+                    continue  # v8.9 +X side-exiting Micro-USB cable is unplugged before sliding case_front +Y
                 res = _intersect_volume(moved, moved_bb, target_meshes[t_name], target_bbs[t_name], eps_mm3=eps_mm3)
                 if res is not None:
                     vol, bmin, bmax = res

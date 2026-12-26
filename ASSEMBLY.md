@@ -215,24 +215,24 @@ flowchart LR
 
 | Harness Group | Lead / Signal | Source Terminal | `7618K614` Euro Pole & Side | CAD Routed Arc | Recommended Cut Length |
 | :--- | :--- | :--- | :--- | :---: | :---: |
-| **Pico Jumpers (`6×`)** | `LED+` (`3.3 V` PWM **or** `5 V` VBUS) | Pico `Pin 7 (GP5)` *(or `Pin 40 VBUS`)* | **Pole `0`** (`-X` side, `Y = 95.6 mm`) | `38 mm` | **`55 mm`** *(`65 mm` for `Pin 40`)* |
-| **Pico Jumpers** | `Button Common GND` | Pico `Pin 8 (GND)` | **Pole `1`** (`-X` side, `Y = 103.6 mm`) | `28 mm` | **`45 mm`** |
-| **Pico Jumpers** | `Top Button NO` *(Neutral / Rev)* | Pico `Pin 6 (GP4)` | **Pole `2`** (`-X` side, `Y = 111.6 mm`) | `25 mm` | **`45 mm`** |
-| **Pico Jumpers** | `Shift Down NO` | Pico `Pin 5 (GP3)` | **Pole `3`** (`-X` side, `Y = 119.6 mm`) | `22 mm` | **`45 mm`** |
-| **Pico Jumpers** | `Switch Common GND` | Pico `Pin 3 (GND)` | **Pole `4`** (`-X` side, `Y = 127.6 mm`) | `23 mm` | **`45 mm`** |
-| **Pico Jumpers** | `Shift Up NO` | Pico `Pin 4 (GP2)` | **Pole `5`** (`-X` side, `Y = 135.6 mm`) | `23 mm` | **`45 mm`** |
-| **Switch Leads (`4×`)** | `Front Downshift NO` | Front `7779K62` `NO` (`7820K11`) | **Pole `3`** (`+X` side, `X = 22.1 mm` lane) | `148 mm` | **`170 mm`** |
-| **Switch Leads** | `Front Downshift COM` | Front `7779K62` `COM` (`7820K11`) | **Pole `4`** (`+X` side, `X = 23.0 mm` lane) | `131 mm` | **`155 mm`** |
-| **Switch Leads** | `Rear Upshift COM` | Rear `7779K62` `COM` (`7820K11`) | **Pole `4`** (`+X` tunnel `Z = 6.65` → `23.8` lane) | `284 mm` | **`315 mm`** |
-| **Switch Leads** | `Rear Upshift NO` | Rear `7779K62` `NO` (`7820K11`) | **Pole `5`** (`+X` tunnel `Z = 8.55` → `24.6` lane) | `289 mm` | **`320 mm`** |
-| **Shaft + Flex Loop (`4×`)** | `Top Button LED+` | Button `LED+` lug → pipe & flex loop | **Pole `0`** (`+X` side, `X = 16.5 mm` flex lane) | `295 mm` | **`360 mm`** *(incl. knob slack)* |
-| **Shaft + Flex Loop** | `Top Button LED-` | Button `LED-` lug → pipe & flex loop | **Pole `1`** (`+X` side, `X = 19.1 mm` flex lane) | `302 mm` | **`360 mm`** *(incl. knob slack)* |
-| **Shaft + Flex Loop** | `Top Button COM` | Button `COM` lug → pipe & flex loop | **Pole `1`** (`+X` side, `X = 17.9 mm` flex lane) | `305 mm` | **`360 mm`** *(incl. knob slack)* |
-| **Shaft + Flex Loop** | `Top Button NO` | Button `NO` lug → pipe & flex loop | **Pole `2`** (`+X` side, `X = 20.4 mm` flex lane) | `312 mm` | **`360 mm`** *(incl. knob slack)* |
+| **Pico Jumpers (`6×`)** | `LED+` (`3.3 V` PWM **or** `5 V` VBUS) | Pico `Pin 21 (GP16)` *(or `Pin 40 VBUS` on top!)* | **Pole `0`** (`+Y` Pico side, `X = +20 mm`) | `22 mm` | **`40 mm`** *(`65 mm` for `Pin 40`)* |
+| **Pico Jumpers** | `Button Common GND` | Pico `Pin 23 (GND)` | **Pole `1`** (`+Y` Pico side, `X = +12 mm`) | `23 mm` | **`40 mm`** |
+| **Pico Jumpers** | `Top Button NO` *(Neutral / Rev)* | Pico `Pin 24 (GP18)` | **Pole `2`** (`+Y` Pico side, `X = +4 mm`) | `26 mm` | **`40 mm`** |
+| **Pico Jumpers** | `Shift Up NO` *(near-bay switch)* | Pico `Pin 27 (GP21)` | **Pole `3`** (`+Y` Pico side, `X = -4 mm`) | `27 mm` | **`45 mm`** |
+| **Pico Jumpers** | `Switch Common GND` | Pico `Pin 33 (GND)` | **Pole `4`** (`+Y` Pico side, `X = -12 mm`) | `22 mm` | **`40 mm`** |
+| **Pico Jumpers** | `Shift Down NO` *(far-side switch)* | Pico `Pin 34 (GP28)` | **Pole `5`** (`+Y` Pico side, `X = -20 mm`) | `25 mm` | **`40 mm`** |
+| **Switch Leads (`4×`)** | `Near-Bay Switch NO` *(Upshift)* | Near `7779K62` `NO` (`7820K11`) | **Pole `3`** (`-Y` harness side, `X = -4 mm`) | `81 mm` | **`95 mm`** |
+| **Switch Leads** | `Near-Bay Switch COM` *(Upshift)* | Near `7779K62` `COM` (`7820K11`) | **Pole `4`** (`-Y` harness side, `X = -12 mm`) | `53 mm` | **`70 mm`** |
+| **Switch Leads** | `Far-Side Switch COM` *(Downshift)* | Far `7779K62` `COM` (`7820K11`) | **Pole `4`** (wire tunnel `Z = 6.65` → `-Y`) | `263 mm` | **`285 mm`** |
+| **Switch Leads** | `Far-Side Switch NO` *(Downshift)* | Far `7779K62` `NO` (`7820K11`) | **Pole `5`** (wire tunnel `Z = 8.55` → `-Y`) | `267 mm` | **`290 mm`** |
+| **Shaft + Flex Loop (`4×`)** | `Top Button LED+` | Button `LED+` lug → pipe & flex loop | **Pole `0`** (`-Y` harness side, `X = +20 mm`) | `282 mm` | **`340 mm`** *(incl. knob slack)* |
+| **Shaft + Flex Loop** | `Top Button LED-` | Button `LED-` lug → pipe & flex loop | **Pole `1`** (`-Y` harness side, `X = +12 mm`) | `281 mm` | **`340 mm`** *(incl. knob slack)* |
+| **Shaft + Flex Loop** | `Top Button COM` | Button `COM` lug → pipe & flex loop | **Pole `1`** (`-Y` harness side, `X = +12 mm`) | `284 mm` | **`340 mm`** *(incl. knob slack)* |
+| **Shaft + Flex Loop** | `Top Button NO` | Button `NO` lug → pipe & flex loop | **Pole `2`** (`-Y` harness side, `X = +4 mm`) | `284 mm` | **`340 mm`** *(incl. knob slack)* |
 
-3. Flash [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) onto the Pico, solder the **`6×` Pico jumpers** above (`Pin 7 = GP5 → Pole 0` for `3.3 V` PWM shift-flash—add a `220–330 Ω` inline resistor for bare unresisted LEDs—**or** use the front **`Pin 40 (VBUS 5 V)`** relief notch → Pole 0 for full-brightness `5 V` illumination on `5 V` internally-resisted arcade buttons), slide the Pico straight down on-edge (`X = -20.0 mm`, USB `+Y`), seat **`1×` `M3` hex nut** into the `-X` recess on `base_electronics`'s raised top tab (`Z = 36.5 mm`), drop [`pico_keeper.stl`](cad/stl/pico_keeper.stl) straight into its blind floor slot in front of the Pico, and lock horizontally from `+X` with **`1×` `M3 × 10 mm` SHCS** (`5.0 mm` above the Pico, `0` metal near GPIO pads — tighten **finger-snug `~0.15–0.25 N·m`**).
-4. **Install knob & wire lighted pushbutton FIRST (prevents wire twist!):** Slide the **second `50785K142` brass locknut** into the `+X` captive hex chute of flat-printed [`knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(or `-Y` chute of [`knob.stl`](cad/stl/knob.stl))*, thread the knob onto the top `1/4" NPT` pipe threads, connect the `4× 22 AWG` shaft leads onto the `24 mm` illuminated arcade pushbutton (`NO, COM, LED+, LED-`) while the lower ends are still **unclamped**, seat the pushbutton barrel into the knob, and clamp with **`2×` `M3 × 8 mm` SHCS + `2×` captive `M3` nuts** (or thread the `19 mm` switch into `knob.stl`) so the loose leads spin freely down the hollow shaft with zero twist.
-5. **Clamp all leads into `7618K614` LAST:** Form a smooth gentle S-loop (`R >= 18 mm`, lanes `X = 16.5..20.4 mm` inboard of the `+X` switch leads) and clamp all `6` Pico jumpers (`-X` side) and `8` harness leads (`+X` side: `Pole 0 = LED+`, `Pole 1 = Button COM + LED-`, `Pole 2 = Button NO`, `Pole 3 = Front NO`, `Pole 4 = Front COM + Rear COM`, `Pole 5 = Rear NO`).
+3. Flash [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) onto the Pico, solder the **`6×` top-edge Pico jumpers** above (`Pins 21, 23, 24, 27, 33, 34` — strictly monotonic, zero crossings! For full-brightness `5 V` internally-resisted arcade LEDs, solder Pole `0` to **`Pin 40 (VBUS 5 V)`**, which is also wide-open on the top edge), slide the Pico transversely into its on-edge slot (`Y = 126.5 mm`, USB exiting the side port toward your Skadis board when mounted with electronics on the upshift/seat side), seat **`1×` `M3` hex nut** into the back-wall tab recess (`X = 0, Z = 36.5 mm`), drop [`pico_keeper.stl`](cad/stl/pico_keeper.stl) into its center floor slot, and lock horizontally with **`1×` `M3 × 10 mm` SHCS** (`5.0 mm` above the Pico, `0` metal near GPIO pads — tighten **finger-snug `~0.15–0.25 N·m`**).
+4. **Install knob & wire lighted pushbutton FIRST (prevents wire twist!):** Slide the **second `50785K142` brass locknut** into the `+X` captive hex chute of flat-printed [`knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(or `-Y` chute of [`knob.stl`](cad/stl/knob.stl))*, thread the knob onto the top `1/4" NPT` pipe threads, connect the `4× 22 AWG` shaft leads onto the `24 mm` illuminated arcade pushbutton (`NO, COM, LED+, LED-`) while the lower ends are still **unclamped**, seat the pushbutton barrel into the knob, and clamp with **`2×` `M3 × 8 mm` SHCS + `2×` captive `M3` nuts** (clocking the grip forward toward the wheelbase with the lower `M3 × 8` set screw).
+5. **Clamp all leads into `7618K614` LAST:** Form a smooth gentle S-loop (`R >= 14 mm`) and clamp all `6` Pico jumpers (`+Y` side) and `8` harness leads (`-Y` side: `Pole 0 = LED+`, `Pole 1 = Button COM + LED-`, `Pole 2 = Button NO`, `Pole 3 = Near-Bay Upshift NO`, `Pole 4 = Shared Switch COM`, `Pole 5 = Far-Side Downshift NO`).
 
 ---
 
@@ -248,9 +248,9 @@ flowchart LR
 | `4×` | `M3 × 10 mm` SHCS + `4×` `M3` hex nuts *(semi-flush horizontal slide-rail locks)* | [BOM Sec. 3](BOM.md) |
 | `1×` | Straight Micro-USB cable | [BOM Sec. 3](BOM.md) |
 
-1. Drop **`4×` `M3` hex nuts** into the horizontal slide-rail nut pockets in `base_core` (`Y = -65.8 mm`, `2.90 mm` solid rear wall) and `base_electronics` (`Y = +132.3 mm`).
-2. Slide `case_rear.stl` forward from `-Y` and `case_front.stl` rearward from `+Y` onto the `45°` self-supporting horizontal `±X` rails until their roof alignment cones mate cleanly at `Y = 0` (`0` hinges, `0` magnets, clears the `5/16"` pivot bolt head and even a plugged-in Micro-USB cable!).
-3. Lock both halves with **`4×` `M3 × 10 mm` SHCS** and plug your **straight Micro-USB cable** through the open-bottom front port arch!
+1. Drop **`4×` `M3` hex nuts** into the horizontal slide-rail nut pockets in `base_core` (`Y = -65.8 mm`) and `base_electronics` (`Y = +120.0 mm`).
+2. Slide `case_rear.stl` (100% solid closed `-` downshift nose, zero rear cutout!) and `case_front.stl` (`+` upshift fastback with side Micro-USB window) onto the `45°` self-supporting horizontal `±X` rails until their roof alignment cones mate cleanly at `Y = 0` (`0` hinges, `0` magnets).
+3. Lock both halves with **`4×` `M3 × 10 mm` SHCS** and plug your **straight Micro-USB cable** into the side port window (exiting outward toward the Skadis board when mounted with electronics on the upshift/seat side; unplug the cable before sliding `case_front` off)!
 
 ---
 

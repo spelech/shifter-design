@@ -188,9 +188,15 @@ def vendor_switches(include_roller: bool = True) -> bd.Compound:
 
 
 def vendor_pico() -> bd.Compound:
-    """Genuine raspberry_pi_pico_r3.step mounted on-edge with USB facing +Y."""
+    """Genuine raspberry_pi_pico_r3.step mounted on-edge transversely across X with USB facing -X (Pins 21-40 on top)."""
     pico = load_vendor_step("raspberry_pi_pico_r3.step")
-    loc = bd.Pos(P.PICO_X_MID, P.PICO_Y_REAR, P.PICO_Z_MID + 10.50) * bd.Rotation(90, 0, 0) * bd.Rotation(0, 0, -90)
+    loc = (
+        bd.Pos(P.PICO_X_RIGHT, P.PICO_Y_MID, P.PICO_Z_MID - 10.50)
+        * bd.Rotation(0, 180, 0)
+        * bd.Rotation(0, 0, -90)
+        * bd.Rotation(90, 0, 0)
+        * bd.Rotation(0, 0, -90)
+    )
     return bd.Compound(label="OTS_RaspberryPi_Pico_R3", children=[pico.moved(loc)])
 
 

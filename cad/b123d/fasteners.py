@@ -78,15 +78,15 @@ def iso_internal_thread(
 
 
 def build_euro_strip_fasteners(simple: bool = True) -> bd.Compound:
-    """2x top-down M3x22 SHCS + 2x bottom captive M3 hex nuts at `(TB_XC, TB_YC ± 16)` (100% nut engagement)."""
+    """2x top-down M3x22 SHCS + 2x bottom captive M3 hex nuts at `(TB_XC ± 16, TB_YC)` (transverse Euro strip)."""
     bolt = m3_shcs(22.0, simple=simple)
     nut = m3_hex_nut(simple=simple)
     z_head_seat = P.TB_Z0 + 12.25  # 24.10 mm exact 7618K614 saddle height -> shank ends at Z=2.10 mm
     children: list[bd.Shape] = []
-    for tag, yt in (("rear", P.TB_YC - 16.00), ("front", P.TB_YC + 16.00)):
-        b = bolt.moved(bd.Pos(P.TB_XC, yt, z_head_seat))
+    for tag, xt in (("left", P.TB_XC - 16.00), ("right", P.TB_XC + 16.00)):
+        b = bolt.moved(bd.Pos(xt, P.TB_YC, z_head_seat))
         b.label = f"euro_strip_m3x22_{tag}"
-        n = nut.moved(bd.Pos(P.TB_XC, yt, 3.05))
+        n = nut.moved(bd.Pos(xt, P.TB_YC, 3.05))
         n.label = f"euro_strip_m3_nut_{tag}"
         children.extend([b, n])
     return bd.Compound(label="Fasteners_Euro_Strip", children=children)
@@ -161,13 +161,13 @@ def build_dovetail_fasteners(simple: bool = True) -> bd.Compound:
 
 
 def build_pico_keeper_fasteners(simple: bool = True) -> bd.Compound:
-    """1x horizontal M3x10 SHCS + 1x captive M3 hex nut locking pico_keeper.stl into base_electronics top tab (100% nut)."""
-    b = m3_shcs(10.0, simple=simple).moved(bd.Pos(-15.60, 109.80, 36.50) * bd.Rotation(0.0, 90.0, 0.0))
+    """1x horizontal Y-axis M3x10 SHCS + 1x captive M3 hex nut locking transverse pico_keeper.stl into base_electronics."""
+    b = m3_shcs(10.0, simple=simple).moved(bd.Pos(0.0, 121.85, 36.50) * bd.Rotation(90, 0, 0))
     b.label = "pico_keeper_m3x10"
     n = (
         m3_hex_nut(simple=simple)
         .moved(bd.Pos(0.0, 0.0, -1.20))
-        .moved(bd.Pos(-24.45, 109.80, 36.50) * bd.Rotation(0.0, 90.0, 0.0))
+        .moved(bd.Pos(0.0, 130.95, 36.50) * bd.Rotation(90, 0, 0) * bd.Rotation(0, 0, 30))
     )
     n.label = "pico_keeper_m3_nut"
     return bd.Compound(label="Fasteners_Pico_Keeper", children=[b, n])

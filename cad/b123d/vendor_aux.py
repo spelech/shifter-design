@@ -72,8 +72,8 @@ def vendor_tnuts() -> bd.Compound:
 
 
 def vendor_euro_strip() -> bd.Compound:
-    """Genuine McMaster 7618K614.step 6-pole Euro strip rotated 90 deg along Y (screws +Z, symmetric +-28.7 mm shell)."""
-    strip = load_vendor_step("mcmaster_7618K614.step").moved(bd.Rotation(0, 0, 90) * bd.Rotation(-90, 0, 0))
+    """Genuine McMaster 7618K614.step 6-pole Euro strip mounted transversely along X (screws +Z, clamps ±Y)."""
+    strip = load_vendor_step("mcmaster_7618K614.step").moved(bd.Rotation(-90, 0, 0))
     bb = strip.bounding_box()
     return bd.Compound(
         label="OTS_7618K614_EuroStrip",
@@ -175,14 +175,14 @@ def vendor_pico_screws() -> bd.Compound:
 
 
 def vendor_usb_cable() -> bd.Compound:
-    """Straight Micro-USB plug seated flush against Pico USB receptacle lip (Y = 137.75 mm)."""
-    ux = P.PICO_X_MID + 1.76
+    """Straight Micro-USB plug seated flush against -X Pico USB receptacle lip (X = -26.45 mm)."""
+    uy = P.PICO_Y_MID - 1.76
     uz = P.PICO_Z_MID
-    y_lip = P.PICO_Y_REAR + 52.30  # 137.75 mm flush against Pico Micro-USB lip
+    x_lip = P.PICO_X_RIGHT - 52.30  # -26.45 mm flush against Pico Micro-USB lip
     parts = [
-        box_at(ux - 0.90, P.PICO_Y_REAR + 48.10, uz - 3.43, 1.80, 4.20, 6.86),
-        box_at(ux - 3.75, y_lip, uz - 5.50, 7.50, 16.00, 11.00),
-        _wire_tube([(ux, y_lip + 16.00, uz), (ux, y_lip + 38.60, uz)], d=4.20),
+        box_at(P.PICO_X_RIGHT - 52.30, uy - 0.90, uz - 3.43, 4.20, 1.80, 6.86),
+        box_at(x_lip - 16.00, uy - 3.75, uz - 5.50, 16.00, 7.50, 11.00),
+        _wire_tube([(x_lip - 16.00, uy, uz), (x_lip - 38.60, uy, uz)], d=4.20),
     ]
     return bd.Compound(label="OTS_USBCable", children=parts)
 
@@ -231,7 +231,7 @@ def sloop_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]
 
     t = sim_flex_wire_targets()
     tz = t["TB_WIRE_Z"]
-    tx = t["TB_P0_X"]
+    ty = t["TB_WIRE_Y_NEG"]
     # 2x2 normal-frame exit points 3.0 mm outside lever_core conduit mouth (tangent hair-gap from vendor_wire_harness -> 0 overlap!)
     ex_pt = (13.50, 29.00, 67.20)
     ex_dir = (0.48107, 0.87194, -0.09922)
@@ -242,16 +242,16 @@ def sloop_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]
         return tuple(ex_pt[k] + 3.0 * ex_dir[k] + lat_o * ex_lat[k] + up_o * ex_up[k] for k in range(3))
 
     specs = (
-        ("sloop_p0_led_pwm", _exit_p0(+0.95, -0.95), 17.30, t["TB_P0_Y"], tz, 0.0),
-        ("sloop_p1b_led_gnd", _exit_p0(-0.95, -0.95), 19.35, t["TB_P1_Y"] - 0.65, tz - 0.55, 0.0),
-        ("sloop_p1a_btn_com", _exit_p0(+0.95, +0.95), 18.30, t["TB_P1_Y"] + 0.65, tz + 0.55, 7.2),
-        ("sloop_p2_btn_no", _exit_p0(-0.95, +0.95), 20.35, t["TB_P2_Y"], tz, 7.2),
+        ("sloop_p0_led_pwm", _exit_p0(-0.95, -0.95), t["TB_P0_X"], tz, 20.60, 0.0),
+        ("sloop_p1b_led_gnd", _exit_p0(+0.95, -0.95), t["TB_P1_X"] + 0.85, tz - 0.55, 16.40, 0.0),
+        ("sloop_p1a_btn_com", _exit_p0(-0.95, +0.95), t["TB_P1_X"] - 0.85, tz + 0.55, 19.20, 8.5),
+        ("sloop_p2_btn_no", _exit_p0(+0.95, +0.95), t["TB_P2_X"], tz, 14.80, 8.5),
     )
     out: list[tuple[str, float, list[tuple[float, float, float]]]] = []
-    for wid, p0, xl, ty, tze, dz_a in specs:
-        p1 = (xl, 56.00, 62.50 + dz_a * 0.90)
-        p2 = (min(20.60, xl + 1.80), ty - 11.00, tze + 2.20 + dz_a * 0.35)
-        p3 = (tx + 3.65, ty, tze)
+    for wid, p0, tx, tze, xl, dz_a in specs:
+        p1 = (xl, 56.00, 61.50 + dz_a * 0.95)
+        p2 = (tx, ty - 14.00, tze + 4.00 + dz_a * 0.85)
+        p3 = (tx, ty - 3.65, tze)
         pts: list[tuple[float, float, float]] = []
         for i in range(25):
             s = i / 24.0

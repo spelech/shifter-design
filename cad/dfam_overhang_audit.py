@@ -44,7 +44,7 @@ PRINT_SPECS: dict[str, PartPrintSpec] = {
     "switch_mount_front.stl": PartPrintSpec("switch_mount_front.stl", "rot_y_pos90", "CF-PLA", False, "none"),
     "switch_cam_rear.stl": PartPrintSpec("switch_cam_rear.stl", "rot_y_neg90", "CF-PLA", False, "none"),
     "switch_cam_front.stl": PartPrintSpec("switch_cam_front.stl", "rot_y_neg90", "CF-PLA", False, "none"),
-    "pico_keeper.stl": PartPrintSpec("pico_keeper.stl", "rot_y_pos90", "PETG", False, "none"),
+    "pico_keeper.stl": PartPrintSpec("pico_keeper.stl", "rot_y_neg90", "PETG", False, "none"),
     "detent_insert.stl": PartPrintSpec("detent_insert.stl", "upright", "CF-PLA", False, "none"),
     "lever_core.stl": PartPrintSpec("lever_core.stl", "rot_y_neg90", "CF-PLA", False, "none"),
     "case_rear.stl": PartPrintSpec("case_rear.stl", "flip_x_180"),

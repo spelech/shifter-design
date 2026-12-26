@@ -215,19 +215,21 @@ def _cached_lever_core() -> bd.Solid:
         )
     body -= bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=8.40 / 2.0, height=44.0)
 
-    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (22.46 mm AF = +0.235 mm over 7/8" brass, thumb-push fit)
-    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.065) * hex_prism(25.93, 6.48)
-    body -= box_at(0.0, -11.23, P.CPL_BOT_Z0 - 0.065, 22.00, 22.46, 6.48)
-    body -= cylinder_z(d=14.00, h=17.00, z0=P.CPL_BOT_Z0 - 4.20)
+    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (22.46 mm AF x 6.60 mm H) + hard pipe-stop shelf at Z=71.45
+    nut_af = 22.46
+    nut_hex_d = nut_af / math.cos(math.radians(30.0))
+    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.125) * hex_prism(nut_hex_d, 6.60)
+    body -= box_at(0.0, -nut_af / 2.0, P.CPL_BOT_Z0 - 0.125, 22.00, nut_af, 6.60)
+    body -= cylinder_z(d=14.00, h=14.00, z0=P.SHAFT_Z0 - 0.35)  # Printed hard pipe-stop shelf (+0.35 mm axial relief, +2.0 mm wire room!)
     body -= cone_z(14.00, 15.30, 1.15, z0=83.30)  # Breaks cleanly above Z=84.40 (0 undercut lip!)
     with bd.BuildPart() as gable_d:
         with bd.BuildSketch(bd.Plane.XY.offset(P.CPL_BOT_Z0 - 0.50)):
             bd.Polygon([(5.60, -2.80), (6.50, -2.80), (9.00, -0.40), (9.00, 0.40), (6.50, 2.80), (5.60, 2.80)], align=None)
-        bd.extrude(amount=16.00)
+        bd.extrude(amount=14.00)
     body -= gable_d.part.solid()
 
-    # E. Smooth wire entry funnel (Ø8.4 -> Ø13.8 mm below pipe-tip relief) + Ø6.80 mm conduit (orphaned Z=60.50 notch removed)
-    body -= cone_z(8.40, 13.80, 2.20, z0=67.60)
+    # E. Smooth wire entry funnel (Ø8.4 -> Ø10.0 mm below Z=72.50 pipe-stop shelf) + Ø6.80 mm conduit (zero wire pinch!)
+    body -= cone_z(8.40, 10.00, 2.10, z0=70.50)
     body -= _wire_conduit_cutout()
 
     # F. Close-fit Ø15.98 mm coaxial plunger guide (Z=14.90..30.50) w/ flat Z=30.50 dead-stop ceiling (0 mm shim = zero rattle; 0.5-1.0 mm shims = med-heavy)

@@ -4,19 +4,19 @@ Zero-lag **1000 Hz** (`bInterval = 1 ms`) USB HID Gamepad firmware built directl
 
 ---
 
-## 1. Electrical Pinout (`Top Edge Pins 3–8` + Optional `Pin 40 VBUS 5V` → Bolt-Down `7618K614` Euro Strip)
+## 1. Electrical Pinout (`Top Edge Pins 21–40` + `Pin 40 VBUS 5V` → Transverse `7618K614` Euro Strip)
 
-The Pi Pico mounts **on-edge pointing forward (`+Y`)** inside [`base_electronics.stl`](../cad/stl/base_electronics.stl)'s `-X` vertical card-slot cradle (`X = -20.0 mm, Z = 10.5–31.5 mm`) so the straight Micro-USB cable exits forward toward the wheelbase/PC (`Y = +137.75 mm` plug lip), while **all `6` active pads (`Pins 3–8`) sit right along the top accessible edge (`Z = 29.89 mm`) and jumper straight across `-X → +X` into the `-X` side of the `90°`-rotated bolt-down `7618K614` `6`-circuit Touch-Safe Euro Terminal Strip** (leaving the 2-piece slide-in bolted clamshell `case_rear` / `case_front` a `100%` passive, wire-free cover). A dedicated front `+X` solder-wire relief notch on `base_electronics.stl` also exposes **`Pin 40 (VBUS 5 V)`** (`Z = 12.11 mm`) for full-brightness `5 V` illuminated arcade buttons:
+The Pi Pico mounts **transversely on-edge** inside [`base_electronics.stl`](../cad/stl/base_electronics.stl) (`Y = 126.5 mm, Z = 10.5–31.5 mm`) with the straight Micro-USB cable exiting the **side port** (outward toward the Skadis board when the shifter is mounted with the electronics bay on the upshift/seat side). **All `6` active pads (`Pins 21, 23, 24, 27, 33, 34`) plus `Pin 40 (VBUS 5 V)` sit right along the top accessible edge (`Z = 29.89 mm`)** in strictly monotonic order with zero wire crossings into the transverse bolt-down `7618K614` `6`-circuit Touch-Safe Euro Terminal Strip:
 
 | Wire / Function | Pico Pin | GPIO | Euro Strip Pole (`7618K614`) | Electrical Behavior |
 | :--- | :---: | :---: | :---: | :--- |
-| **Switch Common Ground** (`Front + Rear COM`) | Pin `3` | `GND` | Pole `4` (`Y = 127.6 mm`) | Dedicated `2`-wire `22 AWG` switch ground clamp (`0` Y-splices) |
-| **Shift Up (`+`, Pull Back)** | Pin `4` | `GP2` | Pole `5` (`Y = 135.6 mm`) | Internal pull-up (`INPUT_PULLUP`), pulls LOW via rear `7779K62` NO/COM |
-| **Shift Down (`-`, Push Forward)** | Pin `5` | `GP3` | Pole `3` (`Y = 119.6 mm`) | Internal pull-up (`INPUT_PULLUP`), pulls LOW via front `7779K62` NO/COM |
-| **Top Handle Momentary Button** | Pin `6` | `GP4` | Pole `2` (`Y = 111.6 mm`) | Internal pull-up (`INPUT_PULLUP`), pulls LOW via `19 mm` / `24 mm` button |
-| **Top Button LED (`LED+`) — Mode A (`3.3 V` PWM)** | Pin `7` | `GP5` | Pole `0` (`Y = 95.6 mm`) | `8 mA` PWM feedback (`20%` idle glow, `100%` `80 ms` flash per shift, rapid blink before `BOOTSEL`); safe for `5 V` internally-resisted LEDs (dimmer glow), add a `220–330 Ω` (`1/4 W`) inline resistor for bare unresisted LEDs |
-| **Top Button LED (`LED+`) — Mode B (`5 V` Always-On)** | Pin `40` | `VBUS` | Pole `0` (`Y = 95.6 mm`) | Full-brightness `5 V` rail via `base_electronics` front relief notch — ideal for `5 V` internally-resisted `24 mm` illuminated arcade pushbuttons (`2.8 mm / .110"` spade lugs) |
-| **Button Common Ground** (`COM + LED-`) | Pin `8` | `GND` | Pole `1` (`Y = 103.6 mm`) | Dedicated `2`-wire `22 AWG` button ground clamp (`0` Y-splices) |
+| **Top Button LED (`LED+`) — Mode A (`3.3 V` PWM)** | Pin `21` | `GP16` | Pole `0` (`X = +20 mm`) | `8 mA` PWM feedback (`20%` idle glow, `100%` `80 ms` flash per shift, rapid blink before `BOOTSEL`); add a `220–330 Ω` (`1/4 W`) inline resistor for bare unresisted LEDs |
+| **Top Button LED (`LED+`) — Mode B (`5 V` Always-On)** | Pin `40` | `VBUS` | Pole `0` (`X = +20 mm`) | Full-brightness `5 V` rail right on the top edge — ideal for `5 V` internally-resisted `24 mm` illuminated arcade pushbuttons (`2.8 mm / .110"` spade lugs) |
+| **Button Common Ground** (`COM + LED-`) | Pin `23` | `GND` | Pole `1` (`X = +12 mm`) | Dedicated `2`-wire `22 AWG` button ground clamp (`0` Y-splices) |
+| **Top Handle Momentary Button** | Pin `24` | `GP18` | Pole `2` (`X = +4 mm`) | Internal pull-up (`INPUT_PULLUP`), pulls LOW via `19 mm` / `24 mm` button |
+| **Shift Up (`+`, Pull Back)** | Pin `27` | `GP21` | Pole `3` (`X = -4 mm`) | Internal pull-up (`INPUT_PULLUP`), pulls LOW via near-bay `7779K62` NO/COM |
+| **Switch Common Ground** (`Near + Far COM`) | Pin `33` | `GND` | Pole `4` (`X = -12 mm`) | Dedicated `2`-wire `22 AWG` switch ground clamp (`0` Y-splices) |
+| **Shift Down (`-`, Push Forward)** | Pin `34` | `GP28` | Pole `5` (`X = -20 mm`) | Internal pull-up (`INPUT_PULLUP`), pulls LOW via far-side `7779K62` NO/COM |
 
 ---
 

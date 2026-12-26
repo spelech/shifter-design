@@ -14,20 +14,20 @@ interface PartItem {
 const rigidParts: PartItem[] = [
   {
     file: 'base_core.stl',
-    title: 'Unified Mechanical Base Core (181.8 mm · 6.5° Canted Spring Cups · Flat-Roofed +X Wire Tunnel)',
+    title: 'Unified Mechanical Base Core (Internal Rear M8 · 6.5° Canted Spring Cups · Flat-Roofed +X Wire Tunnel)',
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 30% cubic',
-    tris: '8,080 tris',
+    tris: '8,232 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
     file: 'base_electronics.stl',
-    title: 'Symmetric Front Electronics Tray (On-Edge Pico + 90° Euro Strip + Slide Rail)',
+    title: 'Symmetric Transverse Electronics Tray (Side-USB Pi Pico + Transverse Euro Strip + Slide Rail)',
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 30% cubic',
-    tris: '4,518 tris',
+    tris: '3,838 tris',
     href: '/downloads/stl/base_electronics.stl'
   },
   {
@@ -68,11 +68,11 @@ const rigidParts: PartItem[] = [
   },
   {
     file: 'pico_keeper.stl',
-    title: 'Non-Conductive Pi Pico Vertical Bar (Floor Slot + Horizontal M3×10 into Top Tab Nut)',
+    title: 'Non-Conductive Pi Pico Vertical Bar (Center Floor Slot + Horizontal M3×10 into Back Tab Nut)',
     material: 'Neat PLA / PETG (Non-Conductive)',
-    orientation: '+X Face Flat on Bed (--rotate-y +90 · 0 supports)',
+    orientation: '-X Face Flat on Bed (--rotate-y -90 · 0 supports)',
     settings: '4 walls · 30% cubic',
-    tris: '868 tris',
+    tris: '1,204 tris',
     href: '/downloads/stl/pico_keeper.stl'
   },
   {
@@ -86,29 +86,29 @@ const rigidParts: PartItem[] = [
   },
   {
     file: 'lever_core.stl',
-    title: 'Bronze Bushing Rocker + 45° Stepped Switch-Cam Ears, M3×16 Spine Keepers & Support-Free Collar',
+    title: 'Bronze Bushing Rocker + 45° Stepped Switch-Cam Ears, Hard Pipe-Stop Shelf & Support-Free Collar',
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay -X cheek flat on bed (--rotate-y -90 · 0 supports)',
     settings: '5 walls · 50% cubic',
-    tris: '12,992 tris',
+    tris: '14,216 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
     file: 'case_rear.stl',
-    title: '2-Pc Symmetric 57.6 mm Slide-In Clamshell — Rear Half (0 Hinges · 0 Magnets)',
+    title: '2-Pc Symmetric 57.6 mm Slide-In Clamshell — Solid Closed Nose (0 Cutouts · 0 Hinges · 0 Magnets)',
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '5,244 tris',
+    tris: '5,188 tris',
     href: '/downloads/stl/case_rear.stl'
   },
   {
     file: 'case_front.stl',
-    title: '2-Pc Symmetric 57.6 mm Slide-In Clamshell — Front Fastback Half (USB Stays Plugged In)',
+    title: '2-Pc Symmetric 57.6 mm Slide-In Clamshell — Upshift Fastback Half (Side Micro-USB Window)',
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '5,430 tris',
+    tris: '5,556 tris',
     href: '/downloads/stl/case_front.stl'
   },
   {

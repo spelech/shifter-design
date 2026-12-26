@@ -14,17 +14,19 @@ import build123d as bd
 
 from cad.b123d import params as P
 
-# 7618K614 (Molex M800-01-06-5-M1) rotated 90 deg along Y (base at Z=TB_Z0, -X faces Pico, +X faces wire channel)
+# 7618K614 (Molex M800-01-06-5-M1) mounted transversely along X (base at Z=TB_Z0, -Y faces switches/lever, +Y faces Pico)
 EURO_PITCH_MM = 8.00
-EURO_HALF_DEPTH_X = 5.65  # Brass clamp mouth inside 4.2x5.6 mm funnel (centered on TB_XC=12.50)
+EURO_HALF_DEPTH_Y = 5.65  # Brass clamp mouth inside 4.2x5.6 mm funnel (centered on TB_YC=102.50)
 EURO_CLAMP_Z = P.TB_Z0 + 8.715  # 20.565 mm (brass clamp center Z[17.82..23.31])
-EURO_POLE_Y: tuple[float, ...] = tuple(P.TB_YC - 20.00 + i * EURO_PITCH_MM for i in range(6))
+# Pole 0 (+20) .. Pole 5 (-20): Poles 0-2 align with +X flex loop, Poles 3-5 align with switches!
+EURO_POLE_X: tuple[float, ...] = tuple(P.TB_XC + 20.00 - i * EURO_PITCH_MM for i in range(6))
 
-# Raspberry Pi Pico R3 on-edge header geometry (PCB Y[85.45..136.45], Z[10.50..31.50])
+# Raspberry Pi Pico R3 transverse on-edge header geometry (PCB X[-25.15..+25.85], Y[126.00..127.00], Z[10.50..31.50], USB -X)
+# Flipped 180 deg around Y -> Pins 21..40 on TOP edge (Z=29.89, Pin 40 VBUS 5V at -X USB end!), Pins 1..20 on BOTTOM edge!
 PICO_PIN_PITCH_MM = 2.54
-PICO_PIN1_Y = P.PICO_Y_REAR + P.PICO_PCB_L - 1.37  # 135.08 mm (exact STEP Pin 1 / Pin 40 front USB end)
-PICO_TOP_PAD_Z = P.PICO_Z_MID + P.PICO_PCB_W / 2.0 - 1.61  # 29.89 mm (Pins 1..20)
-PICO_BOT_PAD_Z = P.PICO_Z_MID - P.PICO_PCB_W / 2.0 + 1.61  # 12.11 mm (Pins 21..40, incl. Pin 40 VBUS 5V)
+PICO_PIN40_X = P.PICO_X_RIGHT - P.PICO_PCB_L + 1.37  # -23.78 mm (exact STEP Pin 40 / Pin 1 -X USB end)
+PICO_TOP_PAD_Z = P.PICO_Z_MID + P.PICO_PCB_W / 2.0 - 1.61  # 29.89 mm (Pins 21..40, incl. Pin 40 VBUS 5V!)
+PICO_BOT_PAD_Z = P.PICO_Z_MID - P.PICO_PCB_W / 2.0 + 1.61  # 12.11 mm (Pins 1..20)
 
 
 @dataclass(frozen=True)
@@ -50,30 +52,30 @@ class WireNet:
 
 
 def euro_pole_port(pole: int, side: str) -> TerminalPort:
-    """Return the harness (`neg_y` -> +X channel side) or Pico (`pos_y` -> -X Pico side) TerminalPort for Euro pole 0..5."""
+    """Return the harness (`neg_y` -> -Y rear side) or Pico (`pos_y` -> +Y Pico side) TerminalPort for Euro pole 0..5."""
     assert 0 <= pole <= 5 and side in ("neg_y", "pos_y")
-    sx = 1.0 if side == "neg_y" else -1.0
+    sy = -1.0 if side == "neg_y" else 1.0
     return TerminalPort(
         port_id=f"euro_p{pole}_{side}",
         host_part="euro_strip",
-        xyz=(P.TB_XC + sx * EURO_HALF_DEPTH_X, EURO_POLE_Y[pole], EURO_CLAMP_Z),
-        entry_dir=(sx, 0.0, 0.0),
+        xyz=(EURO_POLE_X[pole], P.TB_YC + sy * EURO_HALF_DEPTH_Y, EURO_CLAMP_Z),
+        entry_dir=(0.0, sy, 0.0),
         description=f"7618K614 Pole {pole} ({side})",
     )
 
 
 def pico_pin_port(pin_num: int, label: str) -> TerminalPort:
-    """Return the STEP-anchored TerminalPort for Raspberry Pi Pico header pin 1..40 (1..20 top, 21..40 bottom)."""
+    """Return the STEP-anchored TerminalPort for transverse -X-USB Pi Pico header pin 1..40 (21..40 top, 1..20 bottom)."""
     assert 1 <= pin_num <= 40
     if pin_num <= 20:
-        py, pz = PICO_PIN1_Y - (pin_num - 1) * PICO_PIN_PITCH_MM, PICO_TOP_PAD_Z
+        px, pz = PICO_PIN40_X + (pin_num - 1) * PICO_PIN_PITCH_MM, PICO_BOT_PAD_Z
     else:
-        py, pz = PICO_PIN1_Y - (40 - pin_num) * PICO_PIN_PITCH_MM, PICO_BOT_PAD_Z
+        px, pz = PICO_PIN40_X + (40 - pin_num) * PICO_PIN_PITCH_MM, PICO_TOP_PAD_Z
     return TerminalPort(
         port_id=f"pico_pin{pin_num}",
         host_part="pico",
-        xyz=(P.PICO_X_MID + 0.50, py, pz),
-        entry_dir=(1.0, 0.0, 0.0),
+        xyz=(px, P.PICO_Y_MID - 0.50, pz),
+        entry_dir=(0.0, -1.0, 0.0),
         description=f"Pico Pin {pin_num} ({label})",
     )
 
@@ -115,7 +117,15 @@ def build_terminal_ports() -> dict[str, TerminalPort]:
     for p in range(6):
         ports.append(euro_pole_port(p, "neg_y"))
         ports.append(euro_pole_port(p, "pos_y"))
-    for pin_num, lbl in ((3, "GND"), (4, "GP2"), (5, "GP3"), (6, "GP4"), (7, "GP5"), (8, "GND"), (40, "VBUS 5V")):
+    for pin_num, lbl in (
+        (21, "GP16"),
+        (23, "GND"),
+        (24, "GP18"),
+        (27, "GP21"),
+        (33, "GND"),
+        (34, "GP28"),
+        (40, "VBUS 5V"),
+    ):
         ports.append(pico_pin_port(pin_num, lbl))
     for which in ("front", "rear"):
         ports.append(switch_tab_port(which, "no"))
@@ -134,23 +144,24 @@ TERMINAL_PORTS: dict[str, TerminalPort] = build_terminal_ports()
 
 # Canonical 6-circuit netlist matching BOM.md, ASSEMBLY.md, and firmware/shifter_logic.h
 NETLIST: tuple[WireNet, ...] = (
-    # 6x Pico top-edge jumpers -> Euro strip -X side (note: Pole 0 may optionally feed from Pin 40 VBUS 5V for 5V LED buttons)
-    WireNet("pico_led_pwm", "pico_pin7", "euro_p0_pos_y", "pico_pigtails", gpio=5),
-    WireNet("pico_btn_gnd", "pico_pin8", "euro_p1_pos_y", "pico_pigtails"),
-    WireNet("pico_top_btn", "pico_pin6", "euro_p2_pos_y", "pico_pigtails", gpio=4),
-    WireNet("pico_sw_down", "pico_pin5", "euro_p3_pos_y", "pico_pigtails", gpio=3),
-    WireNet("pico_sw_gnd", "pico_pin3", "euro_p4_pos_y", "pico_pigtails"),
-    WireNet("pico_sw_up", "pico_pin4", "euro_p5_pos_y", "pico_pigtails", gpio=2),
-    # 4x Omron microswitch leads -> Euro strip +X side (Poles 3, 4, 5)
-    WireNet("sw_front_no_lead", "sw_front_no", "euro_p3_neg_y", "base_wires", gpio=3),
+    # 6x Pico top-edge jumpers (Pins 21,23,24,27,33,34 — strictly monotonic in X, 0 crossings!) -> Euro strip +Y side
+    # Note: Pin 40 (VBUS 5V) is also wide open on the top edge for optional 5V illuminated buttons!
+    WireNet("pico_led_pwm", "pico_pin21", "euro_p0_pos_y", "pico_pigtails", gpio=16),
+    WireNet("pico_btn_gnd", "pico_pin23", "euro_p1_pos_y", "pico_pigtails"),
+    WireNet("pico_top_btn", "pico_pin24", "euro_p2_pos_y", "pico_pigtails", gpio=18),
+    WireNet("pico_sw_up", "pico_pin27", "euro_p3_pos_y", "pico_pigtails", gpio=21),
+    WireNet("pico_sw_gnd", "pico_pin33", "euro_p4_pos_y", "pico_pigtails"),
+    WireNet("pico_sw_down", "pico_pin34", "euro_p5_pos_y", "pico_pigtails", gpio=28),
+    # 4x Omron microswitch leads -> Euro strip -Y side (Poles 3, 4, 5)
+    WireNet("sw_front_no_lead", "sw_front_no", "euro_p3_neg_y", "base_wires", gpio=21),
     WireNet("sw_front_com_lead", "sw_front_com", "euro_p4_neg_y", "base_wires"),
     WireNet("sw_rear_com_lead", "sw_rear_com", "euro_p4_neg_y", "base_wires"),
-    WireNet("sw_rear_no_lead", "sw_rear_no", "euro_p5_neg_y", "base_wires", gpio=2),
-    # 4x Top lighted button leads -> hollow shaft -> dynamic flex loop -> Euro strip +X side (Poles 0, 1, 2)
-    WireNet("btn_led_plus_lead", "btn_led_plus", "euro_p0_neg_y", "flex_loop", gpio=5),
+    WireNet("sw_rear_no_lead", "sw_rear_no", "euro_p5_neg_y", "base_wires", gpio=28),
+    # 4x Top lighted button leads -> hollow shaft -> dynamic flex loop -> Euro strip -Y side (Poles 0, 1, 2)
+    WireNet("btn_led_plus_lead", "btn_led_plus", "euro_p0_neg_y", "flex_loop", gpio=16),
     WireNet("btn_led_minus_lead", "btn_led_minus", "euro_p1_neg_y", "flex_loop"),
     WireNet("btn_com_lead", "btn_com", "euro_p1_neg_y", "flex_loop"),
-    WireNet("btn_no_lead", "btn_no", "euro_p2_neg_y", "flex_loop", gpio=4),
+    WireNet("btn_no_lead", "btn_no", "euro_p2_neg_y", "flex_loop", gpio=18),
 )
 
 
@@ -202,48 +213,43 @@ def _sweep_wire_circle(wire: bd.Wire, d: float) -> bd.Compound:
     return bd.Compound(children=[bd.sweep(circ, path=wire, is_frenet=False).solid()])
 
 
-def _pico_pigtail_ctrl(idx: int, net: WireNet) -> list[tuple[float, float, float]]:
+def _pico_pigtail_wire(idx: int, net: WireNet) -> tuple[bd.Wire, list[tuple[float, float, float]]]:
+    """Smooth R=6.5 mm FilletPolyline jumper from monotonic top-edge Pico Pins (21,23,24,27,33,34) straight into Euro Poles 0-5."""
     p_pico = TERMINAL_PORTS[net.from_port].xyz
     p_euro = TERMINAL_PORTS[net.to_port].xyz
-    py, ey = p_pico[1], p_euro[1]
-    xe = p_euro[0] - 0.45
-    if idx < 3:
-        xl = -12.60 + idx * 1.40
-        zl = 21.80 + idx * 1.85
-        return [
-            (p_pico[0] + 0.25, py, p_pico[2]),
-            (xl, py - 2.0, zl),
-            (xl + 3.5, ey + 3.0, p_euro[2] + 0.5 * idx),
-            (xe, ey, p_euro[2]),
-        ]
-    xl_map = {3: -9.20, 4: -11.40, 5: -8.00}
-    za_map = {3: 22.70, 4: 22.00, 5: 22.95}
-    return [
-        (p_pico[0] + 0.25, py, p_pico[2]),
-        (xl_map[idx], 0.5 * (py + ey), za_map[idx]),
-        (xe, ey, p_euro[2]),
-    ]
+    px, ex = p_pico[0], p_euro[0]
+    ye = p_euro[1] + 0.45
+    p0 = (px, p_pico[1] - 0.65, p_pico[2])
+    # All 6 nets are strictly monotonic in X (0 crossings!) — clean 3-point R=6.5 mm FilletPolyline straight into Euro funnel!
+    # For idx==3 (Pin 27 +9.24 -> Pole 3 -4.00) which crosses X=0 in front of pico_keeper (Y_min=120.65), step -Y to 118.0 first!
+    if idx == 3:
+        pts = [p0, (px, 118.20, 26.80), (ex, 117.20, p_euro[2]), (ex, ye, p_euro[2])]
+    else:
+        pts = [p0, (ex, 118.00 - (idx % 2) * 0.60, p_euro[2]), (ex, ye, p_euro[2])]
+    wire = bd.FilletPolyline(*pts, radius=6.5)
+    sampled = [tuple(wire @ (i / 48)) for i in range(49)]
+    return wire, [(float(x), float(y), float(z)) for x, y, z in sampled]
 
 
 def pico_pigtail_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
     """Return (net_id, od_mm, waypoints) for the 6x 22 AWG smooth non-overlapping Pico-to-Euro jumpers."""
     return [
-        (net.net_id, 1.25, _sample_filleted_wire(_pico_pigtail_ctrl(idx, net), bend_r=6.5, samples=36)[1])
+        (net.net_id, 1.25, _pico_pigtail_wire(idx, net)[1])
         for idx, net in enumerate(n for n in NETLIST if n.harness == "pico_pigtails")
     ]
 
 
 def build_pico_pigtails_compound() -> bd.Compound:
-    """6x 22 AWG top-edge jumpers from Pico Pins 3-8 into Euro strip Poles 0-5 (-X side)."""
+    """6x 22 AWG top-edge jumpers from Pico Pins 3-8 into Euro strip Poles 0-5 (+Y side)."""
     wires = [
-        _sweep_wire_circle(_sample_filleted_wire(_pico_pigtail_ctrl(idx, net), bend_r=6.5, samples=36)[0], d=1.25)
+        _sweep_wire_circle(_pico_pigtail_wire(idx, net)[0], d=1.25)
         for idx, net in enumerate(n for n in NETLIST if n.harness == "pico_pigtails")
     ]
     return bd.Compound(label="OTS_PicoPigtails", children=wires)
 
 
 def _base_wire_ctrl_specs() -> list[tuple[str, list[tuple[float, float, float]]]]:
-    """4 distinct non-overlapping (X, Z) switch-lead tracks (rear stacked at X=16.40, Z=6.65/8.55; +X deck in X=22.1..24.65)."""
+    """4 distinct non-overlapping switch-lead tracks entering transverse Euro Poles 3, 4, 5 from -Y."""
     p_fno = TERMINAL_PORTS["sw_front_no"].xyz
     p_fcom = TERMINAL_PORTS["sw_front_com"].xyz
     p_rcom = TERMINAL_PORTS["sw_rear_com"].xyz
@@ -251,28 +257,24 @@ def _base_wire_ctrl_specs() -> list[tuple[str, list[tuple[float, float, float]]]
     e3 = TERMINAL_PORTS["euro_p3_neg_y"].xyz
     e4 = TERMINAL_PORTS["euro_p4_neg_y"].xyz
     e5 = TERMINAL_PORTS["euro_p5_neg_y"].xyz
-    xe = e3[0] + 0.10
+    ye = e3[1] - 0.10
     return [
         (
             "sw_front_no_lead",
             [
                 p_fno,
-                (1.50, p_fno[1], p_fno[2]),
-                (1.50, p_fno[1], e3[2]),
-                (22.10, p_fno[1], e3[2]),
-                (22.10, e3[1], e3[2]),
-                (xe, e3[1], e3[2]),
+                (e3[0], p_fno[1], p_fno[2]),
+                (e3[0], p_fno[1] + 12.0, e3[2] + 2.5),
+                (e3[0], ye, e3[2]),
             ],
         ),
         (
             "sw_front_com_lead",
             [
                 p_fcom,
-                (3.50, p_fcom[1], p_fcom[2]),
-                (3.50, p_fcom[1], 23.35),
-                (22.95, p_fcom[1], 23.35),
-                (22.95, e4[1] - 0.65, 23.35),
-                (xe, e4[1] - 0.65, e4[2]),
+                (e4[0] + 0.70, p_fcom[1] + 10.0, 38.0),
+                (e4[0] + 0.70, p_fcom[1] + 14.0, e4[2] + 1.0),
+                (e4[0] + 0.70, ye, e4[2] + 0.55),
             ],
         ),
         (
@@ -285,9 +287,9 @@ def _base_wire_ctrl_specs() -> list[tuple[str, list[tuple[float, float, float]]]
                 (16.40, -41.0, 6.65),
                 (16.40, 41.0, 6.65),
                 (16.40, 52.5, 13.60),
-                (23.80, 72.0, 14.20),
-                (23.80, e4[1] + 0.65, 18.25),
-                (xe, e4[1] + 0.65, e4[2]),
+                (16.40, 78.0, 14.20),
+                (e4[0] - 0.70, 82.0, 16.50),
+                (e4[0] - 0.70, ye, e4[2] - 0.55),
             ],
         ),
         (
@@ -300,9 +302,9 @@ def _base_wire_ctrl_specs() -> list[tuple[str, list[tuple[float, float, float]]]
                 (16.40, -35.0, 8.55),
                 (16.40, 35.0, 8.55),
                 (16.40, 48.0, 16.20),
-                (24.55, 72.0, 16.40),
-                (24.55, e5[1], e5[2]),
-                (xe, e5[1], e5[2]),
+                (16.40, 74.0, 16.80),
+                (e5[0], 78.0, 19.20),
+                (e5[0], ye, e5[2]),
             ],
         ),
     ]

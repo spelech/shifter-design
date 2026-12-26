@@ -8,11 +8,11 @@
 extern "C" {
 #endif
 
-/** GPIO assignments on Raspberry Pi Pico (+X side, Pins 3-8). */
-#define SHIFTER_PIN_UP 2U       /* Pin 4: GP2 - Rear microswitch (Pull Back = Upshift) */
-#define SHIFTER_PIN_DOWN 3U     /* Pin 5: GP3 - Front microswitch (Push Forward = Downshift) */
-#define SHIFTER_PIN_TOP_BTN 4U  /* Pin 6: GP4 - Top handle momentary button (Neutral / Utility) */
-#define SHIFTER_PIN_LED_PWM 5U  /* Pin 7: GP5 - Optional top button LED anode / MOSFET gate */
+/** GPIO assignments on Raspberry Pi Pico (v8.9: top-edge Pins 21-40, USB exiting -X -> Skadis side when mounted on upshift side). */
+#define SHIFTER_PIN_UP 21U      /* Pin 27: GP21 - Pole 3 switch (Upshift when electronics mounted on upshift/seat side) */
+#define SHIFTER_PIN_DOWN 28U    /* Pin 34: GP28 - Pole 5 switch (Downshift when electronics mounted on upshift/seat side) */
+#define SHIFTER_PIN_TOP_BTN 18U /* Pin 24: GP18 - Top handle momentary button (Neutral / Utility) */
+#define SHIFTER_PIN_LED_PWM 16U /* Pin 21: GP16 - Optional top button LED anode / MOSFET gate (Pin 40 VBUS 5V also on top!) */
 
 /** Debounce & timing parameters (1 ms tick resolution). */
 #define SHIFTER_PRESS_DEBOUNCE_MS 3U

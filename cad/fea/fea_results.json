@@ -36,20 +36,20 @@
     "safety_factor": 580.29
   },
   "lever_core_15lbf": {
-    "elements": 7769,
-    "p99_vm_mpa": 7.4,
-    "max_vm_mpa": 10.71,
-    "max_disp_mm": 0.0831,
-    "safety_factor": 6.75,
-    "rel_residual": 9.987766498145117e-07
+    "elements": 7797,
+    "p99_vm_mpa": 7.47,
+    "max_vm_mpa": 11.52,
+    "max_disp_mm": 0.0839,
+    "safety_factor": 6.7,
+    "rel_residual": 9.676719519245215e-07
   },
   "base_core_50lbf_slam": {
-    "elements": 5451,
-    "p99_vm_mpa": 5.04,
-    "max_vm_mpa": 13.0,
-    "max_disp_mm": 0.0403,
-    "safety_factor": 9.93,
-    "rel_residual": 9.530240643871196e-07
+    "elements": 5352,
+    "p99_vm_mpa": 4.97,
+    "max_vm_mpa": 13.86,
+    "max_disp_mm": 0.0317,
+    "safety_factor": 10.05,
+    "rel_residual": 9.757989613266908e-07
   },
   "detent_insert_50lbf": {
     "elements": 2550,
@@ -61,28 +61,28 @@
   },
   "case_clamshell_torsion": {
     "solver": "TET4",
-    "elements": 45403,
-    "nodes": 14679,
-    "p99_vm_mpa": 2.34,
-    "max_vm_mpa": 6.79,
-    "max_disp_mm": 0.1777,
-    "safety_factor": 21.34,
-    "rel_residual": 2.3128554698036995e-11
+    "elements": 46199,
+    "nodes": 15020,
+    "p99_vm_mpa": 2.56,
+    "max_vm_mpa": 9.13,
+    "max_disp_mm": 0.1997,
+    "safety_factor": 19.53,
+    "rel_residual": 2.9398559613231554e-11
   },
   "lever_core_tet4_15lbf": {
     "solver": "TET4",
-    "elements": 28435,
-    "nodes": 7556,
-    "p99_vm_mpa": 9.08,
-    "max_vm_mpa": 576.41,
-    "max_disp_mm": 0.0639,
-    "safety_factor": 5.51,
-    "rel_residual": 3.1159469593665124e-11
+    "elements": 28350,
+    "nodes": 7513,
+    "p99_vm_mpa": 10.15,
+    "max_vm_mpa": 42.9,
+    "max_disp_mm": 0.079,
+    "safety_factor": 4.93,
+    "rel_residual": 9.597251886740302e-13
   },
   "stl_sha256": {
-    "lever_core.stl": "f8a53e8e1185823912c9f421f74e9734c9cd7de52e8e70e4e18910b494dc7472",
-    "base_core.stl": "f0f0945d7344e046fb31101047a75062de5a6336025d3b1b88c40af7184712de",
+    "lever_core.stl": "2eda018bca2b56c75589837f1e9168b7c33767a717bec69e35add3c3ba9c814e",
+    "base_core.stl": "537ce88beef59b5bea28660ac82481a9d10e67471f3c002dc5e8f710368a802c",
     "detent_insert.stl": "ab0f8a70bf0e05fd6acdac972906ca0b93320bc3c0e68703178d8cfe7f8350fe",
-    "case_front.stl": "47aa470af0a09cc8ed584f7bb7302e44d21f2f3812683fa934b0b22cb8cfbca0"
+    "case_front.stl": "af4991322704ad1b7fafdf90ed4e23e53123fcbc976dc2290fb1a497cbcb88bb"
   }
 }
