@@ -240,7 +240,7 @@ def pico_pigtail_paths() -> list[tuple[str, float, list[tuple[float, float, floa
 
 
 def build_pico_pigtails_compound() -> bd.Compound:
-    """6x 22 AWG top-edge jumpers from Pico Pins 3-8 into Euro strip Poles 0-5 (+Y side)."""
+    """6x 22 AWG top-edge jumpers from Pico Pins 21, 23, 24, 27, 33, 34 into Euro strip Poles 0-5 (+Y side)."""
     wires = [
         _sweep_wire_circle(_pico_pigtail_wire(idx, net)[0], d=1.25)
         for idx, net in enumerate(n for n in NETLIST if n.harness == "pico_pigtails")
@@ -272,8 +272,9 @@ def _base_wire_ctrl_specs() -> list[tuple[str, list[tuple[float, float, float]]]
             "sw_front_com_lead",
             [
                 p_fcom,
-                (e4[0] + 0.70, p_fcom[1] + 10.0, 38.0),
-                (e4[0] + 0.70, p_fcom[1] + 14.0, e4[2] + 1.0),
+                (-3.50, p_fcom[1], p_fcom[2]),
+                (-3.50, p_fcom[1] + 10.0, 38.0),
+                (e4[0] + 0.70, p_fcom[1] + 15.0, e4[2] + 1.0),
                 (e4[0] + 0.70, ye, e4[2] + 0.55),
             ],
         ),
@@ -287,8 +288,8 @@ def _base_wire_ctrl_specs() -> list[tuple[str, list[tuple[float, float, float]]]
                 (16.40, -41.0, 6.65),
                 (16.40, 41.0, 6.65),
                 (16.40, 52.5, 13.60),
-                (16.40, 78.0, 14.20),
-                (e4[0] - 0.70, 82.0, 16.50),
+                (16.40, 89.5, 14.50),
+                (e4[0] - 0.70, 89.5, 16.50),
                 (e4[0] - 0.70, ye, e4[2] - 0.55),
             ],
         ),
@@ -302,8 +303,8 @@ def _base_wire_ctrl_specs() -> list[tuple[str, list[tuple[float, float, float]]]
                 (16.40, -35.0, 8.55),
                 (16.40, 35.0, 8.55),
                 (16.40, 48.0, 16.20),
-                (16.40, 74.0, 16.80),
-                (e5[0], 78.0, 19.20),
+                (16.40, 86.5, 17.50),
+                (e5[0], 86.5, 19.20),
                 (e5[0], ye, e5[2]),
             ],
         ),

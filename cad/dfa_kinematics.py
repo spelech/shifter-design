@@ -264,38 +264,38 @@ def default_tool_access_checks() -> list[ToolAccessCheck]:
                 )
             )
 
-    # 3. M3 Euro strip mounting bolts (2x M3x22 SHCS, 90-deg longitudinal along Y) & 6x terminal clamp screws (+Z access)
-    for tag, yt in (("rear", P.TB_YC - 16.00), ("front", P.TB_YC + 16.00)):
+    # 3. M3 Euro strip mounting bolts (2x M3x22 SHCS, transverse along X) & 6x terminal clamp screws (+Z access)
+    for tag, xt in (("left", P.TB_XC - 16.00), ("right", P.TB_XC + 16.00)):
         checks.append(
             ToolAccessCheck(
                 name=f"m3_euro_mount_{tag}",
                 fastener_group="M3_euro_strip",
-                p_start=(P.TB_XC, yt, P.TB_Z0 + 15.5),
-                p_end=(P.TB_XC, yt, 90.0),
+                p_start=(xt, P.TB_YC, P.TB_Z0 + 15.5),
+                p_end=(xt, P.TB_YC, 90.0),
                 tool_diameter_mm=4.2,
                 obstacles=("base_core", "base_electronics", "ots_pico", "ots_pillars"),
             )
         )
     for pole in range(6):
-        yp = P.TB_YC + (pole - 2.5) * 8.0
+        xp = P.TB_XC + 20.00 - pole * 8.0
         checks.append(
             ToolAccessCheck(
                 name=f"m3_euro_terminal_p{pole}",
                 fastener_group="M3_euro_strip",
-                p_start=(P.TB_XC, yp, P.TB_Z0 + 19.3),
-                p_end=(P.TB_XC, yp, 90.0),
+                p_start=(xp, P.TB_YC, P.TB_Z0 + 19.3),
+                p_end=(xp, P.TB_YC, 90.0),
                 tool_diameter_mm=4.0,  # 3.5 mm flathead / PH1 driver shaft
                 obstacles=("base_core", "base_electronics", "ots_pico", "ots_wagos", "ots_pillars"),
             )
         )
 
-    # 4. M3 pico_keeper horizontal clamping bolt (1x M3x10 SHCS into -X top-tab captive nut, +X access)
+    # 4. M3 pico_keeper horizontal clamping bolt (1x M3x10 SHCS into back-wall tab captive nut, -Y access)
     checks.append(
         ToolAccessCheck(
             name="m3_pico_keeper",
             fastener_group="M3_pico_keeper",
-            p_start=(-12.20, 109.80, 36.50),
-            p_end=(35.00, 109.80, 36.50),
+            p_start=(0.0, 118.50, 36.50),
+            p_end=(0.0, 65.00, 36.50),
             tool_diameter_mm=4.2,
             obstacles=("base_core", "base_electronics", "pico_keeper", "ots_pico", "ots_wagos"),
         )

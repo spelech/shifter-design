@@ -82,7 +82,7 @@ def build_base_core(mech_blank: bd.Solid | None = None) -> bd.Solid:
 
 @lru_cache(maxsize=1)
 def _cached_base_electronics() -> bd.Solid:
-    """Build the v8.9 symmetric 51.6 mm-wide transverse electronics tray (Euro strip + +X-USB Pi Pico + keeper)."""
+    """Build the v8.9 symmetric 51.6 mm-wide transverse electronics tray (Euro strip + -X-USB Pi Pico + keeper)."""
     half_x = 25.80
     y0_deck, y1_deck = 73.50, 133.00
     deck_raw = bd.Pos(-half_x, y0_deck, 0.00) * rbox(half_x * 2.0, y1_deck - y0_deck, 11.80, r=4.0)

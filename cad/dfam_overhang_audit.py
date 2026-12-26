@@ -50,7 +50,7 @@ PRINT_SPECS: dict[str, PartPrintSpec] = {
     "case_rear.stl": PartPrintSpec("case_rear.stl", "flip_x_180"),
     "case_front.stl": PartPrintSpec("case_front.stl", "flip_x_180"),
     "knob.stl": PartPrintSpec("knob.stl"),
-    "knob_24mm_arcade.stl": PartPrintSpec("knob_24mm_arcade.stl", "rot_y_neg90", "CF-PLA", False, "none"),
+    "knob_24mm_arcade.stl": PartPrintSpec("knob_24mm_arcade.stl", "rot_y_pos90", "CF-PLA", False, "none"),
 }
 
 

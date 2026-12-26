@@ -96,7 +96,7 @@ All `13` printable housings are authored directly as native OpenCASCADE B-Rep so
 
 ![Pivot Plane Z=60 mm Cross-Section](/engineering_assets/pivot_z60.png)
 
-![Pico Micro-USB Access Plane X=-20 mm](/engineering_assets/pico_usb_x_m20.png)
+![Pico Side Micro-USB Access Plane Y=+124.74 mm](/engineering_assets/pico_usb_x_m20.png)
 
 ![Front Microswitch Plane Y=+63.4 mm](/engineering_assets/switch_front_y63.png)
 

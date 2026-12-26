@@ -25,7 +25,7 @@ The Pi Pico mounts **transversely on-edge** inside [`base_electronics.stl`](../c
 - **Native 1000 Hz 4-Button USB HID Gamepad:** Appears plug-and-play as `Sim Shifter RP2040 (1000Hz)` (`Buttons 1–4`: `Btn 1 = Shift Up`, `Btn 2 = Shift Down`, `Btn 3 = Top Button Neutral Tap on clean release`, `Btn 4 = Top Button + Shift Down Reverse Chord` with `down_used_in_reverse` latch suppressing any spurious `Btn 2` / `Btn 3` pulse on release!) in Windows `joy.cpl`, iRacing, Assetto Corsa, EA WRC / DiRT Rally, Euro/American Truck Simulator, and Linux `evtest`/`jstest` — **no drivers required**.
 - **Asymmetric Hardware Debounce:** `3 ms` press confirmation for instant actuation + `25 ms` paddle release blanking (`18 ms` top button) to prevent double-shifts during hard detent snap-back.
 - **Hands-Free Software `BOOTSEL` Chord:** Hold **`Shift Up` (Pull Back) + `Top Button`** simultaneously for **`5.0 seconds`** (`LED` blinks rapidly after `2.5 s` as a warning) to reboot straight into `RPI-RP2` USB bootloader mode without removing the slide-in clamshell.
-- **Direct Bench `BOOTSEL` Access:** Because `case_front` is `100%` wire-free and slides straight off `+Y` without unplugging USB or removing the knob, sliding `case_front` off gives unobstructed finger access to the on-edge Pico's inward-facing `BOOTSEL` button (`X = -17.0 mm, Y = +125.8 mm, Z = +24.5 mm`).
+- **Direct Bench `BOOTSEL` Access:** Because `case_front` is `100%` wire-free and slides straight off `+Y` without removing the knob (just unplug the `-X` side Micro-USB cable first), sliding `case_front` off gives unobstructed finger access to the on-edge Pico's inward-facing `BOOTSEL` button (`X = -13.15 mm, Y = +124.75 mm, Z = +17.50 mm`).
 
 ---
 
@@ -33,7 +33,7 @@ The Pi Pico mounts **transversely on-edge** inside [`base_electronics.stl`](../c
 
 ### Option A — Drag-and-Drop Prebuilt `.UF2` (30 Seconds)
 1. Hold `BOOTSEL` (directly on the open `base_electronics` tray with `case_front` slid off `+Y`, or via the 5-second `Shift Up + Top Button` chord if upgrading).
-2. Plug a standard **straight Micro-USB** cable into `base_electronics`'s exposed front `-X` port (`X = -18.24 mm, Y = +137.75 mm` plug lip, `Z = 21.00 mm`).
+2. Plug a standard **straight Micro-USB** cable into `base_electronics`'s exposed `-X` side port (`X = -26.45 mm` plug lip, `Y = +124.74 mm, Z = 21.00 mm`).
 3. Drag [`prebuilt/shifter_pico.uf2`](prebuilt/shifter_pico.uf2) onto the `RPI-RP2` USB drive.
 
 ### Option B — Build from Source (`Pico SDK 2.1.1`)

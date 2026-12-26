@@ -79,9 +79,6 @@ def build_assembly(
     core.joints["detent_pocket"].attach(detent.joints["mount_seat"])
     core.joints["main_pivot"].attach(lever.joints["pivot"], angle=-angle_deg)
     lever.joints["upper_coupling_seat"].attach(knob.joints["coupling_seat"])
-    # Clock grip 180 deg around shaft axis so ergonomic front faces -Y (downshift/wheelbase side, away from upshift electronics bay!)
-    knob = knob.moved(bd.Rotation(0, 0, 180))
-    knob.label = "knob_24mm_arcade"
     slide_mm = (open_deg / 85.0) * 110.0 if abs(open_deg) > 1e-9 else 0.0
     core.joints["rear_slide"].attach(case_r.joints["slide_rail"], position=slide_mm)
     elec.joints["front_slide"].attach(case_f.joints["slide_rail"], position=slide_mm)

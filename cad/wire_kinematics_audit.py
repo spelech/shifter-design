@@ -81,8 +81,8 @@ class ClearanceResult:
 
 @dataclass(frozen=True)
 class UsbEntryResult:
-    clearance_neg_x_mm: float
-    clearance_pos_x_mm: float
+    clearance_neg_y_mm: float
+    clearance_pos_y_mm: float
     clearance_pos_z_mm: float
     case_front_min_clearance_mm: float
     sweep_interference_vol_mm3: float
@@ -476,10 +476,10 @@ def format_audit_summary(report: WireKinematicsAuditReport) -> str:
             for c in report.clearances
         ],
         "",
-        "=== 4. Straight Micro-USB Plug Entry Clearance (Pico Cradle & case_front Arch) ===",
-        f"  Arch margins: -X={report.usb_entry.clearance_neg_x_mm:.2f} mm, +X={report.usb_entry.clearance_pos_x_mm:.2f} mm, "
+        "=== 4. Straight Micro-USB Plug Entry Clearance (Pico Cradle & case_front Side Window) ===",
+        f"  Window margins: -Y={report.usb_entry.clearance_neg_y_mm:.2f} mm, +Y={report.usb_entry.clearance_pos_y_mm:.2f} mm, "
         f"+Z={report.usb_entry.clearance_pos_z_mm:.2f} mm | case_front min_clr={report.usb_entry.case_front_min_clearance_mm:.2f} mm | "
-        f"+Y sweep vol={report.usb_entry.sweep_interference_vol_mm3:.4f} mm^3 | base_elec vol={report.usb_entry.base_elec_interference_vol_mm3:.4f} mm^3 | "
+        f"-X sweep vol={report.usb_entry.sweep_interference_vol_mm3:.4f} mm^3 | base_elec vol={report.usb_entry.base_elec_interference_vol_mm3:.4f} mm^3 | "
         f"{'PASS' if report.usb_entry.passed else 'FAIL'}",
         "",
         f"OVERALL WIRE-HARNESS KINEMATICS AUDIT: {'PASSED' if report.all_passed else 'FAILED'}",

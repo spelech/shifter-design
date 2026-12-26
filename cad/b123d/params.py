@@ -122,7 +122,7 @@ PICO_PCB_W = 21.00
 PICO_X_MID = 0.00
 PICO_Y_REAR = PICO_Y_MID
 
-# Derived +X side Micro-USB overmold port window in case_front (anchored to PICO_Y_MID / PICO_Z_MID)
+# Derived -X side Micro-USB overmold port window in case_front (anchored to PICO_Y_MID / PICO_Z_MID)
 USB_ARCH_Y0 = PICO_Y_MID - 9.50  # 117.00 mm (clears Micro-USB plug overmold centered at Y=124.74)
 USB_ARCH_W = 15.50  # Y=[117.00..132.50]
 USB_ARCH_Z_BOT = 13.80  # 45-deg self-supporting V-bottom when case_front prints upside-down (preserves +X slide tongue!)
@@ -132,7 +132,7 @@ TB_XC = 0.00  # v8.9: transverse 7618K614 Euro strip along X (X=[-22.73..+22.73]
 TB_YC = 102.50  # 11.63 mm open pigtail bay to Pico components & 4.76 mm clear of front M8 well!
 TB_Z0 = 11.85
 
-# Case & clamshell (v8.9: 100% solid rear wall + +X side Micro-USB window, 5.55 mm shorter nose!)
+# Case & clamshell (v8.9: 100% solid rear wall + -X side Micro-USB window, 4.55 mm shorter nose!)
 GATE_Z0 = 88.00
 CASE_Y_FRONT = 138.00
 CASE_Y_REAR = -80.50

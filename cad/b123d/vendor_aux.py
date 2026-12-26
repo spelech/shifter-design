@@ -282,7 +282,7 @@ def vendor_base_wires() -> bd.Compound:
 
 
 def vendor_pico_pigtails() -> bd.Compound:
-    """6x 22 AWG jumper bundle anchored to Pico Pins 3-8 & 7618K614 Poles 0-5 (+Y side)."""
+    """6x 22 AWG jumper bundle anchored to Pico Pins 21, 23, 24, 27, 33, 34 & 7618K614 Poles 0-5 (+Y side)."""
     from cad.b123d.electrical import build_pico_pigtails_compound
 
     return build_pico_pigtails_compound()

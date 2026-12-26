@@ -124,7 +124,7 @@ const rigidParts: PartItem[] = [
     file: 'knob_24mm_arcade.stl',
     title: 'Flat-Printed 24 mm Illuminated Arcade Rally Grip (2× M3×8 Clamps · 0 Supports · 0 Brim)',
     material: 'CF-PLA / Weighted PLA',
-    orientation: '-X Flat Cheek on Bed (--rotate-y -90 · 0 supports · 0 brim)',
+    orientation: '+X Flat Cheek on Bed (--rotate-y +90 · 0 supports · 0 brim)',
     settings: '0.15 mm · 5 walls · 50% cubic',
     tris: '4,618 tris',
     href: '/downloads/stl/knob_24mm_arcade.stl'
@@ -196,9 +196,9 @@ const cadBundles = [
         </div>
         <h3>Ready-to-Flash 4-Button Pi Pico Gamepad Firmware</h3>
         <ul class="dl-specs">
-          <li><strong>4 HID Buttons:</strong> Btn 1 Up (GP2) · Btn 2 Down (GP3) · Btn 3 Neutral Tap (GP4) · Btn 4 Reverse Chord (GP4+GP3, 0 spurious Btn 2/3 pulse!)</li>
+          <li><strong>4 HID Buttons:</strong> Btn 1 Up (GP21 / Pin 27) · Btn 2 Down (GP28 / Pin 34) · Btn 3 Neutral Tap (GP18 / Pin 24) · Btn 4 Reverse Chord (GP18+GP28, 0 spurious Btn 2/3 pulse!)</li>
           <li><strong>Debounce:</strong> 3 ms press · 25 ms paddle release (zero snap-back bounce)</li>
-          <li><strong>LED &amp; Flash:</strong> GP5 PWM ring LED + 5 s Up+Top chord triggers BOOTSEL</li>
+          <li><strong>LED &amp; Flash:</strong> GP16 (Pin 21) PWM ring LED (or Pin 40 VBUS 5 V always-on) + 5 s Up+Top chord triggers BOOTSEL</li>
         </ul>
         <a :href="withBase('/downloads/firmware/shifter_pico.uf2')" download="shifter_pico.uf2" class="dl-btn">
           Download shifter_pico.uf2
