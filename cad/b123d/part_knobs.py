@@ -1,4 +1,4 @@
-"""Native build123d B-Rep models for Part 5: 19 mm Barrel Knob & v8.8 Flat-Printable 24 mm Rally Grip."""
+"""Native build123d B-Rep models for Part 5: 19 mm Barrel Knob & v8.9 Flat-Printable 24 mm Rally Grip."""
 from __future__ import annotations
 
 import math
@@ -173,7 +173,7 @@ def _m3_radial_clamp_cut(z_clamp: float, y_nut0: float, y_cbore0: float, y_bore0
 
 @lru_cache(maxsize=1)
 def _cached_knob_24mm_arcade() -> bd.Solid:
-    """Flat-printable (-X on bed, 0 supports, 0 brim) 24 mm illuminated arcade rally grip (v8.8).
+    """Flat-printable (+X cheek on bed via --rotate-y +90 after 180-deg Z clocking, 0 supports, 0 brim) 24 mm rally grip (v8.9).
 
     - 46-deg tangent -X bed chamfers (2,931 mm^2 flat contact, 0 bed-edge curling)
     - 22.45 mm AF x 6.60 mm H +X vertical chute for 50785K142 brass locknut (snug, zero wobble)
@@ -227,11 +227,13 @@ def _cached_knob_24mm_arcade() -> bd.Solid:
     # 5. Lower M3x8 pipe directional-clocking set screw (Z=22.0 mm, clamps 1/4" NPT pipe at any 360-deg angle!)
     body -= _m3_radial_clamp_cut(22.00, y_nut0=9.20, y_cbore0=14.30, y_bore0=6.20, half_x=half_x)
 
-    return body.moved(bd.Pos(0.0, 0.0, P.KNOB_Z0)).solid()
+    # Clock 180 deg around Z so ergonomic front & clamps face -Y (downshift/wheelbase side, away from +Y upshift electronics bay!)
+    # Flat bed cheek moves to +X (prints flat on +X via --rotate-y +90, 0 supports, 0 brim!).
+    return body.moved(bd.Pos(0.0, 0.0, P.KNOB_Z0) * bd.Rotation(0, 0, 180)).solid()
 
 
 def build_knob_24mm_arcade(local: bool = False) -> bd.Solid:
-    """Build the v8.8 flat-printable 24 mm illuminated arcade rally grip. `local=True` sets Z=0 at grip base."""
+    """Build the v8.9 flat-printable 24 mm illuminated arcade rally grip. `local=True` sets Z=0 at grip base."""
     solid = _attach_knob_joints(clone_solid(_cached_knob_24mm_arcade()), 115.00, local=local)
     solid.label = "knob_24mm_arcade"
     return solid

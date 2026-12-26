@@ -128,14 +128,14 @@
     <div class="transport-row">
       <div class="btn-group">
         <button class="btn primary" id="btnPlay">Pause Cycle</button>
-        <button class="btn" data-pose="-12.94,0">Upshift (-12.9&deg;)</button>
+        <button class="btn" data-pose="12.94,0">Upshift (+12.9&deg;)</button>
         <button class="btn" data-pose="0,0">Center (0&deg;)</button>
-        <button class="btn" data-pose="12.94,0">Downshift (+12.9&deg;)</button>
-        <button class="btn" data-pose="12.94,2.0">Btn+Dn: Reverse</button>
-        <button class="btn" data-pose="-12.94,2.0">Btn+Up: Neutral</button>
+        <button class="btn" data-pose="-12.94,0">Downshift (-12.9&deg;)</button>
+        <button class="btn" data-pose="-12.94,2.0">Btn+Dn: Reverse</button>
+        <button class="btn" data-pose="12.94,2.0">Btn+Up: 5s BOOTSEL</button>
         <button class="btn btn-hold" id="btnTopToggle">&#128308; Hold Top Button</button>
-        <button class="btn" id="btnFlickDn">&#9889; Release +13.2&deg;</button>
-        <button class="btn" id="btnFlickUp">&#9889; Release -13.2&deg;</button>
+        <button class="btn" id="btnFlickUp">&#9889; Release +13.2&deg;</button>
+        <button class="btn" id="btnFlickDn">&#9889; Release -13.2&deg;</button>
       </div>
       <div class="btn-group">
         <select id="speedSel" class="select-inline" style="width:auto">
@@ -173,11 +173,11 @@
     <div class="sliders-row">
       <div class="slider-box">
         <div class="slider-head">
-          <span>Curved R=56mm Steel-Washer Detent Cassette</span>
+          <span>25.4mm Boltless Steel-Pin Detent Insert</span>
           <span class="mono-val" id="plungerPreVal">1.65 mm preload</span>
         </div>
         <select id="cassetteModeSel" class="select-inline">
-          <option value="3pocket" selected>3-Pocket: 3x #10 Grade-8 Washers (-12.94&deg;, 0&deg;, +12.94&deg; Lock + Clack)</option>
+          <option value="3pocket" selected>3-Pocket: 2x 98380A133 3&times;24mm Stainless Pins (-12.94&deg;, 0&deg;, +12.94&deg; Clack)</option>
           <option value="2pocket">2-Pocket: Shift-Activation Only (-12.94&deg; &amp; +12.94&deg; Clack)</option>
           <option value="center">1-Pocket: Center Lock Only (0&deg; Breakaway)</option>
         </select>
@@ -199,11 +199,11 @@
 
     <div class="switches-row">
       <div class="sw-pill" id="swUp">
-        <span>Upshift Switch (Pull &le;-9.5&deg;)</span>
+        <span>Upshift Switch (Pull &ge;+9.5&deg;)</span>
         <span class="sw-dot"></span>
       </div>
       <div class="sw-pill" id="swDown">
-        <span>Downshift Switch (Push &ge;+9.5&deg;)</span>
+        <span>Downshift Switch (Push &le;-9.5&deg;)</span>
         <span class="sw-dot"></span>
       </div>
       <div class="sw-pill rev" id="swRev">
@@ -223,7 +223,7 @@
       </div>
       <div class="stat-cell">
         <div class="stat-label">Stops &amp; Switch Pads</div>
-        <div class="stat-value" id="statShaft">Steel Bolts + YZ Dwell Cam</div>
+        <div class="stat-value" id="statShaft">Steel Pins + YZ Dwell Cam</div>
       </div>
       <div class="stat-cell">
         <div class="stat-label">Self-Centering Margin</div>
@@ -240,7 +240,7 @@
     <div class="chart-legend">
       <span><strong style="color:#f97316">&#9473;&#9473;</strong> Net Hand Force</span>
       <span><strong style="color:#60a5fa">&#9476;&#9476;</strong> Pure Vertical Die-Spring Return</span>
-      <span><strong style="color:#4ade80">&#9476;&#9476;</strong> Curved 3x #10 Grade-8 Detent (0.00mm secant loss @ &plusmn;12.94&deg; CLACK!)</span>
+      <span><strong style="color:#4ade80">&#9476;&#9476;</strong> 2x 98380A133 3&times;24mm Ground Stainless Detent Pins (&plusmn;6.5&deg; Snap &rarr; &plusmn;12.94&deg; CLACK!)</span>
     </div>
     <canvas id="forceCanvas"></canvas>
   </div>

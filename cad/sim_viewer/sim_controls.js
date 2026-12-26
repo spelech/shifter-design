@@ -139,8 +139,8 @@ async function init() {
     btnPlay.textContent = "Play Cycle";
   }
 
-  btnFlickDn.addEventListener("click", () => triggerFlick(13.2));
-  btnFlickUp.addEventListener("click", () => triggerFlick(-13.2));
+  btnFlickUp.addEventListener("click", () => triggerFlick(13.2));
+  btnFlickDn.addEventListener("click", () => triggerFlick(-13.2));
 
   btnTopToggle.addEventListener("click", () => {
     state.btnLatched = !state.btnLatched;
