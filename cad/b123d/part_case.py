@@ -154,15 +154,19 @@ def _cached_case_half(is_front: bool) -> bd.Solid:
             )
             body -= dimple
 
-    # 4. Rear M8 arch OR front Micro-USB port arch (open to bottom so slide-off clears plugged-in USB cable!)
+    # 4. Low-profile rear M8 slide-off notch (clears base_core ±13.0×6.0 tab & M8 washer/button head Z<=12.05) OR front USB arch
     if not is_front:
+        pts_rear_notch = [
+            (-13.80, -P.EPS),
+            (13.80, -P.EPS),
+            (13.80, 8.20),
+            (8.40, 13.60),
+            (-8.40, 13.60),
+            (-13.80, 8.20),
+        ]
         with bd.BuildPart() as arch_bp:
             with bd.BuildSketch(bd.Plane.XZ.offset(-(P.CASE_Y_REAR - 1.5 + 6.0))):
-                with bd.Locations((0.0, 16.50 / 2.0)):
-                    bd.Rectangle(27.60, 16.50)
-                with bd.Locations((0.0, 16.50)):
-                    bd.Circle(13.80)
-                bd.make_hull()
+                bd.Polygon(pts_rear_notch, align=None)
             bd.extrude(amount=6.0)
         body -= arch_bp.part.solid()
     else:

@@ -15,9 +15,11 @@ from cad.b123d import fasteners as fast_mod
 from cad.b123d import params as P
 from cad.b123d import vendor as vendor_mod
 from cad.b123d import vendor_aux as vaux_mod
+from cad.b123d.assembly import pivot_rotation
 from cad.b123d.fasteners import (
     build_dovetail_fasteners,
     build_euro_strip_fasteners,
+    build_switch_cam_fasteners,
     build_switch_fasteners,
 )
 from cad.b123d.helpers import dovetail_prism
@@ -25,10 +27,13 @@ from cad.b123d.registry import build_named_shape
 from cad.b123d.vendor import (
     load_vendor_solid,
     load_vendor_step,
+    spring_cant_location,
     vendor_bearings,
     vendor_couplings,
     vendor_plunger_and_jam_nut,
+    vendor_spring_pins,
     vendor_stick,
+    vendor_yoke,
 )
 from cad.b123d.vendor_aux import vendor_yoke_bolts
 from cad.dfa_kinematics import make_cylinder_segment
@@ -102,12 +107,13 @@ def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() 
     failures: list[str] = []
     checked_nuts = 0
 
-    # 1. Auto-discovered metric M3 captive nuts across base modules (dovetail + switch + euro + pico_keeper + hinge)
+    # 1. Auto-discovered metric M3 captive nuts across base & lever modules (dovetail + switch + switch_cam + euro + pico_keeper + hinge)
     from cad.b123d.fasteners import build_hinge_fasteners
 
     m3_groups = (
         ("dovetail", _group_brep_bolts_and_nuts(build_dovetail_fasteners())),
         ("switch", _group_brep_bolts_and_nuts(build_switch_fasteners())),
+        ("switch_cam", _group_brep_bolts_and_nuts(build_switch_cam_fasteners())),
         ("euro", _group_brep_bolts_and_nuts(build_euro_strip_fasteners())),
         ("pico_keeper", _group_brep_bolts_and_nuts(vendor_pico_screws())),
         ("hinge", _group_brep_bolts_and_nuts(build_hinge_fasteners())),
@@ -121,6 +127,7 @@ def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() 
         ]
     )
     for gname, items in m3_groups:
+        host_shape = parts["lever_core"] if gname == "switch_cam" else base_assy
         for idx, solid in enumerate(items):
             bb = solid.bounding_box()
             dims = sorted((bb.size.X, bb.size.Y, bb.size.Z))
@@ -128,24 +135,24 @@ def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() 
                 continue
             checked_nuts += 1
             c = bb.center()
-            # Identify across-flats axis (span ~ 5.50 mm) against mated base chassis
+            # Identify across-flats axis (span ~ 5.50 mm) against mated host
             af_axes = [ax for ax, sp in (("X", bb.size.X), ("Y", bb.size.Y), ("Z", bb.size.Z)) if 5.35 <= sp <= 5.65]
             assert af_axes, f"Could not identify ~5.50 mm AF axis on {gname}[{idx}] ({bb.size})"
             ax = af_axes[0]
             span = getattr(bb.size, ax)
-            pw = _measure_pocket_gap(base_assy, c, ax, span)
-            assert pw is not None, f"Missing opposing AF walls for {gname}[{idx}] in mated base along {ax}"
+            pw = _measure_pocket_gap(host_shape, c, ax, span)
+            assert pw is not None, f"Missing opposing AF walls for {gname}[{idx}] in {gname} host along {ax}"
             clr = pw - span
             if not (MIN_NUT_AF_CLEARANCE_MM <= clr <= MAX_NUT_AF_CLEARANCE_MM):
-                failures.append(f"{gname}[{idx}] in mated_base ({ax}): AF clr={clr:+.3f} mm (pocket={pw:.3f}, nut={span:.3f})")
+                failures.append(f"{gname}[{idx}] in host ({ax}): AF clr={clr:+.3f} mm (pocket={pw:.3f}, nut={span:.3f})")
 
     # 2. Auto-discovered SAE, NPSL & 5/8"-11 captive nuts (probe offset off bore centerline where central bore pierces Y/X)
     cp_ch = list(vendor_couplings().children)
     pj_nut = list(vendor_plunger_and_jam_nut().children)[1]
     sae_checks = (
         ("npsl_lower", cp_ch[0], "lever_core", "Y", (-4.5, 0.0)),
-        ("npsl_knob19", cp_ch[1], "knob", "X", (-4.5, 0.0)),
-        ("npsl_knob24", cp_ch[1], "knob_24mm_arcade", "X", (-4.5, 0.0)),
+        ("npsl_knob19", cp_ch[1].moved(bd.Rotation(0, 0, -90)), "knob", "X", (-4.5, 0.0)),
+        ("npsl_knob24", cp_ch[1], "knob_24mm_arcade", "Y", (-4.5, 0.0)),
         ("plunger_jam_nut", pj_nut, "lever_core", "Y", (-5.0, 0.0)),
     )
     seen_nut_ids: set[int] = set()
@@ -174,7 +181,7 @@ def test_all_auto_discovered_captive_nut_pockets_and_guide_bores_bounded_play() 
                 f"(bore={bore_y:.3f}, plunger={plunger_major_d:.3f})"
             )
 
-    assert checked_nuts == 19, f"Expected 19 captive nuts checked for pocket play, checked {checked_nuts}"
+    assert checked_nuts == 23, f"Expected 23 captive nuts checked for pocket play, checked {checked_nuts}"
     assert not failures, "Captive nut pocket / guide bore anti-slop bounds violated:\n  " + "\n  ".join(failures)
 
 
@@ -339,8 +346,8 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
     yk_m = _load_m(REPO_ROOT / "cad" / "ots_stl" / "ots_yoke.stl")
     yb_m = _load_m(REPO_ROOT / "cad" / "ots_stl" / "ots_yoke_bolts.stl")
     sp_m = _load_m(REPO_ROOT / "cad" / "ots_stl" / "ots_return_springs.stl")
-    major_shanks = make_cylinder_segment((0.0, -38.10, 49.30), (0.0, -38.10, 53.18), 6.35) + make_cylinder_segment(
-        (0.0, 38.10, 49.30), (0.0, 38.10, 53.18), 6.35
+    major_shanks = make_cylinder_segment((0.0, -39.75, 49.50), (0.0, -39.75, 53.18), 3.00) + make_cylinder_segment(
+        (0.0, 39.75, 49.50), (0.0, 39.75, 53.18), 3.00
     )
     for dy in (-0.25, 0.25):
         hit = float((yk_m.translate([0.0, dy, 0.0]) ^ major_shanks).volume())
@@ -351,25 +358,30 @@ def test_bearing_seats_press_fit_and_switch_tab_bend_relief() -> None:
         failures.append(f"Spine keeper tip Z={yb_bb.min.Z:.2f} too close to Z={P.SPR_TOP0_Z:.2f} die springs (<0.75 mm)")
     if float((yb_m ^ sp_m).volume()) > 0.0:
         failures.append("Spine keepers collide with 9573K32 die springs")
-    # Internal-spring 91259A621 hard stop (chamfered rim r=3.40 mm) kisses 47065T259 at 13.40 deg >=5 mm inside bar tip
+    # Internal-spring canted 6.5-deg 91259A621 hard stop kisses 47065T259 spine bar at +-13.40 deg (dist <= 0.05 mm, ov <= 0.01 mm^3)
+    yoke_brep = vendor_yoke()
+    pins_brep = vendor_spring_pins()
+    for throw_deg in (-P.MAX_THROW_DEG, P.MAX_THROW_DEG):
+        yoke_t = yoke_brep.moved(pivot_rotation(throw_deg))
+        d_pin = float(yoke_t.distance_to(pins_brep))
+        ov_pin = float((yoke_t & pins_brep).volume)
+        if d_pin > 0.05 or ov_pin > 0.01:
+            failures.append(f"91259A621 hard stop at {throw_deg:+.2f} deg: dist={d_pin:.4f} mm, ov={ov_pin:.4f} mm^3")
     rad = math.radians(P.MAX_THROW_DEG)
-    bar_z_at_pin_rim = P.PIVOT_Z - ((P.PIVOT_Z - P.SPR_TOP0_Z) + (P.SPR_Y + 3.40) * math.sin(rad)) / math.cos(rad)
-    pin_top_z = P.PIN_Z_BOT + 34.925
-    if abs(pin_top_z - bar_z_at_pin_rim) > 0.25:
-        failures.append(f"91259A621 tip Z={pin_top_z:.2f} misses 13.40-deg bar rim contact Z={bar_z_at_pin_rim:.2f}")
     # Bar tip bottom corner Y' at 13.40 deg must overhang spring outer coil (SPR_Y + 9.24) by >=0.80 mm
     bar_tip_y = (P.SPINE_L / 2.0) * math.cos(rad) + (P.SPR_TOP0_Z - P.PIVOT_Z) * math.sin(rad)
     spr_ov = bar_tip_y - (P.SPR_Y + 9.24)
     if spr_ov < 0.80:
         failures.append(f"47065T259 bar tip overhang past spring coil={spr_ov:.2f} mm < 0.80 mm (SPR_Y={P.SPR_Y:.2f})")
-    # Verify 100% unbroken 360-deg circular cup walls around both Y=±SPR_Y springs & 91259A621 heads
+    # Verify 100% unbroken 360-deg coaxial canted circular cup walls around both Y=±SPR_Y springs & 91259A621 heads
     b_solid = build_named_shape("base_core")
     for sy in (-1.0, 1.0):
+        cant_loc = spring_cant_location(sy)
         for tag, z_lo, z_hi, r_in, r_out in (
             ("pin_socket_360", P.PIN_Z_BOT + 0.5, P.SPR_SEAT_Z - 0.5, 7.35, 9.20),
-            ("spring_cup_360", P.SPR_SEAT_Z + 1.0, 30.5, 10.05, 11.75),
+            ("spring_cup_360", P.SPR_SEAT_Z + 1.0, 22.5, 10.05, 11.75),
         ):
-            ring = bd.Pos(0.0, sy * P.SPR_Y, 0.5 * (z_lo + z_hi)) * (
+            ring = cant_loc * bd.Pos(0.0, sy * P.SPR_Y, 0.5 * (z_lo + z_hi)) * (
                 bd.Cylinder(radius=r_out, height=z_hi - z_lo) - bd.Cylinder(radius=r_in, height=z_hi - z_lo + 0.2)
             )
             fill = sum(s.volume for s in (b_solid & ring).solids()) / ring.volume

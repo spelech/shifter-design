@@ -169,19 +169,18 @@
     }
     const tbWireZ = TB_WIRE_Z;
     const wireSpecs = [
-      { e: [ 0.85,  0.85], tx: TB_P2_X, ty: TB_P2_Y,       z3: 22.10, r: 0.82 },
-      { e: [-0.85,  0.85], tx: TB_P0_X, ty: TB_P0_Y,       z3: 22.10, r: 0.82 },
-      { e: [ 0.85, -0.85], tx: TB_P1_X, ty: TB_P1_Y + 0.7, z3: 21.60, r: 0.82 },
-      { e: [-0.85, -0.85], tx: TB_P1_X, ty: TB_P1_Y - 0.7, z3: 21.60, r: 0.82 },
+      { e: [-0.90, -0.95], xl: 16.50, tx: TB_P0_X, ty: TB_P0_Y,        tz: tbWireZ,        dz: 0.0, r: 0.78 },
+      { e: [ 0.90, -0.95], xl: 18.90, tx: TB_P1_X, ty: TB_P1_Y - 0.65, tz: tbWireZ - 0.55, dz: 0.0, r: 0.78 },
+      { e: [-0.90,  0.95], xl: 17.70, tx: TB_P1_X, ty: TB_P1_Y + 0.65, tz: tbWireZ + 0.55, dz: 5.2, r: 0.78 },
+      { e: [ 0.90,  0.95], xl: 20.10, tx: TB_P2_X, ty: TB_P2_Y,        tz: tbWireZ,        dz: 5.2, r: 0.78 },
     ];
     wireSpecs.forEach((ws, idx) => {
-      // Match ots_wire_harness exit at lever_core +Y hub (X=13.5, Y=29.0, Z=67.2 -> dzL=+7.20 above PIVOT_Z=60.0)
-      const p0 = rotHubExit(ws.e[0], 29.0, 7.20 + ws.e[1]);
-      const p1 = rotHubExit(ws.e[0], 43.0, 14.0 + ws.e[1]);
-      // Route cleanly outside ots_wagos (X<=21.65) & inside ±26.30 shell, entering straight -X into Euro strip +X poles
-      const p2 = [23.6 + 0.35 * ws.e[0], ws.ty - 24.0, 62.0 + ws.e[1]];
-      const p3 = [ws.tx + 4.4, ws.ty, tbWireZ];
-      const wm = buildBezierWireMesh(p0, p1, p2, p3, [ws.tx, ws.ty, tbWireZ], ws.r, 24, 6);
+      // 4 distinct non-crossing inboard lanes (X=16.5..20.35 < 21.0, inboard of ots_base_wires & outboard of ots_wagos)
+      const p0 = rotHubExit(ws.e[0], 31.2, 7.0 + ws.e[1]);
+      const p1 = rotHubExit(ws.xl - 13.5, 52.0, 9.5 + 0.4 * ws.dz + ws.e[1]);
+      const p2 = [ws.xl, ws.ty - 14.0, ws.tz + 2.8 + 0.4 * ws.dz];
+      const p3 = [ws.tx + 4.5, ws.ty, ws.tz];
+      const wm = buildBezierWireMesh(p0, p1, p2, p3, [ws.tx + 0.35, ws.ty, ws.tz], ws.r, 24, 6);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].pos); gl.bufferData(gl.ARRAY_BUFFER, wm.pos, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, flexWireBufs[idx].nrm); gl.bufferData(gl.ARRAY_BUFFER, wm.nrm, gl.DYNAMIC_DRAW);
       flexWireBufs[idx].count = wm.count;
@@ -261,8 +260,12 @@
       for (const wb of flexWireBufs) drawBuffer(wb.pos, wb.nrm, wb.count, m4Identity(), wb.rgb, 1.0);
     }
     if (renderCfg.showSprings && !state.hiddenParts.has("dyn_springs")) {
-      drawBuffer(frontSpringBuf.pos, frontSpringBuf.nrm, frontSpringBuf.count, m4Translate(0, SPR_Y + 14*ef, SPR_SEAT_Z), sprRgb, 1.0);
-      drawBuffer(rearSpringBuf.pos,  rearSpringBuf.nrm,  rearSpringBuf.count,  m4Translate(0, -SPR_Y - 14*ef, SPR_SEAT_Z), sprRgb, 1.0);
+      const cantMat = sy => m4Mul(
+        m4Translate(0, sy * (SPR_Y + 14 * ef), SPR_CANT_PIVOT_Z),
+        m4Mul(m4RotX(sy * SPR_CANT_DEG), m4Translate(0, 0, SPR_SEAT_Z - SPR_CANT_PIVOT_Z))
+      );
+      drawBuffer(frontSpringBuf.pos, frontSpringBuf.nrm, frontSpringBuf.count, cantMat(1.0), sprRgb, 1.0);
+      drawBuffer(rearSpringBuf.pos,  rearSpringBuf.nrm,  rearSpringBuf.count,  cantMat(-1.0), sprRgb, 1.0);
     }
     gl.enable(gl.BLEND); gl.depthMask(false);
     for (const it of items) if (it.alpha < 0.99) drawBuffer(it.m.posBuf, it.m.nrmBuf, it.m.count, it.model, it.rgb, it.alpha);
@@ -273,18 +276,18 @@
 
     const swUp = state.angle <= -SW_FIRE_DEG, swDown = state.angle >= SW_FIRE_DEG, swAlt = state.btnMm >= 1.1;
     document.getElementById("swUp").classList.toggle("on", swUp);
-    document.getElementById("swDown").classList.toggle("on", swDown);
+    document.getElementById("swDown").classList.toggle("on", swDown && !swAlt);
     document.getElementById("swRev").classList.toggle("on", swAlt);
     document.getElementById("swAltLabel").textContent = swAlt
-      ? (swDown ? "BTN 3 + BTN 2 (Down)" : swUp ? "BTN 3 + BTN 1 (Up)" : "USB BTN 3: TOP BTN ON")
-      : "Top Thumb Button";
+      ? (swDown ? "USB BTN 4: REVERSE CHORD" : swUp ? "BOOTSEL CHORD (5s)" : "USB BTN 3: TOP TAP (NEUTRAL)")
+      : "Top Button (Tap=BTN3 \u00b7 +Dn=BTN4)";
 
     gearBadge.className = "badge-state";
-    if (swAlt && swDown) { gearBadge.textContent = `USB BTN 2+3: DOWNSHIFT + TOP (+${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("reverse"); }
-    else if (swAlt && swUp) { gearBadge.textContent = `USB BTN 1+3: UPSHIFT + TOP (${state.angle.toFixed(1)}\u00b0 \u00b7 5s=BOOTSEL)`; gearBadge.classList.add("locked"); }
+    if (swAlt && swDown) { gearBadge.textContent = `USB BTN 4: REVERSE (+${state.angle.toFixed(1)}\u00b0 \u00b7 BTN 2/3 SUPPRESSED)`; gearBadge.classList.add("reverse"); }
+    else if (swAlt && swUp) { gearBadge.textContent = `USB BTN 1 + TOP (${state.angle.toFixed(1)}\u00b0 \u00b7 5s=BOOTSEL)`; gearBadge.classList.add("locked"); }
     else if (swDown) { gearBadge.textContent = `USB BTN 2: DOWNSHIFT (+${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("active-gear"); }
     else if (swUp) { gearBadge.textContent = `USB BTN 1: UPSHIFT (${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("active-gear"); }
-    else if (swAlt) { gearBadge.textContent = `USB BTN 3: TOP BUTTON (${state.angle >= 0 ? "+" : ""}${state.angle.toFixed(1)}\u00b0)`; gearBadge.classList.add("locked"); }
+    else if (swAlt) { gearBadge.textContent = `USB BTN 3: TOP TAP NEUTRAL (${state.angle >= 0 ? "+" : ""}${state.angle.toFixed(1)}\u00b0)`; gearBadge.classList.add("locked"); }
     else { gearBadge.textContent = Math.abs(state.angle) < 0.45 ? "CENTER LOCKED (0.0\u00b0)" : `CURVED BRIDGE (${state.angle >= 0 ? "+" : ""}${state.angle.toFixed(1)}\u00b0)`; }
 
     const throwMm = Math.abs(KNOB_ARM_MM * Math.sin(state.angle * Math.PI / 180));

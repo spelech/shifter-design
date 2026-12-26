@@ -24,6 +24,7 @@ from cad.b123d.fasteners import (
     build_dovetail_fasteners,
     build_euro_strip_fasteners,
     build_hinge_fasteners,
+    build_switch_cam_fasteners,
     build_switch_fasteners,
 )
 from cad.b123d.manifest import PART_TARGETS
@@ -34,7 +35,7 @@ from cad.dfa_kinematics import make_cylinder_segment
 
 
 def test_all_printed_parts_auto_discovered_bores_have_solid_walls() -> None:
-    """Gate 1: Auto-discover every internal cylindrical bore via OCCT B-Rep across all 11 printed parts."""
+    """Gate 1: Auto-discover every internal cylindrical bore via OCCT B-Rep across all 13 printed parts."""
     failures: list[str] = []
     total_bores = 0
 
@@ -89,7 +90,7 @@ def test_all_printed_parts_auto_discovered_bores_have_solid_walls() -> None:
                     f"{wall_t:.2f}mm radial wall fill={fill:.3f} < {min_fill:.2f}"
                 )
 
-    assert total_bores >= 35, f"Expected >= 35 auto-discovered bores across 11 parts, found {total_bores}"
+    assert total_bores >= 35, f"Expected >= 35 auto-discovered bores across 13 parts, found {total_bores}"
     assert not failures, "Auto-discovered cylindrical bore wall failures:\n  " + "\n  ".join(failures)
 
 
@@ -103,6 +104,9 @@ def test_all_hardware_and_modular_joints_have_3d_assembly_paths() -> None:
             "base_electronics",
             "switch_mount_rear",
             "switch_mount_front",
+            "switch_cam_rear",
+            "switch_cam_front",
+            "pico_keeper",
             "detent_insert",
             "lever_core",
             "knob",
@@ -115,13 +119,19 @@ def test_all_hardware_and_modular_joints_have_3d_assembly_paths() -> None:
     ots_sw = _load_m(OTS_DIR / "ots_switches.stl")
     ots_eu = _load_m(OTS_DIR / "ots_wagos.stl")
     ots_pi = _load_m(OTS_DIR / "ots_pico.stl")
+    cp_ch = list(vendor_couplings().children)
     brep_fastener_groups: tuple[tuple[str, bd.Shape, m3d.Manifold], ...] = (
         ("dovetail_fasteners", build_dovetail_fasteners(simple=True), h["base_core"] + h["base_electronics"]),
         ("switch_fasteners", build_switch_fasteners(simple=True), h["base_core"] + h["switch_mount_rear"] + h["switch_mount_front"] + ots_sw),
+        ("switch_cam_fasteners", build_switch_cam_fasteners(simple=True), h["lever_core"] + h["switch_cam_rear"] + h["switch_cam_front"]),
         ("euro_fasteners", build_euro_strip_fasteners(simple=True), h["base_electronics"] + ots_eu),
-        ("pico_screws", vendor_pico_screws(), h["base_electronics"] + ots_pi),
+        ("pico_screws", vendor_pico_screws(), h["base_electronics"] + h["pico_keeper"] + ots_pi),
         ("yoke_bolts_and_nuts", vendor_yoke_bolts(), h["lever_core"]),
-        ("couplings_knob19", vendor_couplings(), h["lever_core"] + h["knob"]),
+        (
+            "couplings_knob19",
+            bd.Compound(children=[cp_ch[0], cp_ch[1].moved(bd.Rotation(0, 0, -90))]),
+            h["lever_core"] + h["knob"],
+        ),
         ("couplings_knob24", vendor_couplings(), h["lever_core"] + h["knob_24mm_arcade"]),
     )
 
@@ -147,6 +157,8 @@ def test_all_hardware_and_modular_joints_have_3d_assembly_paths() -> None:
         (STL_DIR / "base_electronics.stl", h["base_core"]),
         (STL_DIR / "switch_mount_rear.stl", h["base_core"]),
         (STL_DIR / "switch_mount_front.stl", h["base_core"]),
+        (STL_DIR / "switch_cam_rear.stl", h["lever_core"]),
+        (STL_DIR / "switch_cam_front.stl", h["lever_core"]),
         (STL_DIR / "pico_keeper.stl", h["base_electronics"]),
     )
     for stl_path, host_m in mesh_component_groups:
@@ -189,17 +201,20 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
     base_core_m = _load_m(STL_DIR / "base_core.stl")
     be, lc = _load_m(STL_DIR / "base_electronics.stl"), _load_m(STL_DIR / "lever_core.stl")
     swr, swf, pk = _load_m(STL_DIR / "switch_mount_rear.stl"), _load_m(STL_DIR / "switch_mount_front.stl"), _load_m(STL_DIR / "pico_keeper.stl")
+    scr, scf = _load_m(STL_DIR / "switch_cam_rear.stl"), _load_m(STL_DIR / "switch_cam_front.stl")
     cr, cf = _load_m(STL_DIR / "case_rear.stl"), _load_m(STL_DIR / "case_front.stl")
     kn19, kn24 = _load_m(STL_DIR / "knob.stl"), _load_m(STL_DIR / "knob_24mm_arcade.stl")
     euro, pico, switches = _load_m(OTS_DIR / "ots_wagos.stl"), _load_m(OTS_DIR / "ots_pico.stl"), _load_m(OTS_DIR / "ots_switches.stl")
     yoke, pillars = _load_m(OTS_DIR / "ots_yoke.stl"), _load_m(OTS_DIR / "ots_pillars.stl")
 
     all_base_m = base_core_m + be + swr + swf + pk
+    lever_cams_m = lc + scr + scf
 
-    # 1. Auto-discover every metric bolt across all 5 metric groups: verify head bearing shoulder & outward driver access
+    # 1. Auto-discover every metric bolt across all 6 metric groups: verify head bearing shoulder & outward driver access
     metric_groups = (
         ("dovetail", build_dovetail_fasteners(simple=True), all_base_m, all_base_m),
         ("switch", build_switch_fasteners(simple=True), base_core_m + swr + swf + switches, base_core_m + swr + swf),
+        ("switch_cam", build_switch_cam_fasteners(simple=True), lever_cams_m, lever_cams_m),
         ("euro", build_euro_strip_fasteners(simple=True), be + euro, be),
         ("hinge", build_hinge_fasteners(simple=True), all_base_m + cr + cf, all_base_m),
         ("pico", vendor_pico_screws(), be + pk + pico, be + pk),
@@ -217,6 +232,7 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
         "pico_keeper": pk,
     }
     for gname, comp, bearing_host, driver_host in metric_groups:
+        nut_host = lever_cams_m if gname == "switch_cam" else all_base_m
         last_bolt_info: tuple[bd.Vector, bd.Vector, float] | None = None
         for idx, solid in enumerate(_group_brep_bolts_and_nuts(comp)):
             bb = solid.bounding_box()
@@ -224,9 +240,9 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
             if dims[0] <= 2.65 and dims[2] <= 6.60:
                 nut_count += 1
                 nm = _shape_to_m(solid)
-                ov = float((nm ^ all_base_m).volume())
+                ov = float((nm ^ nut_host).volume())
                 shell = _shape_to_m(bd.Pos(bb.center()) * bd.Box(bb.size.X + 3.6, bb.size.Y + 3.6, bb.size.Z + 3.6))
-                wall_v = float((shell ^ all_base_m).volume())
+                wall_v = float((shell ^ nut_host).volume())
                 # Axial seating-floor bearing check against bare printed host (facing mating bolt head)
                 seat_fill = 1.0
                 if last_bolt_info is not None:
@@ -238,13 +254,13 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
                     ann = make_cylinder_segment((s0.X, s0.Y, s0.Z), (s1.X, s1.Y, s1.Z), dims[1] * 0.95) - make_cylinder_segment(
                         (s0.X, s0.Y, s0.Z), (s1.X, s1.Y, s1.Z), 3.80
                     )
-                    seat_fill = float((ann ^ all_base_m).volume()) / max(float(ann.volume()), 1e-6)
+                    seat_fill = float((ann ^ nut_host).volume()) / max(float(ann.volume()), 1e-6)
                     # Bolted joint must clamp non-zero printed plastic between bolt head underside & nut seat
                     h_under = b_head_c - b_axis * 1.5
                     clamp_cyl = make_cylinder_segment((s0.X, s0.Y, s0.Z), (h_under.X, h_under.Y, h_under.Z), 5.30) - make_cylinder_segment(
                         (s0.X, s0.Y, s0.Z), (h_under.X, h_under.Y, h_under.Z), 3.65
                     )
-                    clamp_v = float((clamp_cyl ^ all_base_m).volume())
+                    clamp_v = float((clamp_cyl ^ nut_host).volume())
                     if clamp_v < 4.0:
                         bolt_failures.append(f"{gname}_joint[{idx}] clamps 0 printed plastic ({clamp_v:.2f} mm^3) @{nc}")
                     if gname == "dovetail":
@@ -294,7 +310,7 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
     pj_nut = list(vendor_plunger_and_jam_nut().children)[1]
     sae_nut_groups = (
         ("npsl_lower", [cp_ch[0]], lc, 22.10, 14.40, ("-Z",)),
-        ("npsl_knob19", [cp_ch[1]], kn19, 22.10, 14.60, ("-Z",)),
+        ("npsl_knob19", [cp_ch[1].moved(bd.Rotation(0, 0, -90))], kn19, 22.10, 14.60, ("-Z",)),
         ("npsl_knob24", [cp_ch[1]], kn24, 22.10, 14.60, ("-Z",)),
         ("plunger_jam_nut", [pj_nut], lc, 23.80, 16.60, ("-Z",)),
     )
@@ -315,10 +331,10 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
             if ov >= 0.15 or wall_v < 25.0 or min_fill < 0.45:
                 nut_failures.append(f"{gname}[{idx}]@({cx:.1f},{cy:.1f},{bb.center().Z:.2f}): ov={ov:.2f} wall={wall_v:.1f} seat_fill={min_fill:.2f}")
 
-    # 3. SAE / M8 bolt driver sweeps
+    # 3. SAE / M8 / M3 spine-keeper bolt driver sweeps
     sae_drivers = (
-        ("yoke_rear_driver", (0.0, -38.10, 65.5), (0.0, -38.10, 100.0), 5.0, lc + yoke),
-        ("yoke_front_driver", (0.0, 38.10, 65.5), (0.0, 38.10, 100.0), 5.0, lc + yoke),
+        ("yoke_rear_driver", (0.0, -39.75, 68.8), (0.0, -39.75, 100.0), 4.2, lc + yoke),
+        ("yoke_front_driver", (0.0, 39.75, 68.8), (0.0, 39.75, 100.0), 4.2, lc + yoke),
         ("m8_rear_driver", (0.0, P.REAR_BOLT_Y, 14.5), (0.0, P.REAR_BOLT_Y, 85.0), 7.5, all_base_m + pillars),
         ("m8_front_driver", (0.0, P.FRONT_BOLT_Y, 14.5), (0.0, P.FRONT_BOLT_Y, 85.0), 7.5, all_base_m + pillars),
     )
@@ -327,8 +343,8 @@ def test_all_auto_discovered_bolts_and_nuts_have_bearing_cavities_and_driver_acc
         if ov > 0.12:
             bolt_failures.append(f"{dname} driver blocked ({ov:.2f} mm^3)")
 
-    assert bolt_count == 15, f"Expected all 15 metric bolts (100% captive nuts), found {bolt_count}"
-    assert nut_count == 19, f"Expected 19 captive nut instances evaluated (15 M3 + 4 SAE/NPSL), found {nut_count}"
+    assert bolt_count == 19, f"Expected all 19 metric bolts (100% captive nuts), found {bolt_count}"
+    assert nut_count == 23, f"Expected 23 captive nut instances evaluated (19 M3 + 4 SAE/NPSL), found {nut_count}"
     assert not (nut_failures or bolt_failures), (
         "Gate 5 captive nut floor / bolted-joint clamping / driver failures:\n  "
         + "\n  ".join([*nut_failures, *bolt_failures])

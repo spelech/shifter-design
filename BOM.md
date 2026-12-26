@@ -5,7 +5,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 > [!TIP]
 > **Two Easy Ways to Source Hardware:**
 > - **Core Specialty Hardware (`10` McMaster SKUs · `$94.49` MSRP + local fastener drawer):** Order the `10` specialty mechanical components (`Lines 1–3, 5–11`, including the `5/16" × 2"` shoulder pivot screw and `2x` flanged bronze bushings) from McMaster-Carr, and pick up `10` individual SAE fasteners locally.
-> - **1-Box All Bulk Packs (`16` McMaster SKUs · `$145.70` MSRP):** Includes all `11` specialty SKUs (both medium and heavy die springs), `3` SAE bulk fastener packs, **`7820K11`** 90° flag spades, and **`7618K614`** bolt-down touch-safe Euro terminal strip (`0` magnets needed in `v8.6` slide-in bolted clamshell!).
+> - **1-Box All Bulk Packs (`15` McMaster SKUs · `$134.44` MSRP):** Includes all `11` specialty SKUs (both medium and heavy die springs), `2` SAE bulk fastener packs, **`7820K11`** 90° flag spades, and **`7618K614`** bolt-down touch-safe Euro terminal strip (`0` magnets, `0` CA glue needed in `v8.8`!).
 
 ---
 
@@ -18,7 +18,7 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | Line | Component & Functional Role | Specification | Qty | UOM | McMaster Part # | Unit MSRP | Line MSRP |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **Outer Side Frame Plates & Rig Mounts** *(includes 8x M8x16 screws & 8x M8 drop-in T-nuts)* | 40 mm T-Slotted Framing Silver Anodized Surface Bracket, `6-1/8"` L x `36 mm` W x `6 mm` T | 2 | Each | **5537T951** | $11.40 | $22.80 |
-| 2 | **Moving Rocker Spine** *(uses 2x included 1/4"-20 screws as self-tapping top-down spine keepers at `Y=±38.10`)* | 1" Series T-Slotted Framing Silver Anodized Bracket, `4"` L x `7/8"` W x `3/16"` T | 1 | Each | **47065T259** | $13.70 | $13.70 |
+| 2 | **Moving Rocker Spine** *(retained by `2x` outboard-offset `M3 x 16` SHCS + captive `M3` nuts at `Y=±39.75 mm` — `0` plastic threads)* | 1" Series T-Slotted Framing Silver Anodized Bracket, `4"` L x `7/8"` W x `3/16"` T | 1 | Each | **47065T259** | $13.70 | $13.70 |
 | 3 | **Medium Centering Die Springs (GT3 Feel)** | Blue Chrome-Silicon Steel Compression Die Spring, `3/4"` Hole (`1.5"` L, `200 lbf/in`) | 2 | Each | **9573K32** | $6.41 | $12.82 |
 | 4 | **Heavy Centering Die Springs (Rally Feel · Optional)** | Red Chrome-Silicon Steel Compression Die Spring, `3/4"` Hole (`1.5"` L, `320 lbf/in`) | 2 | Each | **9584K32** | $6.26 | $12.52 |
 | 5 | **Upshift & Downshift Snap-Action Switches** | Miniature Roller-Lever Microswitch, `.187"` Quick-Disconnect Terminals, `15A` | 2 | Each | **7779K62** | $2.96 | $5.92 |
@@ -32,52 +32,54 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 
 ---
 
-## 2. Standard SAE Grade-5 / Grade-8 Fasteners (`Local Hardware Drawer or McMaster Packs`)
+## 2. Standard SAE Grade-5 Fasteners (`Local Hardware Drawer or McMaster Packs`)
 
 | Line | Component & Functional Role | Specification | Pieces Used | McMaster Pack | McMaster Part # | Pack MSRP |
 | --- | --- | --- | --- | --- | --- | --- |
 | 12 | **Captive Detent Plunger Load Nut** | Grade-5 Steel Thin Hex Jam Nut, `5/8"-11` (`3/8"` high) — `1x` captive inside `lever_core` | `1` pc | Pack of 10 | **94846A213** | $4.67 |
-| 13 | **Curved Detent Insert Washer Seats** | `#10` SAE Thru-Hardened Grade-8 Flat Washer (`0.220"` ID x `0.500"` OD) | `3` pcs | Pack of 100 | **98023A114** | $11.26 |
-| 14 | **Main Pivot Locknut** | Grade-5 Zinc-Plated Nylon-Insert Locknut, `1/4"-20` | `1` pc | Pack of 100 | **95615A120** | $7.46 |
+| 13 | **Main Pivot Locknut** | Grade-5 Zinc-Plated Nylon-Insert Locknut, `1/4"-20` | `1` pc | Pack of 100 | **95615A120** | $7.46 |
 
 ---
 
-## 2b. Optional Electrical & Prototyping Hardware (`Lines 15–16`)
+## 2b. Optional Electrical & Prototyping Hardware (`Lines 14–15`)
 
 | Line | Component & Functional Role | Specification | Qty | UOM | McMaster Part # | Unit MSRP | Line MSRP |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 15 | **Right-Angle Switch Disconnects (`7779K62`)** | Fully Insulated Nylon `90°` Flag Female Quick-Disconnect (`22–18 AWG`, `0.187" × 0.020"` tab) | 1 | Pack of 25 | **7820K11** | $12.64 | $12.64 |
-| 16 | **Bolt-Down Touch-Safe Euro Terminal Strip** | Short-Resistant Screw-Clamp Terminal Block (`Molex M800-01-06-5-M1`, `6` Circuits, `8.0 mm` Pitch, `45.5 × 18.3 × 19.1 mm`, `22–12 AWG`, `M3` Wire-Protector Clamps) *(or cut `6` poles from `12`-circuit cut-to-length strip `7618K618`)* | 1 | Each | **7618K614** | $2.66 | $2.66 |
-| | **Complete 16-Line 1-Box Order MSRP** | *(Mechanical kit `$130.40` + `2` optional electrical items `$15.30`)* | | | | | **$145.70** |
+| 14 | **Right-Angle Switch Disconnects (`7779K62`)** | Fully Insulated Nylon `90°` Flag Female Quick-Disconnect (`22–18 AWG`, `0.187" × 0.020"` tab) | 1 | Pack of 25 | **7820K11** | $12.64 | $12.64 |
+| 15 | **Bolt-Down Touch-Safe Euro Terminal Strip** | Short-Resistant Screw-Clamp Terminal Block (`Molex M800-01-06-5-M1`, `6` Circuits, `8.0 mm` Pitch, `45.5 × 18.3 × 19.1 mm`, `22–12 AWG`, `M3` Wire-Protector Clamps) *(or cut `6` poles from `12`-circuit cut-to-length strip `7618K618`)* | 1 | Each | **7618K614** | $2.66 | $2.66 |
+| | **Complete 15-Line 1-Box Order MSRP** | *(Mechanical kit `$119.14` + `2` optional electrical items `$15.30`)* | | | | | **$134.44** |
 
 ---
 
-## 3. Bench-Stock Small Items (`100% Captive M3 Hex Nuts — Zero Self-Tapping!`)
+## 3. Bench-Stock Small Items (`100% Captive M3 Hex Nuts — Zero Self-Tapping, Zero Glue!`)
 
-- **`15x` `M3` Socket Head Cap Screws (`SHCS`) + `15x` Captive `M3` Hex Nuts** *(zero M2 hardware, zero magnets, zero self-tapping into plastic, and zero zip-ties — every fastener in the electronics, switch cartridges, modular base & enclosure is standard M3 into a captive hex nut)*:
+- **M3 Socket Head Cap Screws (`SHCS`) + Captive `M3` Hex Nuts (`25x` SHCS + `23x` Nuts total)** *(zero M2 hardware, zero magnets, zero CA glue, zero self-tapping into plastic, and zero zip-ties — every structural joint uses standard ISO 4762 M3 SHCS into an ISO 4032 captive hex nut)*:
   - `4x` `M3 x 14 mm` SHCS + `4x` `M3` hex nuts → mounts both Omron `7779K62` roller-lever microswitches into the flat-printed [`cad/stl/switch_mount_rear.stl`](cad/stl/switch_mount_rear.stl) & [`cad/stl/switch_mount_front.stl`](cad/stl/switch_mount_front.stl) cartridges (`0` overhangs, open-back hex recesses)
-  - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts → locks `switch_mount_rear.stl` and `switch_mount_front.stl` `20 mm` vertical dovetails into [`cad/stl/base_core.stl`](cad/stl/base_core.stl) (`0` inner-wall protrusion)
-  - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts *(2-Piece Modular Base)* → flush horizontal side-lock bolts securing [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) into [`cad/stl/base_core.stl`](cad/stl/base_core.stl)'s front dovetails (recessed inside the slide-rail grooves)
+  - `4x` `M3 x 10 mm` SHCS + `4x` `M3` hex nuts *(Bolt-On Switch Cams)* → mounts [`cad/stl/switch_cam_rear.stl`](cad/stl/switch_cam_rear.stl) & [`cad/stl/switch_cam_front.stl`](cad/stl/switch_cam_front.stl) flush onto `lever_core.stl`'s `45°` V-ear seats (`flat` counterbore bearing shoulders, `-X` captive nuts in `lever_core`)
+  - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts → locks `switch_mount_rear.stl` and `switch_mount_front.stl` `17 mm` vertical dovetails into [`cad/stl/base_core.stl`](cad/stl/base_core.stl) (`0` inner-wall protrusion)
+  - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts *(2-Piece Modular Base)* → flush horizontal side-lock bolts securing [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) into [`cad/stl/base_core.stl`](cad/stl/base_core.stl)'s front straight lap joint (recessed inside the slide-rail grooves)
   - `4x` `M3 x 10 mm` SHCS + `4x` `M3` hex nuts *(2-Piece Slide-In Bolted Clamshell)* → semi-flush horizontal rail-lock bolts securing [`cad/stl/case_rear.stl`](cad/stl/case_rear.stl) & [`cad/stl/case_front.stl`](cad/stl/case_front.stl) onto the `±X` horizontal slide rails (`0` hinges, `0` magnets!)
   - `1x` `M3 x 10 mm` SHCS + `1x` `M3` hex nut *(Non-Conductive Pi Pico Retention Bar)* → bolts [`cad/stl/pico_keeper.stl`](cad/stl/pico_keeper.stl) horizontally from `+X` into `base_electronics`'s raised top tab & `-X` captive `M3` nut (`Z = 36.5 mm`, `5.0 mm` above Pico, `98%` nut engagement, bottom tang seats in blind floor slot!)
   - `2x` `M3 x 22 mm` SHCS + `2x` `M3` hex nuts → bolts the `90°`-rotated longitudinal **`7618K614`** touch-safe Euro terminal strip (`12.19 mm` inter-pole mounting saddles) directly onto [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl)'s `32.0 mm` (`4 × 8.0 mm`) mounting grid (**`0` zip-ties**!)
+  - `2x` `M3 x 16 mm` SHCS + `2x` `M3` hex nuts *(Outboard Rocker Spine Keepers)* → retains the `47065T259` aluminum spine bar inside [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) at `Y = ±39.75 mm` (`~0.2 mm` axial float, `0` plastic threads)
+  - `2x` `M3 x 22 mm` SHCS *(Hardened Steel Detent Speed-Bump Pins, `0` nuts)* → slide horizontally at `±6.5°` through both `4.55 mm` solid side walls of upright `25.4 mm` [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`0` glue, replaceable steel wear surfaces!)
+  - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts *(`knob_24mm_arcade.stl` Arcade Switch Clamps)* → clamps the `24 mm` illuminated arcade pushbutton barrel securely inside flat-printed [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl)
 - **`1x` `1/4"` Flat Washer + `6x` `M8` (`or 5/16"`) Flat Washers** → under the main pivot locknut (`X = +26 mm`) and `40x80` rig mounting screws
 - **`1x` `7618K614` (`Molex M800-01-06-5-M1`, STEP-verified `45.46 × 18.29 × 19.05 mm`, `Ø2.794 mm` internal brass clamp bores, `4.19 × 5.59 mm` insulation funnels) bolt-down touch-safe Euro terminal strip** → `6` circuits (`Pole 0 = Button LED+ GP5`, `Pole 1 = Button GND`, `Pole 2 = Button NO GP4`, `Pole 3 = Front Downshift GP3`, `Pole 4 = Switch GND`, `Pole 5 = Rear Upshift GP2`). Splitting the `4` harness grounds across **`2` dedicated `GND` poles** (`Button COM + LED-` in `Pole 1` ↔ Pico `Pin 8 GND`; `Front COM + Rear COM` in `Pole 4` ↔ Pico `Pin 3 GND`) ensures **no clamp ever exceeds `2` matched `20 AWG` (`2 × Ø0.97 = 1.94 mm` in `Ø2.79 mm` bore) or `22 AWG` (`2 × Ø0.76 = 1.52 mm` in `Ø2.79 mm` bore) wires**, eliminating **all heat-shrink Y-splices** while keeping the 2-piece slide-in clamshell (`case_rear` / `case_front`) a `100%` passive zero-wire cover!
 - **`1x` Straight Micro-USB cable** *(stays plugged in even while sliding `case_front` straight off `+Y`!)*; optional `2x` straight `.187"` female quick-disconnects (`McMaster 7243K128`) can also be used on the `2x` bottom `COM` tabs.
-- **`1x` `Raspberry Pi Pico` + `20–22 AWG` Stranded Wire (`~1.5 m`) + `1x` Lighted Momentary Pushbutton (`4` lugs: `NO`, `COM`, `LED+`, `LED-`)** (`19 mm` M19×1.0 via `knob.stl`, or `5 V` LED illuminated `24 mm` arcade button with `2.8 mm / .110"` spade lugs & `27 mm` bezel via `knob_24mm_arcade.stl`) + **prebuilt [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2)** (`1000 Hz` USB HID Gamepad). **LED Power Options:** connect Euro Pole 0 (`LED+`) either to **`Pin 40 (VBUS 5 V)`** (exposed via `base_electronics`'s front relief notch) for full-brightness `5 V` always-on illumination on `5 V` internally-resisted arcade buttons, or to **`Pin 7 (GP5)`** (`3.3 V` `8 mA` PWM shift-flash; add a `220–330 Ω` `1/4 W` inline resistor if using a bare unresisted LED).
-- **Cyanoacrylate (CA) Superglue** → permanently bonds the `3x` `#10` Grade-8 steel washers into the relief-grooved seats of [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl)
+- **`1x` `Raspberry Pi Pico` + `20–22 AWG` Stranded Wire (`~2.0 m`) + `1x` Lighted Momentary Pushbutton (`4` lugs: `NO`, `COM`, `LED+`, `LED-`)** (`5 V` LED illuminated `24 mm` arcade pushbutton with `2.8 mm / .110"` spade lugs & `Ø27.4 mm` bezel via default flat-printed `knob_24mm_arcade.stl`, or `19 mm` M19×1.0 button via `knob.stl`) + **prebuilt [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2)** (`1000 Hz` 4-button USB HID Gamepad) + **light PTFE grease film** on the `M3 × 22` steel detent pins. **LED Power Options:** connect Euro Pole 0 (`LED+`) either to **`Pin 40 (VBUS 5 V)`** (exposed via `base_electronics`'s front relief notch) for full-brightness `5 V` always-on illumination on `5 V` internally-resisted arcade buttons, or to **`Pin 7 (GP5)`** (`3.3 V` `8 mA` PWM shift-flash; add a `220–330 Ω` `1/4 W` inline resistor if using a bare unresisted LED).
 
 ---
 
-## 4. Printable STL Files (`11` Rigid STLs Incl. 2-Pc Modular Base, Flat-Printed Switch Cartridges, Insulating Pico Keeper, Slide-In Clamshell & Both Knobs)
+## 4. Printable STL Files (`13` Rigid STLs — 100% Support-Free Across Every Part!)
 
 1. **Protective Enclosure — 2-Piece Symmetric `57.6 mm` Slide-In Bolted Fastback Clamshell *(slides straight off `±Y` without removing the shift knob or unplugging USB!)*:**
    - **Both halves print with `0` supports (flip `180°` upside-down on flat `Z = 92 mm` roof):** [`cad/stl/case_rear.stl`](cad/stl/case_rear.stl) (matching rear bevel + rounded rear `M8` arch) & [`cad/stl/case_front.stl`](cad/stl/case_front.stl) (5-station `<= 45°` convex curved fastback nose + open-bottom Micro-USB port arch). Slides horizontally on self-supporting `45°` `±X` rails, clears the `5/16"` pivot head via split `45°` teardrops, and locks with `4x` semi-flush `M3 x 10 mm` SHCS + `4x` captive `M3` nuts (`0` hinges, `0` magnets).
-2. **2-Piece Modular Base (`31.8 mm` Low-Profile) + Flat-Printed Switch Cartridges & Non-Conductive Pico Keeper:**
-   - **2-Piece Modular Base (all `0` supports, flat on `Z = 0`, fits `250 × 210 mm` MK3.5S bed with `68.2 mm` spare):** [`cad/stl/base_core.stl`](cad/stl/base_core.stl) (`181.8 mm` unified mechanical core, `9.6×` slam + `1.5 kN` M8 preload SF) + symmetric [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) (on-edge Pico + `90°` rotated `7618K614` Euro strip).
-   - **Flat-Printed Switch Cartridges (`0` supports, `--rotate-y +90`):** [`cad/stl/switch_mount_rear.stl`](cad/stl/switch_mount_rear.stl) & [`cad/stl/switch_mount_front.stl`](cad/stl/switch_mount_front.stl) (`20 mm`-deep vertical dovetail keys + `1× M3 × 8` lock screw each, `+X` face on bed so hex pockets open straight upward, continuous `XY` carbon-fiber fibers along the `Z` stem).
-   - **Non-Conductive Pico Retention Bar (`0` supports, `--rotate-x +90`, print in neat insulating PLA or PETG):** [`cad/stl/pico_keeper.stl`](cad/stl/pico_keeper.stl) (vertical bar dropping into `base_electronics`'s tight blind floor slot + `1×` horizontal `M3 × 10` SHCS into `-X` top-tab captive `M3` nut).
-3. [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`1x`) — Side-printed `-X` cheek (`0` supports, `4 mm` outer brim, `0.15 mm` layers, swappable top-drop keyed `R = 56 mm` 3-washer detent puck with CA-glue relief grooves)
-4. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) — **Lay `-X` cheek flat on bed (`--rotate-y -90`, `0` supports)** so the coplanar `-18.30 mm` cheek, plunger housing & `YZ` rolling dwell cam backing sit flat on the PEI plate and continuous perimeter loops wrap the `5/8"-11` jam-nut chute, `+X` captive `50785K142` `1/4" NPSL` locknut collar & `+X` teardrop `Ø6.80 mm` internal wire conduit
-5. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1x`, Option A) — Upright (**`0` supports**, `0.15 mm` layers, `5 mm` outer brim, `19 mm` M19×1.0 flush stainless thumb button)
-6. [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) (`1x`, Option B) — Upright (**`0` supports**, `0.15 mm` layers, `5 mm` outer brim, `24 mm` M24×2.0 coarse-thread arcade pushbutton, `26 mm` deep body + `Ø27.6 mm` bezel)
+2. **2-Piece Modular Base + Flat-Printed Switch Cartridges & Non-Conductive Pico Keeper:**
+   - **2-Piece Modular Base (all `0` supports, flat on `Z = 0`, fits `250 × 210 mm` MK3.5S bed with `68.2 mm` spare):** [`cad/stl/base_core.stl`](cad/stl/base_core.stl) (`181.8 mm` unified mechanical core with `6.5°` coaxially canted spring/pin cups & `3.40 × 4.40 mm` flat-roofed `+X` wire tunnel `X = 14.70..18.10`, `0` gables) + symmetric [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) (on-edge Pico + `90°` rotated `7618K614` Euro strip).
+   - **Flat-Printed Switch Cartridges (`0` supports, `--rotate-y +90`):** [`cad/stl/switch_mount_rear.stl`](cad/stl/switch_mount_rear.stl) & [`cad/stl/switch_mount_front.stl`](cad/stl/switch_mount_front.stl) (`17 mm`-tall vertical dovetail keys at `SW_Z_CTR = 45.00 mm` + `1× M3 × 8` lock screw each, `+X` face on bed so hex pockets open straight upward).
+   - **Non-Conductive Pico Retention Bar (`0` supports, `--rotate-y +90`, print in neat insulating PLA or PETG):** [`cad/stl/pico_keeper.stl`](cad/stl/pico_keeper.stl) (`+X` face flat on bed, vertical bar dropping into `base_electronics`'s tight blind floor slot + `1×` horizontal `M3 × 10` SHCS into `-X` top-tab captive `M3` nut).
+3. [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`1x`) — **Prints upright on `Z = 0` (`0` supports, `0` brim, `0.15 mm` layers)**: `25.4 mm` wide boltless top-drop YZ-wedge seating `2x` horizontal `M3 × 22 mm` steel speed-bump detent pins at `±6.5°` (`0` glue).
+4. [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) (`1x`) + [`cad/stl/switch_cam_rear.stl`](cad/stl/switch_cam_rear.stl) (`1x`) & [`cad/stl/switch_cam_front.stl`](cad/stl/switch_cam_front.stl) (`1x`) — **All three lay `-X` flat on bed (`--rotate-y -90`, `0` supports)**: `lever_core.stl` prints with its `-18.30 mm` hub/bushing/plunger/collar face flat on the PEI plate (`45°` V-ear cam pockets + `2× M3×16` outboard spine keepers), while `switch_cam_rear.stl` and `switch_cam_front.stl` print flat on `-X = -18.30 mm` with flat `M3 × 10` counterbore shoulders and bolt flush inside the `7779K62` roller E-clips.
+5. [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) (`1x`, Default Rally Grip) — **Lay `-X` flat cheek on bed (`--rotate-y -90`, `0` supports, `0` brim, `0.15 mm` layers)** for `24 mm` illuminated arcade pushbuttons (`2× M3 × 8` barrel clamps + `+X` captive `50785K142` brass locknut).
+6. [`cad/stl/knob.stl`](cad/stl/knob.stl) (`1x`, Alternate 19 mm Barrel Knob) — Upright (**`0` supports**, `0.15 mm` layers, `5 mm` outer brim, `19 mm` M19×1.0 flush stainless thumb button).

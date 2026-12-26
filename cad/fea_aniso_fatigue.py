@@ -1,9 +1,4 @@
-"""Anisotropic FDM CF-PLA Z-layer delamination and cyclic fatigue (Goodman / S-N) audit.
-
-Uses real 3D stress tensors from the HEX8 (`cad.fea_solver`) and TET4 (`cad.b123d.fea_tet`)
-solvers mapped into each part's actual print-bed orientation, plus analytical Wahl/Goodman
-and coil-bind verification for the Chrome-Silicon return die springs (`9573K32`, `9584K32`).
-"""
+"""Anisotropic FDM CF-PLA Z-layer delamination, cyclic Goodman/S-N, and return-spring Wahl fatigue audit."""
 from __future__ import annotations
 
 import argparse
@@ -21,8 +16,6 @@ from cad.fea_solver import FEAResult, build_voxel_mesh, hex8_stiffness, solve_he
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CAD_DIR = REPO_ROOT / "cad"
-
-# Auto-derive print-bed layer-stacking (+Z_print) unit normal for all 11 printed parts from PRINT_SPECS!
 _ORIENT_TO_NORMAL = {"upright": (0.0, 0.0, 1.0), "flip_x_180": (0.0, 0.0, -1.0), "rot_y_neg90": (1.0, 0.0, 0.0), "rot_y_pos90": (-1.0, 0.0, 0.0), "rot_x_pos90": (0.0, 1.0, 0.0)}
 
 
@@ -405,9 +398,13 @@ def audit_detent_insert_hex8(
     build_normal: tuple[float, float, float] = PRINT_BUILD_NORMALS["detent_insert"],
     spacing: tuple[float, float, float] = (1.4, 1.4, 1.1),
 ) -> AnisoAuditResult:
-    """Run real HEX8 FEA on `detent_insert.stl` (50 lbf ball-plunger load) and audit Z-delamination."""
+    """Run real HEX8 FEA on `detent_insert.stl` (50 lbf ball-plunger load on +6.5° M3x22 pin) and audit Z-delamination."""
+    from cad.b123d.part_detent_insert import BUMP_DEG, R_PIN_CTR
+
+    y_pin = R_PIN_CTR * math.sin(math.radians(BUMP_DEG))
+
     def _load(c: np.ndarray) -> np.ndarray:
-        wn = np.nonzero((np.hypot(c[:, 0], c[:, 1] - 12.54) <= 6.5) & (c[:, 2] >= 2.5))[0]
+        wn = np.nonzero((np.abs(c[:, 0]) >= 7.5) & (np.abs(c[:, 1] - y_pin) <= 3.2) & (c[:, 2] >= 1.5))[0]
         f = np.zeros(3 * len(c))
         f[3 * wn + 2], f[3 * wn + 1] = -222.4 / len(wn), 45.0 / len(wn)
         return f

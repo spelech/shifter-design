@@ -114,8 +114,9 @@ def _extrude_ceiling_droop_manifold(
 
 
 def test_manifest_specs_cover_all_11_printed_stls() -> None:
+    """All 13 printable rigid STLs in manifest.py must have DfAM print specs."""
     expected = set(PRINTED_STL_NAMES)
-    assert len(expected) == 11
+    assert len(expected) == 13
     assert set(PRINT_SPECS) == expected
 
 
@@ -193,8 +194,8 @@ def test_zero_support_parts_have_zero_bridge_sag_mating_interference() -> None:
             # Alternate knob variants do not coexist simultaneously
             if {part_name, other_name} == {"knob", "knob_24mm_arcade"}:
                 continue
-            if part_name == "knob_24mm_arcade" and other_name == "ots_top_button":
-                continue  # ots_top_button models the 19mm switch for standard knob.stl
+            if part_name == "knob" and other_name == "ots_top_button":
+                continue  # ots_top_button models the 24mm illuminated arcade switch for knob_24mm_arcade.stl
             obb = other_m.bounding_box()
             if dbb[3] < obb[0] or obb[3] < dbb[0] or dbb[4] < obb[1] or obb[4] < dbb[1] or dbb[5] < obb[2] or obb[5] < dbb[2]:
                 continue

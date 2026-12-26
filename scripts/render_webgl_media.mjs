@@ -14,7 +14,7 @@ const S1_BASE = ['base_core', 'base_elec', 'dovetail_bolts']
 const S2_STOPS = [...S1_BASE, 'spring_pins']
 const S3_SWITCHES = [...S2_STOPS, 'sw_mount_f', 'sw_mount_r', 'sw_base', 'sw_roller_f', 'sw_roller_r', 'switch_bolts', 'raceway_wires']
 const S4_RIG = [...S3_SWITCHES, 'simlab', 'tnuts', 'pillars', 'fixed_bolts']
-const S5_LEVER_CORE = ['lever_core', 'bearings', 'plunger_body', 'plunger_ball']
+const S5_LEVER_CORE = ['lever_core', 'sw_cam_r', 'sw_cam_f', 'switch_cam_bolts', 'bearings', 'plunger_body', 'plunger_ball']
 const S6_LEVER_FULL = [...S5_LEVER_CORE, 'yoke_plates', 'yoke_bolts', 'couplings', 'stick', 'wire_harness']
 const S7_DETENT = [...S4_RIG, 'detent_insert', 'detent_washers']
 const S8_PIVOT = [...S7_DETENT, ...S6_LEVER_FULL]
@@ -113,10 +113,10 @@ try {
   // 3. GIF 1: Lever Core 6-stage build sequence
   const leverStages = [
     ['lever_core'],
-    ['lever_core', 'bearings'],
-    ['lever_core', 'bearings', 'plunger_body', 'plunger_ball'],
-    ['lever_core', 'bearings', 'plunger_body', 'plunger_ball', 'yoke_plates'],
-    ['lever_core', 'bearings', 'plunger_body', 'plunger_ball', 'yoke_plates', 'yoke_bolts'],
+    ['lever_core', 'sw_cam_r', 'sw_cam_f', 'switch_cam_bolts', 'bearings'],
+    ['lever_core', 'sw_cam_r', 'sw_cam_f', 'switch_cam_bolts', 'bearings', 'plunger_body', 'plunger_ball'],
+    ['lever_core', 'sw_cam_r', 'sw_cam_f', 'switch_cam_bolts', 'bearings', 'plunger_body', 'plunger_ball', 'yoke_plates'],
+    ['lever_core', 'sw_cam_r', 'sw_cam_f', 'switch_cam_bolts', 'bearings', 'plunger_body', 'plunger_ball', 'yoke_plates', 'yoke_bolts'],
     S6_LEVER_FULL
   ]
   for (let i = 0; i < leverStages.length; i++) {

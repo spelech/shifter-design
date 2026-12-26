@@ -22,7 +22,7 @@ The Pi Pico mounts **on-edge pointing forward (`+Y`)** inside [`base_electronics
 
 ## 2. Firmware Features (`shifter_logic.c` / `main.c`)
 
-- **Native 1000 Hz USB HID Gamepad:** Appears plug-and-play as `Sim Shifter RP2040 (1000Hz)` (`Buttons 1–3`) in Windows `joy.cpl`, iRacing, Assetto Corsa, EA WRC / DiRT Rally, Euro/American Truck Simulator, and Linux `evtest`/`jstest` — **no drivers required**.
+- **Native 1000 Hz 4-Button USB HID Gamepad:** Appears plug-and-play as `Sim Shifter RP2040 (1000Hz)` (`Buttons 1–4`: `Btn 1 = Shift Up`, `Btn 2 = Shift Down`, `Btn 3 = Top Button Neutral Tap on clean release`, `Btn 4 = Top Button + Shift Down Reverse Chord` with `down_used_in_reverse` latch suppressing any spurious `Btn 2` / `Btn 3` pulse on release!) in Windows `joy.cpl`, iRacing, Assetto Corsa, EA WRC / DiRT Rally, Euro/American Truck Simulator, and Linux `evtest`/`jstest` — **no drivers required**.
 - **Asymmetric Hardware Debounce:** `3 ms` press confirmation for instant actuation + `25 ms` paddle release blanking (`18 ms` top button) to prevent double-shifts during hard detent snap-back.
 - **Hands-Free Software `BOOTSEL` Chord:** Hold **`Shift Up` (Pull Back) + `Top Button`** simultaneously for **`5.0 seconds`** (`LED` blinks rapidly after `2.5 s` as a warning) to reboot straight into `RPI-RP2` USB bootloader mode without removing the slide-in clamshell.
 - **Direct Bench `BOOTSEL` Access:** Because `case_front` is `100%` wire-free and slides straight off `+Y` without unplugging USB or removing the knob, sliding `case_front` off gives unobstructed finger access to the on-edge Pico's inward-facing `BOOTSEL` button (`X = -17.0 mm, Y = +125.8 mm, Z = +24.5 mm`).

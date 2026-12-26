@@ -30,14 +30,19 @@ BOM_SKU_TARGETS: dict[str, tuple[str, ...]] = {
     "91259A591": ("ots_bolts",),
     "6338K453": ("ots_bearings",),
     "94846A213": ("ots_ball_plunger",),
-    "98023A114": ("ots_detent_washers",),
     "95615A120": ("ots_bolts",),
     "7820K11": ("ots_switches",),
     "7618K614": ("ots_wagos", "ots_bolts"),
 }
 
 BENCH_ITEM_TARGETS: dict[str, tuple[str, ...]] = {
-    "M3 SHCS + captive M3 hex nuts": ("ots_bolts", "ots_pico_screws", "ots_dovetail_bolts"),
+    "M3 SHCS + captive M3 hex nuts": (
+        "ots_bolts",
+        "ots_pico_screws",
+        "ots_dovetail_bolts",
+        "ots_detent_washers",
+        "ots_switch_cam_bolts",
+    ),
     "Raspberry Pi Pico": ("ots_pico",),
     "22 AWG switch leads": ("ots_base_wires",),
     "22 AWG lighted-button harness": ("ots_wire_harness", "ots_sloop_wires"),
@@ -71,7 +76,7 @@ def test_1_to_1_bom_step_inventory_and_manifest_checksums() -> None:
         r"step_file:\s*(cad/vendor/[A-Za-z0-9_.-]+\.step)\s*\n\s*size_bytes:\s*(\d+)\s*\n\s*sha256:\s*([0-9a-f]{64})",
         manifest_txt,
     )
-    assert len(step_entries) == 17, f"Expected 17 STEP entries (16 McMaster + 1 Pico), found {len(step_entries)}"
+    assert len(step_entries) == 16, f"Expected 16 STEP entries (15 McMaster + 1 Pico), found {len(step_entries)}"
 
     registered_files = set()
     for rel_path, sz_str, expected_sha in step_entries:
@@ -201,8 +206,11 @@ def test_lever_striker_pads_engage_switch_rollers_symmetrically() -> None:
     from cad.b123d.vendor import load_vendor_step, switch_placement, vendor_switches
 
     stl = REPO_ROOT / "cad" / "stl" / "lever_core.stl"
-    assert stl.exists(), f"Missing {stl}"
-    tm_lc = trimesh.load(stl, force="mesh")
+    cam_f = REPO_ROOT / "cad" / "stl" / "switch_cam_front.stl"
+    cam_r = REPO_ROOT / "cad" / "stl" / "switch_cam_rear.stl"
+    for p in (stl, cam_f, cam_r):
+        assert p.exists(), f"Missing {p}"
+    tm_lc = trimesh.util.concatenate([trimesh.load(p, force="mesh") for p in (stl, cam_f, cam_r)])
     pivot_z = P.PIVOT_Z
     r_rol = P.SW_ROLLER_D / 2.0
     sw_raw = load_vendor_step("mcmaster_7779K62.step")

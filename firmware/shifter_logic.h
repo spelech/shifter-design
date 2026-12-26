@@ -19,6 +19,7 @@ extern "C" {
 #define SHIFTER_RELEASE_PADDLE_MS 25U
 #define SHIFTER_RELEASE_BUTTON_MS 18U
 #define SHIFTER_LED_FLASH_MS 80U
+#define SHIFTER_TOP_TAP_PULSE_MS 60U
 #define SHIFTER_BOOTSEL_WARN_MS 2500U
 #define SHIFTER_BOOTSEL_HOLD_MS 5000U
 
@@ -35,11 +36,15 @@ typedef struct {
     shifter_debounce_t top_btn;
     uint32_t bootsel_hold_ms;
     uint16_t led_flash_remaining_ms;
+    uint16_t top_tap_pulse_ms;
+    bool top_prev_active;
+    bool top_used_as_modifier;
+    bool down_used_in_reverse;
     bool trigger_bootsel;
 } shifter_state_t;
 
 typedef struct {
-    uint8_t button_mask; /* Bit 0: Shift Up, Bit 1: Shift Down, Bit 2: Top Button */
+    uint8_t button_mask; /* Bit 0: Shift Up, Bit 1: Shift Down, Bit 2: Top Tap (Neutral), Bit 3: Reverse (Top+Down) */
     uint8_t led_level;   /* 0..255 PWM duty hint */
     bool enter_bootsel;  /* True once 5s chord completes */
 } shifter_output_t;

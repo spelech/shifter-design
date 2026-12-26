@@ -1,4 +1,4 @@
-"""Native OpenCASCADE B-Rep loader for all 18 verified vendor .STEP models in cad/vendor/."""
+"""Native OpenCASCADE B-Rep loader for all 16 verified vendor .STEP models in cad/vendor/."""
 from __future__ import annotations
 
 from functools import lru_cache
@@ -36,18 +36,20 @@ def vendor_pillars() -> bd.Compound:
 
 
 def vendor_detent_washers() -> bd.Compound:
-    """3x genuine McMaster 98023A114.step #10 SAE Grade-8 washers along the R=56 mm arc."""
-    w = load_vendor_step("mcmaster_98023A114.step")
+    """2x straight horizontal ISO 4762 M3x22 SHCS steel detent pins at ±6.5° in 25.4 mm detent_insert (v8.8)."""
+    import math
+    from cad.b123d.fasteners import m3_shcs
+    from cad.b123d.part_detent_insert import BUMP_DEG, DET_HALF_X, R_PIN_CTR
+
+    bolt = m3_shcs(22.0)
     parts = []
-    for wa in (-P.POCKET_DEG, 0.0, P.POCKET_DEG):
-        loc = (
-            bd.Pos(0.0, 0.0, P.PIVOT_Z)
-            * bd.Rotation(-wa, 0, 0)
-            * bd.Pos(0.0, 0.0, -P.R_DET - 0.4572)
-            * bd.Rotation(90, 0, 0)
-        )
-        parts.append(w.moved(loc))
-    return bd.Compound(label="OTS_98023A114_DetentWashers", children=parts)
+    for sgn in (-1.0, 1.0):
+        ang = sgn * BUMP_DEG
+        yc = R_PIN_CTR * math.sin(math.radians(ang))
+        zc = P.PIVOT_Z - R_PIN_CTR * math.cos(math.radians(ang))
+        # Head in -X recessed wall [-12.72..-9.72], 22 mm shank spans [-9.72..+12.28] through both 4.70 mm solid side walls!
+        parts.append(bolt.moved(bd.Pos(-DET_HALF_X + 2.98, yc, zc) * bd.Rotation(0, -90, 0)))
+    return bd.Compound(label="OTS_M3x22_DetentPins", children=parts)
 
 
 def vendor_yoke() -> bd.Compound:
@@ -60,13 +62,13 @@ def vendor_yoke() -> bd.Compound:
 
 
 def vendor_couplings() -> bd.Compound:
-    """2x genuine McMaster 50785K142.step machined brass 1/4-inch NPSL hex locknuts (lever_core + knob)."""
+    """2x genuine McMaster 50785K142.step machined brass 1/4-inch NPSL hex locknuts (lever_core + knob_24mm_arcade)."""
     nut = load_vendor_step("mcmaster_50785K142.step")
     parts = [
         # Lower locknut in lever_core (+X entry chute, flats parallel to X -> Y=+-11.05)
         nut.moved(bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 + P.CPL_LEN / 2.0) * bd.Rotation(0, 0, 90)),
-        # Upper locknut in knob (-Y entry chute, flats parallel to Y -> X=+-11.05)
-        nut.moved(bd.Pos(0.0, 0.0, P.CPL_TOP_Z0 + P.CPL_LEN / 2.0)),
+        # Upper locknut in v8.8 flat-printed knob_24mm_arcade (+X entry chute, flats parallel to X -> Y=+-11.05)
+        nut.moved(bd.Pos(0.0, 0.0, P.CPL_TOP_Z0 + P.CPL_LEN / 2.0) * bd.Rotation(0, 0, 90)),
     ]
     return bd.Compound(label="OTS_50785K142_Locknuts", children=parts)
 
@@ -89,11 +91,27 @@ def vendor_bearings() -> bd.Compound:
     return bd.Compound(label="OTS_6338K453_Bearings", children=parts)
 
 
+def spring_cant_location(sy: float) -> bd.Location:
+    """Coaxial 6.5-deg inward cant transform around (0, sy*SPR_Y, SPR_CANT_PIVOT_Z) for spring cups, springs & stop pins."""
+    return (
+        bd.Pos(0.0, sy * P.SPR_Y, P.SPR_CANT_PIVOT_Z)
+        * bd.Rotation(sy * P.SPR_CANT_DEG, 0.0, 0.0)
+        * bd.Pos(0.0, -sy * P.SPR_Y, -P.SPR_CANT_PIVOT_Z)
+    )
+
+
 def vendor_spring_pins() -> bd.Compound:
-    """2x genuine McMaster 91259A621.step (3/8" dia x 5/8" shoulder, 34.925 mm OAL) internal-spring hard-stop pins."""
+    """2x genuine McMaster 91259A621.step (3/8" dia x 5/8" shoulder, 34.925 mm OAL) canted 6.5 deg coaxially with springs."""
     pin = load_vendor_step("mcmaster_91259A621.step")
-    rot = bd.Rotation(180, 0, 0)
-    parts = [pin.moved(bd.Pos(0.0, sy * P.SPR_Y, P.PIN_Z_BOT + 6.35) * rot) for sy in (-1.0, 1.0)]
+    parts = [
+        pin.moved(
+            spring_cant_location(sy)
+            * bd.Pos(0.0, sy * P.SPR_Y, P.PIN_Z_BOT + 6.35)
+            * (bd.Rotation(0, 0, 180) if sy < 0 else bd.Rotation())
+            * bd.Rotation(180, 0, 0)
+        )
+        for sy in (-1.0, 1.0)
+    ]
     return bd.Compound(label="OTS_91259A621_StopPins", children=parts)
 
 
@@ -121,19 +139,42 @@ def switch_placement(sy: float) -> bd.Location:
 
 
 def is_switch_roller_solid(solid: bd.Solid) -> bool:
-    """Return True if a placed 7779K62 solid belongs to the hinged roller lever/wheel (`|Y| < 48.5 mm`)."""
+    """Return True if a placed VERT_TABS_UP 7779K62 solid belongs to the hinged roller lever/wheel (`|Y| < 48.5 mm`)."""
     bb = solid.bounding_box()
     return min(abs(bb.min.Y), abs(bb.max.Y)) < 48.5
 
 
+@lru_cache(maxsize=2)
+def placed_switch_flags(sy: float) -> tuple[bd.Shape, bd.Shape]:
+    """Auto-mate 7820K11 NO & COM crimp flags directly to placed 7779K62.step blade B-Rep bounding boxes (0 manual offsets!)."""
+    sw_f = load_vendor_step("mcmaster_7779K62.step").moved(switch_placement(1.0))
+    flag_raw = load_vendor_step("mcmaster_7820K11.step")
+    # Blade width along X, thickness along Y, mouth opens -Z down onto upward blade, crimp barrel points +X
+    flag_rot = bd.Rotation(180, 0, 0) * bd.Rotation(0, 90, 0) * bd.Rotation(0, 0, -90)
+    flag_ori = flag_raw.moved(flag_rot)
+    housing_bb = flag_ori.solids()[0].bounding_box()
+    clip_bb = flag_ori.solids()[1].bounding_box()  # Internal brass spring clip inside 7820K11 housing
+
+    def _mate_to_blade(blade: bd.Solid) -> bd.Shape:
+        bbb = blade.bounding_box()
+        tip = blade & (bd.Pos(bbb.center().X, bbb.center().Y, bbb.max.Z - 2.0) * bd.Box(20.0, 20.0, 4.0))
+        tip_bb = tip.bounding_box()
+        dx = tip_bb.center().X - clip_bb.center().X
+        dy = tip_bb.center().Y - clip_bb.center().Y
+        # Seat housing skirt 8.20 mm below blade tip (exact physical .187" brass-clip engagement, 0 switch-body overlap!)
+        dz = (bbb.max.Z - 8.20) - housing_bb.min.Z
+        return flag_ori.moved(bd.Pos(dx, dy, dz))
+
+    no_f = _mate_to_blade(sw_f.solids()[1])
+    com_f = _mate_to_blade(sw_f.solids()[2])
+    if sy < 0:
+        return no_f.mirror(bd.Plane.XZ), com_f.mirror(bd.Plane.XZ)
+    return no_f, com_f
+
+
 def vendor_switches(include_roller: bool = True) -> bd.Compound:
-    """2x genuine McMaster 7779K62.step VERT_TABS_UP switches + 4x mirrored blade-aligned 7820K11 flags pointing +X."""
+    """2x genuine McMaster 7779K62.step VERT_TABS_UP switches + 4x auto-mated 7820K11 flags pointing +X."""
     sw = load_vendor_step("mcmaster_7779K62.step")
-    flag = load_vendor_step("mcmaster_7820K11.step")
-    # Blade width along X, mouth opens -Z down onto upward tabs, crimp barrel points +X; mirrored cleanly for rear
-    flag_rot_f = bd.Rotation(180, 0, 0) * bd.Rotation(0, 90, 0) * bd.Rotation(0, 0, -90)
-    no_f = flag.moved(bd.Pos(P.SW_X_CTR, 64.17 + 1.22, P.SW_NO_TAB_Z) * flag_rot_f)
-    com_f = flag.moved(bd.Pos(P.SW_X_CTR, 71.50, P.SW_COM_TAB_Z) * flag_rot_f)
     parts: list[bd.Shape] = []
     for sy in (-1.0, 1.0):
         sw_placed = sw.moved(switch_placement(sy))
@@ -141,8 +182,8 @@ def vendor_switches(include_roller: bool = True) -> bd.Compound:
             parts.append(sw_placed)
         else:
             parts.extend(s for s in sw_placed.solids() if not is_switch_roller_solid(s))
-        parts.append(no_f if sy > 0 else no_f.mirror(bd.Plane.XZ))
-        parts.append(com_f if sy > 0 else com_f.mirror(bd.Plane.XZ))
+        no_fl, com_fl = placed_switch_flags(sy)
+        parts.extend([no_fl, com_fl])
     return bd.Compound(label="OTS_7779K62_Switches", children=parts)
 
 

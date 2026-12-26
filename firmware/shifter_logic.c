@@ -28,6 +28,10 @@ void shifter_state_init(shifter_state_t *state) {
     state->top_btn = (shifter_debounce_t){false, 0U, SHIFTER_PRESS_DEBOUNCE_MS, SHIFTER_RELEASE_BUTTON_MS};
     state->bootsel_hold_ms = 0U;
     state->led_flash_remaining_ms = 0U;
+    state->top_tap_pulse_ms = 0U;
+    state->top_prev_active = false;
+    state->top_used_as_modifier = false;
+    state->down_used_in_reverse = false;
     state->trigger_bootsel = false;
 }
 
@@ -52,6 +56,20 @@ shifter_output_t shifter_state_step_1ms(
         state->led_flash_remaining_ms--;
     }
 
+    /* Track modifier chords while Top Button is held (Reverse = Top + Down, BOOTSEL = Top + Up 5s). */
+    if (top_active) {
+        if (down_active || up_active) {
+            state->top_used_as_modifier = true;
+        }
+    } else {
+        /* Tap-on-release: if Top Button was released without any shift chord, emit a 60 ms Button 3 pulse. */
+        if (state->top_prev_active && !state->top_used_as_modifier) {
+            state->top_tap_pulse_ms = SHIFTER_TOP_TAP_PULSE_MS;
+        }
+        state->top_used_as_modifier = false;
+    }
+    state->top_prev_active = top_active;
+
     /* Chord to enter RP2040 USB BOOTSEL without opening the housing:
      * hold Shift Up (pull back) + Top Utility Button continuously for 5.0 s.
      */
@@ -66,15 +84,26 @@ shifter_output_t shifter_state_step_1ms(
         state->bootsel_hold_ms = 0U;
     }
 
+    bool reverse_active = top_active && down_active;
+    if (reverse_active) {
+        state->down_used_in_reverse = true;
+    } else if (!down_active) {
+        state->down_used_in_reverse = false;
+    }
+
     uint8_t mask = 0U;
     if (up_active) {
-        mask |= (1U << 0U);
+        mask |= (1U << 0U); /* Button 1: Shift Up */
     }
-    if (down_active) {
-        mask |= (1U << 1U);
+    if (down_active && !top_active && !state->down_used_in_reverse) {
+        mask |= (1U << 1U); /* Button 2: Shift Down (suppressed during & after Top+Down Reverse chord) */
     }
-    if (top_active) {
-        mask |= (1U << 2U);
+    if (state->top_tap_pulse_ms > 0U) {
+        mask |= (1U << 2U); /* Button 3: Top Button Tap (Neutral / Utility) */
+        state->top_tap_pulse_ms--;
+    }
+    if (reverse_active) {
+        mask |= (1U << 3U); /* Button 4: Reverse (Hold Top Button + Downshift) */
     }
 
     uint8_t led = usb_mounted ? 52U : 12U; /* ~20% idle glow when USB enumerated */
