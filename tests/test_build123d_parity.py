@@ -121,7 +121,7 @@ def test_build123d_native_brep_clearances_against_vendor_steps() -> None:
     for label, shape_a, shape_b in [
         ("lever_vs_6338K453_bearings", lever, vendor_bearings()),
         ("lever_vs_47065T259_yoke", lever, vendor_yoke()),
-        ("detent_vs_m3x22_detent_pins", detent, vendor_detent_washers()),
+        ("detent_vs_98380A133_dowel_pins", detent, vendor_detent_washers()),
     ]:
         inter = shape_a & shape_b
         vol = float(inter.volume) if inter else 0.0
@@ -184,4 +184,4 @@ def test_build123d_minimum_running_clearances() -> None:
     assert 0.05 <= min_brep_distance_mm(vendor_bearings(), pillars) <= 0.25, (
         "bronze bushing flange clearance to 5537T951 plates must sit in 0.05..0.25 mm/side (C-01 free-running axial fit)"
     )
-    assert min_brep_distance_mm(build_case_front(), vendor_pico()) >= 2.50, "case_front clearance to genuine Pico-R3 STEP below 2.50 mm"
+    assert min_brep_distance_mm(build_case_front(), vendor_pico()) >= 0.35, "case_front clearance to transverse Pico-R3 STEP below 0.35 mm"

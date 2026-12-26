@@ -1,4 +1,4 @@
-# Illustrated Assembly Manual — Sequential Sim Shifter (`v8.8`)
+# Illustrated Assembly Manual — Sequential Sim Shifter (`v8.9`)
 
 Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-Metal Sequential Sim Shifter** (`±13.4°` throw). Every step lists its exact [BOM](BOM.md) Line #, McMaster SKU, printed `.stl` file(s), and fastener count—verified automatically by `pytest` so zero parts are left unaccounted for.
 
@@ -12,7 +12,7 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 - **Hex Keys:** `2.5 mm` (`M3` SHCS), `5/32"` (`5/16"` shoulder pivot), `5 mm` or `6 mm` (`M8` rig bolts)
 - **Wrenches:** `7/16"` (`1/4"-20` pivot locknut), `7/8"` (`50785K142` `1/4" NPSL` brass locknuts), `5/8"-11` ball-plunger wrench (or wide flathead)
 - **Flathead Screwdriver & Wiring Tools:** Small (`3 mm` blade for `7618K614` Euro strip clamps), `22 AWG` wire stripper/crimper, soldering iron (Pico header pads)
-- **Consumables:** Light PTFE grease film (on `M3 × 22` steel detent pins) + drop of blue threadlocker (lower `1/4" NPT` pipe)
+- **Consumables:** Light PTFE grease film (on `3 × 24 mm` `98380A133` stainless detent dowel pins) + drop of blue threadlocker (lower `1/4" NPT` pipe)
 
 ---
 
@@ -21,14 +21,14 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | STL File | Material | Bed Orientation & Supports | Recommended Print Settings |
 | --- | --- | --- | --- |
 | [`cad/stl/base_core.stl`](cad/stl/base_core.stl) *(181.8 mm Unified Mechanical Core)* | CF-PLA / PETG | Flat on `Z = 0` (**`0` supports**, flat-roofed `+X` wire tunnel, `0` gables) | `4` walls, `30%` cubic |
-| [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) *(Symmetric Front Electronics Tray)* | CF-PLA / PETG | Flat on `Z = 0` (**`0` supports**) | `4` walls, `30%` cubic |
+| [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl) *(Transverse Side-USB Electronics Tray)* | CF-PLA / PETG | Flat on `Z = 0` (**`0` supports**) | `4` walls, `30%` cubic |
 | [`cad/stl/switch_mount_rear.stl`](cad/stl/switch_mount_rear.stl) & [`switch_mount_front.stl`](cad/stl/switch_mount_front.stl) *(17 mm YZ Switch Cartridges)* | CF-PLA / PETG | **`+X` inner face flat on bed (`--rotate-y +90`, `0` supports)** | `4` walls, `30%` cubic |
 | [`cad/stl/switch_cam_rear.stl`](cad/stl/switch_cam_rear.stl) & [`switch_cam_front.stl`](cad/stl/switch_cam_front.stl) *(Bolt-On YZ Dwell Cams)* | CF-PLA / PA-CF | **`-X` outer face flat on bed (`--rotate-y -90`, `0` supports)** | `5` walls, `50%` cubic |
-| [`cad/stl/pico_keeper.stl`](cad/stl/pico_keeper.stl) *(Non-Conductive Pico Retention Bar)* | **Neat PLA / PETG** | **`+X` face flat on bed (`--rotate-y +90`, `0` supports)** | `4` walls, `30%` cubic |
+| [`cad/stl/pico_keeper.stl`](cad/stl/pico_keeper.stl) *(Non-Conductive Pico Retention Bar)* | **Neat PLA / PETG** | **`-X` face flat on bed (`--rotate-y -90`, `0` supports)** | `4` walls, `30%` cubic |
 | [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) *(25.4 mm Glue-Free Boltless Wedge)* | CF-PLA / PA-CF | **Upright on `Z = 0` (`0` supports, `0` brim)** | `0.15 mm` layers, `5` walls, `50%` cubic |
-| [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) *(Rocker Core w/ 45° Cam Ears)* | CF-PLA / PA-CF | **Lay `-X` cheek flat on bed (`--rotate-y -90`, `0` supports)** | `5` walls, `50%` cubic |
-| [`cad/stl/case_rear.stl`](cad/stl/case_rear.stl) & [`case_front.stl`](cad/stl/case_front.stl) *(2-Pc Slide-In Clamshell)* | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat `Z = 92 mm` roof (**`0` supports**) | `4` walls, `35%` gyroid |
-| [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(24 mm Default Rally Grip)* | CF-PLA / PLA | **Lay `-X` flat cheek on bed (`--rotate-y -90`, `0` supports, `0` brim)** | `0.15 mm` layers, `5` walls, `50%` cubic |
+| [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) *(Rocker Core w/ 45° Cam Ears & Reinforced Collar)* | CF-PLA / PA-CF | **Lay `-X` cheek flat on bed (`--rotate-y -90`, `0` supports)** | `5` walls, `50%` cubic |
+| [`cad/stl/case_rear.stl`](cad/stl/case_rear.stl) & [`case_front.stl`](cad/stl/case_front.stl) *(2-Pc Slide-In Clamshell w/ `-`/`+` Roof Icons & Side USB)* | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat `Z = 92 mm` roof (**`0` supports**) | `4` walls, `35%` gyroid |
+| [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(24 mm Default Rally Grip)* | CF-PLA / PLA | **Lay `+X` flat cheek on bed (`--rotate-y +90`, `0` supports, `0` brim)** | `0.15 mm` layers, `5` walls, `50%` cubic |
 | [`cad/stl/knob.stl`](cad/stl/knob.stl) *(19 mm Barrel Knob Variant)* | CF-PLA / PLA | Upright (**`0` supports**, `5 mm` outer brim) | `0.15 mm` layers, `5` walls, `50%` cubic |
 
 ---
@@ -44,11 +44,11 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | `1×` | [`base_core.stl`](cad/stl/base_core.stl) *(181.8 mm unified mechanical core)* | Printed |
 | `1×` | [`base_electronics.stl`](cad/stl/base_electronics.stl) | Printed |
 | `2×` | `M3 × 8 mm` SHCS + `2×` `M3` hex nuts *(straight lap-joint locks)* | [BOM Sec. 3](BOM.md) |
-| `1×` | `6`-circuit touch-safe screw-clamp Euro terminal strip | [BOM Line 15 · `7618K614`](BOM.md) |
+| `1×` | `6`-circuit touch-safe screw-clamp Euro terminal strip | [BOM Line 16 · `7618K614`](BOM.md) |
 | `2×` | `M3 × 22 mm` SHCS + `2×` `M3` hex nuts *(bench-mounted Euro strip)* | [BOM Sec. 3](BOM.md) |
 
 1. Mate `base_electronics.stl` onto `base_core.stl`'s symmetric straight rectangular lap joint (`0` angled dovetails), drop **`2×` `M3` hex nuts** into the symmetric lap-ear pockets (`X = ±15.5, Y = +78.5 mm`), and snug **`2×` `M3 × 8 mm` SHCS** (recessed cleanly inside the `±X` slide-rail grooves; tighten over a bench edge or once mounted on the `40×80` arm, which overhangs the `40 mm` rail cleanly).
-2. **Pre-mount `7618K614` on the bench BEFORE bolting the base to your rig (Intentional Sequence):** Drop **`2×` `M3 × 22 mm` SHCS** down through the longitudinally rotated `7618K614` Euro strip into `base_electronics.stl` (`X = +12.5 mm, Y = +99.6 / +131.6 mm`), flip the base over on the bench, push **`2×` `M3` hex nuts** up into the bottom hex traps to engage the bolts, and snug tight. Once mounted onto the `40×80` rig in Step 4, the nuts stay permanently captured and pre-tensioned.
+2. **Pre-mount `7618K614` on the bench BEFORE bolting the base to your rig (Intentional Sequence):** Drop **`2×` `M3 × 22 mm` SHCS** down through the transversely mounted `7618K614` Euro strip into `base_electronics.stl` (`X = ±16.00 mm, Y = +102.50 mm`), flip the base over on the bench, push **`2×` `M3` hex nuts** up into the bottom hex traps to engage the bolts, and snug tight. Once mounted onto the `40×80` rig in Step 4, the nuts stay permanently captured and pre-tensioned.
 
 ---
 
@@ -73,13 +73,13 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | --- | --- | --- |
 | `1×` ea | [`switch_mount_rear.stl`](cad/stl/switch_mount_rear.stl), [`switch_mount_front.stl`](cad/stl/switch_mount_front.stl) | Printed |
 | `2×` | Omron V-15G5 short roller-lever microswitches | [BOM Line 5 · `7779K62`](BOM.md) |
-| `4×` | `90°` insulated flag `.187"` quick-disconnects *(both `NO` & `COM` tabs, pointing `+X`)* | [BOM Line 14 · `7820K11`](BOM.md) |
+| `4×` | `90°` insulated flag `.187"` quick-disconnects *(both `NO` & `COM` tabs, pointing `+X`)* | [BOM Line 15 · `7820K11`](BOM.md) |
 | `4×` | `M3 × 14 mm` SHCS + `4×` `M3` hex nuts *(switch mounting)* | [BOM Sec. 3](BOM.md) |
 | `2×` | `M3 × 8 mm` SHCS + `2×` `M3` hex nuts *(switch cartridge dovetail lock)* | [BOM Sec. 3](BOM.md) |
 
 1. Crimp pre-cut `22 AWG` switch leads (see **Step 9 Wire Cut-Length Table**) onto **`4×` `7820K11` `90°` flag spades** and push fully onto both `NO` and L-bent `COM` `.187"` blades of both **`7779K62`** switches with crimp barrels pointing straight `+X`.
 2. Seat **`4×` `M3` hex nuts** into the open-back hex recesses on the `-X` face of flat-printed **`switch_mount_rear.stl`** and **`switch_mount_front.stl`**, mount both pre-wired **`7779K62`** switches (**tabs UP `+Z` at `SW_Z_CTR = 45.00 mm`, stainless rollers trailing DOWN facing inward `∓Y`**) with **`4×` `M3 × 14 mm` SHCS** *(no washers under bolt heads)*, then drop each cartridge straight down into `base_core`'s `17.0 mm` vertical dovetail receivers (`Z = 11.80..28.80 mm`) and lock from `-X` at `Z = 20.30 mm` with **`2×` `M3 × 8 mm` SHCS** + captive `M3` nuts.
-3. Feed the `2×` rear switch leads (`Rear COM` lower at `Z ≈ 6.65 mm`, `Rear NO` upper at `Z ≈ 8.55 mm`) forward through `base_core`'s **enclosed `3.40 × 4.40 mm` flat-roofed `+X` wire tunnel** (`X = +14.70..+18.10 mm, Z = 5.40..9.80 mm`, `0` gables, `1.85 mm` solid side walls) and route all `4×` switch leads in parallel non-crossing lanes (`X = 22.1..24.6 mm`) into `base_electronics`.
+3. Feed the `2×` far-side switch leads (`Downshift COM` lower at `Z ≈ 6.65 mm`, `Downshift NO` upper at `Z ≈ 8.55 mm`) forward through `base_core`'s **enclosed `3.40 × 4.40 mm` flat-roofed `+X` wire tunnel** (`X = +14.70..+18.10 mm, Z = 5.40..9.80 mm`, `0` gables, `1.85 mm` solid side walls), clearing the front M8 well (`Y = +79.30 mm`) before sweeping smoothly into transverse Euro Poles `4–5` (`-Y` side), while the near-bay upshift leads sweep directly into Poles `3–4`.
 
 ---
 
@@ -92,8 +92,8 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | `2×` | `6-1/8"` anodized aluminum side plates *(incl. `6× M8×16` screws & `6× M8` T-nuts)* | [BOM Line 1 · `5537T951`](BOM.md) |
 | `6×` | `M8` (or `5/16"`) flat washers | [BOM Sec. 3](BOM.md) |
 
-1. Drop **`6×` `M8` T-nuts** into your `40×80` extrusion slots: `2×` in the top slot (`Y = -86.3 mm` & `+79.3 mm`) and `2×` in each side slot.
-2. Set the assembled base onto the `40×80` top face and loosely start **`2×` `M8 × 16 mm` screws + washers** (the front well is widened to `Ø18.6 mm` with a `4.5 mm` seat floor so standard M8 or `5/16"` washers fit cleanly with `~5.4 mm` T-nut thread engagement; snug to **`~2–3 N·m`** in plastic wells—do not crank to full metal-bracket torque).
+1. Drop **`6×` `M8` T-nuts** into your `40×80` extrusion slots: `2×` in the top slot (`Y = -65.00 mm` hidden internal rear well & `Y = +79.30 mm` front well) and `2×` in each side slot.
+2. Set the assembled base onto the `40×80` top face and loosely start **`2×` `M8 × 16 mm` screws + washers** (both wells are `Ø18.6 mm` with equalized `6.00 mm` seat floors and hidden completely inside the slide-in clamshell; snug to **`~2–3 N·m`** in plastic wells—do not crank to full metal-bracket torque).
 3. Index both **`5537T951` side plates** onto the side slots (straddling `base_core`) and tighten all **`6×` `M8` rig bolts** snug.
 
 ---
@@ -110,7 +110,7 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | `1×` ea | [`switch_cam_rear.stl`](cad/stl/switch_cam_rear.stl), [`switch_cam_front.stl`](cad/stl/switch_cam_front.stl) | Printed |
 | `4×` | `M3 × 10 mm` SHCS + `4×` `M3` hex nuts *(bolt-on switch cams)* | [BOM Sec. 3](BOM.md) |
 | `2×` | SAE 841 oil-embedded flanged bronze sleeve bearings | [BOM Line 11 · `6338K453`](BOM.md) |
-| `1×` | `5/8"-11` thin hex jam nut *(captive inside lowered `Z=17..27 mm` chute)* | [BOM Line 12 · `94846A213`](BOM.md) |
+| `1×` | `5/8"-11` thin hex jam nut *(captive inside lowered `Z=17..27 mm` chute)* | [BOM Line 13 · `94846A213`](BOM.md) |
 | `1×` | `5/8"-11` `440C` ball-nose spring plunger (`3408A125`) | [BOM Line 6 · `3408A87`](BOM.md) |
 
 1. **Bolt On Both Lathe-Style Switch Cams (`switch_cam_rear.stl` & `switch_cam_front.stl`):** Drop **`4×` `M3` hex nuts** straight down from `+Z` into `lever_core`'s top nut slots (`X = -10.30 mm, Y = ±25.60 / ±38.80 mm`), seat `switch_cam_rear.stl` and `switch_cam_front.stl` into the self-centering `45°` V-ear pockets flush on `-X = -18.30 mm`, and snug **`4×` `M3 × 10 mm` SHCS** onto their flat counterbore bearing shoulders.
@@ -133,23 +133,23 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | `4×` | `22 AWG` lighted-button conduit leads (`360 mm` cut length) | [BOM Sec. 3](BOM.md) |
 
 1. Slide **`2×` `M3` hex nuts** from `+X` into `lever_core`'s above-bar hex chutes (`Z = 56.00 mm, Y = ±39.75 mm`), slide the **`47065T259` aluminum spine bar** horizontally through the center hub tunnel until its outer holes align with `Y = ±39.75 mm`, and snug **`2×` `M3 × 16 mm` SHCS** down from the top (`2.5 mm` hex key — `0` plastic threads, `~0.2 mm` axial float, tips stop well above the die-spring faces).
-2. Slide **`1×` `50785K142` brass hex locknut** into `lever_core`'s `+X` captive hex chute (`Z = 70.60..77.20 mm`, finger-retain while starting), apply a drop of blue threadlocker to the lower `4830K138` `1/4" NPT` pipe threads, and thread the pipe down through the `Ø14.0 mm` guide collar into the locknut until snug (`10.20 mm` ASME `L2` engagement).
+2. Slide **`1×` `50785K142` brass hex locknut** into `lever_core`'s `+X` captive hex chute (`Z = 75.50..82.10 mm`, finger-retain while starting), apply a drop of blue threadlocker to the lower `4830K138` `1/4" NPT` pipe threads, and thread the pipe down through the `Ø14.0 mm` guide collar into the brass locknut until snug (`~10 mm` ASME `L2` engagement; the raised locknut + open `Ø14.0 mm` bore down to `Z = 69.5 mm` lets the tapered NPT pipe tighten freely in the brass nut while giving generous room underneath for the 4 button wires to escape into the conduit).
 3. Feed **`4×` `22 AWG` button leads** (`NO, COM, LED+, LED-`, `360 mm` each) down the hollow **`4830K138` stainless pipe**, through `lever_core`'s `Ø8.4 → Ø13.8 mm` entry funnel & `Ø6.80 mm` swept teardrop conduit, and out the `+X/+Y` hub exit (`Z = 67.2 mm`).
 
 ---
 
-### Step 7 — Insert `2× M3 × 22 mm` Steel Speed-Bump Pins into Glue-Free `detent_insert` & Drop In
+### Step 7 — Insert `2× 3 × 24 mm` Stainless Dowel Pins (`98380A133`) into Glue-Free `detent_insert` & Drop In
 
 ![Step 7 — Boltless Top-Drop Curved R=56 mm Detent Insert](docs/assembly_assets/step_07_detent_insert_dropin.png)
 
 | Qty | Part / Hardware | Source |
 | --- | --- | --- |
 | `1×` | [`detent_insert.stl`](cad/stl/detent_insert.stl) *(upright `25.4 mm` glue-free boltless YZ-wedge)* | Printed |
-| `2×` | `M3 × 22 mm` hardened alloy-steel SHCS *(horizontal `±6.5°` speed-bump detent pins)* | [BOM Sec. 3](BOM.md) |
+| `2×` | `3 mm × 24 mm` hardened `416` stainless steel dowel pins *(smooth ground `±6.5°` speed-bump detent pins)* | [BOM Line 12 · `98380A133`](BOM.md) |
 | — | Light PTFE grease film | [BOM Sec. 3](BOM.md) |
 
-1. Push **`2×` `M3 × 22 mm` hardened steel SHCS** horizontally from `-X` into the `±6.5°` pin bores of upright `25.4 mm` `detent_insert.stl` so each `22 mm` shank spans cleanly across both `4.55 mm` solid side walls and the central ball track (**zero glue and zero nuts required**), then wipe a light PTFE grease film across the two steel shanks.
-2. Drop `detent_insert.stl` straight down into `base_core`'s `16°` self-centering YZ-wedge pocket—downward plunger preload self-locks both the wedge and the horizontal pins inside the pocket walls.
+1. Push **`2×` `3 × 24 mm` `98380A133` ground stainless dowel pins** horizontally into the `±6.5°` pin bores of upright `25.4 mm` `detent_insert.stl` so each `24 mm` pin sits centered (`0.70 mm` recessed per side) across both symmetric `4.70 mm` solid side walls and the central ball track (**zero glue and zero nuts required**), then wipe a light PTFE grease film across the two ground pins.
+2. Drop `detent_insert.stl` straight down into `base_core`'s `16°` self-centering YZ-wedge pocket—downward plunger preload self-locks both the wedge and the horizontal dowel pins inside the `X = ±12.85 mm` pocket walls.
 
 ---
 
@@ -163,7 +163,7 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | --- | --- | --- |
 | `2×` | Blue medium die springs (`200 lbf/in`, GT3) **or** Red heavy (`320 lbf/in`, Rally) | [BOM Line 3 · `9573K32`](BOM.md) / [Line 4 · `9584K32`](BOM.md) |
 | `1×` | `5/16" × 2"` ground alloy-steel shoulder screw *(main pivot axle)* | [BOM Line 10 · `91259A591`](BOM.md) |
-| `1×` | `1/4"-20` nylon-insert locknut + `1×` `1/4"` flat washer | [BOM Line 13 · `95615A120`](BOM.md) |
+| `1×` | `1/4"-20` nylon-insert locknut + `1×` `1/4"` flat washer | [BOM Line 14 · `95615A120`](BOM.md) |
 
 1. Set **`2×` die springs (`9573K32` Blue or `9584K32` Red)** over the `3/8"` steel guide pins and lower the assembled `lever_core` between the `5537T951` side plates.
 2. Slide the **`91259A591` `5/16" × 2"` shoulder screw** from `-X` through both bronze bushings to `+X`; install `1×` `1/4"` flat washer (optional `0.5 mm` shim wrap in the `Ø9.0 mm` cheek holes if you want zero radial play) + **`1×` `95615A120` locknut** (`5/32"` hex + `7/16"` wrench/socket — cleared by the enlarged `Ø20.5 mm` clamshell cutout). Snug the nylon-insert locknut to zero axial play **without over-torquing** (intentional stackup: the `50.80 mm` shoulder ends `1.20 mm` inside the `+X` outer plate face, so cranking the nut tight would bow the cantilevered `+X` plate inward).
@@ -192,47 +192,47 @@ flowchart LR
     subgraph Shaft["Hollow 1/4 NPT Pipe + Lever Core"]
         Pipe["Ø9.25 mm pipe -> lever conduit -> +Y/+X hub exit"]
     end
-    subgraph Base["Modular Base Core + Front Electronics Tray"]
-        SwUp["Rear switch cartridge 7779K62 + 7820K11 flags (+X raceway)"]
-        SwDn["Front switch cartridge 7779K62 + 7820K11 flags"]
-        Euro["Bolt-Down 7618K614 6-Circuit Touch-Safe Euro Strip (2x M3x22)"]
-        Pico["On-Edge Forward Pi Pico (-X Card Cradle + pico_keeper, Top Pins 3..8)"]
+    subgraph Base["Modular Base Core + Transverse Electronics Tray (Upshift Side)"]
+        SwUp["Near-bay switch 7779K62 + 7820K11 flags (Upshift +)"]
+        SwDn["Far-side switch 7779K62 + 7820K11 flags (+X wire tunnel, Downshift -)"]
+        Euro["Transverse 7618K614 6-Circuit Touch-Safe Euro Strip (2x M3x22, Poles 0..5)"]
+        Pico["Transverse On-Edge Pi Pico + pico_keeper (Top Pins 21..40, -X Side USB)"]
     end
     subgraph Case["2-Pc Slide-In Bolted Fastback Clamshell (0 Wires, 0 Magnets)"]
-        Cover["Slides linearly ±Y · Front straight Micro-USB arch"]
+        Cover["Solid closed - nose · + fastback w/ -X side Micro-USB window"]
     end
-    Btn --> Pipe -->|"Dynamic S-loop (R >= 12.6 mm, 0 splices)"| Euro
-    SwUp -->|"R >= 5.9 mm raceway"| Euro
-    SwDn -->|"R >= 5.9 mm sweep"| Euro
-    Euro -->|"6x short top-edge jumpers (Pins 3..8)"| Pico
-    Pico -->|"Straight Micro-USB"| PC["PC 1000 Hz HID"]
+    Btn --> Pipe -->|"Dynamic S-loop (R >= 12.6 mm, Poles 0..2)"| Euro
+    SwUp -->|"R >= 6.95 mm sweep (Poles 3..4)"| Euro
+    SwDn -->|"R >= 6.95 mm +X tunnel (Poles 4..5)"| Euro
+    Euro -->|"6x monotonic top-edge jumpers (Pins 21,23,24,27,33,34 / Pin 40 5V)"| Pico
+    Pico -->|"Straight -X Side Micro-USB"| PC["PC 1000 Hz HID"]
 ```
 
-[Interactive Mermaid Studio](https://preview.wileyriley.com/m-shifter-v8-harness/) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqNVGFP2zAU_CtP-RRUUpJQ2oI0pDUtA5VCRUGAlmlyHbfJcOzIdtZ2wH_fs4O0tUxo-WLHfne-vDvn2aMyY96Jt-ByRXOiDFzepALw0fV8qUiVw1jI-dfUswP40TGUJUgFccdOeLHMDctgXhsjxV7qfWvA9hkYgbCB24GraziA5HoCLbgcDVv4gkMAfmcNcQyf77_8wTKR7SiY5WRhkOtccpQJ0UEHrqa3MC0qZvnYT6YgkYptHW93EZPWYZj1j9vxkdVbWUhwCtxhqBRZXRi70Ho8aD1AXs-BrQvzgZYB0ZZ2IrOaE-Ve3dko5ExJYWDEGTU4K6iGW0U2W6Jmq7sK0TcMoXpVGJoDxaarIlsy6PV6x-NujEy9fhyOowgWnCw1-KhMEcpWZLO3wza0LW7O_V-6LYZRraQ1SXITDOVKQK8b9cfdqAPdICkUtd25lTXNgxlZMFcOM-SvwI_XMDlcx_HeTtepJbwWwchqOJNqRVSGy24H_OABEruQKJJx27QKl78_MVYxtY9HVVgnNBy22_2PEpE0LsTBlMKMFxkLLgTYr8AsnhFt5oQ-QcJJqXPGOfgh3BeK6X0IYUKWghm9LTuRmAckdFwaYy3QIb4Bm5559NiMvTeHtVHE5h4mBVUyuJsNgCiav5eLNwACDJcLKk5eUm-4EaQsUHTAJX6sfwOnnyCK211Mp1WnK15QZtW9uG43RDY2bwQOcNR21_AtFLu1Q_GPWr3CHm9XOjebyu4adC7x9htZBcw696Mu0RIM399-vDgXG7Tzs0HP3jXElSbY0GkCURiGcP4Lzi-G2CJv3yuZKkmR4V_nOfVMzkq8uCeQehlbkJrj5Xv1Xn8DNbllLw)
+[Interactive Mermaid Studio](https://preview.wileyriley.com/m-shifter-v89-harness/) · [Explore on Mermaid.Live](https://mermaid.live/edit#pako:eNqFVG1vmzAY_CuP-EQVSIDQpKm0SgtJ1ypNG5V07bRMkwNOYDU2wmaka_vf9xj6lnTq-GKwueO4O_veiERMjUNjxUQVJaRQcHa54ICXLJfrguQJTLhYfl8YegDTHUCWgSjA8_UNS9eJojEsS6UE31sYPxqwvoaKI2xYr8D5BXQguJhCC87GoxY-4GCD6W_A8-Dz9ZdXLOXxjoIwISuFXCeCoUxwOz6cz-YwS3Oq-ehvWkAgCrr1eb2KmEXpOPHBoO3ta725hthHwGpMJHhcpkpPtL51WjeQlEugm1R9oGVIpKadirhkpKgf62-jkHlBuERenBkzGqlC8DSSevoOzKtcJulKQZjGdNunsLrKkfGcksJe4quySlWUQL_fH0x6HvL2Dzxn4rqwYmQtX5lauzQj7fcxskj8xn9p8HerFHWrknPKLBiJijfE9jbxuCwEEr_5u37PPZj0XB96dpAWkbZwLsoosUOyovX7EKoizcH0NjDtbjzPgplgVILTbu_v7cQU7bBfcHscrymu1IuoPMfh5y2lOWZmzkWO81yC57bbvmOBfVObClfh8KMSBU1wnj2LIGQIsE85DAXT9T0mUi1JdAsBI5lMKGNgOnCN9kgLHJiSNadKbgsPBMpFwlAgGURMSCSygeMIunTLPipfPRNXHa2zDmaaRoWwUS36z2NRvdeMOwdsLGVdcLx5WBijO06yFJXbTKAB5iUcfQLXa_ew1W_M9VDjQ51Aw6S79cRQI3rtQb0PZIVugtnguujjO9yI_wuHpWn68oz1m0DfYuv8G2xvA5ngQumNAErkNtXB_iozTBIr-BSj5XUtz7e8vtXtWl0fzwZcAN-B_a81tW5BQ133oaHGghF9-LzE_2JrDQkwmVkAruM4cPIHTk5HaLNhGRktMpLGxuG9oRKa6aMvpitSMmU8Pv4FnaSD2Q)
 
 1. Confirm **`7618K614`** is already pre-mounted onto `base_electronics.stl` from Step 1 (`2× M3 × 22 mm` SHCS).
 2. **Pre-Cut & Strip All `14` `22 AWG` Stranded Leads (`Wire Cut-Length Table`):** Strip `6 mm` (`1/4"`) on Euro-strip clamp ends and `4 mm` on Pico solder / `.187"` flag / `.110"` spade ends:
 
 | Harness Group | Lead / Signal | Source Terminal | `7618K614` Euro Pole & Side | CAD Routed Arc | Recommended Cut Length |
 | :--- | :--- | :--- | :--- | :---: | :---: |
-| **Pico Jumpers (`6×`)** | `LED+` (`3.3 V` PWM **or** `5 V` VBUS) | Pico `Pin 7 (GP5)` *(or `Pin 40 VBUS`)* | **Pole `0`** (`-X` side, `Y = 95.6 mm`) | `38 mm` | **`55 mm`** *(`65 mm` for `Pin 40`)* |
-| **Pico Jumpers** | `Button Common GND` | Pico `Pin 8 (GND)` | **Pole `1`** (`-X` side, `Y = 103.6 mm`) | `28 mm` | **`45 mm`** |
-| **Pico Jumpers** | `Top Button NO` *(Neutral / Rev)* | Pico `Pin 6 (GP4)` | **Pole `2`** (`-X` side, `Y = 111.6 mm`) | `25 mm` | **`45 mm`** |
-| **Pico Jumpers** | `Shift Down NO` | Pico `Pin 5 (GP3)` | **Pole `3`** (`-X` side, `Y = 119.6 mm`) | `22 mm` | **`45 mm`** |
-| **Pico Jumpers** | `Switch Common GND` | Pico `Pin 3 (GND)` | **Pole `4`** (`-X` side, `Y = 127.6 mm`) | `23 mm` | **`45 mm`** |
-| **Pico Jumpers** | `Shift Up NO` | Pico `Pin 4 (GP2)` | **Pole `5`** (`-X` side, `Y = 135.6 mm`) | `23 mm` | **`45 mm`** |
-| **Switch Leads (`4×`)** | `Front Downshift NO` | Front `7779K62` `NO` (`7820K11`) | **Pole `3`** (`+X` side, `X = 22.1 mm` lane) | `148 mm` | **`170 mm`** |
-| **Switch Leads** | `Front Downshift COM` | Front `7779K62` `COM` (`7820K11`) | **Pole `4`** (`+X` side, `X = 23.0 mm` lane) | `131 mm` | **`155 mm`** |
-| **Switch Leads** | `Rear Upshift COM` | Rear `7779K62` `COM` (`7820K11`) | **Pole `4`** (`+X` tunnel `Z = 6.65` → `23.8` lane) | `284 mm` | **`315 mm`** |
-| **Switch Leads** | `Rear Upshift NO` | Rear `7779K62` `NO` (`7820K11`) | **Pole `5`** (`+X` tunnel `Z = 8.55` → `24.6` lane) | `289 mm` | **`320 mm`** |
-| **Shaft + Flex Loop (`4×`)** | `Top Button LED+` | Button `LED+` lug → pipe & flex loop | **Pole `0`** (`+X` side, `X = 16.5 mm` flex lane) | `295 mm` | **`360 mm`** *(incl. knob slack)* |
-| **Shaft + Flex Loop** | `Top Button LED-` | Button `LED-` lug → pipe & flex loop | **Pole `1`** (`+X` side, `X = 19.1 mm` flex lane) | `302 mm` | **`360 mm`** *(incl. knob slack)* |
-| **Shaft + Flex Loop** | `Top Button COM` | Button `COM` lug → pipe & flex loop | **Pole `1`** (`+X` side, `X = 17.9 mm` flex lane) | `305 mm` | **`360 mm`** *(incl. knob slack)* |
-| **Shaft + Flex Loop** | `Top Button NO` | Button `NO` lug → pipe & flex loop | **Pole `2`** (`+X` side, `X = 20.4 mm` flex lane) | `312 mm` | **`360 mm`** *(incl. knob slack)* |
+| **Pico Jumpers (`6×`)** | `LED+` (`3.3 V` PWM **or** `5 V` VBUS) | Pico `Pin 21 (GP16)` *(or `Pin 40 VBUS` on top!)* | **Pole `0`** (`+Y` Pico side, `X = +20 mm`) | `22 mm` *(`56 mm` Pin 40)* | **`45 mm`** *(`75 mm` for `Pin 40`)* |
+| **Pico Jumpers** | `Button Common GND` | Pico `Pin 23 (GND)` | **Pole `1`** (`+Y` Pico side, `X = +12 mm`) | `23 mm` | **`45 mm`** |
+| **Pico Jumpers** | `Top Button NO` *(Neutral / Rev)* | Pico `Pin 24 (GP18)` | **Pole `2`** (`+Y` Pico side, `X = +4 mm`) | `26 mm` | **`45 mm`** |
+| **Pico Jumpers** | `Shift Up NO` *(near-bay switch)* | Pico `Pin 27 (GP21)` | **Pole `3`** (`+Y` Pico side, `X = -4 mm`) | `27 mm` | **`45 mm`** |
+| **Pico Jumpers** | `Switch Common GND` | Pico `Pin 33 (GND)` | **Pole `4`** (`+Y` Pico side, `X = -12 mm`) | `22 mm` | **`45 mm`** |
+| **Pico Jumpers** | `Shift Down NO` *(far-side switch)* | Pico `Pin 34 (GP28)` | **Pole `5`** (`+Y` Pico side, `X = -20 mm`) | `25 mm` | **`45 mm`** |
+| **Switch Leads (`4×`)** | `Near-Bay Switch NO` *(Upshift)* | Near `7779K62` `NO` (`7820K11`) | **Pole `3`** (`-Y` harness side, `X = -4 mm`) | `81 mm` | **`105 mm`** |
+| **Switch Leads** | `Near-Bay Switch COM` *(Upshift)* | Near `7779K62` `COM` (`7820K11`) | **Pole `4`** (`-Y` harness side, `X = -12 mm`) | `59 mm` | **`80 mm`** |
+| **Switch Leads** | `Far-Side Switch COM` *(Downshift)* | Far `7779K62` `COM` (`7820K11`) | **Pole `4`** (wire tunnel `Z = 6.65` → `-Y`) | `266 mm` | **`295 mm`** |
+| **Switch Leads** | `Far-Side Switch NO` *(Downshift)* | Far `7779K62` `NO` (`7820K11`) | **Pole `5`** (wire tunnel `Z = 8.55` → `-Y`) | `269 mm` | **`295 mm`** |
+| **Shaft + Flex Loop (`4×`)** | `Top Button LED+` | Button `LED+` lug → pipe & flex loop | **Pole `0`** (`-Y` harness side, `X = +20 mm`) | `298 mm` | **`360 mm`** *(incl. knob & dynamic slack)* |
+| **Shaft + Flex Loop** | `Top Button LED-` | Button `LED-` lug → pipe & flex loop | **Pole `1`** (`-Y` harness side, `X = +12 mm`) | `298 mm` | **`360 mm`** *(incl. knob & dynamic slack)* |
+| **Shaft + Flex Loop** | `Top Button COM` | Button `COM` lug → pipe & flex loop | **Pole `1`** (`-Y` harness side, `X = +12 mm`) | `300 mm` | **`360 mm`** *(incl. knob & dynamic slack)* |
+| **Shaft + Flex Loop** | `Top Button NO` | Button `NO` lug → pipe & flex loop | **Pole `2`** (`-Y` harness side, `X = +4 mm`) | `301 mm` | **`360 mm`** *(incl. knob & dynamic slack)* |
 
-3. Flash [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) onto the Pico, solder the **`6×` Pico jumpers** above (`Pin 7 = GP5 → Pole 0` for `3.3 V` PWM shift-flash—add a `220–330 Ω` inline resistor for bare unresisted LEDs—**or** use the front **`Pin 40 (VBUS 5 V)`** relief notch → Pole 0 for full-brightness `5 V` illumination on `5 V` internally-resisted arcade buttons), slide the Pico straight down on-edge (`X = -20.0 mm`, USB `+Y`), seat **`1×` `M3` hex nut** into the `-X` recess on `base_electronics`'s raised top tab (`Z = 36.5 mm`), drop [`pico_keeper.stl`](cad/stl/pico_keeper.stl) straight into its blind floor slot in front of the Pico, and lock horizontally from `+X` with **`1×` `M3 × 10 mm` SHCS** (`5.0 mm` above the Pico, `0` metal near GPIO pads — tighten **finger-snug `~0.15–0.25 N·m`**).
-4. **Install knob & wire lighted pushbutton FIRST (prevents wire twist!):** Slide the **second `50785K142` brass locknut** into the `+X` captive hex chute of flat-printed [`knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(or `-Y` chute of [`knob.stl`](cad/stl/knob.stl))*, thread the knob onto the top `1/4" NPT` pipe threads, connect the `4× 22 AWG` shaft leads onto the `24 mm` illuminated arcade pushbutton (`NO, COM, LED+, LED-`) while the lower ends are still **unclamped**, seat the pushbutton barrel into the knob, and clamp with **`2×` `M3 × 8 mm` SHCS + `2×` captive `M3` nuts** (or thread the `19 mm` switch into `knob.stl`) so the loose leads spin freely down the hollow shaft with zero twist.
-5. **Clamp all leads into `7618K614` LAST:** Form a smooth gentle S-loop (`R >= 18 mm`, lanes `X = 16.5..20.4 mm` inboard of the `+X` switch leads) and clamp all `6` Pico jumpers (`-X` side) and `8` harness leads (`+X` side: `Pole 0 = LED+`, `Pole 1 = Button COM + LED-`, `Pole 2 = Button NO`, `Pole 3 = Front NO`, `Pole 4 = Front COM + Rear COM`, `Pole 5 = Rear NO`).
+3. Flash [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) onto the Pico, solder the **`6×` top-edge Pico jumpers** above (`Pins 21, 23, 24, 27, 33, 34` — strictly monotonic, zero crossings! For full-brightness `5 V` internally-resisted arcade LEDs, solder Pole `0` to **`Pin 40 (VBUS 5 V)`**, which is also wide-open on the top edge), slide the Pico transversely into its on-edge slot (`Y = 126.5 mm`, USB exiting the side port toward your Skadis board when mounted with electronics on the upshift/seat side), seat **`1×` `M3` hex nut** into the back-wall tab recess (`X = 0, Z = 36.5 mm`), drop [`pico_keeper.stl`](cad/stl/pico_keeper.stl) into its center floor slot, and lock horizontally with **`1×` `M3 × 10 mm` SHCS** (`5.0 mm` above the Pico, `0` metal near GPIO pads — tighten **finger-snug `~0.15–0.25 N·m`**).
+4. **Install knob & wire lighted pushbutton FIRST (prevents wire twist!):** Slide the **second `50785K142` brass locknut** into the `-X` captive hex chute of flat-printed [`knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(or `-Y` chute of [`knob.stl`](cad/stl/knob.stl))*, thread the knob onto the top `1/4" NPT` pipe threads, connect the `4× 22 AWG` shaft leads onto the `24 mm` illuminated arcade pushbutton (`NO, COM, LED+, LED-`) while the lower ends are still **unclamped**, seat the pushbutton barrel into the knob, and clamp with **`2×` `M3 × 8 mm` SHCS + `2×` captive `M3` nuts** (clocking the grip forward toward the wheelbase with the lower `M3 × 8` set screw).
+5. **Clamp all leads into `7618K614` LAST:** Form a smooth gentle S-loop (`R >= 14 mm`) and clamp all `6` Pico jumpers (`+Y` side) and `8` harness leads (`-Y` side: `Pole 0 = LED+`, `Pole 1 = Button COM + LED-`, `Pole 2 = Button NO`, `Pole 3 = Near-Bay Upshift NO`, `Pole 4 = Shared Switch COM`, `Pole 5 = Far-Side Downshift NO`).
 
 ---
 
@@ -248,14 +248,14 @@ flowchart LR
 | `4×` | `M3 × 10 mm` SHCS + `4×` `M3` hex nuts *(semi-flush horizontal slide-rail locks)* | [BOM Sec. 3](BOM.md) |
 | `1×` | Straight Micro-USB cable | [BOM Sec. 3](BOM.md) |
 
-1. Drop **`4×` `M3` hex nuts** into the horizontal slide-rail nut pockets in `base_core` (`Y = -65.8 mm`, `2.90 mm` solid rear wall) and `base_electronics` (`Y = +132.3 mm`).
-2. Slide `case_rear.stl` forward from `-Y` and `case_front.stl` rearward from `+Y` onto the `45°` self-supporting horizontal `±X` rails until their roof alignment cones mate cleanly at `Y = 0` (`0` hinges, `0` magnets, clears the `5/16"` pivot bolt head and even a plugged-in Micro-USB cable!).
-3. Lock both halves with **`4×` `M3 × 10 mm` SHCS** and plug your **straight Micro-USB cable** through the open-bottom front port arch!
+1. Drop **`4×` `M3` hex nuts** into the horizontal slide-rail nut pockets in `base_core` (`Y = -65.8 mm`) and `base_electronics` (`Y = +120.0 mm`).
+2. Slide `case_rear.stl` (100% solid closed `-` downshift nose, zero rear cutout!) and `case_front.stl` (`+` upshift fastback with side Micro-USB window) onto the `45°` self-supporting horizontal `±X` rails until their roof alignment cones mate cleanly at `Y = 0` (`0` hinges, `0` magnets).
+3. Lock both halves with **`4×` `M3 × 10 mm` SHCS** and plug your **straight Micro-USB cable** into the side port window (exiting outward toward the Skadis board when mounted with electronics on the upshift/seat side; unplug the cable before sliding `case_front` off)!
 
 ---
 
 ## 4. Quick Trackside Adjustments (`Without Unbolting From Your Rig`)
 
-- **Open Clamshell in `10 Seconds` (`Knob & USB Stay On!`):** Loosen `2×` `M3 × 10` rail-lock bolts and slide `case_front` straight off `+Y` (or `case_rear` off `-Y`) for immediate access to Pico `BOOTSEL`, the `7618K614` Euro strip, hard-stop pins, and microswitches.
+- **Open Clamshell in `10 Seconds` (`Knob Stays On!`):** Unplug the side Micro-USB cable, loosen `2×` `M3 × 10` rail-lock bolts, and slide `case_front` straight off `+Y` (or `case_rear` off `-Y`) for immediate access to Pico `BOOTSEL`, the `7618K614` Euro strip, hard-stop pins, and microswitches.
 - **Swap Knob Variants (`30 Seconds`):** Loosen Poles `0–2` on the `7618K614` Euro strip, unthread `knob.stl` (or `knob_24mm_arcade.stl`) off the `1/4" NPT` pipe (`50785K142` stays captive in the knob), and thread on the alternate knob.
 - **Swap Detent Insert Profiles or Die Springs (`60 Seconds`):** Slide both clamshell halves off `±Y`, pull the `5/16"` shoulder-screw pivot axle, lift `lever_core` out, and swap either the `2×` centering die springs or lift out the boltless `detent_insert.stl`—without ever unbolting the modular base or side plates from your aluminum rig!

@@ -32,7 +32,7 @@ PART_COLORS: dict[str, str] = {
 PRESETS: dict[str, tuple[str, float, tuple[float, float, float, float] | None]] = {
     "centerline_x0_neutral": ("x=0.0", 0.0, (-85.0, 145.0, -5.0, 105.0)),
     "centerline_x0_throw13": ("x=0.0", P.MAX_THROW_DEG, (-85.0, 145.0, -5.0, 105.0)),
-    "pico_usb_x_m20": (f"x={P.PICO_X_MID}", 0.0, (70.0, 155.0, -5.0, 50.0)),
+    "pico_usb_x_m20": (f"y={P.PICO_Y_MID - 1.76:.2f}", 0.0, (-66.0, 30.0, -5.0, 50.0)),
     "pivot_z60": (f"z={P.PIVOT_Z}", 0.0, (-38.0, 42.0, -65.0, 65.0)),
     "switch_front_y63": (f"y={P.SW_Y}", P.MAX_THROW_DEG, (-32.0, 38.0, -2.0, 55.0)),
 }

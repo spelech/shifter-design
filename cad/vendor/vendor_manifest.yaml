@@ -78,6 +78,13 @@ parts:
     step_file: cad/vendor/mcmaster_6338K453.step
     size_bytes: 227048
     sha256: a2ef17cf2590cc27caa95adceb4d93c004bfd75f2fb24b5bf03e7822007c6859
+  - sku: 98380A133
+    qty: 2
+    list_price_usd: 3.20
+    description: "Hardened 416 Stainless Steel Dowel Pin, 3mm Dia x 24mm L (HRC 36, smooth ground detent speed-bump pins)"
+    step_file: cad/vendor/mcmaster_98380A133.step
+    size_bytes: 178176
+    sha256: 12bc0736b6065572abf9e4d98591060c4ffa6ac6894a150f335b242bb67965fb
   - sku: 7820K11
     qty: 1
     list_price_usd: 12.64

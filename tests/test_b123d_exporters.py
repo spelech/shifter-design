@@ -82,6 +82,7 @@ def test_export_assembly_glb_assembled_and_exploded(sample_parts: list[bd.Solid]
 
     # Exploded GLB must differ in binary content from assembled GLB (parts translated)
     assert asm_glb.read_bytes() != exp_glb.read_bytes()
+    assert "OTS_98380A133_DowelPins" in PART_STYLES
 
 
 def test_layout_parts_on_plate_sits_flat_on_z0_without_overlap(sample_parts: list[bd.Solid]) -> None:

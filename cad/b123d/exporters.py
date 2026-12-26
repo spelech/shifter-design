@@ -60,6 +60,9 @@ def export_assembly_glb(
         angle_deg=angle_deg, open_deg=open_deg
     )
     styled = style_assembly(asm, exploded=exploded)
+    # Present assembly in exact physical rig orientation: +Y = front/downshift (-) w/ knob facing forward,
+    # -Y = rear/upshift (+) w/ transverse electronics bay, +X = right/Skadis side w/ Micro-USB exit!
+    styled = styled.moved(bd.Rotation(0, 0, 180))
     ok = bd.export_gltf(
         styled,
         out_path,
