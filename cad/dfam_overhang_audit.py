@@ -42,13 +42,15 @@ PRINT_SPECS: dict[str, PartPrintSpec] = {
     "base_electronics.stl": PartPrintSpec("base_electronics.stl"),
     "switch_mount_rear.stl": PartPrintSpec("switch_mount_rear.stl", "rot_y_pos90", "CF-PLA", False, "none"),
     "switch_mount_front.stl": PartPrintSpec("switch_mount_front.stl", "rot_y_pos90", "CF-PLA", False, "none"),
-    "pico_keeper.stl": PartPrintSpec("pico_keeper.stl", "rot_x_pos90", "PETG", False, "none"),
-    "detent_insert.stl": PartPrintSpec("detent_insert.stl", "rot_y_neg90", "CF-PLA", False, "none"),
+    "switch_cam_rear.stl": PartPrintSpec("switch_cam_rear.stl", "rot_y_neg90", "CF-PLA", False, "none"),
+    "switch_cam_front.stl": PartPrintSpec("switch_cam_front.stl", "rot_y_neg90", "CF-PLA", False, "none"),
+    "pico_keeper.stl": PartPrintSpec("pico_keeper.stl", "rot_y_pos90", "PETG", False, "none"),
+    "detent_insert.stl": PartPrintSpec("detent_insert.stl", "upright", "CF-PLA", False, "none"),
     "lever_core.stl": PartPrintSpec("lever_core.stl", "rot_y_neg90", "CF-PLA", False, "none"),
     "case_rear.stl": PartPrintSpec("case_rear.stl", "flip_x_180"),
     "case_front.stl": PartPrintSpec("case_front.stl", "flip_x_180"),
     "knob.stl": PartPrintSpec("knob.stl"),
-    "knob_24mm_arcade.stl": PartPrintSpec("knob_24mm_arcade.stl"),
+    "knob_24mm_arcade.stl": PartPrintSpec("knob_24mm_arcade.stl", "rot_y_neg90", "CF-PLA", False, "none"),
 }
 
 

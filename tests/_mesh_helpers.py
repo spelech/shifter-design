@@ -25,6 +25,8 @@ _CHUTE_DIRS: tuple[tuple[str, tuple[float, float, float]], ...] = (
     ("+X/-Yf", (22.0, -0.8, 0.0)),
     ("+X/+Yf2", (22.0, 1.5, 0.0)),
     ("+X/-Yf2", (22.0, -1.5, 0.0)),
+    ("+Z/-Y_cant", (0.0, -math.sin(math.radians(6.5)), math.cos(math.radians(6.5)))),
+    ("+Z/+Y_cant", (0.0, math.sin(math.radians(6.5)), math.cos(math.radians(6.5)))),
 )
 
 

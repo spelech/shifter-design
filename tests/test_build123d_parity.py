@@ -18,6 +18,7 @@ from cad.b123d.part_case import build_case_front, build_case_rear  # noqa: E402
 from cad.b123d.part_detent_insert import build_detent_insert  # noqa: E402
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade  # noqa: E402
 from cad.b123d.part_lever import build_lever_core  # noqa: E402
+from cad.b123d.part_switch_cam import build_switch_cam_front, build_switch_cam_rear  # noqa: E402
 from cad.b123d.part_switch_mount import (  # noqa: E402
     build_pico_keeper,
     build_switch_mount_front,
@@ -92,6 +93,8 @@ def test_build123d_base_family_parity(
     [
         ("switch_mount_rear", build_switch_mount_rear, 1.0),
         ("switch_mount_front", build_switch_mount_front, 1.0),
+        ("switch_cam_rear", build_switch_cam_rear, 1.0),
+        ("switch_cam_front", build_switch_cam_front, 1.0),
         ("pico_keeper", build_pico_keeper, 1.0),
         ("detent_insert", build_detent_insert, 1.0),
         ("knob", build_knob, 1.0),
@@ -118,7 +121,7 @@ def test_build123d_native_brep_clearances_against_vendor_steps() -> None:
     for label, shape_a, shape_b in [
         ("lever_vs_6338K453_bearings", lever, vendor_bearings()),
         ("lever_vs_47065T259_yoke", lever, vendor_yoke()),
-        ("detent_vs_98023A114_washers", detent, vendor_detent_washers()),
+        ("detent_vs_m3x22_detent_pins", detent, vendor_detent_washers()),
     ]:
         inter = shape_a & shape_b
         vol = float(inter.volume) if inter else 0.0

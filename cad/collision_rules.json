@@ -29,13 +29,12 @@
     {
       "pair": ["ots_ball_plunger", "ots_detent_washers"],
       "max_volume_mm3": 12.0,
-      "reason": "Rigidly exported extended plunger ball compresses into spring when seated/sweeping across #10 detent washers"
+      "reason": "Rigidly exported extended plunger ball compresses into spring when sweeping across M3x22 steel detent pins"
     },
     {
       "pair": ["detent_insert", "ots_ball_plunger"],
-      "angles": [-6.7, 6.7],
       "max_volume_mm3": 1.0,
-      "reason": "Rigidly exported 0-deg extended plunger ball compresses into spring over detent crest"
+      "reason": "Rigidly exported extended 3408A125 plunger ball compresses into its internal spring along the R=56.90 mm detent valley"
     },
     {
       "pair": ["ots_euro_bolts", "ots_wagos"],

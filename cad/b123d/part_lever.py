@@ -17,9 +17,12 @@ from cad.b123d.helpers import (
     hex_prism,
 )
 
-SW_CAM_R_DWELL = P.SW_CAM_R_DWELL
-SW_CAM_X0 = -18.30  # 4.40 mm wide: X=[-18.30..-13.90], 100% FLAT on -X=-18.30 PEI bed & inside 4.80 mm wheel [-18.50..-13.70]
-SW_CAM_X_WIDTH = 4.40
+from cad.b123d.part_switch_cam import CAM_BOLT_YS, CAM_BOLT_Z, CAM_POCKET_X_IN
+
+# Outboard-offset M3x16 steel spine keepers (Y=±39.75 mm bears against outer wall of Ø6.75 mm bar holes -> ~0.2 mm play!)
+SPINE_KEEPER_Y = 39.75
+SPINE_NUT_Z0 = 56.00
+SPINE_NUT_H = 2.65
 
 
 def _loft_rboxes(
@@ -74,51 +77,6 @@ def _loft_rboxes(
     return res.solid()
 
 
-def _concentric_dwell_cam(sy: float) -> bd.Solid:
-    """2D YZ-plane trailing-link lead-in ramp + pivot-concentric R=const circular dwell arc for 7779K62 roller.
-
-    Spans `X = [-17.00..-12.60]` (`4.40 mm` wide, strictly inside `4.80 mm` roller wheel `[-17.20..-12.40]` so it
-    never rubs the roller clips or lever arm).
-    - `0.0..6.5 deg`: clear of free roller (`R_free = 47.324 mm`) and stamped arm leaf (`SW_Z_CTR = 49.00 mm`)
-    - `7.15..10.20 deg`: trailing-link lead-in ramp (`dpen/dalpha < -0.10 mm/deg` -> zero jam)
-    - `10.20..17.0 deg`: exact pivot-concentric circular arc `R = 49.674 mm` -> `~1.88 mm` plunger-axis Y travel (`<= 0.05 mm` spread, `0.48 mm` OT margin)
-    """
-    phi_rc = math.degrees(math.atan2(P.PIVOT_Z - P.SW_ROLLER_Z, P.SW_ROLLER_Y_CTR))  # 23.066 deg
-    phi_dwell_lo = phi_rc - 17.0  # 6.066 deg (well past 13.40 deg hard stop)
-    phi_dwell_hi = phi_rc - P.SW_DWELL_START_DEG  # 12.866 deg (dwell begins at SW_DWELL_START_DEG = 10.20 deg)
-    phi_ramp_end = phi_rc - 7.30  # 15.766 deg (>= 0.35 mm clear at 6.5 deg, engages ~7.15 deg)
-    r_dwell = SW_CAM_R_DWELL
-    r_clear = P.SW_CAM_R_FREE - 1.80
-
-    pts: list[tuple[float, float]] = [(sy * 36.00, 62.00), (sy * 45.50, 62.00)]
-    y_d0 = r_dwell * math.cos(math.radians(phi_dwell_lo))
-    z_d0 = P.PIVOT_Z - r_dwell * math.sin(math.radians(phi_dwell_lo))
-    pts.append((sy * y_d0, z_d0))
-
-    n_arc = 24
-    for i in range(1, n_arc + 1):
-        phi = phi_dwell_lo + (phi_dwell_hi - phi_dwell_lo) * (i / n_arc)
-        pts.append((sy * r_dwell * math.cos(math.radians(phi)), P.PIVOT_Z - r_dwell * math.sin(math.radians(phi))))
-
-    n_ramp = 14
-    for i in range(1, n_ramp + 1):
-        t = i / n_ramp
-        phi = phi_dwell_hi + (phi_ramp_end - phi_dwell_hi) * t
-        r = r_dwell - (r_dwell - r_clear) * t
-        pts.append((sy * r * math.cos(math.radians(phi)), P.PIVOT_Z - r * math.sin(math.radians(phi))))
-
-    pts.append((sy * 36.00, 53.20))
-
-    if sy < 0:
-        pts = list(reversed(pts))
-
-    with bd.BuildPart() as bp:
-        with bd.BuildSketch(bd.Plane.YZ.offset(SW_CAM_X0)):
-            bd.Polygon(pts, align=None)
-        bd.extrude(amount=SW_CAM_X_WIDTH)
-    return bp.part.solid()
-
-
 def _teardrop_face_2d(plane: bd.Plane, r: float) -> bd.Face:
     """Analytical 4-edge 45-deg teardrop face (+X peaked w/ 0.40 mm flat crown for clean Gmsh meshing & FDM)."""
     s = r * math.sqrt(0.5)
@@ -161,56 +119,82 @@ def _cached_lever_core() -> bd.Solid:
     # 1. Central hub
     hub = _loft_rboxes(
         -P.LEVER_CHEEK_X, -18.50, 45.50, 2.0 * P.LEVER_CHEEK_X, 37.00, 3.00, 2.2,
-        -P.LEVER_CHEEK_X, -23.60, 53.20, 2.0 * P.LEVER_CHEEK_X, 47.80, 15.30, 2.2,
+        -P.LEVER_CHEEK_X, -23.60, 53.20, 2.0 * P.LEVER_CHEEK_X, 47.20, 15.30, 2.2,
     )
 
-    # 2. Tapered longitudinal striker beam
+    # 2. Sleek tapered longitudinal striker beam (bolt-on switch_cam_*.stl seats flush on -X=-18.30 via 2x M3x10!)
     beam_mid = _loft_rboxes(
-        -P.LEVER_CHEEK_X, -22.50, 53.20, 2.0 * P.LEVER_CHEEK_X, 45.00, 68.50 - 53.20, 2.0,
-        -P.LEVER_CHEEK_X, -38.00, 53.20, P.LEVER_CHEEK_X + 9.20, 76.00, 68.50 - 53.20, 1.6,
+        -P.LEVER_CHEEK_X, -22.50, 53.20, 2.0 * P.LEVER_CHEEK_X, 45.00, 68.50 - 53.20, 2.5,
+        -P.LEVER_CHEEK_X, -38.00, 53.20, P.LEVER_CHEEK_X + 9.20, 76.00, 68.50 - 53.20, 2.2,
     )
-    # Outer tapered beam: flat Z=68.50 out to Y=±47.00 (lands 1/4"-20 keepers at Y=±38.10), tapers to Y=±45.50 at Z=53.20
+    # Outer tapered beam: sleek chamfered top profile out to Y=±46.50 (lands outboard M3x16 keepers at Y=±39.75)
     with bd.BuildPart() as outer_bp:
         with bd.BuildSketch(bd.Plane.YZ.offset(-P.LEVER_CHEEK_X)):
             bd.Polygon(
-                [(-45.50, 53.20), (45.50, 53.20), (47.00, 62.40), (47.00, 68.50), (-47.00, 68.50), (-47.00, 62.40)],
+                [(-46.35, 53.20), (46.35, 53.20), (46.50, 62.50), (44.00, 68.50), (-44.00, 68.50), (-46.50, 62.50)],
                 align=None,
             )
         bd.extrude(amount=P.LEVER_CHEEK_X + 9.20)
     beam_outer = outer_bp.part.solid()
 
-    # 3. Pivot-concentric YZ trailing-link switch dwell cams (4.40 mm contact tip at X=[-17.00..-12.60], bed-flush inner backing)
-    pads = _concentric_dwell_cam(1.0) + _concentric_dwell_cam(-1.0)
-
-    # 4. Upper 50785K142 captive 1/4" NPSL brass locknut collar: continuous 45-deg self-supporting -X ramp
-    #    (flat on -X=-18.30 up to Z=78.00, then 45 deg to X=-12.40 at Z=83.90 + 0.50 mm top land -> 0 supports, 0 slivers!)
+    # 3. Upper 50785K142 captive 1/4" NPSL brass locknut collar: continuous 45-deg self-supporting -X ramp
     collar = _loft_rboxes(
-        -P.LEVER_CHEEK_X, -16.20, 67.50, 2.0 * P.LEVER_CHEEK_X, 32.40, 10.50, 2.2,
-        -12.40, -13.00, 83.90, 24.40, 26.00, 0.50, 2.0,
+        -P.LEVER_CHEEK_X, -16.20, 67.50, 2.0 * P.LEVER_CHEEK_X, 32.40, 10.50, 2.8,
+        -12.40, -13.00, 83.90, 24.40, 26.00, 0.50, 2.5,
     )
 
-    # 5. Lower 5/8"-11 nut housing (full Y=+-14.15 down to z_bot=15.00 -> uniform 2.07 mm walls, 0 thin corners)
+    # 4. Lower 5/8"-11 nut housing (full Y=+-14.15 down to z_bot=15.00 -> uniform 2.07 mm walls, 0 thin corners)
     lower = _loft_rboxes(
-        -P.LEVER_CHEEK_X, -14.15, 15.00, 2.0 * P.LEVER_CHEEK_X, 28.30, 2.50, 2.0,
-        -P.LEVER_CHEEK_X, -14.15, 21.00, 2.0 * P.LEVER_CHEEK_X, 28.30, 27.45, 2.2,
+        -P.LEVER_CHEEK_X, -14.15, 15.00, 2.0 * P.LEVER_CHEEK_X, 28.30, 2.50, 2.5,
+        -P.LEVER_CHEEK_X, -14.15, 21.00, 2.0 * P.LEVER_CHEEK_X, 28.30, 27.45, 2.5,
     )
 
-    body = hub + beam_mid + beam_outer + pads + collar + lower
+    body = hub + beam_mid + beam_outer + collar + lower
 
-    # A. 47065T259 spine slot (Z=48.35..53.23) w/ self-supporting +X 45-deg peaked gable roof (0 bridge sag, 0 supports!)
-    body -= box_at(-11.24, -75.0, 48.35, 22.48, 150.0, 4.88)
-    with bd.BuildPart() as spine_gable:
+    # A. 47065T259 spine slot (Z=48.35..53.23) — internal 40-deg +X gable peak (X=11.24->14.15 -> 0 flat bridge, 0 PrusaSlicer warnings!)
+    with bd.BuildPart() as spine_slot_bp:
         with bd.BuildSketch(bd.Plane.XZ.offset(-75.0)):
-            bd.Polygon([(11.20, 48.35), (13.68, 50.79), (11.20, 53.23)], align=None)
+            bd.Polygon(
+                [(-11.24, 48.35), (11.24, 48.35), (14.15, 50.79), (11.24, 53.23), (-11.24, 53.23)],
+                align=None,
+            )
         bd.extrude(amount=150.0)
-    body -= spine_gable.part.solid()
+    body -= spine_slot_bp.part.solid()
 
-    # B. Y = ±38.10 mm top-down self-tapping 1/4"-20 x 1/2" spine keeper screws (+X-peaked 45-deg teardrops -> 0 supports!)
+    # B. Outboard-offset M3x16 SHCS + above-bar captive M3 hex nuts at Y=±39.75 mm (0 plastic threads, ~0.2 mm play, 0 open slits!)
     for sy in (-1.0, 1.0):
-        yc = sy * 38.10
-        body -= _teardrop_z_peak_x(5.85, 9.40, 52.80, x=0.0, y=yc)
-        body -= cone_z(5.85, 8.85, 1.50, z0=60.55, x=0.0, y=yc)
-        body -= _teardrop_z_peak_x(14.10, 7.00, 62.00, x=0.0, y=yc)
+        yc = sy * SPINE_KEEPER_Y
+        body -= _teardrop_z_peak_x(3.40, 20.00, 49.00, x=0.0, y=yc)
+        body -= _teardrop_z_peak_x(6.00, 3.50, 65.50, x=0.0, y=yc)
+        body -= bd.Pos(0.0, yc, SPINE_NUT_Z0) * hex_prism(6.58, SPINE_NUT_H)
+        body -= box_at(0.0, yc - 2.85, SPINE_NUT_Z0, 12.00, 5.70, SPINE_NUT_H)
+
+    # B2. 45-deg stepped -X cam-ear pockets (X=-18.30 -> -14.65) + 2-stage bridge + M3x10 captive nut pockets (X=-11.50..-9.10)
+    for sy in (-1.0, 1.0):
+        for by in CAM_BOLT_YS:
+            yc = sy * by
+            pts_p = [
+                (-18.60, yc - sy * 5.75),
+                (-P.LEVER_CHEEK_X, yc - sy * 5.75),
+                (CAM_POCKET_X_IN, yc - sy * 2.10),
+                (CAM_POCKET_X_IN, yc + sy * 2.10),
+                (-P.LEVER_CHEEK_X, yc + sy * 5.75),
+                (-18.60, yc + sy * 5.75),
+            ]
+            if sy < 0:
+                pts_p = list(reversed(pts_p))
+            with bd.BuildPart() as p_bp:
+                with bd.BuildSketch(bd.Plane.XY.offset(52.65)):
+                    bd.Polygon(pts_p, align=None)
+                bd.extrude(amount=65.40 - 52.65)
+            body -= p_bp.part.solid()
+            y_s0 = min(yc - sy * 2.11, yc + sy * 2.11)
+            body -= box_at(CAM_POCKET_X_IN - 0.01, y_s0, CAM_BOLT_Z - 1.72, 0.41, 4.22, 3.44)
+            body -= box_at(CAM_POCKET_X_IN + 0.39, yc - 1.72, CAM_BOLT_Z - 1.72, 0.41, 3.44, 3.44)
+            body -= bd.Pos(-10.20, yc, CAM_BOLT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=1.70, height=7.60)
+            body -= bd.Pos(-10.125, yc, CAM_BOLT_Z) * bd.Rotation(0, 90, 0) * hex_prism(6.58, 3.05, center_z=True)
+            body -= box_at(-11.65, yc - 2.85, CAM_BOLT_Z, 3.05, 5.70, 10.00)
+            body -= box_at(-8.61, yc - 1.70, CAM_BOLT_Z - 2.90, 0.41, 3.40, 5.80)
 
     # C. 6338K453 flanged bronze bushing press/draw seats (Ø11.24 mm) + 45-deg self-supporting cones on BOTH sides (0 pierced ceilings!)
     bushing_bore_xc = P.LEVER_CHEEK_X - 4.80  # 13.50 mm (coaxial with LEVER_CHEEK_X = 18.30)
@@ -231,9 +215,9 @@ def _cached_lever_core() -> bd.Solid:
         )
     body -= bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=8.40 / 2.0, height=44.0)
 
-    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (22.35 mm AF = +0.125 mm over 7/8" brass, thumb-push fit) + Ø14.00 pipe bore
-    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.065) * hex_prism(25.81, 6.48)
-    body -= box_at(0.0, -11.175, P.CPL_BOT_Z0 - 0.065, 22.00, 22.35, 6.48)
+    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (22.46 mm AF = +0.235 mm over 7/8" brass, thumb-push fit)
+    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.065) * hex_prism(25.93, 6.48)
+    body -= box_at(0.0, -11.23, P.CPL_BOT_Z0 - 0.065, 22.00, 22.46, 6.48)
     body -= cylinder_z(d=14.00, h=17.00, z0=P.CPL_BOT_Z0 - 4.20)
     body -= cone_z(14.00, 15.30, 1.15, z0=83.30)  # Breaks cleanly above Z=84.40 (0 undercut lip!)
     with bd.BuildPart() as gable_d:

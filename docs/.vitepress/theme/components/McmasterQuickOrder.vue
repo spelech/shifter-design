@@ -32,7 +32,6 @@ const FULL_KIT = [
   '91259A591 1',
   '6338K453 2',
   '94846A213 1',
-  '98023A114 1',
   '95615A120 1',
   '7820K11 1',
   '7618K614 1'
@@ -71,7 +70,7 @@ async function copyOrderBlock() {
           :class="['qo-tab', { active: mode === 'full' }]"
           @click="mode = 'full'"
         >
-          1-Box All Bulk Packs (16 SKUs · $145.70 MSRP)
+          1-Box All Bulk Packs (15 SKUs · $134.44 MSRP)
         </button>
       </div>
     </div>

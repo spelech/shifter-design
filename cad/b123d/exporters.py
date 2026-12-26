@@ -156,6 +156,8 @@ DEFAULT_3MF_PLATES: dict[str, tuple[str, ...]] = {
         "knob",
         "knob_24mm_arcade",
         "detent_insert",
+        "switch_cam_rear",
+        "switch_cam_front",
     ),
     "shifter_plate_04_pico_keeper_insulating.3mf": (
         "pico_keeper",
@@ -242,7 +244,7 @@ def export_default_3mf_plates(
     linear_deflection: float = 0.05,
     angular_deflection: float = 0.15,
 ) -> list[Path]:
-    """Export all 4 print-oriented, material-separated MK3.5S .3mf build plates covering all 11 rigid STLs."""
+    """Export all 4 print-oriented, material-separated MK3.5S .3mf build plates covering all 13 rigid STLs."""
     written: list[Path] = []
     for filename, part_names in DEFAULT_3MF_PLATES.items():
         plate_p = export_3mf_plate(

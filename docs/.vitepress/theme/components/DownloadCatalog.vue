@@ -14,11 +14,11 @@ interface PartItem {
 const rigidParts: PartItem[] = [
   {
     file: 'base_core.stl',
-    title: 'Unified Mechanical Base Core (181.8 mm · 31.8 mm Tall · Symmetric 51.6 mm)',
+    title: 'Unified Mechanical Base Core (181.8 mm · 6.5° Canted Spring Cups · Flat-Roofed +X Wire Tunnel)',
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 30% cubic',
-    tris: '7,860 tris',
+    tris: '8,080 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
@@ -27,12 +27,12 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 30% cubic',
-    tris: '4,530 tris',
+    tris: '4,518 tris',
     href: '/downloads/stl/base_electronics.stl'
   },
   {
     file: 'switch_mount_rear.stl',
-    title: 'Flat-Printed Rear YZ Switch Cartridge (20 mm Vertical Dovetail · 0 Supports)',
+    title: 'Flat-Printed Rear YZ Switch Cartridge (17 mm Vertical Dovetail · SW_Z_CTR=45 mm · 0 Supports)',
     material: 'CF-PLA / PETG',
     orientation: '+X Face Flat on Bed (--rotate-y +90 · 0 supports)',
     settings: '4 walls · 30% cubic',
@@ -41,7 +41,7 @@ const rigidParts: PartItem[] = [
   },
   {
     file: 'switch_mount_front.stl',
-    title: 'Flat-Printed Front YZ Switch Cartridge (20 mm Vertical Dovetail · 0 Supports)',
+    title: 'Flat-Printed Front YZ Switch Cartridge (17 mm Vertical Dovetail · SW_Z_CTR=45 mm · 0 Supports)',
     material: 'CF-PLA / PETG',
     orientation: '+X Face Flat on Bed (--rotate-y +90 · 0 supports)',
     settings: '4 walls · 30% cubic',
@@ -49,30 +49,48 @@ const rigidParts: PartItem[] = [
     href: '/downloads/stl/switch_mount_front.stl'
   },
   {
+    file: 'switch_cam_rear.stl',
+    title: 'Flat-Printed Bolt-On Rear YZ Dwell Switch Cam (2× M3×10 Flat Counterbores · 0 Supports)',
+    material: 'CF-PLA / PA-CF',
+    orientation: '-X Face Flat on Bed (--rotate-y -90 · 0 supports)',
+    settings: '5 walls · 50% cubic',
+    tris: '1,640 tris',
+    href: '/downloads/stl/switch_cam_rear.stl'
+  },
+  {
+    file: 'switch_cam_front.stl',
+    title: 'Flat-Printed Bolt-On Front YZ Dwell Switch Cam (2× M3×10 Flat Counterbores · 0 Supports)',
+    material: 'CF-PLA / PA-CF',
+    orientation: '-X Face Flat on Bed (--rotate-y -90 · 0 supports)',
+    settings: '5 walls · 50% cubic',
+    tris: '1,640 tris',
+    href: '/downloads/stl/switch_cam_front.stl'
+  },
+  {
     file: 'pico_keeper.stl',
     title: 'Non-Conductive Pi Pico Vertical Bar (Floor Slot + Horizontal M3×10 into Top Tab Nut)',
     material: 'Neat PLA / PETG (Non-Conductive)',
-    orientation: '-Y Side Flat on Bed (--rotate-x +90 · 0 supports)',
+    orientation: '+X Face Flat on Bed (--rotate-y +90 · 0 supports)',
     settings: '4 walls · 30% cubic',
-    tris: '696 tris',
+    tris: '868 tris',
     href: '/downloads/stl/pico_keeper.stl'
   },
   {
     file: 'detent_insert.stl',
-    title: 'Boltless Top-Drop Curved R=56 mm Detent Insert (Keyed Positive-Stop Wedge)',
+    title: 'Boltless Top-Drop 25.4 mm Detent Insert (2× Horizontal M3×22 Steel Speed-Bump Pins · 0 Glue)',
     material: 'CF-PLA / PA-CF',
-    orientation: '-X Flat Cheek on Bed (--rotate-y -90 · 4 mm outer brim · 0 supports)',
+    orientation: 'Upright on Z=0 (0 supports · 0 brim)',
     settings: '0.15 mm · 5 walls · 50% cubic',
-    tris: '1,412 tris',
+    tris: '1,284 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {
     file: 'lever_core.stl',
-    title: 'Bronze Bushing Rocker + Flat-on-Bed YZ Dwell Cam & 45° Support-Free Collar',
+    title: 'Bronze Bushing Rocker + 45° Stepped Switch-Cam Ears, M3×16 Spine Keepers & Support-Free Collar',
     material: 'CF-PLA / PA-CF',
-    orientation: 'Lay coplanar -X cheek & cam flat on bed (0 supports)',
+    orientation: 'Lay -X cheek flat on bed (--rotate-y -90 · 0 supports)',
     settings: '5 walls · 50% cubic',
-    tris: '10,828 tris',
+    tris: '12,992 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
@@ -99,16 +117,16 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Weighted PLA',
     orientation: 'Upright (0 supports · 5 mm outer brim)',
     settings: '0.15 mm · 5 walls · 50% cubic',
-    tris: '11,768 tris',
+    tris: '11,764 tris',
     href: '/downloads/stl/knob.stl'
   },
   {
     file: 'knob_24mm_arcade.stl',
-    title: '24 mm Arcade Button Knob Variant (M24x2.0 · 26 mm Deep)',
+    title: 'Flat-Printed 24 mm Illuminated Arcade Rally Grip (2× M3×8 Clamps · 0 Supports · 0 Brim)',
     material: 'CF-PLA / Weighted PLA',
-    orientation: 'Upright (0 supports · 5 mm outer brim)',
+    orientation: '-X Flat Cheek on Bed (--rotate-y -90 · 0 supports · 0 brim)',
     settings: '0.15 mm · 5 walls · 50% cubic',
-    tris: '9,564 tris',
+    tris: '4,618 tris',
     href: '/downloads/stl/knob_24mm_arcade.stl'
   }
 ]
@@ -116,7 +134,7 @@ const rigidParts: PartItem[] = [
 const cadBundles = [
   {
     file: 'sequential_shifter_colored.glb',
-    desc: 'Full color-coded 3D glTF 2.0 assembly (35 build123d printed + genuine STEP vendor nodes)',
+    desc: 'Full color-coded 3D glTF 2.0 assembly (38 build123d printed + genuine STEP vendor nodes)',
     href: '/downloads/cad/sequential_shifter_colored.glb'
   },
   {
@@ -176,9 +194,9 @@ const cadBundles = [
           <code>shifter_pico.uf2</code>
           <span class="dl-badge">RP2040 TinyUSB · 1000 Hz HID</span>
         </div>
-        <h3>Ready-to-Flash Pi Pico Gamepad Firmware</h3>
+        <h3>Ready-to-Flash 4-Button Pi Pico Gamepad Firmware</h3>
         <ul class="dl-specs">
-          <li><strong>Inputs:</strong> GP2 (Up) · GP3 (Down) · GP4 (Top Button) → Common GND</li>
+          <li><strong>4 HID Buttons:</strong> Btn 1 Up (GP2) · Btn 2 Down (GP3) · Btn 3 Neutral Tap (GP4) · Btn 4 Reverse Chord (GP4+GP3, 0 spurious Btn 2/3 pulse!)</li>
           <li><strong>Debounce:</strong> 3 ms press · 25 ms paddle release (zero snap-back bounce)</li>
           <li><strong>LED &amp; Flash:</strong> GP5 PWM ring LED + 5 s Up+Top chord triggers BOOTSEL</li>
         </ul>

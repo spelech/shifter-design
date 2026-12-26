@@ -25,39 +25,39 @@
   },
   "rocker_spine_15lbf": {
     "elements": 3312,
-    "p99_vm_mpa": 0.84,
-    "max_vm_mpa": 2.04,
+    "p99_vm_mpa": 0.07,
+    "max_vm_mpa": 1.21,
     "max_disp_mm": 0.0001,
-    "safety_factor": 172.75,
-    "rel_residual": 9.140153904964354e-07
+    "safety_factor": 1934.3,
+    "rel_residual": 9.910396907362532e-07
   },
   "rocker_spine_50lbf_scaled": {
-    "p99_vm_mpa": 2.8,
-    "safety_factor": 51.83
+    "p99_vm_mpa": 0.25,
+    "safety_factor": 580.29
   },
   "lever_core_15lbf": {
-    "elements": 7962,
-    "p99_vm_mpa": 7.87,
-    "max_vm_mpa": 12.18,
-    "max_disp_mm": 0.0921,
-    "safety_factor": 6.35,
-    "rel_residual": 9.893653400079653e-07
+    "elements": 7769,
+    "p99_vm_mpa": 7.4,
+    "max_vm_mpa": 10.71,
+    "max_disp_mm": 0.0831,
+    "safety_factor": 6.75,
+    "rel_residual": 9.987766498145117e-07
   },
   "base_core_50lbf_slam": {
-    "elements": 5776,
-    "p99_vm_mpa": 5.21,
+    "elements": 5451,
+    "p99_vm_mpa": 5.04,
     "max_vm_mpa": 13.0,
-    "max_disp_mm": 0.0402,
-    "safety_factor": 9.59,
-    "rel_residual": 9.733932169644635e-07
+    "max_disp_mm": 0.0403,
+    "safety_factor": 9.93,
+    "rel_residual": 9.530240643871196e-07
   },
   "detent_insert_50lbf": {
-    "elements": 1152,
-    "p99_vm_mpa": 1.68,
-    "max_vm_mpa": 1.83,
-    "max_disp_mm": 0.0023,
-    "safety_factor": 29.69,
-    "rel_residual": 8.038241506730342e-07
+    "elements": 2550,
+    "p99_vm_mpa": 3.43,
+    "max_vm_mpa": 4.81,
+    "max_disp_mm": 0.008,
+    "safety_factor": 14.58,
+    "rel_residual": 9.628063805958546e-07
   },
   "case_clamshell_torsion": {
     "solver": "TET4",
@@ -71,18 +71,18 @@
   },
   "lever_core_tet4_15lbf": {
     "solver": "TET4",
-    "elements": 25842,
-    "nodes": 7044,
-    "p99_vm_mpa": 9.76,
-    "max_vm_mpa": 620.36,
-    "max_disp_mm": 0.0647,
-    "safety_factor": 5.13,
-    "rel_residual": 1.1352942002065902e-11
+    "elements": 28435,
+    "nodes": 7556,
+    "p99_vm_mpa": 9.08,
+    "max_vm_mpa": 576.41,
+    "max_disp_mm": 0.0639,
+    "safety_factor": 5.51,
+    "rel_residual": 3.1159469593665124e-11
   },
   "stl_sha256": {
-    "lever_core.stl": "05b2689c66709d80366eee363e68d49de6bd17d76beaafcb4b8162c9eb9ce21d",
-    "base_core.stl": "2ddc340dea9c11a3e6e98f6484d6292c7924cea65eadcec3e0952463a61510bf",
-    "detent_insert.stl": "e175bdfc9ee711a4ee20ddb95196089aa91072abd4a7064987345287791b8e6d",
+    "lever_core.stl": "f8a53e8e1185823912c9f421f74e9734c9cd7de52e8e70e4e18910b494dc7472",
+    "base_core.stl": "f0f0945d7344e046fb31101047a75062de5a6336025d3b1b88c40af7184712de",
+    "detent_insert.stl": "ab0f8a70bf0e05fd6acdac972906ca0b93320bc3c0e68703178d8cfe7f8350fe",
     "case_front.stl": "47aa470af0a09cc8ed584f7bb7302e44d21f2f3812683fa934b0b22cb8cfbca0"
   }
 }

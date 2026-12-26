@@ -17,8 +17,9 @@ from cad.b123d.part_base_modular import (
 )
 from cad.b123d.part_case import build_case_front, build_case_rear
 from cad.b123d.part_detent_insert import build_detent_insert
-from cad.b123d.part_knobs import build_knob
+from cad.b123d.part_knobs import build_knob_24mm_arcade
 from cad.b123d.part_lever import build_lever_core
+from cad.b123d.part_switch_cam import build_switch_cam_front, build_switch_cam_rear
 from cad.b123d.part_switch_mount import build_pico_keeper, build_switch_mount_front, build_switch_mount_rear
 from cad.b123d.registry import build_named_shape
 from cad.b123d.vendor import (
@@ -57,20 +58,20 @@ def build_assembly(
     angle_deg: float = 0.0,
     open_deg: float = 0.0,
 ) -> bd.Compound:
-    """Full native OpenCASCADE B-Rep assembly mated via RigidJoint & RevoluteJoint.
+    """Full native OpenCASCADE B-Rep assembly mated via RigidJoint, RevoluteJoint & LinearJoint.
 
     - `base_core.joints["detent_pocket"]` -> `detent_insert.joints["mount_seat"]`
     - `base_core.joints["main_pivot"]` -> `lever_core(local=True).joints["pivot"]` (`angle=-angle_deg`)
-    - `lever_core.joints["upper_coupling_seat"]` -> `knob(local=True).joints["coupling_seat"]`
-    - `base_core.joints["rear_hinge"]` -> `case_rear(local=True).joints["hinge"]` (`angle=+open_deg`)
-    - `base_electronics.joints["front_hinge"]` -> `case_front(local=True).joints["hinge"]` (`angle=-open_deg`)
+    - `lever_core.joints["upper_coupling_seat"]` -> `knob_24mm_arcade(local=True).joints["coupling_seat"]`
+    - `base_core.joints["rear_slide"]` -> `case_rear(local=True).joints["slide_rail"]` (`position=slide_mm`)
+    - `base_electronics.joints["front_slide"]` -> `case_front(local=True).joints["slide_rail"]` (`position=slide_mm`)
     """
     blank = build_base_mechanical_blank()
     core = build_base_core(blank)
     elec = build_base_electronics()
     detent = build_detent_insert()
     lever = build_lever_core(local=True)
-    knob = build_knob(local=True)
+    knob = build_knob_24mm_arcade(local=True)
     case_r = build_case_rear(local=True)
     case_f = build_case_front(local=True)
 
@@ -110,6 +111,8 @@ def build_assembly(
     moving_ots = bd.Compound(
         label="Moving_OTS_Hardware",
         children=[
+            build_switch_cam_rear(),
+            build_switch_cam_front(),
             vendor_yoke(),
             vendor_yoke_bolts(),
             vendor_couplings(),
@@ -133,12 +136,12 @@ def build_assembly(
 
 
 def build_all_printable_parts() -> list[tuple[str, bd.Shape]]:
-    """Build all 11 v8.7 printable rigid parts from PART_TARGETS."""
+    """Build all 13 v8.8 printable rigid parts from PART_TARGETS."""
     return [(spec.name, build_named_shape(spec.name)) for spec in PART_TARGETS if spec.is_printed]
 
 
 def export_all_parts(out_dir: Path = STEP_OUT_DIR) -> list[Path]:
-    """Export all 11 v8.7 build123d printed parts to native ISO-10303-21 STEP."""
+    """Export all 13 v8.8 build123d printed parts to native ISO-10303-21 STEP."""
     written: list[Path] = []
     for stem, part in build_all_printable_parts():
         step_p, _ = export_step_and_stl(part, stem, step_dir=out_dir)

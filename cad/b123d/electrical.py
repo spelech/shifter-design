@@ -7,6 +7,7 @@ solids via `tests/test_electrical_netlist.py`.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import build123d as bd
@@ -78,33 +79,31 @@ def pico_pin_port(pin_num: int, label: str) -> TerminalPort:
 
 
 def switch_tab_port(which: str, tab: str) -> TerminalPort:
-    """Return the exact placed 7820K11 flag crimp barrel mouth for front/rear VERT_TABS_UP YZ-plane 7779K62 switch."""
+    """Auto-derive crimp barrel mouth directly from the B-Rep placed mcmaster_7820K11.step flag (0 manual coordinates!)."""
+    from cad.b123d.vendor import placed_switch_flags
+
     assert which in ("front", "rear") and tab in ("no", "com")
     sy = 1.0 if which == "front" else -1.0
-    x_barrel = -10.500  # Brass crimp barrel interior of placed mcmaster_7820K11.step flag (exits +X at X=-6.131)
-    if tab == "no":
-        return TerminalPort(
-            port_id=f"sw_{which}_no",
-            host_part="switches",
-            xyz=(x_barrel, sy * 65.390, 75.985),
-            entry_dir=(1.0, 0.0, 0.0),
-            description=f"{which.title()} 7779K62 NO 7820K11 barrel",
-        )
+    no_fl, com_fl = placed_switch_flags(sy)
+    fl = no_fl if tab == "no" else com_fl
+    bb = fl.solids()[0].bounding_box()
+    # Crimp barrel exits +X at the top (+Z) half of the right-angle 7820K11 flag housing
+    xyz = (float(bb.max.X - 5.50), float(bb.center().Y), float(bb.max.Z - 3.10))
     return TerminalPort(
-        port_id=f"sw_{which}_com",
+        port_id=f"sw_{which}_{tab}",
         host_part="switches",
-        xyz=(x_barrel, sy * 71.500, 63.385),
+        xyz=xyz,
         entry_dir=(1.0, 0.0, 0.0),
-        description=f"{which.title()} 7779K62 COM 7820K11 barrel",
+        description=f"{which.title()} 7779K62 {tab.upper()} 7820K11 barrel",
     )
 
 
 def top_button_port(lug: str, dx: float, dy: float, desc: str) -> TerminalPort:
-    """Return a TerminalPort anchored to the base of the top lighted pushbutton (inside knob)."""
+    """Return a TerminalPort anchored to the base of the 24 mm top lighted arcade pushbutton (inside knob_24mm_arcade)."""
     return TerminalPort(
         port_id=f"btn_{lug}",
         host_part="top_button",
-        xyz=(dx, dy, P.KNOB_Z0 + 83.00),
+        xyz=(dx, dy, P.KNOB_Z0 + 79.05),
         entry_dir=(0.0, 0.0, -1.0),
         description=desc,
     )
@@ -122,10 +121,10 @@ def build_terminal_ports() -> dict[str, TerminalPort]:
         ports.append(switch_tab_port(which, "no"))
         ports.append(switch_tab_port(which, "com"))
     for lug, dx, dy, desc in (
-        ("led_plus", -0.92, 0.92, "Top button LED+ lug"),
-        ("led_minus", -0.92, -0.92, "Top button LED- lug"),
-        ("com", 0.92, -0.92, "Top button COM lug"),
-        ("no", 0.92, 0.92, "Top button NO lug"),
+        ("led_plus", -0.95, 0.95, "Top button LED+ lug"),
+        ("led_minus", -0.95, -0.95, "Top button LED- lug"),
+        ("com", 0.95, -0.95, "Top button COM lug"),
+        ("no", 0.95, 0.95, "Top button NO lug"),
     ):
         ports.append(top_button_port(lug, dx, dy, desc))
     return {pt.port_id: pt for pt in ports}
@@ -155,11 +154,26 @@ NETLIST: tuple[WireNet, ...] = (
 )
 
 
-def _wire_tube(pts: list[tuple[float, float, float]], d: float = 1.40) -> bd.Compound:
-    """Sweep a circular wire along a 3D polyline with small spheres at bends."""
+def _wire_tube(pts: list[tuple[float, float, float]], d: float = 1.40, bend_r: float = 6.0) -> bd.Compound:
+    """Sweep a continuous smooth-filleted circular wire (R >= 6 mm bend radius) along a 3D polyline."""
+    clean: list[tuple[float, float, float]] = [pts[0]]
+    for p in pts[1:]:
+        if math.dist(p, clean[-1]) > 0.25:
+            clean.append(p)
+    if len(clean) >= 3:
+        min_seg = min(math.dist(a, b) for a, b in zip(clean[:-1], clean[1:]))
+        r_use = min(bend_r, max(1.5, 0.42 * min_seg))
+        try:
+            wire = bd.FilletPolyline(*clean, radius=r_use)
+            t0 = wire % 0
+            plane0 = bd.Plane(origin=wire @ 0, z_dir=t0)
+            circ = bd.Face(bd.Wire.make_circle(d / 2.0, plane0))
+            return bd.Compound(children=[bd.sweep(circ, path=wire, is_frenet=False).solid()])
+        except Exception:
+            pass
     segs: list[bd.Solid] = []
     r = d / 2.0
-    for a, b in zip(pts[:-1], pts[1:]):
+    for a, b in zip(clean[:-1], clean[1:]):
         va, vb = bd.Vector(*a), bd.Vector(*b)
         dv = vb - va
         length = dv.length
@@ -167,79 +181,147 @@ def _wire_tube(pts: list[tuple[float, float, float]], d: float = 1.40) -> bd.Com
             continue
         plane = bd.Plane(origin=va, z_dir=dv.normalized())
         segs.append((plane * bd.Cylinder(r, length, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))).solid())
-    for p in pts[1:-1]:
+    for p in clean[1:-1]:
         segs.append((bd.Pos(*p) * bd.Sphere(r)).solid())
     return bd.Compound(children=segs)
 
 
-def pico_pigtail_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
-    """Return (net_id, od_mm, waypoints) for the 6x 22 AWG straight horizontal Pico-to-Euro jumpers."""
-    paths: list[tuple[str, float, list[tuple[float, float, float]]]] = []
-    for idx, net in enumerate(n for n in NETLIST if n.harness == "pico_pigtails"):
-        p_pico = TERMINAL_PORTS[net.from_port].xyz
-        p_euro = TERMINAL_PORTS[net.to_port].xyz
-        x_mid = -7.0 + (idx % 3) * 2.0
-        pts = [
-            (p_euro[0] + 1.5, p_euro[1], p_euro[2]),
-            (p_euro[0] - 4.2, p_euro[1], p_euro[2]),
-            (x_mid, p_pico[1], PICO_TOP_PAD_Z - 1.5),
-            (p_pico[0] + 2.0, p_pico[1], p_pico[2]),
-            p_pico,
+def _sample_filleted_wire(
+    pts: list[tuple[float, float, float]], bend_r: float = 6.5, samples: int = 44
+) -> tuple[bd.Wire, list[tuple[float, float, float]]]:
+    """Build a continuous R-filleted 3D wire and sample smooth centerline coordinates along it."""
+    wire = bd.FilletPolyline(*pts, radius=bend_r)
+    sampled = [tuple(wire @ (i / samples)) for i in range(samples + 1)]
+    return wire, [(float(x), float(y), float(z)) for x, y, z in sampled]
+
+
+def _sweep_wire_circle(wire: bd.Wire, d: float) -> bd.Compound:
+    t0 = wire % 0
+    plane0 = bd.Plane(origin=wire @ 0, z_dir=t0)
+    circ = bd.Face(bd.Wire.make_circle(d / 2.0, plane0))
+    return bd.Compound(children=[bd.sweep(circ, path=wire, is_frenet=False).solid()])
+
+
+def _pico_pigtail_ctrl(idx: int, net: WireNet) -> list[tuple[float, float, float]]:
+    p_pico = TERMINAL_PORTS[net.from_port].xyz
+    p_euro = TERMINAL_PORTS[net.to_port].xyz
+    py, ey = p_pico[1], p_euro[1]
+    xe = p_euro[0] - 0.45
+    if idx < 3:
+        xl = -12.60 + idx * 1.40
+        zl = 21.80 + idx * 1.85
+        return [
+            (p_pico[0] + 0.25, py, p_pico[2]),
+            (xl, py - 2.0, zl),
+            (xl + 3.5, ey + 3.0, p_euro[2] + 0.5 * idx),
+            (xe, ey, p_euro[2]),
         ]
-        paths.append((net.net_id, 1.25, pts))
-    return paths
+    xl_map = {3: -9.20, 4: -11.40, 5: -8.00}
+    za_map = {3: 22.70, 4: 22.00, 5: 22.95}
+    return [
+        (p_pico[0] + 0.25, py, p_pico[2]),
+        (xl_map[idx], 0.5 * (py + ey), za_map[idx]),
+        (xe, ey, p_euro[2]),
+    ]
+
+
+def pico_pigtail_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
+    """Return (net_id, od_mm, waypoints) for the 6x 22 AWG smooth non-overlapping Pico-to-Euro jumpers."""
+    return [
+        (net.net_id, 1.25, _sample_filleted_wire(_pico_pigtail_ctrl(idx, net), bend_r=6.5, samples=36)[1])
+        for idx, net in enumerate(n for n in NETLIST if n.harness == "pico_pigtails")
+    ]
 
 
 def build_pico_pigtails_compound() -> bd.Compound:
     """6x 22 AWG top-edge jumpers from Pico Pins 3-8 into Euro strip Poles 0-5 (-X side)."""
-    wires = [_wire_tube(pts, d=od) for _, od, pts in pico_pigtail_paths()]
+    wires = [
+        _sweep_wire_circle(_sample_filleted_wire(_pico_pigtail_ctrl(idx, net), bend_r=6.5, samples=36)[0], d=1.25)
+        for idx, net in enumerate(n for n in NETLIST if n.harness == "pico_pigtails")
+    ]
     return bd.Compound(label="OTS_PicoPigtails", children=wires)
 
 
+def _base_wire_ctrl_specs() -> list[tuple[str, list[tuple[float, float, float]]]]:
+    """4 distinct non-overlapping (X, Z) switch-lead tracks (rear stacked at X=16.40, Z=6.65/8.55; +X deck in X=22.1..24.65)."""
+    p_fno = TERMINAL_PORTS["sw_front_no"].xyz
+    p_fcom = TERMINAL_PORTS["sw_front_com"].xyz
+    p_rcom = TERMINAL_PORTS["sw_rear_com"].xyz
+    p_rno = TERMINAL_PORTS["sw_rear_no"].xyz
+    e3 = TERMINAL_PORTS["euro_p3_neg_y"].xyz
+    e4 = TERMINAL_PORTS["euro_p4_neg_y"].xyz
+    e5 = TERMINAL_PORTS["euro_p5_neg_y"].xyz
+    xe = e3[0] + 0.10
+    return [
+        (
+            "sw_front_no_lead",
+            [
+                p_fno,
+                (1.50, p_fno[1], p_fno[2]),
+                (1.50, p_fno[1], e3[2]),
+                (22.10, p_fno[1], e3[2]),
+                (22.10, e3[1], e3[2]),
+                (xe, e3[1], e3[2]),
+            ],
+        ),
+        (
+            "sw_front_com_lead",
+            [
+                p_fcom,
+                (3.50, p_fcom[1], p_fcom[2]),
+                (3.50, p_fcom[1], 23.35),
+                (22.95, p_fcom[1], 23.35),
+                (22.95, e4[1] - 0.65, 23.35),
+                (xe, e4[1] - 0.65, e4[2]),
+            ],
+        ),
+        (
+            "sw_rear_com_lead",
+            [
+                p_rcom,
+                (16.40, p_rcom[1], p_rcom[2]),
+                (16.40, p_rcom[1], 13.60),
+                (16.40, -52.5, 13.60),
+                (16.40, -41.0, 6.65),
+                (16.40, 41.0, 6.65),
+                (16.40, 52.5, 13.60),
+                (23.80, 72.0, 14.20),
+                (23.80, e4[1] + 0.65, 18.25),
+                (xe, e4[1] + 0.65, e4[2]),
+            ],
+        ),
+        (
+            "sw_rear_no_lead",
+            [
+                p_rno,
+                (16.40, p_rno[1], p_rno[2]),
+                (16.40, p_rno[1], 16.20),
+                (16.40, -48.0, 16.20),
+                (16.40, -35.0, 8.55),
+                (16.40, 35.0, 8.55),
+                (16.40, 48.0, 16.20),
+                (24.55, 72.0, 16.40),
+                (24.55, e5[1], e5[2]),
+                (xe, e5[1], e5[2]),
+            ],
+        ),
+    ]
+
+
 def base_wire_paths() -> list[tuple[str, float, list[tuple[float, float, float]]]]:
-    """Return (net_id, od_mm, waypoints) for 4x 22 AWG switch-to-Euro leads (rear leads drop into open-top +X Z=7.0 floor groove!)."""
-    paths: list[tuple[str, float, list[tuple[float, float, float]]]] = []
-    for idx, net in enumerate(n for n in NETLIST if n.harness == "base_wires"):
-        p_sw = TERMINAL_PORTS[net.from_port].xyz
-        p_euro = TERMINAL_PORTS[net.to_port].xyz
-        # Separate dual COM wires side-by-side (±0.65 mm in Y) inside Pole 4 clamp instead of overlapping coaxially
-        y_off = -0.65 if net.net_id == "sw_front_com_lead" else (0.65 if net.net_id == "sw_rear_com_lead" else 0.0)
-        y_euro = p_euro[1] + y_off
-        x_enter = p_euro[0] + 4.4  # +22.55 mm (clears 7618K614 funnel + symmetric +26.30 case wall)
-        if p_sw[1] < 0.0:
-            # Rear switch leads: drop straight down into open-top +X floor groove (X=16.20/18.10, Z=8.4 -> 3.88 mm below lever_core!)
-            rx = 16.20 if idx % 2 == 0 else 18.10
-            zw = 8.40
-            pts = [
-                p_sw,
-                (rx, p_sw[1], p_sw[2]),
-                (rx, -56.0, zw + 6.0),
-                (rx, -48.0, zw),
-                (rx, 50.0, zw),
-                (rx, 56.5, 14.0),
-                (x_enter, 74.0, 14.5 + (idx % 2) * 1.6),
-                (x_enter, y_euro, p_euro[2]),
-                (p_euro[0] - 1.5, y_euro, p_euro[2]),
-            ]
-        else:
-            # Front switch leads (Y = +65..+72, completely in front of lever_core): route low along +X deck (clears sloop wires!)
-            rx = 16.50 if idx % 2 == 0 else 18.40
-            zw = 14.5 + (idx % 2) * 1.8
-            pts = [
-                p_sw,
-                (rx, p_sw[1], p_sw[2]),
-                (rx, p_sw[1] + 6.0, zw),
-                (x_enter, 88.0, zw),
-                (x_enter, y_euro, p_euro[2]),
-                (p_euro[0] - 1.5, y_euro, p_euro[2]),
-            ]
-        paths.append((net.net_id, 1.35, pts))
-    return paths
+    """Return (net_id, od_mm, waypoints) for 4x 22 AWG switch-to-Euro leads (R >= 6.95 mm, 0 intra-group overlap)."""
+    return [
+        (wid, 1.35, _sample_filleted_wire(ctrl, bend_r=6.95, samples=48)[1])
+        for wid, ctrl in _base_wire_ctrl_specs()
+    ]
 
 
 def build_base_wires_compound() -> bd.Compound:
-    """4x 22 AWG microswitch leads from 7779K62 NO/COM tabs via +X raceway to Euro strip -Y Poles 3-5."""
-    wires = [_wire_tube(pts, d=od) for _, od, pts in base_wire_paths()]
+    """4x 22 AWG microswitch leads from 7779K62 NO/COM tabs via +X raceway to Euro strip Poles 3-5."""
+    wires = [
+        _sweep_wire_circle(_sample_filleted_wire(ctrl, bend_r=6.95, samples=48)[0], d=1.35)
+        for _, ctrl in _base_wire_ctrl_specs()
+    ]
     return bd.Compound(label="OTS_BaseWires", children=wires)
 
 

@@ -59,11 +59,13 @@ CPL_BOT_Z0 = 73.70
 SHAFT_Z0 = 69.85
 CPL_TOP_Z0 = 212.05
 
-# Base, 360-deg circular spring pockets & internal 91259A621 hard-stop shoulder pins
+# Base, 6.5-deg canted full-height 360-deg spring pockets & coaxial internal 91259A621 hard-stop shoulder pins
 D_BASE_SHIFT = 4.80
 CORE_SPLIT_Y = 22.95
 SPR_Y = 31.70 + D_BASE_SHIFT  # 36.50 mm (+1.0 mm bar overhang past spring coil + unbroken 360-deg cups)
-PIN_Z_BOT = 3.60  # genuine 91259A621 (34.925 mm OAL, chamfered r=3.40 rim) -> tip Z = 38.525 mm = exact 13.40-deg stop
+SPR_CANT_DEG = 6.50  # v8.8: coaxial 6.5-deg inward cant for springs & 91259A621 pins (splits 13.4-deg throw to ±6.5 deg!)
+SPR_CANT_PIVOT_Z = 30.00  # pivots cant near cup top so bottom tilts outward into solid base block (>=1.90 mm swing-bay wall!)
+PIN_Z_BOT = 3.66  # genuine 91259A621 (34.925 mm OAL, canted 6.5 deg coaxially with springs -> exact 13.40-deg stop!)
 SPR_SEAT_Z = 11.40  # 1.10 mm nominal preload -> >=2.85 mm blue & >=1.33 mm red outer-coil bind margin at SPR_Y=36.50 mm
 SPR_TOP0_Z = 48.40
 
@@ -71,37 +73,36 @@ SPR_TOP0_Z = 48.40
 REAR_BOLT_Y = -78.00 - D_BASE_SHIFT
 FRONT_BOLT_Y = 74.50 + D_BASE_SHIFT
 
-# Omron V-15G5 roller switches (7779K62) rotated 90 deg into YZ shift plane (VERT_TABS_UP: hinge ABOVE roller, trailing-link!)
-# SW_X_CTR = -16.10 places roller wheel X=[-18.50..-13.70] and -X clip X=[-19.39..-19.14], so lever_core's 4.40 mm cam
-# X=[-18.30..-13.90] sits 100% FLAT on the -X=-18.30 PEI bed (0 supports under cam, +0.84 mm clear of -X clip)!
+# Omron V-15G5 roller switches (7779K62) in proven VERT_TABS_UP YZ shift plane (cos(depress, radial)=+0.981, 0 overtravel!)
+# v8.8: raised +2.0 mm from 43.00 to SW_Z_CTR=45.00 (0.000 mm^3 N1 roller-arm overlap, 17.0 mm tall dovetail!)
 SW_X_CTR = -16.10
 SW_Y = 60.50
-SW_Z_CTR = 49.00
+SW_Z_CTR = 45.00
 SW_LEN = 27.8
 SW_H = 15.9
 SW_W = 10.3
 SW_ROLLER_D = 4.80
 SW_ROLLER_Y_FREE = 43.35  # inner tangent face of free roller wheel
 SW_ROLLER_Y_CTR = 45.75
-SW_ROLLER_Z = 40.522
+SW_ROLLER_Z = SW_Z_CTR - 8.478  # 34.522 mm
 SW_ROLLER_HINGE_Y = 54.455
-SW_ROLLER_HINGE_Z = 49.00
+SW_ROLLER_HINGE_Z = SW_Z_CTR  # 43.00 mm
 SW_ROLLER_ARM = math.hypot(SW_ROLLER_Y_CTR - SW_ROLLER_HINGE_Y, SW_ROLLER_Z - SW_ROLLER_HINGE_Z)  # 12.152 mm
 SW_PAD_DEP = 2.35  # radial dwell depth -> ~1.88 mm plunger-axis (Y) travel (>1.60 mm max pretravel, 0.48 mm spare OT margin)
-SW_CAM_R_FREE = math.hypot(SW_ROLLER_Y_CTR, PIVOT_Z - SW_ROLLER_Z) - SW_ROLLER_D / 2.0  # 47.324 mm
-SW_CAM_R_DWELL = SW_CAM_R_FREE + SW_PAD_DEP  # 49.674 mm
+SW_CAM_R_FREE = math.hypot(SW_ROLLER_Y_CTR, PIVOT_Z - SW_ROLLER_Z) - SW_ROLLER_D / 2.0  # 49.974 mm
+SW_CAM_R_DWELL = SW_CAM_R_FREE + SW_PAD_DEP  # 52.324 mm (< 52.64 mm switch-body corner!)
 SW_ENGAGE_DEG = 7.15
 SW_FIRE_DEG = 9.50
 SW_DWELL_START_DEG = 10.20
-SW_HOLE_UPPER = (55.35, 60.10)  # (|Y|, Z) upper-inner M3x14 bore (verified against mcmaster_7779K62.step)
-SW_HOLE_LOWER = (65.65, 37.90)  # (|Y|, Z) lower-outer M3x14 bore (verified against mcmaster_7779K62.step)
-SW_NO_TAB_Z = SW_Z_CTR + 21.60  # 70.60 mm (center of top NO .187" tab)
-SW_COM_TAB_Z = SW_Z_CTR + 9.00  # 58.00 mm (center of outer COM .187" tab)
-# Switch mounting (v8.6: flat-printed switch_mount_*.stl flush at X=-25.80, M3x14 SHCS + M3x8 dovetail lock)
+SW_HOLE_UPPER = (55.35, SW_Z_CTR + 11.10)  # (55.35, 54.10) upper-inner M3x14 bore (verified against 7779K62.step)
+SW_HOLE_LOWER = (65.65, SW_Z_CTR - 11.10)  # (65.65, 31.90) lower-outer M3x14 bore (verified against 7779K62.step)
+SW_NO_TAB_Z = SW_Z_CTR + 21.60  # 64.60 mm (NO flag top flush with lever_core Z=68.50!)
+SW_COM_TAB_Z = SW_Z_CTR + 9.00  # 52.00 mm (COM flag tucked at lever beam height!)
+# Switch mounting (v8.8: flat-printed switch_mount_*.stl flush at X=-25.80, 17.0 mm tall dovetail, M3x14 SHCS + M3x8 lock)
 SW_BOLT_HEAD_X = -10.95  # M3x14 SHCS inserted from open +X side (tip X=-24.95 -> 2.00 mm / 83% nut engagement!)
 SW_NUT_X = -24.15  # M3 hex nut seated in open-back recess of switch_mount X=[-25.80..-21.25] (1.70 mm +X bearing wall)
 SW_MOUNT_LOCK_Y = 61.00  # Horizontal M3x8 dovetail lock screw into base_core (0 inner-wall protrusion!)
-SW_MOUNT_LOCK_Z = 21.80
+SW_MOUNT_LOCK_Z = 20.30
 
 # Modular base straight lap-joint split plane (base_core 181.8 mm unified + base_electronics)
 MOD_DT_CLR = 0.18
@@ -124,8 +125,8 @@ USB_ARCH_X0 = PICO_X_MID - USB_ARCH_CLR_NEG_X
 USB_ARCH_W = USB_ARCH_CLR_NEG_X + USB_ARCH_CLR_POS_X
 USB_ARCH_Z_TOP = PICO_Z_MID + USB_ARCH_TOP_CLR_Z
 
-TB_XC = 12.50
-TB_YC = 110.80 + D_BASE_SHIFT  # 115.60 mm (rotated 90 deg along Y -> X=[+3.3..+21.7], Y=[92.9..138.3], >=1.85 mm nut wall!)
+TB_XC = 6.00  # v8.8: shifted -6.5 mm inward -> 11.16 mm +X wire bend room to case_front & 11.46 mm -X room to pico_keeper!
+TB_YC = 110.80 + D_BASE_SHIFT  # 115.60 mm (rotated 90 deg along Y -> X=[-3.14..+15.14], Y=[92.9..138.3])
 TB_Z0 = 11.85
 
 # Case & clamshell (v8.6: symmetric 57.6 mm slide-in bolted enclosure — 0 hinges, 0 -X dome, 0 magnets)
@@ -180,6 +181,8 @@ def sim_kinematics_payload() -> dict[str, float]:
         "POCKET_DEG": round(POCKET_DEG, 6),
         "MAX_THROW_DEG": MAX_THROW_DEG,
         "SPR_Y": SPR_Y,
+        "SPR_CANT_DEG": SPR_CANT_DEG,
+        "SPR_CANT_PIVOT_Z": SPR_CANT_PIVOT_Z,
         "SPR_SEAT_Z": SPR_SEAT_Z,
         "SPR_TOP0_Z": SPR_TOP0_Z,
         "KNOB_ARM_MM": KNOB_ARM_MM,

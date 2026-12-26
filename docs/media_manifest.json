@@ -1,19 +1,21 @@
 {
   "schema_version": 1,
   "stl_sha256": {
-    "base_core.stl": "2ddc340dea9c11a3e6e98f6484d6292c7924cea65eadcec3e0952463a61510bf",
-    "base_electronics.stl": "27434db8f9b4ae256f3d8422de242289fdc46ecdf9dc797efe7a47410b1b059e",
+    "base_core.stl": "f0f0945d7344e046fb31101047a75062de5a6336025d3b1b88c40af7184712de",
+    "base_electronics.stl": "fd052dadb7f805d3cbc05ca706d32fbcf1c60e52ba37e3051e95bc1fbc0389a9",
     "case_front.stl": "47aa470af0a09cc8ed584f7bb7302e44d21f2f3812683fa934b0b22cb8cfbca0",
     "case_rear.stl": "14549c7500cb16421cc355f8c6f68d5b1b37e791eada6d6cb90b126bba9539d7",
-    "detent_insert.stl": "e175bdfc9ee711a4ee20ddb95196089aa91072abd4a7064987345287791b8e6d",
-    "knob.stl": "8632a55f6283b0aa14caae30571e8cd2b89524d1e0cf1cfa7a872b4381a81119",
-    "knob_24mm_arcade.stl": "85932c9a3cd1b74eb26bc31cbb16ac56ef1333972df26916d2839c157d52a027",
-    "lever_core.stl": "05b2689c66709d80366eee363e68d49de6bd17d76beaafcb4b8162c9eb9ce21d",
-    "pico_keeper.stl": "a0eea840ed38a8fd037fb6563f65ddc5cfbb39b3f46f0f79edb4cdedeef00785",
-    "switch_mount_front.stl": "8a61a692bd2967975f27e8d0c48ca5219b86b14267304ab01e8a7291615d9d34",
-    "switch_mount_rear.stl": "3f5ad580d0d750dd6560e92029c01b2c35e2491d97a19b10eabbb5074dfa600d"
+    "detent_insert.stl": "ab0f8a70bf0e05fd6acdac972906ca0b93320bc3c0e68703178d8cfe7f8350fe",
+    "knob.stl": "26f27a4f77e546a9b495552f8079cf29a808feb0c9362ce2644acf0ed0b92491",
+    "knob_24mm_arcade.stl": "030fa1bad08067198c0f4c288311a5d4688c0ce26299cf1ff374f4687757a951",
+    "lever_core.stl": "f8a53e8e1185823912c9f421f74e9734c9cd7de52e8e70e4e18910b494dc7472",
+    "pico_keeper.stl": "5ee48c0a1fd35c1b54277a3b874d816501e973b9021f86fd85ed280509c5bf22",
+    "switch_cam_front.stl": "919b254f87b45f05471dbd661405436f94bd28b6ccc3baa272ffc752d6e83e75",
+    "switch_cam_rear.stl": "b8d2a6e03e46712651f9046dc881c844d95faf0b7677ab30536c50f41d4c255d",
+    "switch_mount_front.stl": "b6463a443aa47cc01a705daa8249e4cb3e4aa1b8d2809d8f91a02320d5d57091",
+    "switch_mount_rear.stl": "ff3812b1a90079fa0635569718e308d21595467c24cd1cc797aabc9c7a6eb583"
   },
-  "firmware_source_sha256": "f5fd42ec681f5736718bd0ba4a68644b183fc25edd2b779dd05e62ef1ba7a832",
+  "firmware_source_sha256": "1a895cd7246c134d99ffe10de2fe4f00e7d50ae53479c7d051ae7fd2cc50bf01",
   "outputs": [
     "cad/renders/v8_enclosed_iso.png",
     "cad/renders/v8_xray_case.png",

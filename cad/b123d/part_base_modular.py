@@ -105,8 +105,6 @@ def _cached_base_electronics() -> bd.Solid:
         bd.extrude(amount=51.34)
     body -= box_at(-20.76, 80.47, 10.35, 1.46, 51.36, 22.00)
     body -= box_at(-19.40, 125.20, 13.60, 1.20, 2.20, 2.00)
-    # Open-top +X solder-wire relief notch exposing Pico Pin 40 (VBUS 5V at Y_local=130.28, Z=12.11; >=1.70 mm -Y & >=1.89 mm +Y walls!)
-    body -= box_at(-19.50, 129.10, 11.20, 3.60, 2.45, 4.50)
     body -= pico_relief.part.solid()
     body -= box_at(-23.25, 80.47, 27.00, 2.60, 51.36, 4.55)
 

@@ -203,14 +203,21 @@ def verify_base_core_sliced(gcode_path: Path, stl_path: Path | None = None) -> d
     cad_min, cad_max = _stl_bounds(stl)
     em = parse_gcode_to_cad(gcode_path, cad_min, cad_max, "upright")
 
+    def _cant_pts(pts: np.ndarray, sy: float) -> np.ndarray:
+        ang = math.radians(sy * P.SPR_CANT_DEG)
+        ca, sa = math.cos(ang), math.sin(ang)
+        y0, z0 = sy * P.SPR_Y, P.SPR_CANT_PIVOT_Z
+        dy, dz = pts[:, 1] - y0, pts[:, 2] - z0
+        return np.column_stack([pts[:, 0], y0 + dy * ca - dz * sa, z0 + dy * sa + dz * ca])
+
     hw_checks = {
         "spring_pin_heads_91259A621": np.vstack([
-            sample_cylinder_z(0.0, -P.SPR_Y, 14.29 / 2 - 0.12, P.PIN_Z_BOT + 0.30, P.SPR_SEAT_Z - 0.30),
-            sample_cylinder_z(0.0, P.SPR_Y, 14.29 / 2 - 0.12, P.PIN_Z_BOT + 0.30, P.SPR_SEAT_Z - 0.30),
+            _cant_pts(sample_cylinder_z(0.0, -P.SPR_Y, 14.29 / 2 - 0.12, P.PIN_Z_BOT + 0.30, P.SPR_SEAT_Z - 0.30), -1.0),
+            _cant_pts(sample_cylinder_z(0.0, P.SPR_Y, 14.29 / 2 - 0.12, P.PIN_Z_BOT + 0.30, P.SPR_SEAT_Z - 0.30), 1.0),
         ]),
         "die_springs_9573K32": np.vstack([
-            sample_cylinder_z(0.0, -P.SPR_Y, 18.80 / 2 - 0.10, P.SPR_SEAT_Z + 0.40, 31.50),
-            sample_cylinder_z(0.0, P.SPR_Y, 18.80 / 2 - 0.10, P.SPR_SEAT_Z + 0.40, 31.50),
+            _cant_pts(sample_cylinder_z(0.0, -P.SPR_Y, 18.80 / 2 - 0.10, P.SPR_SEAT_Z + 0.40, 31.50), -1.0),
+            _cant_pts(sample_cylinder_z(0.0, P.SPR_Y, 18.80 / 2 - 0.10, P.SPR_SEAT_Z + 0.40, 31.50), 1.0),
         ]),
         "pillars_5537T951": np.vstack([
             sample_box(20.15, 25.85, -17.90, 17.90, 0.40, 31.50),

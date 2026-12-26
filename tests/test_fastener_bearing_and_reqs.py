@@ -12,19 +12,23 @@ import pytest
 
 bd = pytest.importorskip("build123d")
 
+from cad.b123d.assembly import pivot_rotation  # noqa: E402
 from cad.b123d import params as P  # noqa: E402
 from cad.b123d.part_base_modular import (  # noqa: E402
     build_base_core,
     build_base_electronics,
 )
+from cad.b123d.part_detent_insert import build_detent_insert  # noqa: E402
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade  # noqa: E402
 from cad.b123d.part_lever import build_lever_core  # noqa: E402
 from cad.b123d.vendor import (  # noqa: E402
+    spring_cant_location,
     vendor_couplings,
     vendor_detent_washers,
     vendor_pico,
     vendor_spring_pins,
     vendor_stick,
+    vendor_yoke,
 )
 from cad.b123d.vendor_aux import vendor_yoke_bolts  # noqa: E402
 
@@ -32,10 +36,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_zero_brep_overlap_on_pico_and_detent_washers() -> None:
-    """REQ-DET-01 & REQ-ELEC-01: Zero B-Rep interference against genuine Pico-R3 and #10 Grade-8 washers."""
+    """REQ-DET-01 & REQ-ELEC-01: Zero B-Rep interference against genuine Pico-R3 and M3x22 steel detent pins."""
+    pins = vendor_detent_washers()
     bc = build_base_core()
-    inter_w = bc & vendor_detent_washers()
-    assert inter_w.volume <= 0.001, f"base_core overlaps #10 washers by {inter_w.volume:.4f} mm^3"
+    inter_w = bc & pins
+    assert inter_w.volume <= 0.001, f"base_core overlaps M3x22 detent pins by {inter_w.volume:.4f} mm^3"
+    di = build_detent_insert()
+    inter_di = di & pins
+    assert inter_di.volume <= 0.001, f"detent_insert overlaps M3x22 detent pins by {inter_di.volume:.4f} mm^3"
 
     be = build_base_electronics()
     inter_p = be & vendor_pico()
@@ -55,23 +63,34 @@ def test_base_electronics_envelope_matches_slide_clamshell_datum() -> None:
 
 def test_all_bolts_and_npt_pipe_achieve_full_locknut_engagement_and_tip_relief() -> None:
     """Every SAE bolt and the 4830K138 1/4 NPT pipe must span 100% of its locknut with >=0.25 mm axial plastic relief."""
-    # Internal-spring 91259A621 shoulder pins (34.925 mm OAL, head DOWN at Z=3.75 -> tip Z=38.675 mm)
-    pin_shapes = list(vendor_spring_pins().children)
+    # Internal-spring 6.5-deg canted 91259A621 shoulder pins (34.925 mm coaxial OAL at PIN_Z_BOT=3.66, <=0.01 mm contact at +-13.40 deg)
+    pin_comp = vendor_spring_pins()
+    pin_shapes = list(pin_comp.children)
     assert len(pin_shapes) == 2, f"Expected 2 91259A621 internal-spring stop pins, found {len(pin_shapes)}"
-    for pin in pin_shapes:
-        pbb = pin.bounding_box()
+    for sy, pin in zip((-1.0, 1.0), pin_shapes, strict=True):
+        pbb = pin.moved(spring_cant_location(sy).inverse()).bounding_box()
         assert abs(pbb.min.Z - P.PIN_Z_BOT) < 0.05 and abs(pbb.max.Z - (P.PIN_Z_BOT + 34.925)) < 0.05, (
-            f"91259A621 pin Z=[{pbb.min.Z:.2f},{pbb.max.Z:.2f}] does not match 34.925 mm OAL at Z0={P.PIN_Z_BOT:.2f}"
+            f"91259A621 pin coaxial Z=[{pbb.min.Z:.2f},{pbb.max.Z:.2f}] does not match 34.925 mm OAL at Z0={P.PIN_Z_BOT:.2f}"
+        )
+    yoke = vendor_yoke()
+    for throw_deg in (-P.MAX_THROW_DEG, P.MAX_THROW_DEG):
+        yoke_t = yoke.moved(pivot_rotation(throw_deg))
+        d_pin = float(yoke_t.distance_to(pin_comp))
+        ov_pin = float((yoke_t & pin_comp).volume)
+        assert d_pin <= 0.01 and ov_pin <= 0.001, (
+            f"Canted 91259A621 hard stop at {throw_deg:+.2f} deg: dist={d_pin:.4f} mm (req <=0.01), ov={ov_pin:.5f} mm^3"
         )
 
     yoke_shapes = list(vendor_yoke_bolts().children)
-    assert len(yoke_shapes) == 2, f"Expected 2 self-tapping spine keeper screws, found {len(yoke_shapes)}"
-    for screw in yoke_shapes:  # rear & front 1/4"-20 x 1/2" self-tapping keepers at Y=±38.10 mm
+    assert len(yoke_shapes) == 4, f"Expected 2 M3x16 spine keeper bolts + 2 captive M3 nuts, found {len(yoke_shapes)}"
+    yoke_bolts = [s for s in yoke_shapes if s.bounding_box().size.Z > 10.0]
+    assert len(yoke_bolts) == 2, f"Expected 2 M3x16 spine keeper bolts, found {len(yoke_bolts)}"
+    for screw in yoke_bolts:  # rear & front M3x16 outboard spine keepers at Y=±39.75 mm
         sbb = screw.bounding_box()
-        assert 49.00 <= sbb.min.Z <= 49.60, (
-            f"Spine keeper tip Z={sbb.min.Z:.2f} must engage 47065T259 (>=3.5 mm) while clearing Z=48.40 springs by >=0.60 mm"
+        assert 49.00 <= sbb.min.Z <= 49.80, (
+            f"Spine keeper tip Z={sbb.min.Z:.2f} must capture 47065T259 (>=3.3 mm) while clearing Z=48.40 springs by >=0.60 mm"
         )
-        assert sbb.max.Z <= 68.50, f"Spine keeper head Z={sbb.max.Z:.2f} must sit recessed below Z=68.50 beam top"
+        assert sbb.max.Z <= 68.55, f"Spine keeper head Z={sbb.max.Z:.2f} must sit recessed flush with Z=68.50 beam top"
 
     # 4830K138 1/4" NPT pipe: ANSI L2 (~10.2 mm) engagement through BOTH 50785K142 locknuts + axial plastic tip relief
     pipe = vendor_stick()
