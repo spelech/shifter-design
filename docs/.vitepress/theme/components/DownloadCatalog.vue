@@ -99,7 +99,7 @@ const rigidParts: PartItem[] = [
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '5,400 tris',
+    tris: '5,244 tris',
     href: '/downloads/stl/case_rear.stl'
   },
   {
