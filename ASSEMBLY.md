@@ -12,7 +12,7 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 - **Hex Keys:** `2.5 mm` (`M3` SHCS), `5/32"` (`5/16"` shoulder pivot), `5 mm` or `6 mm` (`M8` rig bolts)
 - **Wrenches:** `7/16"` (`1/4"-20` pivot locknut), `7/8"` (`50785K142` `1/4" NPSL` brass locknuts), `5/8"-11` ball-plunger wrench (or wide flathead)
 - **Flathead Screwdriver & Wiring Tools:** Small (`3 mm` blade for `7618K614` Euro strip clamps), `22 AWG` wire stripper/crimper, soldering iron (Pico header pads)
-- **Consumables:** Light PTFE grease film (on `M3 × 22` steel detent pins) + drop of blue threadlocker (lower `1/4" NPT` pipe)
+- **Consumables:** Light PTFE grease film (on `3 × 24 mm` `98380A133` stainless detent dowel pins) + drop of blue threadlocker (lower `1/4" NPT` pipe)
 
 ---
 
@@ -26,7 +26,7 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | [`cad/stl/switch_cam_rear.stl`](cad/stl/switch_cam_rear.stl) & [`switch_cam_front.stl`](cad/stl/switch_cam_front.stl) *(Bolt-On YZ Dwell Cams)* | CF-PLA / PA-CF | **`-X` outer face flat on bed (`--rotate-y -90`, `0` supports)** | `5` walls, `50%` cubic |
 | [`cad/stl/pico_keeper.stl`](cad/stl/pico_keeper.stl) *(Non-Conductive Pico Retention Bar)* | **Neat PLA / PETG** | **`-X` face flat on bed (`--rotate-y -90`, `0` supports)** | `4` walls, `30%` cubic |
 | [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) *(25.4 mm Glue-Free Boltless Wedge)* | CF-PLA / PA-CF | **Upright on `Z = 0` (`0` supports, `0` brim)** | `0.15 mm` layers, `5` walls, `50%` cubic |
-| [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) *(Rocker Core w/ 45° Cam Ears & Hard Pipe-Stop Shelf)* | CF-PLA / PA-CF | **Lay `-X` cheek flat on bed (`--rotate-y -90`, `0` supports)** | `5` walls, `50%` cubic |
+| [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) *(Rocker Core w/ 45° Cam Ears & Reinforced Collar)* | CF-PLA / PA-CF | **Lay `-X` cheek flat on bed (`--rotate-y -90`, `0` supports)** | `5` walls, `50%` cubic |
 | [`cad/stl/case_rear.stl`](cad/stl/case_rear.stl) & [`case_front.stl`](cad/stl/case_front.stl) *(2-Pc Slide-In Clamshell w/ `-`/`+` Roof Icons & Side USB)* | CF-PLA / Matte PLA | **Flip `180°` upside-down** on flat `Z = 92 mm` roof (**`0` supports**) | `4` walls, `35%` gyroid |
 | [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(24 mm Default Rally Grip)* | CF-PLA / PLA | **Lay `+X` flat cheek on bed (`--rotate-y +90`, `0` supports, `0` brim)** | `0.15 mm` layers, `5` walls, `50%` cubic |
 | [`cad/stl/knob.stl`](cad/stl/knob.stl) *(19 mm Barrel Knob Variant)* | CF-PLA / PLA | Upright (**`0` supports**, `5 mm` outer brim) | `0.15 mm` layers, `5` walls, `50%` cubic |
@@ -133,23 +133,23 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | `4×` | `22 AWG` lighted-button conduit leads (`360 mm` cut length) | [BOM Sec. 3](BOM.md) |
 
 1. Slide **`2×` `M3` hex nuts** from `+X` into `lever_core`'s above-bar hex chutes (`Z = 56.00 mm, Y = ±39.75 mm`), slide the **`47065T259` aluminum spine bar** horizontally through the center hub tunnel until its outer holes align with `Y = ±39.75 mm`, and snug **`2×` `M3 × 16 mm` SHCS** down from the top (`2.5 mm` hex key — `0` plastic threads, `~0.2 mm` axial float, tips stop well above the die-spring faces).
-2. Slide **`1×` `50785K142` brass hex locknut** into `lever_core`'s `+X` captive hex chute (`Z = 75.50..82.10 mm`, finger-retain while starting), apply a drop of blue threadlocker to the lower `4830K138` `1/4" NPT` pipe threads, and thread the pipe down through the `Ø14.0 mm` guide collar until it bottoms solidly on the printed **`Z = 71.45 mm` hard pipe-stop shelf** (`10.05 mm` ASME `L2` engagement, guaranteeing `+2.0 mm` extra wire-bend headroom with zero risk of over-threading into the wire conduit).
+2. Slide **`1×` `50785K142` brass hex locknut** into `lever_core`'s `+X` captive hex chute (`Z = 75.50..82.10 mm`, finger-retain while starting), apply a drop of blue threadlocker to the lower `4830K138` `1/4" NPT` pipe threads, and thread the pipe down through the `Ø14.0 mm` guide collar into the brass locknut until snug (`~10 mm` ASME `L2` engagement; the raised locknut + open `Ø14.0 mm` bore down to `Z = 69.5 mm` lets the tapered NPT pipe tighten freely in the brass nut while giving generous room underneath for the 4 button wires to escape into the conduit).
 3. Feed **`4×` `22 AWG` button leads** (`NO, COM, LED+, LED-`, `360 mm` each) down the hollow **`4830K138` stainless pipe**, through `lever_core`'s `Ø8.4 → Ø13.8 mm` entry funnel & `Ø6.80 mm` swept teardrop conduit, and out the `+X/+Y` hub exit (`Z = 67.2 mm`).
 
 ---
 
-### Step 7 — Insert `2× M3 × 22 mm` Steel Speed-Bump Pins into Glue-Free `detent_insert` & Drop In
+### Step 7 — Insert `2× 3 × 24 mm` Stainless Dowel Pins (`98380A133`) into Glue-Free `detent_insert` & Drop In
 
 ![Step 7 — Boltless Top-Drop Curved R=56 mm Detent Insert](docs/assembly_assets/step_07_detent_insert_dropin.png)
 
 | Qty | Part / Hardware | Source |
 | --- | --- | --- |
 | `1×` | [`detent_insert.stl`](cad/stl/detent_insert.stl) *(upright `25.4 mm` glue-free boltless YZ-wedge)* | Printed |
-| `2×` | `M3 × 22 mm` hardened alloy-steel SHCS *(horizontal `±6.5°` speed-bump detent pins)* | [BOM Sec. 3](BOM.md) |
+| `2×` | `3 mm × 24 mm` hardened `416` stainless steel dowel pins *(smooth ground `±6.5°` speed-bump detent pins)* | [BOM Line 12 · `98380A133`](BOM.md) |
 | — | Light PTFE grease film | [BOM Sec. 3](BOM.md) |
 
-1. Push **`2×` `M3 × 22 mm` hardened steel SHCS** horizontally from `-X` into the `±6.5°` pin bores of upright `25.4 mm` `detent_insert.stl` so each `22 mm` shank spans cleanly across both `4.55 mm` solid side walls and the central ball track (**zero glue and zero nuts required**), then wipe a light PTFE grease film across the two steel shanks.
-2. Drop `detent_insert.stl` straight down into `base_core`'s `16°` self-centering YZ-wedge pocket—downward plunger preload self-locks both the wedge and the horizontal pins inside the pocket walls.
+1. Push **`2×` `3 × 24 mm` `98380A133` ground stainless dowel pins** horizontally into the `±6.5°` pin bores of upright `25.4 mm` `detent_insert.stl` so each `24 mm` pin sits centered (`0.70 mm` recessed per side) across both symmetric `4.70 mm` solid side walls and the central ball track (**zero glue and zero nuts required**), then wipe a light PTFE grease film across the two ground pins.
+2. Drop `detent_insert.stl` straight down into `base_core`'s `16°` self-centering YZ-wedge pocket—downward plunger preload self-locks both the wedge and the horizontal dowel pins inside the `X = ±12.85 mm` pocket walls.
 
 ---
 

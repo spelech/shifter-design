@@ -4,8 +4,8 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 
 > [!TIP]
 > **Two Easy Ways to Source Hardware:**
-> - **Core Specialty Hardware (`10` McMaster SKUs · `$94.49` MSRP + local fastener drawer):** Order the `10` specialty mechanical components (`Lines 1–3, 5–11`, including the `5/16" × 2"` shoulder pivot screw and `2x` flanged bronze bushings) from McMaster-Carr, and pick up `10` individual SAE fasteners locally.
-> - **1-Box All Bulk Packs (`15` McMaster SKUs · `$134.44` MSRP):** Includes all `11` specialty SKUs (both medium and heavy die springs), `2` SAE bulk fastener packs, **`7820K11`** 90° flag spades, and **`7618K614`** bolt-down touch-safe Euro terminal strip (`0` magnets, `0` CA glue needed in `v8.8`!).
+> - **Core Specialty Hardware (`11` McMaster SKUs · `$100.89` MSRP + local fastener drawer):** Order the `11` specialty mechanical components (`Lines 1–3, 5–12`, including the `5/16" × 2"` shoulder pivot screw, `2x` flanged bronze bushings, and `2x` `3 × 24 mm` hardened `416` stainless detent dowel pins) from McMaster-Carr, and pick up `10` individual SAE fasteners locally.
+> - **1-Box All Bulk Packs (`16` McMaster SKUs · `$140.84` MSRP):** Includes all `12` specialty SKUs (both medium and heavy die springs), `2` SAE bulk fastener packs, **`7820K11`** 90° flag spades, and **`7618K614`** bolt-down touch-safe Euro terminal strip (`0` magnets, `0` CA glue needed!).
 
 ---
 
@@ -28,7 +28,8 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | 9 | **Hardened Internal-Spring Hard Stops & Coil Guides** | Black-Oxide `140 ksi` Alloy-Steel Shoulder Screw, `3/8"` Dia x `5/8"` Shoulder (`5/16"-18` tip, `1.375"` OAL) | 2 | Each | **91259A621** | $3.56 | $7.12 |
 | 10 | **Precision Ground Main Pivot Axle** | Alloy-Steel Socket-Head Shoulder Screw, `5/16"` Dia x `2"` Shoulder (`1/4"-20` thread) | 1 | Each | **91259A591** | $3.59 | $3.59 |
 | 11 | **Oil-Embedded Flanged Pivot Bushings** | SAE 841 Sintered Bronze Flanged Sleeve Bearing, `5/16"` ID x `7/16"` OD x `3/8"` L (`9/16"` x `1/16"` flange) | 2 | Each | **6338K453** | $1.66 | $3.32 |
-| | **Specialty Hardware Subtotal** | *(`10` mandatory SKUs = **$94.49** · `11` SKUs w/ optional heavy springs = **$107.01**)* | | | | | **$94.49** |
+| 12 | **Ground Stainless Detent Speed-Bump Pins** | Hardened `416` Stainless Steel Dowel Pin, `3 mm` Dia x `24 mm` L (`HRC 36`, smooth ground roll surface) | 2 | Each | **98380A133** | $3.20 | $6.40 |
+| | **Specialty Hardware Subtotal** | *(`11` mandatory SKUs = **$100.89** · `12` SKUs w/ optional heavy springs = **$113.41**)* | | | | | **$100.89** |
 
 ---
 
@@ -47,13 +48,13 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 14 | **Right-Angle Switch Disconnects (`7779K62`)** | Fully Insulated Nylon `90°` Flag Female Quick-Disconnect (`22–18 AWG`, `0.187" × 0.020"` tab) | 1 | Pack of 25 | **7820K11** | $12.64 | $12.64 |
 | 15 | **Bolt-Down Touch-Safe Euro Terminal Strip** | Short-Resistant Screw-Clamp Terminal Block (`Molex M800-01-06-5-M1`, `6` Circuits, `8.0 mm` Pitch, `45.5 × 18.3 × 19.1 mm`, `22–12 AWG`, `M3` Wire-Protector Clamps) *(or cut `6` poles from `12`-circuit cut-to-length strip `7618K618`)* | 1 | Each | **7618K614** | $2.66 | $2.66 |
-| | **Complete 15-Line 1-Box Order MSRP** | *(Mechanical kit `$119.14` + `2` optional electrical items `$15.30`)* | | | | | **$134.44** |
+| | **Complete 16-Line 1-Box Order MSRP** | *(Mechanical kit `$125.54` + `2` optional electrical items `$15.30`)* | | | | | **$140.84** |
 
 ---
 
 ## 3. Bench-Stock Small Items (`100% Captive M3 Hex Nuts — Zero Self-Tapping, Zero Glue!`)
 
-- **M3 Socket Head Cap Screws (`SHCS`) + Captive `M3` Hex Nuts (`25x` SHCS + `23x` Nuts total)** *(zero M2 hardware, zero magnets, zero CA glue, zero self-tapping into plastic, and zero zip-ties — every structural joint uses standard ISO 4762 M3 SHCS into an ISO 4032 captive hex nut)*:
+- **M3 Socket Head Cap Screws (`SHCS`) + Captive `M3` Hex Nuts (`23x` SHCS + `23x` Nuts total)** *(zero M2 hardware, zero magnets, zero CA glue, zero self-tapping into plastic, and zero zip-ties — every structural joint uses standard ISO 4762 M3 SHCS into an ISO 4032 captive hex nut)*:
   - `4x` `M3 x 14 mm` SHCS + `4x` `M3` hex nuts → mounts both Omron `7779K62` roller-lever microswitches into the flat-printed [`cad/stl/switch_mount_rear.stl`](cad/stl/switch_mount_rear.stl) & [`cad/stl/switch_mount_front.stl`](cad/stl/switch_mount_front.stl) cartridges (`0` overhangs, open-back hex recesses)
   - `4x` `M3 x 10 mm` SHCS + `4x` `M3` hex nuts *(Bolt-On Switch Cams)* → mounts [`cad/stl/switch_cam_rear.stl`](cad/stl/switch_cam_rear.stl) & [`cad/stl/switch_cam_front.stl`](cad/stl/switch_cam_front.stl) flush onto `lever_core.stl`'s `45°` V-ear seats (`flat` counterbore bearing shoulders, `-X` captive nuts in `lever_core`)
   - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts → locks `switch_mount_rear.stl` and `switch_mount_front.stl` `17 mm` vertical dovetails into [`cad/stl/base_core.stl`](cad/stl/base_core.stl) (`0` inner-wall protrusion)
@@ -62,7 +63,6 @@ Every critical load-bearing interface in this shifter uses standard off-the-shel
   - `1x` `M3 x 10 mm` SHCS + `1x` `M3` hex nut *(Non-Conductive Pi Pico Retention Bar)* → bolts [`cad/stl/pico_keeper.stl`](cad/stl/pico_keeper.stl) horizontally from `+X` into `base_electronics`'s raised top tab & `-X` captive `M3` nut (`Z = 36.5 mm`, `5.0 mm` above Pico, `98%` nut engagement, bottom tang seats in blind floor slot!)
   - `2x` `M3 x 22 mm` SHCS + `2x` `M3` hex nuts → bolts the `90°`-rotated longitudinal **`7618K614`** touch-safe Euro terminal strip (`12.19 mm` inter-pole mounting saddles) directly onto [`cad/stl/base_electronics.stl`](cad/stl/base_electronics.stl)'s `32.0 mm` (`4 × 8.0 mm`) mounting grid (**`0` zip-ties**!)
   - `2x` `M3 x 16 mm` SHCS + `2x` `M3` hex nuts *(Outboard Rocker Spine Keepers)* → retains the `47065T259` aluminum spine bar inside [`cad/stl/lever_core.stl`](cad/stl/lever_core.stl) at `Y = ±39.75 mm` (`~0.2 mm` axial float, `0` plastic threads)
-  - `2x` `M3 x 22 mm` SHCS *(Hardened Steel Detent Speed-Bump Pins, `0` nuts)* → slide horizontally at `±6.5°` through both `4.55 mm` solid side walls of upright `25.4 mm` [`cad/stl/detent_insert.stl`](cad/stl/detent_insert.stl) (`0` glue, replaceable steel wear surfaces!)
   - `2x` `M3 x 8 mm` SHCS + `2x` `M3` hex nuts *(`knob_24mm_arcade.stl` Arcade Switch Clamps)* → clamps the `24 mm` illuminated arcade pushbutton barrel securely inside flat-printed [`cad/stl/knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl)
 - **`1x` `1/4"` Flat Washer + `6x` `M8` (`or 5/16"`) Flat Washers** → under the main pivot locknut (`X = +26 mm`) and `40x80` rig mounting screws
 - **`1x` `7618K614` (`Molex M800-01-06-5-M1`, STEP-verified `45.46 × 18.29 × 19.05 mm`, `Ø2.794 mm` internal brass clamp bores, `4.19 × 5.59 mm` insulation funnels) bolt-down touch-safe Euro terminal strip** → `6` circuits (`Pole 0 = Button LED+ GP5`, `Pole 1 = Button GND`, `Pole 2 = Button NO GP4`, `Pole 3 = Front Downshift GP3`, `Pole 4 = Switch GND`, `Pole 5 = Rear Upshift GP2`). Splitting the `4` harness grounds across **`2` dedicated `GND` poles** (`Button COM + LED-` in `Pole 1` ↔ Pico `Pin 8 GND`; `Front COM + Rear COM` in `Pole 4` ↔ Pico `Pin 3 GND`) ensures **no clamp ever exceeds `2` matched `20 AWG` (`2 × Ø0.97 = 1.94 mm` in `Ø2.79 mm` bore) or `22 AWG` (`2 × Ø0.76 = 1.52 mm` in `Ø2.79 mm` bore) wires**, eliminating **all heat-shrink Y-splices** while keeping the 2-piece slide-in clamshell (`case_rear` / `case_front`) a `100%` passive zero-wire cover!

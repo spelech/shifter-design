@@ -77,20 +77,20 @@ const rigidParts: PartItem[] = [
   },
   {
     file: 'detent_insert.stl',
-    title: 'Boltless Top-Drop 25.4 mm Detent Insert (2× Horizontal M3×22 Steel Speed-Bump Pins · 0 Glue)',
+    title: 'Boltless Top-Drop 25.4 mm Detent Insert (2× 3×24 mm 98380A133 Stainless Dowel Pins · 0 Glue)',
     material: 'CF-PLA / PA-CF',
     orientation: 'Upright on Z=0 (0 supports · 0 brim)',
     settings: '0.15 mm · 5 walls · 50% cubic',
-    tris: '1,284 tris',
+    tris: '764 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {
     file: 'lever_core.stl',
-    title: 'Bronze Bushing Rocker + 45° Stepped Switch-Cam Ears, Hard Pipe-Stop Shelf & Support-Free Collar',
+    title: 'Bronze Bushing Rocker + 45° Stepped Switch-Cam Ears & Reinforced Brass-Nut Collar',
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay -X cheek flat on bed (--rotate-y -90 · 0 supports)',
     settings: '5 walls · 50% cubic',
-    tris: '14,216 tris',
+    tris: '12,906 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {

@@ -67,15 +67,13 @@ def _cached_detent_insert() -> bd.Solid:
     valley_cyl = bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=R_VALLEY, height=2.0 * VALLEY_HALF_X)
     det -= valley_cyl & (bd.Pos(0.0, 0.0, 7.5) * bd.Box(2.0 * VALLEY_HALF_X + 2.0, 37.60, 15.0))
 
-    # 2. Two straight horizontal 0-deg M3x22 SHCS bores at ±6.5° through the 4.55 mm solid side walls (+Z teardrop = 0 overhangs!)
+    # 2. Two straight horizontal 0-deg 3x24 mm 98380A133 stainless dowel pin bores at ±6.5° through full symmetric 4.70 mm side walls (+Z teardrop = 0 overhangs!)
     for sgn in (-1.0, 1.0):
         ang = sgn * BUMP_DEG
         yc = R_PIN_CTR * math.sin(math.radians(ang))
         zc = P.PIVOT_Z - R_PIN_CTR * math.cos(math.radians(ang))
-        # Full-width Ø3.12 mm through-bore along X (+Z teardrop roof for clean upright printing)
+        # Full-width Ø3.12 mm through-bore along X (+Z teardrop roof for clean upright printing; pins sit X[-12..+12], captive by base_core!)
         det -= _teardrop_cyl_x(3.12, -DET_HALF_X - 1.0, DET_HALF_X + 1.0, yc, zc)
-        # -X recessed SHCS head counterbore (Ø5.70 mm, X = -12.9 .. -9.72 mm -> 1.72 mm solid bearing wall to -8.00!)
-        det -= _teardrop_cyl_x(5.70, -DET_HALF_X - 0.20, -DET_HALF_X + 2.98, yc, zc)
 
     return det.solid()
 

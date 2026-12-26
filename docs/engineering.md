@@ -1,4 +1,4 @@
-# Mechanical Design & Structural Verification (`v8.8`)
+# Mechanical Design & Structural Verification (`v8.9`)
 
 Most DIY 3D-printed sequential shifters fail in the same three places: **printed threads strip** under repeated 20–50 lbf slam shifts, **plastic detent ramps wear smooth** within weeks, and **microswitch levers get crushed** when forced to act as mechanical end stops.
 
@@ -53,9 +53,9 @@ Solved directly on the exported `.stl` solids (`relative CG residual < 1e-6`):
 | **1B · Side Plate Yaw Torsion (Naked Frame)** | `6063-T6` (`145 MPa`) | `4,028` | `9.8 / 12.5 MPa` | `0.122 mm` | **`14.74x`** | Stress concentrates around `Z=+20 mm` hole; `14.7x` below yield |
 | **1B · Side Plate Yaw Torsion (Base-Pocket Braced)** | `6063-T6` (`145 MPa`) | `4,028` | `7.7 / 15.5 MPa` | `0.044 mm` | **`18.73x`** | `base_core` pocket (`Z <= 31.8 mm`) cuts yaw deflection `2.8x` (honest BC respecting `0.30 mm` air gap to `case_front`) |
 | **2 · Rocker Spine (`15` / `50 lbf` Hard-Stop)** | `6063-T6` (`145 MPa`) | `3,312` | `0.1 / 1.2 MPa` | `0.0001 mm` | **`1,934.3x`** | Backed directly over `Y_stop = 39.9 mm` by `lever_core` + `Y = ±39.75 mm` `M3×16` keepers (`50 lbf` slam: `0.25 MPa`, `580.3x`) |
-| **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `7,797` | `7.5 / 11.5 MPa` | `0.084 mm` | **`6.70x`** | Widened `X = ±18.30 mm` cheeks, `45°` V-ear seats for bolt-on `switch_cam_*.stl`, `45°` collar ramp, captive `50785K142` locknut collar + `Z = 71.45 mm` hard pipe-stop shelf, solid spine tunnel + `2× M3×16` outboard keepers, unbroken `360°` `Ø11.24 mm` bushing seats, `Z = 30.5 mm` flat dead-stop plunger ceiling & teardrop `Ø6.8 mm` wire conduit |
+| **3 · `lever_core.stl` Hex Collar (`15 lbf`)** | CF-PLA (`50 MPa`) | `7,890` | `6.8 / 9.6 MPa` | `0.075 mm` | **`7.34x`** | Widened `X = ±18.30 mm` cheeks, `45°` V-ear seats for bolt-on `switch_cam_*.stl`, reinforced full-width brass-nut collar (`5.33 mm` `-X` / `4.97 mm` `±Y` walls up to `Z = 81.8 mm`, `45°` taper to `Z = 84.6 mm`), open `Ø14.0 mm` pipe bore down to `Z = 69.5 mm` (`0` plastic stop, generous wire escape), solid spine tunnel + `2× M3×16` outboard keepers, unbroken `360°` `Ø11.24 mm` bushing seats, `Z = 30.5 mm` flat dead-stop plunger ceiling & teardrop `Ø6.8 mm` wire conduit |
 | **4 · `base_core.stl` Unified Core (`50 lbf` + M8)** | CF-PLA (`50 MPa`) | `5,352` | `5.0 / 13.9 MPa` | `0.032 mm` | **`10.05x`** | Unified core (internal hidden rear M8 well at `Y = -65.0 mm`, `6.5°` canted spring cups, `3.4 × 4.4 mm` flat-roofed `+X` wire tunnel, `1,500 N` M8 preload + `928 N` stop + `346 N` spring) carries combined slam & bolt preload with `10.1x` margin |
-| **5 · `detent_insert.stl` Wedge (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `2,550` | `3.4 / 4.8 MPa` | `0.008 mm` | **`14.58x`** | Upright `25.4 mm` glue-free boltless wedge supporting `2×` horizontal `M3 × 22 mm` hardened steel detent pins across `4.55 mm` side walls holds `8 µm` max deflection at `50 lbf` |
+| **5 · `detent_insert.stl` Wedge (`50 lbf` Plunger)** | CF-PLA (`50 MPa`) | `2,598` | `3.0 / 4.4 MPa` | `0.005 mm` | **`16.62x`** | Upright `25.4 mm` glue-free boltless wedge supporting `2×` horizontal `3 × 24 mm` `98380A133` hardened `416` stainless dowel pins across symmetric `4.70 mm` side walls holds `5 µm` max deflection at `50 lbf` |
 | **6 · `case_front.step` Fastback Shell (`TET4`)** | CF-PLA (`50 MPa`) | `46,199` | `2.6 / 9.1 MPa` | `0.200 mm` | **`19.53x`** | Body-fitted `TET4` on exact `2.50 mm` thin-walled fastback shell (`0` voxel bloat, honest slide-rail + front lock BCs under `89.3 N` lateral load) |
 
 ![FEA Study 1A — Aluminum Side Plate 50 lbf Panic Slam](/fea/fea_01_side_plate_slam.png)
@@ -76,7 +76,7 @@ Solved directly on the exported `.stl` solids (`relative CG residual < 1e-6`):
 
 ## 3b. Native `build123d` B-Rep Verification, Body-Fitted `TET4` FEA & HLR Drawings
 
-All `13` printable housings are authored directly as native OpenCASCADE B-Rep solids under [`cad/b123d/`](https://github.com/spelech/shifter-design/tree/main/cad/b123d), mated with real `RigidJoint`, `RevoluteJoint`, and `LinearJoint` kinematic constraints, and verified directly against all `16` genuine vendor `.STEP` files via `BRepExtrema_DistShapeShape` clearance floors and an all-pairs swept `manifold3d` collision matrix (`-13.4°` to `+13.4°`).
+All `13` printable housings are authored directly as native OpenCASCADE B-Rep solids under [`cad/b123d/`](https://github.com/spelech/shifter-design/tree/main/cad/b123d), mated with real `RigidJoint`, `RevoluteJoint`, and `LinearJoint` kinematic constraints, and verified directly against all `17` genuine vendor `.STEP` files via `BRepExtrema_DistShapeShape` clearance floors and an all-pairs swept `manifold3d` collision matrix (`-13.4°` to `+13.4°`).
 
 ### Body-Fitted 3D Tetrahedral FEA (`gmsh` + `scikit-fem`)
 
@@ -85,8 +85,8 @@ All `13` printable housings are authored directly as native OpenCASCADE B-Rep so
 | Study | Mesh (`Nodes / TET4`) | Peak / `99th-Pct` von Mises | Max Deflection | Safety Factor / Validation |
 | --- | --- | --- | --- | --- |
 | **Euler-Bernoulli Cantilever Benchmark** (`80 × 12 × 12 mm`, `100 N`) | `3,931 / 16,951` | — | `0.1370 mm` *(vs `0.1431 mm` exact)* | **`4.27%`** relative error (`residual 6.8e-11`) |
-| **`lever_core.step` 15 lbf (`9.8 N·m`) Collar Couple** (`CF-PLA`, `E = 5.5 GPa`, `Sy = 50 MPa`) | `7,556 / 28,435` | `9.08 MPa` (`p99`) | `0.0639 mm` | **`5.51×`** (`residual 3.1e-11`, matches `HEX8` `6.75×`) |
-| **`case_front.step` `89.3 N` Thin-Shell Load** (`CF-PLA`, `2.50 mm` wall) | `14,679 / 45,403` | `2.34 / 6.79 MPa` | `0.1777 mm` | **`21.34×`** (`residual 2.3e-11`) |
+| **`lever_core.step` 15 lbf (`9.8 N·m`) Collar Couple** (`CF-PLA`, `E = 5.5 GPa`, `Sy = 50 MPa`) | `7,541 / 28,344` | `8.49 MPa` (`p99`) | `0.0665 mm` | **`5.89×`** (`residual 8.4e-13`, matches `HEX8` `7.34×`) |
+| **`case_front.step` `89.3 N` Thin-Shell Load** (`CF-PLA`, `2.50 mm` wall) | `15,020 / 46,199` | `2.56 / 9.13 MPa` | `0.1997 mm` | **`19.53×`** (`residual 2.9e-11`) |
 
 ### Automated 2D Millimeter Cross-Sections (`scripts/inspect_section.py`)
 

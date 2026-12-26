@@ -36,20 +36,19 @@ def vendor_pillars() -> bd.Compound:
 
 
 def vendor_detent_washers() -> bd.Compound:
-    """2x straight horizontal ISO 4762 M3x22 SHCS steel detent pins at ±6.5° in 25.4 mm detent_insert (v8.8)."""
+    """2x genuine McMaster 98380A133.step 3x24 mm 416 stainless dowel pins at ±6.5° in 25.4 mm detent_insert (v8.9)."""
     import math
-    from cad.b123d.fasteners import m3_shcs
-    from cad.b123d.part_detent_insert import BUMP_DEG, DET_HALF_X, R_PIN_CTR
+    from cad.b123d.part_detent_insert import BUMP_DEG, R_PIN_CTR
 
-    bolt = m3_shcs(22.0)
+    pin = load_vendor_step("mcmaster_98380A133.step")
     parts = []
     for sgn in (-1.0, 1.0):
         ang = sgn * BUMP_DEG
         yc = R_PIN_CTR * math.sin(math.radians(ang))
         zc = P.PIVOT_Z - R_PIN_CTR * math.cos(math.radians(ang))
-        # Head in -X recessed wall [-12.72..-9.72], 22 mm shank spans [-9.72..+12.28] through both 4.70 mm solid side walls!
-        parts.append(bolt.moved(bd.Pos(-DET_HALF_X + 2.98, yc, zc) * bd.Rotation(0, -90, 0)))
-    return bd.Compound(label="OTS_M3x22_DetentPins", children=parts)
+        # Centered symmetrically X[-12.00..+12.00] inside 25.4 mm detent_insert (0.70 mm recessed per side, 4.70 mm walls!)
+        parts.append(pin.moved(bd.Pos(0.0, yc, zc)))
+    return bd.Compound(label="OTS_98380A133_DowelPins", children=parts)
 
 
 def vendor_yoke() -> bd.Compound:
