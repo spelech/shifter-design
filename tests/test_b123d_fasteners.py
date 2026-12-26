@@ -138,7 +138,7 @@ def test_all_metric_fasteners_zero_brep_interference_against_printed_and_vendor_
 
 
 def test_all_metric_bolts_achieve_at_least_80_pct_captive_nut_engagement() -> None:
-    """Every metric M3 bolt across all 5 fastener groups must engage >= 80% (>= 1.92 mm) of its paired captive nut."""
+    """Every metric M3 bolt across all 6 fastener groups must engage >= 80% (>= 1.92 mm) of its paired captive nut."""
     short_bolts: list[str] = []
     checked = 0
     for group_name, builder in _discover_fastener_group_builders():
@@ -160,7 +160,7 @@ def test_all_metric_bolts_achieve_at_least_80_pct_captive_nut_engagement() -> No
                 short_bolts.append(
                     f"{group_name}[{bolt.label}] ({ax_name}): {overlap_mm:.2f}/{nut_h:.2f} mm ({frac * 100:.1f}% < 80%)"
                 )
-    assert checked == 15, f"Expected all 15 metric M3 bolt-nut pairs checked, found {checked}"
+    assert checked == 19, f"Expected all 19 metric M3 bolt-nut pairs checked, found {checked}"
     assert not short_bolts, "Short metric bolts (<80% captive nut engagement):\n  " + "\n  ".join(short_bolts)
 
 

@@ -3,7 +3,7 @@
 #include "tusb.h"
 
 #define USB_VID 0x2E8A /* Raspberry Pi RP2040 VID */
-#define USB_PID 0x4012 /* Dedicated Sequentual Sim Shifter HID PID */
+#define USB_PID 0x4013 /* Sequential Shifter 2040 4-button HID PID */
 #define USB_BCD 0x0200
 
 enum {
@@ -13,21 +13,21 @@ enum {
 
 #define EPNUM_HID 0x81
 
-/* Minimal 3-button HID Gamepad Report Descriptor (+ 5-bit constant padding) */
+/* Minimal 4-button HID Gamepad Report Descriptor (+ 4-bit constant padding) */
 static uint8_t const desc_hid_report[] = {
     0x05, 0x01,       /* Usage Page (Generic Desktop) */
     0x09, 0x05,       /* Usage (Game Pad) */
     0xA1, 0x01,       /* Collection (Application) */
     0x05, 0x09,       /*   Usage Page (Button) */
     0x19, 0x01,       /*   Usage Minimum (Button 1: Shift Up) */
-    0x29, 0x03,       /*   Usage Maximum (Button 3: Top Button) */
+    0x29, 0x04,       /*   Usage Maximum (Button 4: Reverse) */
     0x15, 0x00,       /*   Logical Minimum (0) */
     0x25, 0x01,       /*   Logical Maximum (1) */
-    0x95, 0x03,       /*   Report Count (3) */
+    0x95, 0x04,       /*   Report Count (4) */
     0x75, 0x01,       /*   Report Size (1) */
     0x81, 0x02,       /*   Input (Data, Variable, Absolute) */
     0x95, 0x01,       /*   Report Count (1) */
-    0x75, 0x05,       /*   Report Size (5) padding bits */
+    0x75, 0x04,       /*   Report Size (4) padding bits */
     0x81, 0x03,       /*   Input (Constant, Variable, Absolute) */
     0xC0              /* End Collection */
 };
@@ -74,7 +74,7 @@ uint8_t const *tud_descriptor_configuration_cb(uint8_t index) {
 static char const *string_desc_arr[] = {
     (const char[]){0x09, 0x04},       /* 0: English (US) */
     "Sequential Sim Shifter",         /* 1: Manufacturer */
-    "Sim Shifter RP2040 (1000Hz)",    /* 2: Product */
+    "Sequential Shifter 2040",        /* 2: Product */
     NULL,                             /* 3: Unique Flash ID Serial */
 };
 

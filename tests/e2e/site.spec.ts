@@ -37,9 +37,9 @@ test.describe('VitePress Showcase E2E & Layout Stability Audit', () => {
   test('BOM McMaster quick-order widget switches modes cleanly', async ({ page }) => {
     await page.goto('/bom', { waitUntil: 'networkidle' })
     await expect(page.locator('.qo-pre')).toContainText('5537T951 2')
-    await expect(page.locator('.qo-pre')).not.toContainText('98023A114 1')
+    await expect(page.locator('.qo-pre')).not.toContainText('7618K614 1')
     await page.getByRole('button', { name: /1-Box All Bulk Packs/i }).click()
-    await expect(page.locator('.qo-pre')).toContainText('98023A114 1')
+    await expect(page.locator('.qo-pre')).toContainText('7618K614 1')
     await expect(page.locator('.qo-pre')).toContainText('91259A621 2')
   })
 
@@ -56,7 +56,7 @@ test.describe('VitePress Showcase E2E & Layout Stability Audit', () => {
     await page.goto('/downloads', { waitUntil: 'networkidle' })
     const stlLinks = page.locator('a[download$=".stl"]')
     await expect(stlLinks).toHaveCount(PRINTED_STL_FILES.length)
-    for (const stl of ['base_core.stl', 'base_electronics.stl', 'switch_mount_rear.stl', 'switch_mount_front.stl', 'pico_keeper.stl', 'case_rear.stl', 'case_front.stl', 'knob_24mm_arcade.stl']) {
+    for (const stl of ['base_core.stl', 'base_electronics.stl', 'switch_mount_rear.stl', 'switch_mount_front.stl', 'switch_cam_rear.stl', 'switch_cam_front.stl', 'pico_keeper.stl', 'case_rear.stl', 'case_front.stl', 'knob_24mm_arcade.stl']) {
       await expect(page.locator(`a[download="${stl}"]`)).toBeVisible()
     }
     await expect(page.locator('a[download="sequential_shifter_colored.glb"]')).toBeVisible()

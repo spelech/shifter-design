@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shifter-design"
-version = "8.0.0"
-description = "STEP-verified all-metal 52 mm sequential sim shifter CAD, WebGL simulator, and VitePress showcase"
+version = "8.8.0"
+description = "STEP-verified all-metal 57.6 mm sequential sim shifter CAD, WebGL simulator, and VitePress showcase"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

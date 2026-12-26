@@ -1,4 +1,4 @@
-"""Central build123d registry for all 11 printable v8.6 parts and OTS hardware assemblies."""
+"""Central build123d registry for all 13 printable v8.8 parts and OTS hardware assemblies."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -11,6 +11,7 @@ from cad.b123d.fasteners import (
     build_euro_strip_fasteners,
     build_hinge_fasteners,
     build_pico_keeper_fasteners,
+    build_switch_cam_fasteners,
     build_switch_fasteners,
 )
 from cad.b123d.part_base_modular import (
@@ -21,6 +22,7 @@ from cad.b123d.part_case import build_case_front, build_case_rear
 from cad.b123d.part_detent_insert import build_detent_insert
 from cad.b123d.part_knobs import build_knob, build_knob_24mm_arcade
 from cad.b123d.part_lever import build_lever_core
+from cad.b123d.part_switch_cam import build_switch_cam_front, build_switch_cam_rear
 from cad.b123d.part_switch_mount import build_pico_keeper, build_switch_mount_front, build_switch_mount_rear
 from cad.b123d.vendor import (
     vendor_bearings,
@@ -56,12 +58,14 @@ from cad.b123d.vendor_aux import (
 
 
 def printed_builders() -> dict[str, Callable[[], bd.Shape]]:
-    """Return the canonical name -> builder mapping for all 11 v8.6 printable parts."""
+    """Return the canonical name -> builder mapping for all 13 v8.8 printable parts."""
     return {
         "base_core": build_base_core,
         "base_electronics": build_base_electronics,
         "switch_mount_rear": build_switch_mount_rear,
         "switch_mount_front": build_switch_mount_front,
+        "switch_cam_rear": build_switch_cam_rear,
+        "switch_cam_front": build_switch_cam_front,
         "pico_keeper": build_pico_keeper,
         "detent_insert": build_detent_insert,
         "lever_core": build_lever_core,
@@ -106,6 +110,7 @@ def _ots_builders() -> dict[str, Callable[[], bd.Shape]]:
         "ots_hinge_bolts": build_hinge_fasteners,
         "ots_dovetail_bolts": build_dovetail_fasteners,
         "ots_switch_bolts": build_switch_fasteners,
+        "ots_switch_cam_bolts": build_switch_cam_fasteners,
         "ots_euro_bolts": build_euro_strip_fasteners,
     }
 

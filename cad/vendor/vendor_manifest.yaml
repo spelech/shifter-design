@@ -99,13 +99,6 @@ parts:
     step_file: cad/vendor/mcmaster_94846A213.step
     size_bytes: 536331
     sha256: acae0017b70967f73f17395141c21999c210e9edaf459d223d36345497b55fbb
-  - sku: 98023A114
-    qty: 1
-    list_price_usd: 11.26
-    description: "#10 SAE Thru-Hardened Grade-8 Steel Flat Washer (STEP-verified 5.588mm [0.220in] ID x 12.700mm [0.500in] OD x 0.914mm [0.036in] T, Pack of 100)"
-    step_file: cad/vendor/mcmaster_98023A114.step
-    size_bytes: 275469
-    sha256: 8b3d8e67f7674f7503b993bb5da1963936af0a810d9d78f2254bf63cfb8550a8
   - sku: 95615A120
     qty: 1
     list_price_usd: 7.46

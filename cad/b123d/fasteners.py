@@ -93,7 +93,7 @@ def build_euro_strip_fasteners(simple: bool = True) -> bd.Compound:
 
 
 def build_switch_fasteners(simple: bool = True) -> bd.Compound:
-    """4x horizontal +X-entry M3x14 SHCS + 4x captive M3 hex nuts in -X switch_mount for both YZ-plane 7779K62 switches."""
+    """4x horizontal +X-entry M3x14 SHCS + 4x captive M3 hex nuts in -X switch_mount for both VERT_TABS_UP 7779K62 switches."""
     bolt = m3_shcs(14.0, simple=simple)
     nut = m3_hex_nut(simple=simple)
     nut_centered = nut.moved(bd.Pos(0.0, 0.0, -1.20))
@@ -173,6 +173,26 @@ def build_pico_keeper_fasteners(simple: bool = True) -> bd.Compound:
     return bd.Compound(label="Fasteners_Pico_Keeper", children=[b, n])
 
 
+def build_switch_cam_fasteners(simple: bool = True) -> bd.Compound:
+    """4x horizontal -X-entry M3x10 SHCS + 4x captive M3 hex nuts locking switch_cam_front/rear onto lever_core cheek."""
+    from cad.b123d.part_switch_cam import CAM_BOLT_YS, CAM_BOLT_Z, CAM_FLANGE_X_OUT
+
+    bolt = m3_shcs(10.0, simple=simple)
+    nut_centered = m3_hex_nut(simple=simple).moved(bd.Pos(0.0, 0.0, -1.20))
+    bolt_rot = bd.Rotation(0.0, -90.0, 0.0)
+    nut_rot = bd.Rotation(0.0, 90.0, 0.0)
+    children: list[bd.Shape] = []
+    for side, sy in (("rear", -1.0), ("front", 1.0)):
+        for idx, by in enumerate(CAM_BOLT_YS):
+            yc = sy * by
+            b = bolt.moved(bd.Pos(CAM_FLANGE_X_OUT + 1.20, yc, CAM_BOLT_Z) * bolt_rot)
+            b.label = f"switch_cam_{side}_{idx}_m3x10"
+            n = nut_centered.moved(bd.Pos(-10.30, yc, CAM_BOLT_Z) * nut_rot)
+            n.label = f"switch_cam_{side}_{idx}_m3_nut"
+            children.extend([b, n])
+    return bd.Compound(label="Fasteners_Switch_Cams", children=children)
+
+
 def build_all_metric_fasteners(simple: bool = True) -> bd.Compound:
     """Return a labeled compound of all assembly-positioned metric fastener groups."""
     return bd.Compound(
@@ -183,5 +203,6 @@ def build_all_metric_fasteners(simple: bool = True) -> bd.Compound:
             build_hinge_fasteners(simple=simple),
             build_dovetail_fasteners(simple=simple),
             build_pico_keeper_fasteners(simple=simple),
+            build_switch_cam_fasteners(simple=simple),
         ],
     )

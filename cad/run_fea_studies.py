@@ -243,13 +243,15 @@ def run_side_plate_studies() -> dict:
 
 def run_rocker_spine_study() -> dict:
     """Study 2: 47065T259 Aluminum Rocker Spine under 50 lbf panic hard-stop slam (Y_stop = SPR_Y + 3.40 = 39.90 mm)."""
+    from cad.b123d.part_lever import SPINE_KEEPER_Y
+
     spacing = (1.6, 1.6, 1.2)
     mask, origin = voxelize_stl(CAD_DIR / "ots_stl" / "ots_yoke.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
 
-    # Supported by lever_core center tunnel (|Y| <= 18.5 mm), 2x 1/4"-20 keepers (Y = ±38.10), & top beam_outer backing (|Y| <= 47.0)
+    # Supported by lever_core center tunnel (|Y| <= 18.5 mm), 2x M3x16 outboard keepers (Y = ±39.75), & top beam_outer backing (|Y| <= 47.0)
     tunnel = np.abs(coords[:, 1]) <= 18.5
-    keepers = (np.abs(np.abs(coords[:, 1]) - 38.10) <= 4.5) & (np.abs(coords[:, 0]) <= 5.5)
+    keepers = (np.abs(np.abs(coords[:, 1]) - SPINE_KEEPER_Y) <= 4.5) & (np.abs(coords[:, 0]) <= 5.5)
     top_back = (coords[:, 2] >= coords[:, 2].max() - 1.2) & (np.abs(coords[:, 1]) <= 47.0)
     fixed_nodes = np.nonzero(tunnel | keepers)[0]
     top_nodes = np.nonzero(top_back)[0]
@@ -267,7 +269,7 @@ def run_rocker_spine_study() -> dict:
     render_fea_heatmap(
         res_15, spacing,
         "FEA Study 2 · 47065T259 Aluminum Rocker Spine (Hard-Stop @ Y = +39.9 mm)",
-        f"Fixed: Tunnel + Y=±38.1 Keepers + Top Beam Backing  |  Load: {f_stop_15:.0f} N (15 lbf scaled) / {f_stop_50:.0f} N (50 lbf slam)",
+        f"Fixed: Tunnel + Y=±{SPINE_KEEPER_Y:.2f} M3 Keepers + Top Beam Backing  |  Load: {f_stop_15:.0f} N (15 lbf scaled) / {f_stop_50:.0f} N (50 lbf slam)",
         ALU_6063_T6, FEA_DIR / "fea_03_rocker_spine_stop.png", yaw_deg=-32.0, pitch_deg=32.0, disp_scale=35.0,
     )
     return {
@@ -360,7 +362,10 @@ def run_base_core_study() -> dict:
 
 
 def run_detent_insert_study() -> dict:
-    """Study 5: detent_insert.stl CF-PLA under max 50 lbf (222 N) ball-plunger detent snap."""
+    """Study 5: detent_insert.stl CF-PLA under max 50 lbf (222 N) ball-plunger detent snap on +6.5° M3x22 steel pin."""
+    import math
+    from cad.b123d.part_detent_insert import BUMP_DEG, R_PIN_CTR
+
     spacing = (1.4, 1.4, 1.1)
     mask, origin = voxelize_stl(CAD_DIR / "stl" / "detent_insert.stl", spacing)
     coords, elems, centers = build_voxel_mesh(mask, origin, spacing)
@@ -370,8 +375,9 @@ def run_detent_insert_study() -> dict:
     fixed_nodes = np.nonzero((coords[:, 2] <= 0.6) | wedge_ends)[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
-    # Max 50 lbf (222.4 N) downward + 45 N tangential shear across outer +12.94° (#10 washer seat @ Y=+12.54)
-    w_nodes = np.nonzero((np.hypot(coords[:, 0], coords[:, 1] - 12.54) <= 6.5) & (coords[:, 2] >= 2.5))[0]
+    # Max 50 lbf (222.4 N) downward + 45 N tangential shear across +6.5° M3x22 steel detent pin bearing walls
+    y_pin = R_PIN_CTR * math.sin(math.radians(BUMP_DEG))
+    w_nodes = np.nonzero((np.abs(coords[:, 0]) >= 7.5) & (np.abs(coords[:, 1] - y_pin) <= 3.2) & (coords[:, 2] >= 1.5))[0]
     f_vec = np.zeros(3 * len(coords))
     f_vec[3 * w_nodes + 2] -= 222.4 / len(w_nodes)
     f_vec[3 * w_nodes + 1] += 45.0 / len(w_nodes)
@@ -380,7 +386,7 @@ def run_detent_insert_study() -> dict:
     render_fea_heatmap(
         res_di, spacing,
         "FEA Study 5 · detent_insert.stl CF-PLA Puck (Max 50 lbf Ball-Plunger Load)",
-        "Fixed: Extrusion Keel (Z=0) + 16-deg Self-Centering YZ Wedge Flanks  |  Load: 222 N Normal + 45 N Shear on Washer Seat",
+        f"Fixed: Extrusion Keel (Z=0) + 16-deg YZ Wedge Flanks  |  Load: 222 N Normal + 45 N Shear on +{BUMP_DEG:.1f}° M3x22 Pin",
         CF_PLA, FEA_DIR / "fea_06_detent_insert_snap.png", yaw_deg=-36.0, pitch_deg=30.0, disp_scale=120.0,
     )
     return {
