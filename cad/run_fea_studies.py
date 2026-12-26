@@ -362,7 +362,7 @@ def run_base_core_study() -> dict:
 
 
 def run_detent_insert_study() -> dict:
-    """Study 5: detent_insert.stl CF-PLA under max 50 lbf (222 N) ball-plunger detent snap on +6.5° M3x22 steel pin."""
+    """Study 5: detent_insert.stl CF-PLA under max 50 lbf (222 N) ball-plunger detent snap on +6.5° 98380A133 dowel pin."""
     import math
     from cad.b123d.part_detent_insert import BUMP_DEG, R_PIN_CTR
 
@@ -375,7 +375,7 @@ def run_detent_insert_study() -> dict:
     fixed_nodes = np.nonzero((coords[:, 2] <= 0.6) | wedge_ends)[0]
     fixed_dofs = np.concatenate([3 * fixed_nodes, 3 * fixed_nodes + 1, 3 * fixed_nodes + 2])
 
-    # Max 50 lbf (222.4 N) downward + 45 N tangential shear across +6.5° M3x22 steel detent pin bearing walls
+    # Max 50 lbf (222.4 N) downward + 45 N tangential shear across +6.5° 98380A133 3x24 mm stainless dowel pin bearing walls
     y_pin = R_PIN_CTR * math.sin(math.radians(BUMP_DEG))
     w_nodes = np.nonzero((np.abs(coords[:, 0]) >= 7.5) & (np.abs(coords[:, 1] - y_pin) <= 3.2) & (coords[:, 2] >= 1.5))[0]
     f_vec = np.zeros(3 * len(coords))
@@ -386,7 +386,7 @@ def run_detent_insert_study() -> dict:
     render_fea_heatmap(
         res_di, spacing,
         "FEA Study 5 · detent_insert.stl CF-PLA Puck (Max 50 lbf Ball-Plunger Load)",
-        f"Fixed: Extrusion Keel (Z=0) + 16-deg YZ Wedge Flanks  |  Load: 222 N Normal + 45 N Shear on +{BUMP_DEG:.1f}° M3x22 Pin",
+        f"Fixed: Extrusion Keel (Z=0) + 16-deg YZ Wedge Flanks  |  Load: 222 N Normal + 45 N Shear on +{BUMP_DEG:.1f}° 98380A133 Pin",
         CF_PLA, FEA_DIR / "fea_06_detent_insert_snap.png", yaw_deg=-36.0, pitch_deg=30.0, disp_scale=120.0,
     )
     return {

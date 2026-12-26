@@ -32,6 +32,11 @@ test.describe('VitePress Showcase E2E & Layout Stability Audit', () => {
     const frame = page.frameLocator('iframe.sim-iframe')
     await expect(frame.locator('#glCanvas')).toBeVisible()
     await expect(frame.locator('#btnFlickUp')).toBeVisible()
+    await expect(frame.locator('#partsCountLabel')).toContainText('visible', { timeout: 15000 })
+    await frame.locator('button[data-pose="12.94,0"]').click()
+    await expect(frame.locator('#gearBadge')).toContainText('USB BTN 1: UPSHIFT (+12.9°', { timeout: 15000 })
+    await frame.locator('button[data-pose="-12.94,2.0"]').click()
+    await expect(frame.locator('#gearBadge')).toContainText('USB BTN 4: REVERSE (-12.9°', { timeout: 15000 })
   })
 
   test('BOM McMaster quick-order widget switches modes cleanly', async ({ page }) => {

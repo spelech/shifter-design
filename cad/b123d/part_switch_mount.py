@@ -78,47 +78,39 @@ def build_switch_mount_rear() -> bd.Solid:
 
 @lru_cache(maxsize=1)
 def _cached_pico_keeper() -> bd.Solid:
-    """Non-conductive neat PLA/PETG vertical retention bar dropping into base_electronics floor slot + top tab bolt.
-
-    - Bottom rectangular tang (`X = -17.20..-14.60, Y = 106.00..113.60, Z = 7.20..11.80`) seats snugly (`+0.15 mm/side`)
-      in a blind floor slot directly in front of (`+X` side of) the Raspberry Pi Pico (zero floor nut needed).
-    - Above the Pico top edge (`Z = 31.75..40.30`), the bar steps back flush against `base_electronics`'s raised
-      `side_plate` tab (`X = -20.75`) and clamps horizontally with 1x M3x10 SHCS (`+X -> -X`, `Z = 36.5 mm`, `5.0 mm`
-      above the Pico) into a captive M3 hex nut recessed in the `-X` back face of the tab (`98%` nut engagement).
-    - Prints 100% flat on its `+X` face (`--rotate-y +90`) with 0 supports!
-    """
-    y0, sy = 105.10, 9.40  # centered on Y = 109.80 mm (mid-Pico, 1.65 mm = 4-wall M3 cbore rims)
-    pts_xz = [
-        (-17.20, 7.20),    # rectangular tang seated in tight blind floor slot
-        (-14.60, 7.20),
-        (-14.60, 41.30),   # broad flat +X face (9.4 x 34.1 mm -> prints flat on bed via --rotate-y +90, 0 supports!)
-        (-20.65, 41.30),   # clamps flush against raised side_plate tab (X = -20.75)
-        (-20.65, 32.00),   # 0.45 mm x 45-deg back relief bevel clearing base_electronics tab root
-        (-20.20, 31.55),   # solid horizontal clamping lip bearing directly on top of Pico PCB (Z = 31.50)!
-        (-17.20, 31.55),   # steps down along +X front face of Pico
+    """Non-conductive neat PLA/PETG vertical retention bar (v8.9 transverse at X=0.00, flat-printed on -X)."""
+    x0, sx = -4.70, 9.40  # centered on X = 0.00 mm (clears Pins 1..8 at X >= +6.35 & USB at +X!)
+    pts_yz = [
+        (120.65, 7.20),    # tight drop-in foot in base_electronics blind floor slot (Y=[120.50..123.40])
+        (123.25, 7.20),    # clear of Pico components (Y_min=123.27)
+        (123.25, 31.55),   # rises cleanly along -Y component face of Pico
+        (126.70, 31.55),   # solid horizontal clamping lip bearing directly on top of Pico PCB (Z=31.50)!
+        (127.15, 32.00),   # 0.45 mm x 45-deg back relief bevel clearing base_electronics tab root
+        (127.15, 41.30),   # clamps flush against raised back-wall tab (Y=127.25)
+        (120.65, 41.30),   # flat -Y outer face (prints flat on -X via --rotate-y -90 -> 0 supports!)
     ]
     with bd.BuildPart() as bp:
-        with bd.BuildSketch(bd.Plane.XZ.offset(-(y0 + sy))):
-            bd.Polygon(pts_xz, align=None)
-        bd.extrude(amount=sy)
+        with bd.BuildSketch(bd.Plane.YZ.offset(x0)):
+            bd.Polygon(pts_yz, align=None)
+        bd.extrude(amount=sx)
     body = bp.part.solid()
-    # Horizontal M3x10 clearance bore + 45-deg self-supporting conical counterbore on +X face (0 overhangs!)
+    # Horizontal Y-axis M3x10 clearance bore + 45-deg self-supporting conical counterbore on -Y face (0 overhangs!)
     body -= (
-        bd.Pos(-18.00, 109.80, 36.50)
-        * bd.Rotation(0, 90, 0)
+        bd.Pos(0.0, 124.50, 36.50)
+        * bd.Rotation(90, 0, 0)
         * bd.Cylinder(radius=1.70, height=8.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.CENTER))
     )
     body -= (
-        bd.Pos(-15.45, 109.80, 36.50)
-        * bd.Rotation(0, 90, 0)
+        bd.Pos(0.0, 121.95, 36.50)
+        * bd.Rotation(90, 0, 0)
         * bd.Cylinder(radius=3.05, height=2.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
     )
     body -= (
-        bd.Pos(-16.80, 109.80, 36.50)
-        * bd.Rotation(0, 90, 0)
+        bd.Pos(0.0, 123.30, 36.50)
+        * bd.Rotation(90, 0, 0)
         * bd.Cone(
-            bottom_radius=1.70,
-            top_radius=3.05,
+            bottom_radius=3.05,
+            top_radius=1.70,
             height=1.35,
             align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
         )

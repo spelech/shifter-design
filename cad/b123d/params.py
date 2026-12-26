@@ -55,9 +55,9 @@ CPL_AF = 22.10
 CPL_HEX_D = 25.18
 CPL_LEN = 6.35
 CPL_BORE = 12.70
-CPL_BOT_Z0 = 73.70
-SHAFT_Z0 = 69.85
-CPL_TOP_Z0 = 212.05
+CPL_BOT_Z0 = 75.50
+SHAFT_Z0 = 71.80
+CPL_TOP_Z0 = 214.00
 
 # Base, 6.5-deg canted full-height 360-deg spring pockets & coaxial internal 91259A621 hard-stop shoulder pins
 D_BASE_SHIFT = 4.80
@@ -69,8 +69,8 @@ PIN_Z_BOT = 3.66  # genuine 91259A621 (34.925 mm OAL, canted 6.5 deg coaxially w
 SPR_SEAT_Z = 11.40  # 1.10 mm nominal preload -> >=2.85 mm blue & >=1.33 mm red outer-coil bind margin at SPR_Y=36.50 mm
 SPR_TOP0_Z = 48.40
 
-# Detent insert bolts & rig bolts (REAR_BOLT_Y=-82.80 gives 4.25 mm rear wall to Y=-91.30 & clears case_rear @ 100 deg)
-REAR_BOLT_Y = -78.00 - D_BASE_SHIFT
+# Detent insert bolts & rig bolts (v8.9: REAR_BOLT_Y=-65.00 tucked inside case_rear next to rear switch, 0 exposed tab!)
+REAR_BOLT_Y = -65.00
 FRONT_BOLT_Y = 74.50 + D_BASE_SHIFT
 
 # Omron V-15G5 roller switches (7779K62) in proven VERT_TABS_UP YZ shift plane (cos(depress, radial)=+0.981, 0 overtravel!)
@@ -109,30 +109,33 @@ MOD_DT_CLR = 0.18
 MOD_ELEC_Y = 84.20 + D_BASE_SHIFT
 MOD_PICO_Y = 78.80 + D_BASE_SHIFT
 
-# Electronics (Pi Pico R3 & 7618K614 Euro strip)
-PICO_X_MID = -20.00
-PICO_Y_REAR = 80.65 + D_BASE_SHIFT  # 85.45 mm
+# Electronics (v8.9: 90-deg transverse Pi Pico R3 w/ -X USB [Skadis-side when rotated 180 deg for upshift-side bay] + transverse Euro strip)
+PICO_X_RIGHT = 25.85  # PCB X=[-25.15..+25.85], Micro-USB lip X=[-26.45..-25.15] exiting -X (Skadis side when rotated 180 deg)
+PICO_X_LEFT = PICO_X_RIGHT - 51.00  # -25.15 mm
+PICO_Y_MID = 126.50  # PCB Y=[126.00..127.00], components Y=[123.27..126.00] facing -Y toward Euro strip
 PICO_Z_MID = 21.00
 PICO_PCB_T = 1.00
 PICO_PCB_L = 51.00
 PICO_PCB_W = 21.00
 
-# Derived Micro-USB overmold arch in case_front (anchored to PICO_X_MID / PICO_Z_MID)
-USB_ARCH_CLR_NEG_X = 5.90  # extends to PICO_X_MID - 5.90 = -25.90 mm
-USB_ARCH_CLR_POS_X = 9.65  # extends to PICO_X_MID + 9.65 = -10.35 mm (15.55 mm total width)
-USB_ARCH_TOP_CLR_Z = 7.15  # extends to PICO_Z_MID + 7.15 = 28.15 mm
-USB_ARCH_X0 = PICO_X_MID - USB_ARCH_CLR_NEG_X
-USB_ARCH_W = USB_ARCH_CLR_NEG_X + USB_ARCH_CLR_POS_X
-USB_ARCH_Z_TOP = PICO_Z_MID + USB_ARCH_TOP_CLR_Z
+# Legacy aliases kept for any downstream introspection
+PICO_X_MID = 0.00
+PICO_Y_REAR = PICO_Y_MID
 
-TB_XC = 6.00  # v8.8: shifted -6.5 mm inward -> 11.16 mm +X wire bend room to case_front & 11.46 mm -X room to pico_keeper!
-TB_YC = 110.80 + D_BASE_SHIFT  # 115.60 mm (rotated 90 deg along Y -> X=[-3.14..+15.14], Y=[92.9..138.3])
+# Derived -X side Micro-USB overmold port window in case_front (anchored to PICO_Y_MID / PICO_Z_MID)
+USB_ARCH_Y0 = PICO_Y_MID - 9.50  # 117.00 mm (clears Micro-USB plug overmold centered at Y=124.74)
+USB_ARCH_W = 15.50  # Y=[117.00..132.50]
+USB_ARCH_Z_BOT = 13.80  # 45-deg self-supporting V-bottom when case_front prints upside-down (preserves +X slide tongue!)
+USB_ARCH_Z_TOP = PICO_Z_MID + 7.20  # 28.20 mm
+
+TB_XC = 0.00  # v8.9: transverse 7618K614 Euro strip along X (X=[-22.73..+22.73], Y=[93.36..111.64])
+TB_YC = 102.50  # 11.63 mm open pigtail bay to Pico components & 4.76 mm clear of front M8 well!
 TB_Z0 = 11.85
 
-# Case & clamshell (v8.6: symmetric 57.6 mm slide-in bolted enclosure — 0 hinges, 0 -X dome, 0 magnets)
+# Case & clamshell (v8.9: 100% solid rear wall + -X side Micro-USB window, 4.55 mm shorter nose!)
 GATE_Z0 = 88.00
-CASE_Y_FRONT = 137.75 + D_BASE_SHIFT
-CASE_Y_REAR = -73.20 - D_BASE_SHIFT
+CASE_Y_FRONT = 138.00
+CASE_Y_REAR = -80.50
 CLAMSHELL_WALL = 2.50
 CLAMSHELL_OUTER_X_NEG = 28.80
 CLAMSHELL_OUTER_X_POS = 28.80  # symmetric 57.6 mm outer width (2.50 mm solid wall)
@@ -142,13 +145,13 @@ CLAMSHELL_ROOF = 4.00
 CLAMSHELL_Z_TOP = GATE_Z0 + CLAMSHELL_ROOF
 CASE_RAIL_Z0 = 3.20
 CASE_RAIL_Z1 = 8.60
-CASE_LOCK_REAR_Y = -61.00 - D_BASE_SHIFT  # -65.80 mm (2.90 mm solid rear wall inside base_core y_rear=-71.60)
-CASE_LOCK_FRONT_Y = 127.50 + D_BASE_SHIFT  # +132.30 mm (semi-flush M3x10 lock bolt through slide rail, 2.40 mm front wall)
+CASE_LOCK_REAR_Y = -61.00 - D_BASE_SHIFT  # -65.80 mm (solid rear wall inside base_core y_rear=-76.20)
+CASE_LOCK_FRONT_Y = 120.00  # Open deck between Euro strip (111.64) and Pico (126.00) -> 100% open top M3 nut drop-in!
 CASE_LOCK_Z = 5.90
 CASE_SPLIT_GAP = 0.15
 
 # Knob & swept ROM simulation parameters
-KNOB_Z0 = 158.85
+KNOB_Z0 = 160.80
 KNOB_H = 107.00
 KNOB_ARM_MM = 140.0
 BTN_MOUNT_D = 19.0

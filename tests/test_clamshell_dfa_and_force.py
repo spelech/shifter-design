@@ -43,11 +43,14 @@ def test_clamshell_sweep_zero_unexpected_interference() -> None:
 
 
 def test_clamshell_usb_unplug_window_and_zero_rear_base_graze() -> None:
-    """Verify v8.6 linear slide-out clears plugged-in Micro-USB cable and base_core with 0.000 mm^3 collision across 0..120 mm."""
+    """Verify v8.9 closed -X side USB port clearance (0 mm) & unplugged linear slide-out clearance across 0..120 mm."""
     hits = run_clamshell_sweep(angles_deg=CLAMSHELL_SWEEP_ANGLES)
 
     usb_hits = [h for h in hits if h.case_half == "case_front" and h.target == "ots_usb_cable"]
-    assert not usb_hits, f"case_front hits plugged-in ots_usb_cable during linear slide-out: {usb_hits}"
+    assert not usb_hits, f"case_front hits ots_usb_cable in closed state: {usb_hits}"
+
+    pico_hits = [h for h in hits if h.case_half == "case_front" and h.target == "ots_pico"]
+    assert not pico_hits, f"case_front grazes transverse ots_pico USB lip during 0..120 mm slide-out: {pico_hits}"
 
     rear_base_hits = [h for h in hits if h.case_half == "case_rear" and h.target == "base_core"]
     assert not rear_base_hits, f"case_rear grazes base_core during linear slide-out: {rear_base_hits}"

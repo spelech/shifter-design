@@ -7,7 +7,7 @@ hero:
   tagline: "Tactile steel-on-steel ball detent, Chrome-Silicon die-spring centering, and an all-metal primary load path built from standard industrial hardware and 3D-printed housings."
   image:
     src: /renders/v8_enclosed_iso.png
-    alt: Sequential Sim Shifter v8.8 Enclosed Isometric Render
+    alt: Sequential Sim Shifter v8.9 Enclosed Isometric Render
   actions:
     - theme: brand
       text: Launch 3D Motion Lab
@@ -26,7 +26,7 @@ features:
   - title: "All-Metal Primary Load Path"
     details: "A hollow 1/4\" NPT stainless pipe shaft threads into captive machined brass 1/4\" NPSL hex locknuts inside lever_core and knob, clamps onto a 3/16\" anodized aluminum rocker bar, and pivots on oil-embedded bronze flanged bushings over a ground 5/16\" alloy-steel shoulder screw."
   - title: "Tactile Steel-on-Steel Detent"
-    details: "A heavy 5/8\"-11 stainless ball-nose spring plunger (7–50 lbf) snaps across two horizontal M3×22 hardened steel speed-bump pins at ±6.5° seated inside a glue-free 25.4 mm boltless top-drop detent insert."
+    details: "A heavy 5/8\"-11 stainless ball-nose spring plunger (7–50 lbf) snaps across two horizontal 3×24 mm hardened 416 stainless steel dowel pins (98380A133) at ±6.5° seated inside a glue-free 25.4 mm boltless top-drop detent insert."
   - title: "Chrome-Silicon Die-Spring Centering"
     details: "Dual 3/4\" compression die springs (200 lbf/in medium GT3 or 320 lbf/in heavy Rally) ride over 6.5° coaxially canted 3/8\" alloy-steel shoulder pins seated in unbroken 360° circular pockets on solid flat-bed compression pads."
   - title: "Internal-Spring Hard Stops & Bolt-On YZ Dwell Cams"
@@ -34,7 +34,7 @@ features:
   - title: "Clean Internal Thumb-Button Wiring"
     details: "Button leads pass straight down the hollow Ø9.25 mm stainless pipe through a Ø8.4→Ø13.8 mm funnel and Ø6.80 mm swept conduit inside lever_core to the front 7618K614 Euro terminal strip with zero M3 set screws."
   - title: "Press-Free Modular Assembly"
-    details: "Every structural M3 socket-head cap screw clamps onto a solid shoulder into a captive M3 hex nut (100% captive nuts, zero self-tapping), bronze bushings draw in smoothly by hand or bolt, the 2-piece modular base prints 100% flat with zero supports, and the 2-piece clamshell slides straight off ±Y clear of both knob and plugged-in USB."
+    details: "Every structural M3 socket-head cap screw clamps onto a solid shoulder into a captive M3 hex nut (100% captive nuts, zero self-tapping), bronze bushings draw in smoothly by hand or bolt, the 2-piece modular base prints 100% flat with zero supports, and the 2-piece clamshell slides straight off ±Y without removing the shift knob."
 ---
 
 ## Key Mechanical Specifications
@@ -69,7 +69,7 @@ features:
     <img src="/assembly_assets/gif_02_shift_action_xray.gif" alt="Animated X-Ray Shift Action" />
     <div class="showcase-card-body">
       <h3>Live X-Ray Shift Kinematics</h3>
-      <p>Watch the stainless plunger ball snap across the horizontal M3×22 hardened steel speed-bump pins while bolt-on YZ dwell cams cleanly actuate both roller microswitches.</p>
+      <p>Watch the stainless plunger ball snap across the horizontal 3×24 mm hardened 416 stainless steel dowel pins while bolt-on YZ dwell cams cleanly actuate both roller microswitches.</p>
     </div>
   </div>
   <div class="showcase-card">

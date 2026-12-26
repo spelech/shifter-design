@@ -29,6 +29,7 @@ BOM_SKU_TARGETS: dict[str, tuple[str, ...]] = {
     "91259A621": ("ots_spring_pins",),
     "91259A591": ("ots_bolts",),
     "6338K453": ("ots_bearings",),
+    "98380A133": ("ots_detent_washers",),
     "94846A213": ("ots_ball_plunger",),
     "95615A120": ("ots_bolts",),
     "7820K11": ("ots_switches",),
@@ -40,7 +41,6 @@ BENCH_ITEM_TARGETS: dict[str, tuple[str, ...]] = {
         "ots_bolts",
         "ots_pico_screws",
         "ots_dovetail_bolts",
-        "ots_detent_washers",
         "ots_switch_cam_bolts",
     ),
     "Raspberry Pi Pico": ("ots_pico",),
@@ -76,7 +76,7 @@ def test_1_to_1_bom_step_inventory_and_manifest_checksums() -> None:
         r"step_file:\s*(cad/vendor/[A-Za-z0-9_.-]+\.step)\s*\n\s*size_bytes:\s*(\d+)\s*\n\s*sha256:\s*([0-9a-f]{64})",
         manifest_txt,
     )
-    assert len(step_entries) == 16, f"Expected 16 STEP entries (15 McMaster + 1 Pico), found {len(step_entries)}"
+    assert len(step_entries) == 17, f"Expected 17 STEP entries (16 McMaster + 1 Pico), found {len(step_entries)}"
 
     registered_files = set()
     for rel_path, sz_str, expected_sha in step_entries:

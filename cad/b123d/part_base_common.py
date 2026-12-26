@@ -48,72 +48,40 @@ def _hull_xy(height: float, z0: float, shapes_fn) -> bd.Solid:
     return bp.part.solid()
 
 
-def monolithic_pico_cradle() -> bd.Solid:
-    """Monolithic billet-style on-edge Pi Pico U-cradle (in unshifted local coordinates)."""
-    def _u1() -> None:
-        with bd.Locations((-25.80 + 1.40, 78.80 + 1.40)):
-            bd.Circle(1.40)
-        with bd.Locations((-22.00 + 1.25 / 2.0, 78.80 + 1.68 / 2.0)):
-            bd.Rectangle(1.25, 1.68)
-        with bd.Locations((-25.80 + 5.05 / 2.0, 84.00 + 1.00)):
-            bd.Rectangle(5.05, 2.00)
-
-    def _u2() -> None:
-        with bd.Locations((-24.40 + 1.00, 78.80 + 1.68 / 2.0)):
-            bd.Rectangle(2.00, 1.68)
-        with bd.Locations((-14.02 - 1.40, 78.80 + 1.40)):
-            bd.Circle(1.40)
-        with bd.Locations((-16.80 + 0.70, 78.80 + 1.68 / 2.0)):
-            bd.Rectangle(1.40, 1.68)
-
-    def _u3() -> None:
-        with bd.Locations((-16.80 + 2.78 / 2.0, 79.40 + 0.75)):
-            bd.Rectangle(2.78, 1.50)
-        with bd.Locations((-16.80 + 0.90, 86.85 - 0.90)):
-            bd.Circle(0.90)
-        with bd.Locations((-14.02 - 0.90, 86.85 - 0.90)):
-            bd.Circle(0.90)
-
-    # Drop +X inner rear cheek (_u3) to Z=15.10 (eliminates unnecessary tall rear tower; pico_keeper clamps top & +X!)
-    rear_u = (_hull_xy(31.50, 0.0, _u1) + _hull_xy(31.50, 0.0, _u2) + _hull_xy(15.10, 0.0, _u3)) - box_at(
-        -20.75, 80.48, -0.5, 3.95, 10.00, 32.5
-    )
-
-    def _f1() -> None:
-        with bd.Locations((-21.50 + 1.20, 131.78 + 0.86)):
-            bd.Rectangle(2.40, 1.72)
-        with bd.Locations((-16.85 - 0.85, 133.50 - 0.85)):
-            bd.Circle(0.85)
-        with bd.Locations((-19.30 + 0.80, 131.78 + 0.86)):
-            bd.Rectangle(1.60, 1.72)
-
-    # Keep only front end-stop (_f1 at Y_local=131.78..133.50) so Pin 40 (VBUS @ Y_local=130.28) is 100% open on +X!
-    front_u = _hull_xy(5.60, 9.50, _f1)
-
-    with bd.BuildPart() as side_main:
-        with bd.BuildSketch(bd.Plane.YZ.offset(-25.80)):
+def monolithic_pico_cradle() -> bd.Compound:
+    """v8.9 transverse on-edge Pi Pico back wall (world coordinates, Y=[127.25..132.40], X=[-25.80..+25.80], USB exiting -X)."""
+    y_back0 = P.PICO_Y_MID + 0.75  # 127.25 mm (0.25 mm clearance behind PCB +Y back face at 127.00)
+    y_back1 = 132.40
+    with bd.BuildPart() as wall_bp:
+        with bd.BuildSketch(bd.Plane.XZ.offset(-y_back1)):
             bd.Polygon(
-                [(82.00, 0.00), (82.00, 31.50), (127.00, 31.50), (130.70, 26.20), (130.70, 11.40), (133.50, 11.40), (133.50, 0.00)],
+                [
+                    (-25.80, 0.00),
+                    (-25.80, 11.40),
+                    (-24.20, 11.40),
+                    (-24.20, 26.20),
+                    (-20.50, 31.50),
+                    (25.80, 31.50),
+                    (25.80, 0.00),
+                ],
                 align=None,
             )
-        bd.extrude(amount=5.05)
-    side_plate = side_main.part.solid()
-    side_plate -= box_at(-26.5, 70.0, -20.0, 10.0, 85.0, 20.0)
-    side_plate -= box_at(-26.5, 70.0, -2.0, 10.0, 14.0, 45.0)
-
-    return (rear_u + front_u + side_plate).solid()
+        bd.extrude(amount=y_back1 - y_back0)
+    back_wall = wall_bp.part.solid()
+    # Low front (-Y) bottom retaining lip along X=[-18.00..+25.80], Z=[11.40..13.40], 1.80 mm thick (>=1.65 mm wall!)
+    front_lip = box_at(-18.00, P.PICO_Y_MID - 2.55, 11.40, 43.80, 1.80, 2.00)
+    return bd.Compound(children=[back_wall, front_lip])
 
 
 @lru_cache(maxsize=1)
 def _cached_base_mechanical_blank() -> bd.Solid:
     """Build and cache the v8.6 symmetric 51.6 mm-wide, 31.8 mm-tall mechanical base blank (0 tall switch towers)."""
     half_x = 25.80  # Symmetric +-25.80 mm outer perimeter (flush with base_electronics & +-28.70 mm clamshell!)
-    y_rear = -66.8 - P.D_BASE_SHIFT  # -71.60 mm
+    y_rear = -76.20  # v8.9: internal rear M8 rig bolt at Y=-65.00 (1.90 mm solid rear rim, 0 exposed tab!)
     y_front = 84.2 + P.D_BASE_SHIFT  # +89.00 mm
 
-    # 1. Unified flush symmetric floor plate (Z=0..11.80) + rear M8 ear (Y=-91.30) + front dovetail stub
+    # 1. Unified flush symmetric floor plate (Z=0..11.80) + front dovetail stub (0 protruding rear M8 ear!)
     body = bd.Pos(-half_x, y_rear, 0.00) * rbox(half_x * 2.0, y_front - y_rear, 11.80, r=1.6)
-    body += bd.Pos(-13.00, y_rear - 19.70, 0.00) * rbox(26.00, 21.70, 6.00, r=2.0)
     front_stub = bd.Pos(-half_x, 80.00, 0.00) * rbox(half_x * 2.0, 16.00, 11.80, r=1.6)
     body += front_stub.moved(bd.Pos(0.0, P.D_BASE_SHIFT, 0.0))
 
@@ -191,9 +159,10 @@ def _cached_base_mechanical_blank() -> bd.Solid:
         ).solids():
             body -= s
 
-    # G. Equalized 6.00 mm front & rear M8 top-slot rig mounting wells (identical M8 bolt length front & rear! REQ-RIG-01)
+    # G. Equalized 6.00 mm front & rear M8 top-slot rig mounting wells (both hidden inside clamshell! REQ-RIG-01)
     body -= cylinder_z(d=18.60, h=30.5, z0=6.00, y=P.FRONT_BOLT_Y)
     body -= box_at(-9.5, P.FRONT_BOLT_Y - 4.5, 6.00, 19.0, 11.0, 30.5)
+    body -= cylinder_z(d=18.60, h=30.5, z0=6.00, y=P.REAR_BOLT_Y)
     body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.REAR_BOLT_Y)
     body -= cylinder_z(d=8.5, h=6.2, z0=-P.EPS, y=P.FRONT_BOLT_Y)
 

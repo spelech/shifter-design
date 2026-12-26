@@ -154,23 +154,27 @@ def _cached_case_half(is_front: bool) -> bd.Solid:
             )
             body -= dimple
 
-    # 4. Low-profile rear M8 slide-off notch (clears base_core ±13.0×6.0 tab & M8 washer/button head Z<=12.05) OR front USB arch
-    if not is_front:
-        pts_rear_notch = [
-            (-13.80, -P.EPS),
-            (13.80, -P.EPS),
-            (13.80, 8.20),
-            (8.40, 13.60),
-            (-8.40, 13.60),
-            (-13.80, 8.20),
+    # 4. -X side Micro-USB port window in case_front (exits Skadis side when rotated 180 deg for upshift-side bay; 0 supports upside-down!)
+    if is_front:
+        y0, y1 = P.USB_ARCH_Y0, P.USB_ARCH_Y0 + P.USB_ARCH_W
+        ym = 0.5 * (y0 + y1)
+        zb, zt = P.USB_ARCH_Z_BOT, P.USB_ARCH_Z_TOP
+        # V-bottom tapers at 45 deg down to Z=zb - 4.0 (which points UP when case_front prints upside-down -> 0 supports!)
+        pts_usb = [
+            (y0, zt),
+            (y1, zt),
+            (y1, zb),
+            (ym + 3.75, zb - 4.00),
+            (ym - 3.75, zb - 4.00),
+            (y0, zb),
         ]
-        with bd.BuildPart() as arch_bp:
-            with bd.BuildSketch(bd.Plane.XZ.offset(-(P.CASE_Y_REAR - 1.5 + 6.0))):
-                bd.Polygon(pts_rear_notch, align=None)
-            bd.extrude(amount=6.0)
-        body -= arch_bp.part.solid()
-    else:
-        body -= box_at(P.USB_ARCH_X0, P.CASE_Y_FRONT - 5.5, -P.EPS, P.USB_ARCH_W, 7.0, P.USB_ARCH_Z_TOP)
+        with bd.BuildPart() as usb_bp:
+            with bd.BuildSketch(bd.Plane.YZ.offset(-30.50)):
+                bd.Polygon(pts_usb, align=None)
+            bd.extrude(amount=6.00)
+        body -= usb_bp.part.solid()
+        # 0.60 mm-deep -X inner slide-clearance relief for Pico USB receptacle lip (X>=-26.45; Y=3.0 clears corner & 120 mm slide!)
+        body -= box_at(-26.90, 3.0, 16.50, 0.70, y1 - 3.0, 9.00)
 
     # 5. 2x semi-flush horizontal M3x10 rail-lock bolt bores (1.5 mm counterbore -> 1.5 mm low-profile head)
     y_lock = P.CASE_LOCK_FRONT_Y if is_front else P.CASE_LOCK_REAR_Y
@@ -178,12 +182,12 @@ def _cached_case_half(is_front: bool) -> bd.Solid:
         body -= bd.Pos(sx * 26.20, y_lock, P.CASE_LOCK_Z) * teardrop_x(d=3.50, h=6.5, up=-1)
         body -= bd.Pos(sx * 28.40, y_lock, P.CASE_LOCK_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=3.05, height=2.2)
 
-    # 6. Recessed '-' (front) / '+' (rear) shift indicators
+    # 6. Recessed '+' (upshift, electronics side) / '-' (downshift, solid side) shift indicators (v8.9: electronics on upshift side!)
     if is_front:
         body -= box_at(-4.5, 35.0, P.CLAMSHELL_Z_TOP - 0.6, 9.0, 2.2, 0.8)
+        body -= box_at(-1.1, 31.6, P.CLAMSHELL_Z_TOP - 0.6, 2.2, 9.0, 0.8)
     else:
         body -= box_at(-4.5, -37.2, P.CLAMSHELL_Z_TOP - 0.6, 9.0, 2.2, 0.8)
-        body -= box_at(-1.1, -40.6, P.CLAMSHELL_Z_TOP - 0.6, 2.2, 9.0, 0.8)
 
     return body.solid()
 

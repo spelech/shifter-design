@@ -137,10 +137,11 @@ def _cached_lever_core() -> bd.Solid:
         bd.extrude(amount=P.LEVER_CHEEK_X + 9.20)
     beam_outer = outer_bp.part.solid()
 
-    # 3. Upper 50785K142 captive 1/4" NPSL brass locknut collar: continuous 45-deg self-supporting -X ramp
+    # 3. Upper 50785K142 captive 1/4" NPSL brass locknut collar: full-width shoulder to Z=81.80 (wraps brass nut
+    #    with 5.33 mm -X wall & 4.97 mm ±Y walls against layer splitting!), then 45-deg self-supporting taper to Z=84.60 (>=1.0 mm case clr!)
     collar = _loft_rboxes(
-        -P.LEVER_CHEEK_X, -16.20, 67.50, 2.0 * P.LEVER_CHEEK_X, 32.40, 10.50, 2.8,
-        -12.40, -13.00, 83.90, 24.40, 26.00, 0.50, 2.5,
+        -P.LEVER_CHEEK_X, -16.20, 67.50, 2.0 * P.LEVER_CHEEK_X, 32.40, 14.30, 2.8,
+        -15.50, -12.60, 84.10, 31.00, 25.20, 0.50, 2.5,
     )
 
     # 4. Lower 5/8"-11 nut housing (full Y=+-14.15 down to z_bot=15.00 -> uniform 2.07 mm walls, 0 thin corners)
@@ -215,19 +216,21 @@ def _cached_lever_core() -> bd.Solid:
         )
     body -= bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=8.40 / 2.0, height=44.0)
 
-    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (22.46 mm AF = +0.235 mm over 7/8" brass, thumb-push fit)
-    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.065) * hex_prism(25.93, 6.48)
-    body -= box_at(0.0, -11.23, P.CPL_BOT_Z0 - 0.065, 22.00, 22.46, 6.48)
-    body -= cylinder_z(d=14.00, h=17.00, z0=P.CPL_BOT_Z0 - 4.20)
-    body -= cone_z(14.00, 15.30, 1.15, z0=83.30)  # Breaks cleanly above Z=84.40 (0 undercut lip!)
+    # D. Captive +X side-entry 50785K142 1/4" NPSL brass locknut pocket (22.46 mm AF x 6.60 mm H) + open deep pipe bore (0 plastic stop!)
+    nut_af = 22.46
+    nut_hex_d = nut_af / math.cos(math.radians(30.0))
+    body -= bd.Pos(0.0, 0.0, P.CPL_BOT_Z0 - 0.125) * hex_prism(nut_hex_d, 6.60)
+    body -= box_at(0.0, -nut_af / 2.0, P.CPL_BOT_Z0 - 0.125, 22.00, nut_af, 6.60)
+    body -= cylinder_z(d=14.00, h=16.00, z0=69.50)  # Open Ø14.0 mm bore well below SHAFT_Z0=71.80 (pipe tightens freely in brass nut, open wire room!)
+    body -= cone_z(14.00, 15.30, 1.15, z0=83.50)  # Breaks cleanly above Z=84.60 (0 undercut lip!)
     with bd.BuildPart() as gable_d:
-        with bd.BuildSketch(bd.Plane.XY.offset(P.CPL_BOT_Z0 - 0.50)):
+        with bd.BuildSketch(bd.Plane.XY.offset(69.50)):
             bd.Polygon([(5.60, -2.80), (6.50, -2.80), (9.00, -0.40), (9.00, 0.40), (6.50, 2.80), (5.60, 2.80)], align=None)
         bd.extrude(amount=16.00)
     body -= gable_d.part.solid()
 
-    # E. Smooth wire entry funnel (Ø8.4 -> Ø13.8 mm below pipe-tip relief) + Ø6.80 mm conduit (orphaned Z=60.50 notch removed)
-    body -= cone_z(8.40, 13.80, 2.20, z0=67.60)
+    # E. Smooth wire entry funnel (Ø8.4 -> Ø14.0 mm below open pipe bore) + Ø6.80 mm conduit (generous room for wires to escape underneath!)
+    body -= cone_z(8.40, 14.00, 2.60, z0=67.30)
     body -= _wire_conduit_cutout()
 
     # F. Close-fit Ø15.98 mm coaxial plunger guide (Z=14.90..30.50) w/ flat Z=30.50 dead-stop ceiling (0 mm shim = zero rattle; 0.5-1.0 mm shims = med-heavy)

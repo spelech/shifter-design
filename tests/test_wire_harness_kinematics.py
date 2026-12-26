@@ -105,9 +105,9 @@ def test_dynamic_flex_loop_flags_and_usb_entry_clearances() -> None:
             )
             assert c.passed
 
-    # Straight Micro-USB plug entry clearance at the Pico cradle & case_front arch
-    assert usb_entry.clearance_neg_x_mm > 1.0
-    assert usb_entry.clearance_pos_x_mm > 1.0
+    # Straight Micro-USB plug entry clearance at the Pico cradle & case_front -X side window
+    assert usb_entry.clearance_neg_y_mm > 1.0
+    assert usb_entry.clearance_pos_y_mm > 1.0
     assert usb_entry.clearance_pos_z_mm > 1.0
     assert usb_entry.case_front_min_clearance_mm > 1.0
     assert usb_entry.sweep_interference_vol_mm3 <= 0.01

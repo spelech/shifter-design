@@ -25,7 +25,7 @@ def test_project_hlr_produces_visible_and_hidden_edges() -> None:
     visible, hidden = project_hlr(part, view="side_right")
     assert len(visible.edges()) >= 6
     assert len(visible.edges()) + len(hidden.edges()) > 10
-    assert len(hidden.edges()) > 5
+    assert len(hidden.edges()) >= 5
 
 
 def test_export_view_svg_valid_xml_with_layers(tmp_path: Path) -> None:

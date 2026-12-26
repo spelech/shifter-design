@@ -112,6 +112,22 @@ def test_prebuilt_rp2040_uf2_firmware_and_c_unit_tests() -> None:
     assert (magic0, magic1, magic_end) == (0x0A324655, 0x9E5D5157, 0x0AB16F30)
     assert flags & 0x2000 and family_id == 0xE48BFF56, "UF2 must target RP2040 family ID 0xE48BFF56"
 
+    # Guardrail: firmware/shifter_logic.h GPIO defines must match cad.b123d.electrical.NETLIST (Single Source of Truth)
+    from cad.b123d.electrical import NETLIST
+
+    hdr = (REPO_ROOT / "firmware" / "shifter_logic.h").read_text(encoding="utf-8")
+    fw_gpios = {
+        m.group(1): int(m.group(2))
+        for m in re.finditer(r"#define\s+(SHIFTER_PIN_\w+)\s+(\d+)[uU]?", hdr)
+    }
+    net_by_id = {n.net_id: n.gpio for n in NETLIST}
+    assert fw_gpios == {
+        "SHIFTER_PIN_UP": net_by_id["pico_sw_up"],
+        "SHIFTER_PIN_DOWN": net_by_id["pico_sw_down"],
+        "SHIFTER_PIN_TOP_BTN": net_by_id["pico_top_btn"],
+        "SHIFTER_PIN_LED_PWM": net_by_id["pico_led_pwm"],
+    }, f"Firmware GPIO pinout {fw_gpios} drifted from CAD NETLIST {net_by_id}"
+
     assert shutil.which("gcc") is not None, "gcc is required to compile and run firmware/tests/test_shifter_logic.c"
     with tempfile.TemporaryDirectory() as td:
         exe = Path(td) / "test_shifter_logic"

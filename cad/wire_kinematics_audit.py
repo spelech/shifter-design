@@ -81,8 +81,8 @@ class ClearanceResult:
 
 @dataclass(frozen=True)
 class UsbEntryResult:
-    clearance_neg_x_mm: float
-    clearance_pos_x_mm: float
+    clearance_neg_y_mm: float
+    clearance_pos_y_mm: float
     clearance_pos_z_mm: float
     case_front_min_clearance_mm: float
     sweep_interference_vol_mm3: float
@@ -217,27 +217,27 @@ def _flex_wire_specs() -> list[tuple[str, tuple[float, float], float, float, flo
     t = sim_flex_wire_targets()
     tz = t["TB_WIRE_Z"]
     return [
-        ("flex_p0_led_pwm", (0.95, -0.95), 16.50, t["TB_P0_Y"], tz, 0.0),
-        ("flex_p1b_led_gnd", (-0.95, -0.95), 18.90, t["TB_P1_Y"] - 0.65, tz - 0.55, 0.0),
-        ("flex_p1a_btn_com", (0.95, 0.95), 17.70, t["TB_P1_Y"] + 0.65, tz + 0.55, 5.2),
-        ("flex_p2_btn_no", (-0.95, 0.95), 20.10, t["TB_P2_Y"], tz, 5.2),
+        ("flex_p0_led_pwm", (-0.95, -0.95), 21.00, t["TB_P0_X"], tz, 0.0),
+        ("flex_p1b_led_gnd", (0.95, -0.95), 16.50, t["TB_P1_X"] + 0.85, tz - 0.55, 0.0),
+        ("flex_p1a_btn_com", (-0.95, 0.95), 19.40, t["TB_P1_X"] - 0.85, tz + 0.55, 7.8),
+        ("flex_p2_btn_no", (0.95, 0.95), 14.80, t["TB_P2_X"], tz, 7.8),
     ]
 
 
 def _flex_ctrl_points(
-    e_off: tuple[float, float], xl: float, ty: float, tze: float, dz_a: float, ang_deg: float, bow_scale: float
+    e_off: tuple[float, float], xl: float, tx: float, tze: float, dz_a: float, ang_deg: float, bow_scale: float
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    tx = sim_flex_wire_targets()["TB_P0_X"]
+    ty = sim_flex_wire_targets()["TB_WIRE_Y_NEG"]
     p0 = _rot_pt_pivot(
         _CONDUIT_EXIT_PT + 2.5 * _CONDUIT_EXIT_DIR + e_off[0] * _CONDUIT_EXIT_LAT + e_off[1] * _CONDUIT_EXIT_UP,
         ang_deg,
     )
-    # 4 non-crossing inboard lanes (X=16.5..20.1 < 21.0): clears ots_wagos (X<=15.15), ots_base_wires & case_front
+    # 4 non-crossing lanes entering transverse Euro strip Poles 0, 1, 2 from -Y
     d = _rot_vec_pivot(_CONDUIT_EXIT_DIR, ang_deg)
-    p1_r = p0 + (18.0 + 1.3 * bow_scale) * d + np.array([0.0, 1.5 + 0.6 * bow_scale, 2.5 + 1.2 * bow_scale + 0.4 * dz_a])
-    p1 = np.array([0.65 * p1_r[0] + 0.35 * xl, p1_r[1], p1_r[2]], dtype=np.float64)
-    p2 = np.array([xl, ty - 22.0, 48.0 + 2.6 * bow_scale + dz_a])
-    return p0, p1, p2, np.array([tx + 4.50, ty, tze]), np.array([tx + 0.35, ty, tze])
+    p1_r = p0 + (18.0 + 1.3 * bow_scale) * d + np.array([0.0, 1.5 + 0.6 * bow_scale, 3.5 + 1.2 * bow_scale + 0.5 * dz_a])
+    p1 = np.array([0.50 * p1_r[0] + 0.50 * xl, p1_r[1], p1_r[2]], dtype=np.float64)
+    p2 = np.array([tx, ty - 22.0, 50.5 + 2.6 * bow_scale + dz_a])
+    return p0, p1, p2, np.array([tx, ty - 4.50, tze]), np.array([tx, ty - 0.35, tze])
 
 
 def dynamic_flex_loop_paths(
@@ -422,16 +422,16 @@ def audit_dynamic_clearances(
             worst_ang = None
         results.append(ClearanceResult("ots_usb_cable", obs_name, worst_ang, max_vol, best_clr, max_vol <= 0.01 and best_clr > 0.0))
 
-    clr_neg_x, clr_pos_x = float(usb_bb[0] - P.USB_ARCH_X0), float((P.USB_ARCH_X0 + P.USB_ARCH_W) - usb_bb[3])
+    clr_neg_y, clr_pos_y = float(usb_bb[1] - P.USB_ARCH_Y0), float((P.USB_ARCH_Y0 + P.USB_ARCH_W) - usb_bb[4])
     clr_pos_z = float(P.USB_ARCH_Z_TOP - usb_bb[5])
     sweep_vol = max(
-        float((usb_m.translate([0.0, dy, 0.0]) ^ static_obs["case_front"]).volume())
-        for dy in (0.0, 5.0, 10.0, 15.0, 20.0, 25.0)
+        float((usb_m.translate([-dx, 0.0, 0.0]) ^ static_obs["case_front"]).volume())
+        for dx in (0.0, 5.0, 10.0, 15.0, 20.0, 25.0)
     )
     base_elec_vol = float((usb_m ^ base_elec).volume())
     usb_entry = UsbEntryResult(
-        clr_neg_x, clr_pos_x, clr_pos_z, usb_cf_clr, sweep_vol, base_elec_vol,
-        clr_neg_x > 1.0 and clr_pos_x > 1.0 and clr_pos_z > 1.0 and usb_cf_clr > 1.0 and sweep_vol <= 0.01 and base_elec_vol <= 0.01,
+        clr_neg_y, clr_pos_y, clr_pos_z, usb_cf_clr, sweep_vol, base_elec_vol,
+        clr_neg_y > 1.0 and clr_pos_y > 1.0 and clr_pos_z > 1.0 and usb_cf_clr > 1.0 and sweep_vol <= 0.01 and base_elec_vol <= 0.01,
     )
     return results, usb_entry
 
@@ -476,10 +476,10 @@ def format_audit_summary(report: WireKinematicsAuditReport) -> str:
             for c in report.clearances
         ],
         "",
-        "=== 4. Straight Micro-USB Plug Entry Clearance (Pico Cradle & case_front Arch) ===",
-        f"  Arch margins: -X={report.usb_entry.clearance_neg_x_mm:.2f} mm, +X={report.usb_entry.clearance_pos_x_mm:.2f} mm, "
+        "=== 4. Straight Micro-USB Plug Entry Clearance (Pico Cradle & case_front Side Window) ===",
+        f"  Window margins: -Y={report.usb_entry.clearance_neg_y_mm:.2f} mm, +Y={report.usb_entry.clearance_pos_y_mm:.2f} mm, "
         f"+Z={report.usb_entry.clearance_pos_z_mm:.2f} mm | case_front min_clr={report.usb_entry.case_front_min_clearance_mm:.2f} mm | "
-        f"+Y sweep vol={report.usb_entry.sweep_interference_vol_mm3:.4f} mm^3 | base_elec vol={report.usb_entry.base_elec_interference_vol_mm3:.4f} mm^3 | "
+        f"-X sweep vol={report.usb_entry.sweep_interference_vol_mm3:.4f} mm^3 | base_elec vol={report.usb_entry.base_elec_interference_vol_mm3:.4f} mm^3 | "
         f"{'PASS' if report.usb_entry.passed else 'FAIL'}",
         "",
         f"OVERALL WIRE-HARNESS KINEMATICS AUDIT: {'PASSED' if report.all_passed else 'FAILED'}",

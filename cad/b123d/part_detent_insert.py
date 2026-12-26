@@ -1,4 +1,4 @@
-"""Native build123d B-Rep model for Part 2: Boltless 25.4 mm Wide M3x22 Steel-Pin Speed-Bump Detent Insert (v8.8)."""
+"""Native build123d B-Rep model for Part 2: Boltless 25.4 mm Wide 98380A133 Stainless-Pin Detent Insert (v8.9)."""
 from __future__ import annotations
 
 import math
@@ -9,7 +9,7 @@ import build123d as bd
 from cad.b123d import params as P
 from cad.b123d.helpers import clone_solid, export_step_and_stl
 
-DET_HALF_X = 12.70  # 25.4 mm wide (X=[-12.7..+12.7] -> 4.70 mm solid side walls + fits BOM M3x22 SHCS = 25.0 mm OAL!)
+DET_HALF_X = 12.70  # 25.4 mm wide (X=[-12.7..+12.7] -> symmetric 4.70 mm solid side walls + 0.70 mm/side recess for 24 mm 98380A133 pins!)
 VALLEY_HALF_X = 8.00  # 16.0 mm wide central rolling trough clearing full Ø15.88 mm 5/8"-11 plunger body!
 BUMP_DEG = 6.5
 R_VALLEY = 56.90
@@ -33,13 +33,13 @@ def _teardrop_cyl_x(d: float, x0: float, x1: float, yc: float, zc: float) -> bd.
 
 @lru_cache(maxsize=1)
 def _cached_detent_insert() -> bd.Solid:
-    """Build and cache the boltless, support-free 25.4 mm wide M3x22 steel-pin speed-bump detent insert.
+    """Build and cache the boltless, support-free 25.4 mm wide 98380A133 stainless-pin speed-bump detent insert.
 
     Drops straight in from `+Z` into `base_core` (`X = ±12.85 mm`) on two `16°` self-centering YZ
     wedge flanks while resting flat on the Sim-Lab extrusion (`Z = 0.00`). Two straight horizontal
-    `0°` `M3 × 22 mm` SHCS (reuses Euro-strip BOM bolt, OAL `25.0 mm`, 100% captive inside `X = ±12.7 mm`)
-    pass through **4.55 mm thick full-height solid side walls** (`Z = 0..7.80 mm`) flanking the
-    `16.3 mm` central rolling trough. Prints **upright** on its `975 mm²` `Z = 0` base (`0` supports, `0` overhangs).
+    `0°` `3 × 24 mm` `98380A133` hardened `416` stainless dowel pins (`X = [-12.0..+12.0]`, `100%` captive)
+    pass through **4.70 mm thick symmetric full-height solid side walls** (`Z = 0..8.60 mm`) flanking the
+    `16.0 mm` central rolling trough. Prints **upright** on its `975 mm²` `Z = 0` base (`0` supports, `0` overhangs).
     """
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.YZ):
@@ -63,25 +63,23 @@ def _cached_detent_insert() -> bd.Solid:
         bd.extrude(amount=DET_HALF_X, both=True)
     det = bp.part.solid()
 
-    # 1. Central 16.3 mm wide (X=[-8.15..+8.15], Y=[-18.8..+18.8]) concave valley arc at R = 56.90 mm (>=2.0 mm solid end lips!)
+    # 1. Central 16.0 mm wide (X=[-8.00..+8.00], Y=[-18.8..+18.8]) concave valley arc at R = 56.90 mm (>=2.0 mm solid end lips!)
     valley_cyl = bd.Pos(0.0, 0.0, P.PIVOT_Z) * bd.Rotation(0, 90, 0) * bd.Cylinder(radius=R_VALLEY, height=2.0 * VALLEY_HALF_X)
     det -= valley_cyl & (bd.Pos(0.0, 0.0, 7.5) * bd.Box(2.0 * VALLEY_HALF_X + 2.0, 37.60, 15.0))
 
-    # 2. Two straight horizontal 0-deg M3x22 SHCS bores at ±6.5° through the 4.55 mm solid side walls (+Z teardrop = 0 overhangs!)
+    # 2. Two straight horizontal 0-deg 3x24 mm 98380A133 stainless dowel pin bores at ±6.5° through full symmetric 4.70 mm side walls (+Z teardrop = 0 overhangs!)
     for sgn in (-1.0, 1.0):
         ang = sgn * BUMP_DEG
         yc = R_PIN_CTR * math.sin(math.radians(ang))
         zc = P.PIVOT_Z - R_PIN_CTR * math.cos(math.radians(ang))
-        # Full-width Ø3.12 mm through-bore along X (+Z teardrop roof for clean upright printing)
+        # Full-width Ø3.12 mm through-bore along X (+Z teardrop roof for clean upright printing; pins sit X[-12..+12], captive by base_core!)
         det -= _teardrop_cyl_x(3.12, -DET_HALF_X - 1.0, DET_HALF_X + 1.0, yc, zc)
-        # -X recessed SHCS head counterbore (Ø5.70 mm, X = -12.9 .. -9.72 mm -> 1.72 mm solid bearing wall to -8.00!)
-        det -= _teardrop_cyl_x(5.70, -DET_HALF_X - 0.20, -DET_HALF_X + 2.98, yc, zc)
 
     return det.solid()
 
 
 def build_detent_insert() -> bd.Solid:
-    """Return an isolated curved 25.4 mm wide M3x22 steel-pin speed-bump detent insert."""
+    """Return an isolated curved 25.4 mm wide 98380A133 stainless-pin speed-bump detent insert."""
     solid = clone_solid(_cached_detent_insert(), label="detent_insert")
     bd.RigidJoint("mount_seat", to_part=solid, joint_location=bd.Location((0.0, 0.0, 0.0)))
     return solid

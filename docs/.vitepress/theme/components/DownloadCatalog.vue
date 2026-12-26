@@ -14,20 +14,20 @@ interface PartItem {
 const rigidParts: PartItem[] = [
   {
     file: 'base_core.stl',
-    title: 'Unified Mechanical Base Core (181.8 mm · 6.5° Canted Spring Cups · Flat-Roofed +X Wire Tunnel)',
+    title: 'Unified Mechanical Base Core (Internal Rear M8 · 6.5° Canted Spring Cups · Flat-Roofed +X Wire Tunnel)',
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 30% cubic',
-    tris: '8,080 tris',
+    tris: '8,232 tris',
     href: '/downloads/stl/base_core.stl'
   },
   {
     file: 'base_electronics.stl',
-    title: 'Symmetric Front Electronics Tray (On-Edge Pico + 90° Euro Strip + Slide Rail)',
+    title: 'Symmetric Transverse Electronics Tray (Side-USB Pi Pico + Transverse Euro Strip + Slide Rail)',
     material: 'CF-PLA / PETG',
     orientation: 'Flat on bed (0 supports)',
     settings: '4 walls · 30% cubic',
-    tris: '4,518 tris',
+    tris: '3,838 tris',
     href: '/downloads/stl/base_electronics.stl'
   },
   {
@@ -68,47 +68,47 @@ const rigidParts: PartItem[] = [
   },
   {
     file: 'pico_keeper.stl',
-    title: 'Non-Conductive Pi Pico Vertical Bar (Floor Slot + Horizontal M3×10 into Top Tab Nut)',
+    title: 'Non-Conductive Pi Pico Vertical Bar (Center Floor Slot + Horizontal M3×10 into Back Tab Nut)',
     material: 'Neat PLA / PETG (Non-Conductive)',
-    orientation: '+X Face Flat on Bed (--rotate-y +90 · 0 supports)',
+    orientation: '-X Face Flat on Bed (--rotate-y -90 · 0 supports)',
     settings: '4 walls · 30% cubic',
-    tris: '868 tris',
+    tris: '1,204 tris',
     href: '/downloads/stl/pico_keeper.stl'
   },
   {
     file: 'detent_insert.stl',
-    title: 'Boltless Top-Drop 25.4 mm Detent Insert (2× Horizontal M3×22 Steel Speed-Bump Pins · 0 Glue)',
+    title: 'Boltless Top-Drop 25.4 mm Detent Insert (2× 3×24 mm 98380A133 Stainless Dowel Pins · 0 Glue)',
     material: 'CF-PLA / PA-CF',
     orientation: 'Upright on Z=0 (0 supports · 0 brim)',
     settings: '0.15 mm · 5 walls · 50% cubic',
-    tris: '1,284 tris',
+    tris: '764 tris',
     href: '/downloads/stl/detent_insert.stl'
   },
   {
     file: 'lever_core.stl',
-    title: 'Bronze Bushing Rocker + 45° Stepped Switch-Cam Ears, M3×16 Spine Keepers & Support-Free Collar',
+    title: 'Bronze Bushing Rocker + 45° Stepped Switch-Cam Ears & Reinforced Brass-Nut Collar',
     material: 'CF-PLA / PA-CF',
     orientation: 'Lay -X cheek flat on bed (--rotate-y -90 · 0 supports)',
     settings: '5 walls · 50% cubic',
-    tris: '12,992 tris',
+    tris: '12,906 tris',
     href: '/downloads/stl/lever_core.stl'
   },
   {
     file: 'case_rear.stl',
-    title: '2-Pc Symmetric 57.6 mm Slide-In Clamshell — Rear Half (0 Hinges · 0 Magnets)',
+    title: '2-Pc Symmetric 57.6 mm Slide-In Clamshell — Solid Closed Nose (0 Cutouts · 0 Hinges · 0 Magnets)',
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '5,244 tris',
+    tris: '5,188 tris',
     href: '/downloads/stl/case_rear.stl'
   },
   {
     file: 'case_front.stl',
-    title: '2-Pc Symmetric 57.6 mm Slide-In Clamshell — Front Fastback Half (USB Stays Plugged In)',
+    title: '2-Pc Symmetric 57.6 mm Slide-In Clamshell — Upshift Fastback Half (Side Micro-USB Window)',
     material: 'CF-PLA / Matte PLA',
     orientation: 'Flip 180° on flat roof (0 supports)',
     settings: '4 walls · 35% gyroid',
-    tris: '5,430 tris',
+    tris: '5,556 tris',
     href: '/downloads/stl/case_front.stl'
   },
   {
@@ -124,7 +124,7 @@ const rigidParts: PartItem[] = [
     file: 'knob_24mm_arcade.stl',
     title: 'Flat-Printed 24 mm Illuminated Arcade Rally Grip (2× M3×8 Clamps · 0 Supports · 0 Brim)',
     material: 'CF-PLA / Weighted PLA',
-    orientation: '-X Flat Cheek on Bed (--rotate-y -90 · 0 supports · 0 brim)',
+    orientation: '+X Flat Cheek on Bed (--rotate-y +90 · 0 supports · 0 brim)',
     settings: '0.15 mm · 5 walls · 50% cubic',
     tris: '4,618 tris',
     href: '/downloads/stl/knob_24mm_arcade.stl'
@@ -196,9 +196,9 @@ const cadBundles = [
         </div>
         <h3>Ready-to-Flash 4-Button Pi Pico Gamepad Firmware</h3>
         <ul class="dl-specs">
-          <li><strong>4 HID Buttons:</strong> Btn 1 Up (GP2) · Btn 2 Down (GP3) · Btn 3 Neutral Tap (GP4) · Btn 4 Reverse Chord (GP4+GP3, 0 spurious Btn 2/3 pulse!)</li>
+          <li><strong>4 HID Buttons:</strong> Btn 1 Up (GP21 / Pin 27) · Btn 2 Down (GP28 / Pin 34) · Btn 3 Neutral Tap (GP18 / Pin 24) · Btn 4 Reverse Chord (GP18+GP28, 0 spurious Btn 2/3 pulse!)</li>
           <li><strong>Debounce:</strong> 3 ms press · 25 ms paddle release (zero snap-back bounce)</li>
-          <li><strong>LED &amp; Flash:</strong> GP5 PWM ring LED + 5 s Up+Top chord triggers BOOTSEL</li>
+          <li><strong>LED &amp; Flash:</strong> GP16 (Pin 21) PWM ring LED (or Pin 40 VBUS 5 V always-on) + 5 s Up+Top chord triggers BOOTSEL</li>
         </ul>
         <a :href="withBase('/downloads/firmware/shifter_pico.uf2')" download="shifter_pico.uf2" class="dl-btn">
           Download shifter_pico.uf2
