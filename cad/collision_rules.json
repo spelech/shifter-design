@@ -29,7 +29,7 @@
     {
       "pair": ["ots_ball_plunger", "ots_detent_washers"],
       "max_volume_mm3": 12.0,
-      "reason": "Rigidly exported extended plunger ball compresses into spring when sweeping across M3x22 steel detent pins"
+      "reason": "Rigidly exported extended plunger ball compresses into spring when sweeping across 98380A133 3x24 mm stainless detent pins"
     },
     {
       "pair": ["detent_insert", "ots_ball_plunger"],

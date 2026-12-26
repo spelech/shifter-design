@@ -398,7 +398,7 @@ def audit_detent_insert_hex8(
     build_normal: tuple[float, float, float] = PRINT_BUILD_NORMALS["detent_insert"],
     spacing: tuple[float, float, float] = (1.4, 1.4, 1.1),
 ) -> AnisoAuditResult:
-    """Run real HEX8 FEA on `detent_insert.stl` (50 lbf ball-plunger load on +6.5° M3x22 pin) and audit Z-delamination."""
+    """Run real HEX8 FEA on `detent_insert.stl` (50 lbf ball-plunger load on +6.5° 98380A133 dowel pin) and audit Z-delamination."""
     from cad.b123d.part_detent_insert import BUMP_DEG, R_PIN_CTR
 
     y_pin = R_PIN_CTR * math.sin(math.radians(BUMP_DEG))

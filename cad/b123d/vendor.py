@@ -1,4 +1,4 @@
-"""Native OpenCASCADE B-Rep loader for all 16 verified vendor .STEP models in cad/vendor/."""
+"""Native OpenCASCADE B-Rep loader for all 17 verified vendor .STEP models in cad/vendor/."""
 from __future__ import annotations
 
 from functools import lru_cache

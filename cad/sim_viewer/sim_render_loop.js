@@ -68,17 +68,17 @@
     const T = 9.2, t = ((tSec % T) + T) % T;
     const ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u*u*(3 - 2*u);
     if (t < 0.6) return [0, 0];
-    if (t < 1.5) return [-13.1 * ease((t-0.6)/0.9), 0];
-    if (t < 2.0) return [-13.1, 0];
-    if (t < 2.7) return [-13.1 * (1 - ease((t-2.0)/0.7)), 0];
+    if (t < 1.5) return [13.1 * ease((t-0.6)/0.9), 0];
+    if (t < 2.0) return [13.1, 0];
+    if (t < 2.7) return [13.1 * (1 - ease((t-2.0)/0.7)), 0];
     if (t < 3.1) return [0, 0];
-    if (t < 4.0) return [13.1 * ease((t-3.1)/0.9), 0];
-    if (t < 4.5) return [13.1, 0];
-    if (t < 5.2) return [13.1 * (1 - ease((t-4.5)/0.7)), 0];
+    if (t < 4.0) return [-13.1 * ease((t-3.1)/0.9), 0];
+    if (t < 4.5) return [-13.1, 0];
+    if (t < 5.2) return [-13.1 * (1 - ease((t-4.5)/0.7)), 0];
     if (t < 5.7) return [0, 2.0 * ease((t-5.2)/0.5)];
-    if (t < 6.6) return [13.1 * ease((t-5.7)/0.9), 2.0];
-    if (t < 7.3) return [13.1, 2.0];
-    if (t < 8.4) { const u = ease((t-7.3)/1.1); return [13.1 * (1 - u), 2.0 * (1 - u)]; }
+    if (t < 6.6) return [-13.1 * ease((t-5.7)/0.9), 2.0];
+    if (t < 7.3) return [-13.1, 2.0];
+    if (t < 8.4) { const u = ease((t-7.3)/1.1); return [-13.1 * (1 - u), 2.0 * (1 - u)]; }
     return [0, 0];
   }
 
@@ -288,10 +288,10 @@
       : "Top Button (Tap=BTN3 \u00b7 +Dn=BTN4)";
 
     gearBadge.className = "badge-state";
-    if (swAlt && swDown) { gearBadge.textContent = `USB BTN 4: REVERSE (+${state.angle.toFixed(1)}\u00b0 \u00b7 BTN 2/3 SUPPRESSED)`; gearBadge.classList.add("reverse"); }
-    else if (swAlt && swUp) { gearBadge.textContent = `USB BTN 1 + TOP (${state.angle.toFixed(1)}\u00b0 \u00b7 5s=BOOTSEL)`; gearBadge.classList.add("locked"); }
-    else if (swDown) { gearBadge.textContent = `USB BTN 2: DOWNSHIFT (+${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("active-gear"); }
-    else if (swUp) { gearBadge.textContent = `USB BTN 1: UPSHIFT (${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("active-gear"); }
+    if (swAlt && swDown) { gearBadge.textContent = `USB BTN 4: REVERSE (${state.angle.toFixed(1)}\u00b0 \u00b7 BTN 2/3 SUPPRESSED)`; gearBadge.classList.add("reverse"); }
+    else if (swAlt && swUp) { gearBadge.textContent = `USB BTN 1 + TOP (+${state.angle.toFixed(1)}\u00b0 \u00b7 5s=BOOTSEL)`; gearBadge.classList.add("locked"); }
+    else if (swDown) { gearBadge.textContent = `USB BTN 2: DOWNSHIFT (${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("active-gear"); }
+    else if (swUp) { gearBadge.textContent = `USB BTN 1: UPSHIFT (+${state.angle.toFixed(1)}\u00b0 \u00b7 CLACK!)`; gearBadge.classList.add("active-gear"); }
     else if (swAlt) { gearBadge.textContent = `USB BTN 3: TOP TAP NEUTRAL (${state.angle >= 0 ? "+" : ""}${state.angle.toFixed(1)}\u00b0)`; gearBadge.classList.add("locked"); }
     else { gearBadge.textContent = Math.abs(state.angle) < 0.45 ? "CENTER LOCKED (0.0\u00b0)" : `CURVED BRIDGE (${state.angle >= 0 ? "+" : ""}${state.angle.toFixed(1)}\u00b0)`; }
 
@@ -299,7 +299,7 @@
     const fN = Math.abs(kin.knobForceN);
     document.getElementById("statForce").textContent = `${throwMm.toFixed(1)} mm \u00b7 ${(fN*0.224809).toFixed(1)} lbf (${fN.toFixed(0)} N)`;
     document.getElementById("statPlunger").textContent = `Drop ${kin.zDrop.toFixed(2)}mm \u00b7 ${kin.fnLbf.toFixed(0)} lbf`;
-    document.getElementById("statShaft").textContent = `Steel Bolts + YZ Dwell Cam`;
+    document.getElementById("statShaft").textContent = `Steel Pins + YZ Dwell Cam`;
     document.getElementById("statSafety").textContent = `${kin.safetyFactor.toFixed(1)}x Return SF`;
 
     drawForceChart();

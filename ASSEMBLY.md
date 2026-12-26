@@ -44,7 +44,7 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | `1×` | [`base_core.stl`](cad/stl/base_core.stl) *(181.8 mm unified mechanical core)* | Printed |
 | `1×` | [`base_electronics.stl`](cad/stl/base_electronics.stl) | Printed |
 | `2×` | `M3 × 8 mm` SHCS + `2×` `M3` hex nuts *(straight lap-joint locks)* | [BOM Sec. 3](BOM.md) |
-| `1×` | `6`-circuit touch-safe screw-clamp Euro terminal strip | [BOM Line 15 · `7618K614`](BOM.md) |
+| `1×` | `6`-circuit touch-safe screw-clamp Euro terminal strip | [BOM Line 16 · `7618K614`](BOM.md) |
 | `2×` | `M3 × 22 mm` SHCS + `2×` `M3` hex nuts *(bench-mounted Euro strip)* | [BOM Sec. 3](BOM.md) |
 
 1. Mate `base_electronics.stl` onto `base_core.stl`'s symmetric straight rectangular lap joint (`0` angled dovetails), drop **`2×` `M3` hex nuts** into the symmetric lap-ear pockets (`X = ±15.5, Y = +78.5 mm`), and snug **`2×` `M3 × 8 mm` SHCS** (recessed cleanly inside the `±X` slide-rail grooves; tighten over a bench edge or once mounted on the `40×80` arm, which overhangs the `40 mm` rail cleanly).
@@ -73,7 +73,7 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | --- | --- | --- |
 | `1×` ea | [`switch_mount_rear.stl`](cad/stl/switch_mount_rear.stl), [`switch_mount_front.stl`](cad/stl/switch_mount_front.stl) | Printed |
 | `2×` | Omron V-15G5 short roller-lever microswitches | [BOM Line 5 · `7779K62`](BOM.md) |
-| `4×` | `90°` insulated flag `.187"` quick-disconnects *(both `NO` & `COM` tabs, pointing `+X`)* | [BOM Line 14 · `7820K11`](BOM.md) |
+| `4×` | `90°` insulated flag `.187"` quick-disconnects *(both `NO` & `COM` tabs, pointing `+X`)* | [BOM Line 15 · `7820K11`](BOM.md) |
 | `4×` | `M3 × 14 mm` SHCS + `4×` `M3` hex nuts *(switch mounting)* | [BOM Sec. 3](BOM.md) |
 | `2×` | `M3 × 8 mm` SHCS + `2×` `M3` hex nuts *(switch cartridge dovetail lock)* | [BOM Sec. 3](BOM.md) |
 
@@ -110,7 +110,7 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | `1×` ea | [`switch_cam_rear.stl`](cad/stl/switch_cam_rear.stl), [`switch_cam_front.stl`](cad/stl/switch_cam_front.stl) | Printed |
 | `4×` | `M3 × 10 mm` SHCS + `4×` `M3` hex nuts *(bolt-on switch cams)* | [BOM Sec. 3](BOM.md) |
 | `2×` | SAE 841 oil-embedded flanged bronze sleeve bearings | [BOM Line 11 · `6338K453`](BOM.md) |
-| `1×` | `5/8"-11` thin hex jam nut *(captive inside lowered `Z=17..27 mm` chute)* | [BOM Line 12 · `94846A213`](BOM.md) |
+| `1×` | `5/8"-11` thin hex jam nut *(captive inside lowered `Z=17..27 mm` chute)* | [BOM Line 13 · `94846A213`](BOM.md) |
 | `1×` | `5/8"-11` `440C` ball-nose spring plunger (`3408A125`) | [BOM Line 6 · `3408A87`](BOM.md) |
 
 1. **Bolt On Both Lathe-Style Switch Cams (`switch_cam_rear.stl` & `switch_cam_front.stl`):** Drop **`4×` `M3` hex nuts** straight down from `+Z` into `lever_core`'s top nut slots (`X = -10.30 mm, Y = ±25.60 / ±38.80 mm`), seat `switch_cam_rear.stl` and `switch_cam_front.stl` into the self-centering `45°` V-ear pockets flush on `-X = -18.30 mm`, and snug **`4×` `M3 × 10 mm` SHCS** onto their flat counterbore bearing shoulders.
@@ -163,7 +163,7 @@ Step-by-step **10-stage Lego-style build guide** for the **57.6 mm Enclosed All-
 | --- | --- | --- |
 | `2×` | Blue medium die springs (`200 lbf/in`, GT3) **or** Red heavy (`320 lbf/in`, Rally) | [BOM Line 3 · `9573K32`](BOM.md) / [Line 4 · `9584K32`](BOM.md) |
 | `1×` | `5/16" × 2"` ground alloy-steel shoulder screw *(main pivot axle)* | [BOM Line 10 · `91259A591`](BOM.md) |
-| `1×` | `1/4"-20` nylon-insert locknut + `1×` `1/4"` flat washer | [BOM Line 13 · `95615A120`](BOM.md) |
+| `1×` | `1/4"-20` nylon-insert locknut + `1×` `1/4"` flat washer | [BOM Line 14 · `95615A120`](BOM.md) |
 
 1. Set **`2×` die springs (`9573K32` Blue or `9584K32` Red)** over the `3/8"` steel guide pins and lower the assembled `lever_core` between the `5537T951` side plates.
 2. Slide the **`91259A591` `5/16" × 2"` shoulder screw** from `-X` through both bronze bushings to `+X`; install `1×` `1/4"` flat washer (optional `0.5 mm` shim wrap in the `Ø9.0 mm` cheek holes if you want zero radial play) + **`1×` `95615A120` locknut** (`5/32"` hex + `7/16"` wrench/socket — cleared by the enlarged `Ø20.5 mm` clamshell cutout). Snug the nylon-insert locknut to zero axial play **without over-torquing** (intentional stackup: the `50.80 mm` shoulder ends `1.20 mm` inside the `+X` outer plate face, so cranking the nut tight would bow the cantilevered `+X` plate inward).
@@ -231,7 +231,7 @@ flowchart LR
 | **Shaft + Flex Loop** | `Top Button NO` | Button `NO` lug → pipe & flex loop | **Pole `2`** (`-Y` harness side, `X = +4 mm`) | `301 mm` | **`360 mm`** *(incl. knob & dynamic slack)* |
 
 3. Flash [`firmware/prebuilt/shifter_pico.uf2`](firmware/prebuilt/shifter_pico.uf2) onto the Pico, solder the **`6×` top-edge Pico jumpers** above (`Pins 21, 23, 24, 27, 33, 34` — strictly monotonic, zero crossings! For full-brightness `5 V` internally-resisted arcade LEDs, solder Pole `0` to **`Pin 40 (VBUS 5 V)`**, which is also wide-open on the top edge), slide the Pico transversely into its on-edge slot (`Y = 126.5 mm`, USB exiting the side port toward your Skadis board when mounted with electronics on the upshift/seat side), seat **`1×` `M3` hex nut** into the back-wall tab recess (`X = 0, Z = 36.5 mm`), drop [`pico_keeper.stl`](cad/stl/pico_keeper.stl) into its center floor slot, and lock horizontally with **`1×` `M3 × 10 mm` SHCS** (`5.0 mm` above the Pico, `0` metal near GPIO pads — tighten **finger-snug `~0.15–0.25 N·m`**).
-4. **Install knob & wire lighted pushbutton FIRST (prevents wire twist!):** Slide the **second `50785K142` brass locknut** into the `+X` captive hex chute of flat-printed [`knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(or `-Y` chute of [`knob.stl`](cad/stl/knob.stl))*, thread the knob onto the top `1/4" NPT` pipe threads, connect the `4× 22 AWG` shaft leads onto the `24 mm` illuminated arcade pushbutton (`NO, COM, LED+, LED-`) while the lower ends are still **unclamped**, seat the pushbutton barrel into the knob, and clamp with **`2×` `M3 × 8 mm` SHCS + `2×` captive `M3` nuts** (clocking the grip forward toward the wheelbase with the lower `M3 × 8` set screw).
+4. **Install knob & wire lighted pushbutton FIRST (prevents wire twist!):** Slide the **second `50785K142` brass locknut** into the `-X` captive hex chute of flat-printed [`knob_24mm_arcade.stl`](cad/stl/knob_24mm_arcade.stl) *(or `-Y` chute of [`knob.stl`](cad/stl/knob.stl))*, thread the knob onto the top `1/4" NPT` pipe threads, connect the `4× 22 AWG` shaft leads onto the `24 mm` illuminated arcade pushbutton (`NO, COM, LED+, LED-`) while the lower ends are still **unclamped**, seat the pushbutton barrel into the knob, and clamp with **`2×` `M3 × 8 mm` SHCS + `2×` captive `M3` nuts** (clocking the grip forward toward the wheelbase with the lower `M3 × 8` set screw).
 5. **Clamp all leads into `7618K614` LAST:** Form a smooth gentle S-loop (`R >= 14 mm`) and clamp all `6` Pico jumpers (`+Y` side) and `8` harness leads (`-Y` side: `Pole 0 = LED+`, `Pole 1 = Button COM + LED-`, `Pole 2 = Button NO`, `Pole 3 = Near-Bay Upshift NO`, `Pole 4 = Shared Switch COM`, `Pole 5 = Far-Side Downshift NO`).
 
 ---

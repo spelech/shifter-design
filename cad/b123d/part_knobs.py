@@ -1,4 +1,4 @@
-"""Native build123d B-Rep models for Part 5: 19 mm Barrel Knob & v8.8 Flat-Printable 24 mm Rally Grip."""
+"""Native build123d B-Rep models for Part 5: 19 mm Barrel Knob & v8.9 Flat-Printable 24 mm Rally Grip."""
 from __future__ import annotations
 
 import math
@@ -173,7 +173,7 @@ def _m3_radial_clamp_cut(z_clamp: float, y_nut0: float, y_cbore0: float, y_bore0
 
 @lru_cache(maxsize=1)
 def _cached_knob_24mm_arcade() -> bd.Solid:
-    """Flat-printable (-X on bed, 0 supports, 0 brim) 24 mm illuminated arcade rally grip (v8.8).
+    """Flat-printable (+X cheek on bed via --rotate-y +90 after 180-deg Z clocking, 0 supports, 0 brim) 24 mm rally grip (v8.9).
 
     - 46-deg tangent -X bed chamfers (2,931 mm^2 flat contact, 0 bed-edge curling)
     - 22.45 mm AF x 6.60 mm H +X vertical chute for 50785K142 brass locknut (snug, zero wobble)
@@ -233,7 +233,7 @@ def _cached_knob_24mm_arcade() -> bd.Solid:
 
 
 def build_knob_24mm_arcade(local: bool = False) -> bd.Solid:
-    """Build the v8.8 flat-printable 24 mm illuminated arcade rally grip. `local=True` sets Z=0 at grip base."""
+    """Build the v8.9 flat-printable 24 mm illuminated arcade rally grip. `local=True` sets Z=0 at grip base."""
     solid = _attach_knob_joints(clone_solid(_cached_knob_24mm_arcade()), 115.00, local=local)
     solid.label = "knob_24mm_arcade"
     return solid

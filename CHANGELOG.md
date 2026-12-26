@@ -2,7 +2,7 @@
 
 All notable design milestones and releases of the **Sequential Sim Shifter** are documented in this file.
 
-## [v8.9] — 2026-12-26 — Transverse Side-USB Electronics Bay, Hidden Internal Rear M8 Rig Bolt, Hard Pipe-Stop Shelf & Recompiled `GP16/18/21/28` HID Firmware
+## [v8.9] — 2026-12-26 — Transverse Side-USB Electronics Bay, Hidden Internal Rear M8 Rig Bolt, Reinforced Brass-Nut Collar, `98380A133` Dowel Pins & `GP16/18/21/28` HID Firmware
 - **90°-Rotated Transverse Electronics Bay (`base_electronics.stl`, `pico_keeper.stl`, `case_front.stl`):**
   - Rotated both the `7618K614` 6-circuit Euro terminal strip (`TB_XC = 0.00, TB_YC = 102.50`, `2× M3×22` at `X = ±16.00`) and the on-edge Raspberry Pi Pico (`PICO_Y_MID = 126.50`, `-X` side Micro-USB exit) `90°` transversely, shortening `case_front.stl` by `4.55 mm` (`CASE_Y_FRONT = 138.00`) and routing the Micro-USB cable cleanly out the `-X` side window (exiting outward toward the Skadis board when mounted with electronics on the upshift/seat side, with a `45°` self-supporting V-bottom and `0.60 mm` inner relief groove clearing the Pico USB lip across `0..120 mm` slide-out).
   - Flipped the Pico `180°` so **Pins 21–40** sit on the top edge (`Z = 29.89 mm`, including `Pin 40 VBUS 5 V` wide open on top) with strictly monotonic zero-crossing jumpers (`Pins 21, 23, 24, 27, 33, 34` → `Poles 0..5`), recompiled `firmware/prebuilt/shifter_pico.uf2` for `GP16/18/21/28`, and added an automated `firmware/shifter_logic.h` vs. CAD `NETLIST` GPIO guardrail in `tests/test_cad_harness.py`.

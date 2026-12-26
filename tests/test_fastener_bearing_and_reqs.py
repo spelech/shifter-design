@@ -36,14 +36,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_zero_brep_overlap_on_pico_and_detent_washers() -> None:
-    """REQ-DET-01 & REQ-ELEC-01: Zero B-Rep interference against genuine Pico-R3 and M3x22 steel detent pins."""
+    """REQ-DET-01 & REQ-ELEC-01: Zero B-Rep interference against genuine Pico-R3 and 98380A133 stainless detent pins."""
     pins = vendor_detent_washers()
     bc = build_base_core()
     inter_w = bc & pins
-    assert inter_w.volume <= 0.001, f"base_core overlaps M3x22 detent pins by {inter_w.volume:.4f} mm^3"
+    assert inter_w.volume <= 0.001, f"base_core overlaps 98380A133 detent pins by {inter_w.volume:.4f} mm^3"
     di = build_detent_insert()
     inter_di = di & pins
-    assert inter_di.volume <= 0.001, f"detent_insert overlaps M3x22 detent pins by {inter_di.volume:.4f} mm^3"
+    assert inter_di.volume <= 0.001, f"detent_insert overlaps 98380A133 detent pins by {inter_di.volume:.4f} mm^3"
 
     be = build_base_electronics()
     inter_p = be & vendor_pico()

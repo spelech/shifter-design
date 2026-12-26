@@ -95,7 +95,7 @@ PRINTED_STL_NAMES: tuple[str, ...] = tuple(f"{t.name}.stl" for t in PART_TARGETS
 B123D_PART_STYLES: dict[str, tuple[str, tuple[float, float, float]]] = {
     **{t.name: (t.hex_rgba, t.explode_xyz) for t in PART_TARGETS if t.is_printed},
     "OTS_5537T951_Pillars": ("#E2E8F0EE", (0.0, 0.0, 0.0)),
-    "OTS_M3x22_DetentPins": ("#EAB308FF", (0.0, 0.0, 28.0)),
+    "OTS_98380A133_DowelPins": ("#EAB308FF", (0.0, 0.0, 28.0)),
     "OTS_47065T259_Yoke": ("#94A3B8FF", (0.0, 0.0, 32.0)),
     "OTS_3408A125_Plunger": ("#CBD5E1FF", (0.0, 0.0, 32.0)),
     "OTS_50785K142_Locknuts": ("#D97706FF", (0.0, 0.0, 44.0)),
@@ -113,7 +113,7 @@ SIM_MESH_SPECS: tuple[SimMeshSpec, ...] = (
     SimMeshSpec("tnuts", "Free M8 Drop-In T-Nuts (6x)", "ots_tnuts", "#EAB308", 1.00, "tnuts", 0.85, (0.0, 0.0, -18.0)),
     SimMeshSpec("pillars", "5537T951 Anodized Cheeks (2x)", "ots_pillars", "#E2E8F0", 0.94, "pillars", 0.20, (0.0, 0.0, 0.0)),
     SimMeshSpec("base_core", "Unified Low-Profile Base Core (181.8 mm)", "base_core", "#2563EB", 1.00, "fixed", 0.30, (0.0, 0.0, 0.0)),
-    SimMeshSpec("base_elec", "Front Electronics Tray (90° Euro Strip)", "base_electronics", "#0D9488", 1.00, "fixed", 0.30, (0.0, 28.0, 0.0)),
+    SimMeshSpec("base_elec", "Transverse Electronics Tray (Side USB)", "base_electronics", "#0D9488", 1.00, "fixed", 0.30, (0.0, 28.0, 0.0)),
     SimMeshSpec("sw_mount_r", "Flat-Printed Rear Switch Cartridge", "switch_mount_rear", "#10B981", 1.00, "fixed", 0.45, (0.0, -14.0, 24.0)),
     SimMeshSpec("sw_mount_f", "Flat-Printed Front Switch Cartridge", "switch_mount_front", "#10B981", 1.00, "fixed", 0.45, (0.0, 14.0, 24.0)),
     SimMeshSpec("pico_keeper", "Non-Conductive Pico Keeper Bar (PLA/PETG)", "pico_keeper", "#F59E0B", 1.00, "fixed", 0.85, (0.0, 28.0, 20.0)),
